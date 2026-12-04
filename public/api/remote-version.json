@@ -1,11 +1,19 @@
 {
-  "version": "2.4.0",
-  "buildDate": "2026-11-22T07:56:00Z",
-  "downloadSizeMB": 1.48,
+  "version": "2.5.0",
+  "buildDate": "2026-12-04T08:45:00Z",
+  "downloadSizeMB": 1.52,
+  "files": [
+    "/remote.html",
+    "/remote-manifest.json",
+    "/remote-sw.js",
+    "/css/theme.css",
+    "/favicon-32x32.png",
+    "/images/app-icon-192.png"
+  ],
   "changelog": [
-    "Circular D-Pad Ring ultra precision response",
-    "Offline caching protocol v2 upgrade",
-    "New AC & TV combined macro engine",
-    "Instant Haptic Vibration feedback"
+    "IR Sensor Auto-Check & External IR Dongle Guide",
+    "3-Line Settings Menu with Atomic Verified OTA Updater",
+    "Custom Remote Size, Rows x Columns Grid & 5-Button Center Lock D-Pad",
+    "Multi-Remote Swipeable Switcher & IR Code Search/Paste"
   ]
 }

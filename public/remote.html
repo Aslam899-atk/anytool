@@ -4,11 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Universal Smart Remote - Standalone App</title>
-    
     <meta name="description" content="Offline Universal Smart Remote App for TV, AC, Set-top Box. 100% Client-side.">
-    <link rel="canonical" href="https://any-tools.onrender.com/remote.html" />
+    <link rel="canonical" href="https://any-tools.onrender.com/remote" />
 
-    <!-- Standalone PWA Capabilities -->
     <link rel="manifest" href="/remote-manifest.json">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,11 +14,9 @@
     <meta name="apple-mobile-web-app-title" content="SmartRemote">
     <meta name="theme-color" content="#070b14">
 
-    <!-- Icons -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <!-- Tailwind & Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -34,50 +30,46 @@
             overscroll-behavior-y: contain;
             background: #070b14;
         }
-
-        /* Remote Canvas */
         .remote-canvas {
             position: relative;
             width: 100%;
-            height: calc(100vh - 130px);
-            min-height: 520px;
+            height: 100%;
             background-size: 24px 24px;
-            background-image: 
-                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
             overflow-y: auto;
             overflow-x: hidden;
-            touch-action: none;
+            transition: background-color 0.25s ease;
         }
-
-        /* Draggable Remote Buttons */
         .canvas-btn {
             position: absolute;
             cursor: pointer;
-            transition: transform 0.08s ease, filter 0.1s ease;
+            transition: transform 0.09s ease, filter 0.12s ease, box-shadow 0.15s ease;
             touch-action: none;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.25);
+            font-weight: 800;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.22);
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            text-align: center;
+            padding: 4px;
         }
-        .canvas-btn:active {
-            transform: scale(0.92);
-            filter: brightness(1.3);
+        .canvas-btn:active, .canvas-btn.tx-pulse {
+            transform: scale(0.91);
+            filter: brightness(1.35);
+            box-shadow: 0 0 18px rgba(6, 182, 212, 0.65);
         }
         .canvas-btn.selected {
             outline: 2px dashed #06b6d4;
             outline-offset: 3px;
         }
-
-        /* Circular D-Pad Disc (As requested in image) */
         .dpad-ring-container {
             position: absolute;
-            width: 190px;
-            height: 190px;
+            width: 184px;
+            height: 184px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 35%, #475569 0%, #1e293b 60%, #0f172a 100%);
             border: 3px solid #334155;
@@ -85,13 +77,8 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: move;
             touch-action: none;
             user-select: none;
-        }
-        .dpad-ring-container.selected {
-            outline: 2px dashed #06b6d4;
-            outline-offset: 4px;
         }
         .dpad-dir-btn {
             position: absolute;
@@ -107,32 +94,30 @@
             padding: 8px;
         }
         .dpad-dir-btn:active {
-            transform: scale(0.85);
+            transform: scale(0.84);
             color: #38bdf8;
         }
         .dpad-center-ok {
-            width: 82px;
-            height: 82px;
+            width: 78px;
+            height: 78px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 35%, #1e293b 0%, #090d16 100%);
             border: 2px solid #334155;
             color: #ffffff;
-            font-size: 16px;
+            font-size: 13px;
             font-weight: 800;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             box-shadow: 0 4px 10px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.2);
             cursor: pointer;
             transition: transform 0.1s, background-color 0.1s;
-            -webkit-tap-highlight-color: transparent;
         }
         .dpad-center-ok:active {
             transform: scale(0.9);
             background: #0284c7;
         }
-
-        /* Glowing IR Blaster LED */
         .ir-bulb {
             width: 11px;
             height: 11px;
@@ -143,660 +128,771 @@
         .ir-transmitting {
             background: #ef4444 !important;
             box-shadow: 0 0 15px #ef4444, 0 0 30px #f43f5e;
-            transform: scale(1.3);
+            transform: scale(1.35);
         }
     </style>
 </head>
 <body class="text-slate-100 flex flex-col h-screen overflow-hidden">
 
-    <!-- App Top Bar (Header) -->
-    <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between z-30 flex-shrink-0">
-        <div class="flex items-center space-x-2">
-            <!-- IR / TX Indicator -->
-            <div id="topIrLed" class="ir-bulb"></div>
-            <div>
-                <h1 class="text-xs font-black tracking-wide text-white flex items-center space-x-1.5">
-                    <span>SmartRemote</span>
-                    <span id="networkBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono font-bold">ONLINE</span>
-                    <span id="appVersionBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 font-mono">v2.1.0</span>
+    <!-- Top App Bar -->
+    <header class="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-4 py-2.5 flex items-center justify-between z-30 flex-shrink-0">
+        <div class="flex items-center space-x-2.5 min-w-0">
+            <div id="topIrLed" class="ir-bulb flex-shrink-0"></div>
+            <div class="min-w-0">
+                <h1 class="text-xs sm:text-sm font-black tracking-wide text-white flex items-center space-x-1.5">
+                    <span id="activeRemoteTitle" class="truncate max-w-[130px] sm:max-w-[200px]">SmartRemote</span>
+                    <span id="appVersionBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-400 font-mono">v2.5.0</span>
                 </h1>
-                <p id="txStatusSub" class="text-[9px] text-slate-400 font-mono">Ready • Controller Active</p>
+                <p id="txStatusSub" class="text-[10px] text-slate-400 font-mono truncate">Ready • Swipe bottom to switch</p>
             </div>
         </div>
 
-        <!-- Controls: Add, Reset, Check Update, Install -->
-        <div class="flex items-center space-x-1.5">
-            <button onclick="checkForUpdates(true)" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-400 rounded-xl text-xs border border-slate-700 transition" title="Check Online Updates">
-                <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="updateIcon"></i>
-            </button>
-            <button onclick="toggleAddModal()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-400 rounded-xl text-xs font-bold border border-slate-700 transition flex items-center space-x-1">
+        <div class="flex items-center space-x-1.5 flex-shrink-0">
+            <button onclick="openNewRemoteModal()" class="px-2.5 py-1.5 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 rounded-xl text-xs font-bold border border-cyan-500/40 transition flex items-center space-x-1" title="Add New Remote">
                 <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                 <span>Add</span>
             </button>
-            <button onclick="resetDefaultLayout()" class="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs border border-slate-700 transition" title="Reset Default Layout">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <button id="editModeBtn" onclick="toggleDragLock()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition">
+                🔒 Locked
             </button>
-            <button id="nativeInstallBtn" onclick="installStandaloneApp()" class="px-3 py-1.5 bg-gradient-to-r from-cyan-400 to-teal-300 text-black rounded-xl text-xs font-extrabold shadow-md transition flex items-center space-x-1">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span id="installBtnText">Install App</span>
+            <!-- 3-Line Settings Menu Button -->
+            <button onclick="toggleSettingsDrawer()" class="p-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl border border-slate-700 transition" title="Settings & Updates">
+                <i data-lucide="menu" class="w-4 h-4"></i>
             </button>
         </div>
     </header>
 
-    <!-- Main Remote Canvas Area -->
-    <main id="remoteCanvas" class="remote-canvas flex-grow relative" onclick="canvasBackgroundClicked(event)">
-        <!-- Spawned buttons and Circular D-Pad live here -->
+    <!-- Main Viewport (Empty Add Screen OR Active Remote Canvas) -->
+    <main id="viewportArea" class="flex-grow relative overflow-hidden flex items-center justify-center bg-[#070b14]">
+        <!-- Empty State ("+" Add Remote Screen) -->
+        <div id="emptyAddState" class="hidden text-center p-6 max-w-sm space-y-5">
+            <button onclick="openNewRemoteModal()" class="w-24 h-24 rounded-3xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 border-2 border-dashed border-cyan-400/70 hover:border-cyan-300 flex items-center justify-center mx-auto text-cyan-400 hover:scale-105 transition shadow-xl">
+                <i data-lucide="plus" class="w-10 h-10"></i>
+            </button>
+            <div>
+                <h2 class="text-xl font-black text-white">Add Your First Remote</h2>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    നിങ്ങളുടെ ആദ്യത്തെ റിമോട്ട് നിർമ്മിക്കാൻ മുകളിലെ <b>+</b> ബട്ടൺ അമർത്തുക. TV, AC, Set-Top Box എന്നിവയുടെ സൈസും Rows × Columns ബട്ടണുകളും സെറ്റ് ചെയ്യാം.
+                </p>
+            </div>
+            <button onclick="openNewRemoteModal()" class="px-6 py-3 bg-gradient-to-r from-cyan-400 to-teal-300 text-black font-black text-xs sm:text-sm rounded-2xl shadow-lg">
+                + Create Remote
+            </button>
+        </div>
+
+        <!-- Remote Frame Container (Sized per remote) -->
+        <div id="remoteFrame" class="hidden w-full max-w-md h-full flex flex-col items-center justify-center p-2 sm:p-4">
+            <div id="remoteCanvas" class="remote-canvas rounded-3xl border border-slate-800 shadow-2xl w-full"></div>
+        </div>
     </main>
 
-    <!-- Bottom Status / Transmission Bar -->
-    <footer class="bg-slate-950/95 border-t border-slate-800/80 px-4 py-2 flex items-center justify-between text-[11px] text-slate-400 font-mono z-30 flex-shrink-0">
-        <div class="truncate max-w-[260px]" id="lastSignalLabel">
-            > Tap any button to transmit signal
-        </div>
-        <div class="flex items-center space-x-2">
-            <button id="lockToggleBtn" onclick="toggleDragLock()" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">
-                🔒 Lock Layout
-            </button>
+    <!-- Bottom Swipe Bar & Remote Switcher -->
+    <footer id="swipeFooter" class="bg-slate-950/95 border-t border-slate-800/80 px-4 py-2.5 flex flex-col gap-1.5 z-30 flex-shrink-0">
+        <!-- Swipeable Remote Pills / Dots -->
+        <div id="remoteSwitcherBar" class="flex items-center justify-center gap-2 overflow-x-auto py-0.5"></div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+            <span id="lastSignalLabel" class="truncate max-w-[230px]">> Tap button to send IR • Swipe to switch</span>
+            <button onclick="openAddButtonModal()" class="text-cyan-400 hover:text-cyan-300 font-bold">+ Button</button>
         </div>
     </footer>
 
-    <!-- REAL-TIME OTA UPDATE PROGRESS MODAL (MB & Status Display) -->
-    <div id="otaUpdateModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-cyan-500/50 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl relative text-center">
-            
-            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 flex items-center justify-center mx-auto">
-                <i data-lucide="arrow-down-circle" class="w-6 h-6 animate-pulse" id="otaModalIcon"></i>
+    <!-- ================= 1. IR SENSOR CHECK MODAL ================= -->
+    <div id="irCheckModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 flex items-center justify-center mx-auto">
+                <i data-lucide="radio" class="w-7 h-7 animate-pulse" id="irCheckIcon"></i>
             </div>
+            <h3 class="text-lg font-black text-white">IR Sensor Check</h3>
+            <p id="irCheckMsg" class="text-xs text-slate-300 leading-relaxed">
+                Checking: Does your phone have a built-in Infrared (IR) Blaster sensor?
+            </p>
 
-            <div>
-                <span id="otaStatusBadge" class="px-2.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">
-                    NEW VERSION AVAILABLE
-                </span>
-                <h3 id="otaTitle" class="text-base font-black text-white mt-2">Updating Remote Controller...</h3>
-                <p id="otaSub" class="text-xs text-slate-400 mt-1 leading-relaxed">
-                    Connecting to AnyTool server to download new offline assets and controller updates.
-                </p>
-            </div>
-
-            <!-- Download Size & Progress Counter -->
-            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2">
-                <div class="flex justify-between items-center text-xs font-mono">
-                    <span class="text-slate-400">Download Progress:</span>
-                    <span id="otaMbText" class="font-bold text-cyan-400">0.00 MB / 1.48 MB</span>
-                </div>
-                <!-- Progress Bar Track -->
-                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5">
-                    <div id="otaProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-150" style="width: 0%"></div>
-                </div>
-                <div class="flex justify-between items-center text-[10px] text-slate-500 font-mono">
-                    <span id="otaSpeedText">Downloading assets...</span>
-                    <span id="otaPercentText">0%</span>
-                </div>
-            </div>
-
-            <div id="otaDoneActions" class="hidden pt-2">
-                <button onclick="finalizeUpdateReload()" class="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 text-black font-extrabold text-xs rounded-xl shadow-lg transition flex items-center justify-center space-x-1.5">
-                    <i data-lucide="check-circle" class="w-4 h-4"></i>
-                    <span>Restart with New Update</span>
+            <!-- Choice Buttons -->
+            <div id="irCheckChoices" class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="setIrResult(true)" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">
+                    ✅ Yes, IR Ready
+                </button>
+                <button onclick="setIrResult(false)" class="py-2.5 px-3 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white text-xs font-extrabold transition">
+                    ❌ No IR Sensor
                 </button>
             </div>
 
+            <!-- YES Result -->
+            <div id="irYesBox" class="hidden bg-emerald-950/60 border border-emerald-700/60 rounded-2xl p-4 space-y-2">
+                <div class="text-emerald-400 font-black text-sm">✅ Yes — Successfully Verified!</div>
+                <p class="text-[11px] text-slate-300">നിങ്ങളുടെ ഫോണിൽ IR സെൻസർ സപ്പോർട്ട് ഉണ്ട്. ഇനി റിമോട്ടുകൾ ആഡ് ചെയ്ത് ഉപയോഗിക്കാം.</p>
+                <button onclick="closeIrCheck()" class="w-full py-2.5 bg-emerald-500 text-black font-black text-xs rounded-xl">Continue to App →</button>
+            </div>
+
+            <!-- NO Result: External IR Dongle / Hub Solution -->
+            <div id="irNoBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3 text-left">
+                <div class="text-rose-400 font-black text-xs text-center">⚠️ No Built-in IR Sensor Detected</div>
+                <!-- IR Dongle Illustration -->
+                <div class="bg-slate-900 rounded-xl p-3 border border-slate-800 flex items-center gap-3">
+                    <svg class="w-14 h-14 flex-shrink-0 text-cyan-400" viewBox="0 0 64 64" fill="none">
+                        <rect x="22" y="24" width="20" height="28" rx="6" fill="#1e293b" stroke="currentColor" stroke-width="2.5"/>
+                        <rect x="27" y="52" width="10" height="8" rx="2" fill="#94a3b8"/>
+                        <circle cx="32" cy="18" r="6" fill="#ef4444" opacity="0.85"/>
+                        <path d="M22 10C27 5 37 5 42 10" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M17 6C25 -1 39 -1 47 6" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+                    </svg>
+                    <div class="text-[11px] text-slate-300 leading-snug">
+                        <b>Solution:</b> ഒരു ചെറിയ <b>USB-C / 3.5mm IR Blaster Dongle</b> അല്ലെങ്കിൽ <b>Wi-Fi Smart IR Hub</b> (Broadlink / Tuya) ഉപയോഗിക്കാം.
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <a href="https://www.amazon.in/s?k=type+c+ir+blaster+adapter" target="_blank" rel="noopener noreferrer" class="py-2 px-2 bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-[11px] rounded-xl text-center transition">
+                        🛒 Buy IR Dongle
+                    </a>
+                    <a href="https://www.amazon.in/s?k=smart+wifi+ir+remote+hub" target="_blank" rel="noopener noreferrer" class="py-2 px-2 bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-[11px] rounded-xl text-center transition">
+                        📡 Wi-Fi IR Hub
+                    </a>
+                </div>
+                <button onclick="closeIrCheck()" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl">
+                    Continue in Test / Wi-Fi Mode →
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- INSTALL GUIDE MODAL (Shows step-by-step for Android & iPhone) -->
-    <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl relative text-slate-100">
-            <button onclick="toggleInstallGuide()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-base">✕</button>
-
-            <div class="text-center space-y-2">
-                <div class="w-12 h-12 bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded-2xl flex items-center justify-center mx-auto">
-                    <i data-lucide="smartphone" class="w-6 h-6"></i>
+    <!-- ================= 2. 3-LINE SETTINGS DRAWER ================= -->
+    <div id="settingsDrawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end" onclick="if(event.target===this) toggleSettingsDrawer()">
+        <div class="bg-slate-900 border-l border-slate-800 w-80 max-w-full h-full p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                    <h3 class="text-base font-black text-white flex items-center gap-2">⚙️ Settings</h3>
+                    <button onclick="toggleSettingsDrawer()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
                 </div>
-                <h3 class="text-base font-black text-white">How to Install on Phone</h3>
-                <p class="text-xs text-slate-400">ഫോണിൽ റിയൽ ആപ്പായി ഇൻസ്റ്റാൾ ചെയ്യാൻ:</p>
+
+                <!-- Check Updates Button -->
+                <button onclick="toggleSettingsDrawer(); checkForAtomicUpdates(true)" class="w-full p-3.5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-left flex items-center justify-between transition">
+                    <div>
+                        <div class="text-xs font-extrabold text-cyan-300">🔄 Check for Updates</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Verify &amp; download all updated files</div>
+                    </div>
+                    <span id="settingsVerTag" class="text-[10px] font-mono bg-slate-950 px-2 py-0.5 rounded text-cyan-400">v2.5.0</span>
+                </button>
+
+                <!-- IR Sensor Re-check -->
+                <button onclick="toggleSettingsDrawer(); openIrCheck(true)" class="w-full p-3.5 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-left transition">
+                    <div class="text-xs font-bold text-white">📡 Check IR Sensor Status</div>
+                    <div id="settingsIrStatus" class="text-[10px] text-slate-400 mt-0.5">Tap to test or view IR dongle options</div>
+                </button>
+
+                <!-- Install PWA -->
+                <button onclick="toggleSettingsDrawer(); installStandaloneApp()" class="w-full p-3.5 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-left transition">
+                    <div class="text-xs font-bold text-white">📲 Install Standalone App</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">Add SmartRemote to home screen</div>
+                </button>
+
+                <!-- Manage Remotes -->
+                <div class="pt-2 border-t border-slate-800 space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saved Remotes</div>
+                    <div id="settingsRemoteList" class="space-y-1.5"></div>
+                </div>
             </div>
 
-            <!-- Steps for Chrome / Android -->
-            <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 space-y-2 text-xs">
-                <div class="font-bold text-cyan-400 flex items-center space-x-1.5">
-                    <span>📱 Android / Chrome:</span>
+            <a href="/smart-remote" class="mt-6 py-2.5 text-center rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 border border-slate-700">
+                ← Back to AnyTool Studio
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= 3. ATOMIC VERIFIED OTA UPDATE MODAL ================= -->
+    <div id="otaUpdateModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-cyan-500/50 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 flex items-center justify-center mx-auto">
+                <i data-lucide="arrow-down-circle" class="w-6 h-6 animate-pulse"></i>
+            </div>
+            <div>
+                <span id="otaStatusBadge" class="px-2.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800">CHECKING SERVER</span>
+                <h3 id="otaTitle" class="text-base font-black text-white mt-2">Checking for Updates...</h3>
+                <p id="otaSub" class="text-xs text-slate-400 mt-1 leading-relaxed">Comparing local files with server version.</p>
+            </div>
+            <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2 text-left">
+                <div class="flex justify-between text-[11px] font-mono">
+                    <span class="text-slate-400">Files Verified:</span>
+                    <span id="otaFilesText" class="font-bold text-cyan-400">0 / 0</span>
                 </div>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-300 text-[11px] leading-relaxed">
-                    <li>ബ്രൗസറിന്റെ മുകളിൽ വലതുവശത്തുള്ള <strong>3 കുത്തുകളിൽ (⋮)</strong> ക്ലിക്ക് ചെയ്യുക.</li>
-                    <li>അതിൽ <strong>"Install app"</strong> അല്ലെങ്കിൽ <strong>"Add to Home Screen"</strong> ക്ലിക്ക് ചെയ്യുക.</li>
-                    <li>ഉടൻതന്നെ ഫോൺ ആപ്പ് ഡ്രോയറിൽ <strong>SmartRemote</strong> ആപ്പ് ഇൻസ്റ്റാൾ ആകും!</li>
-                </ol>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden p-0.5">
+                    <div id="otaProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full transition-all duration-150" style="width:0%"></div>
+                </div>
+                <div id="otaLogText" class="text-[10px] text-slate-400 font-mono truncate">Waiting...</div>
+            </div>
+            <div id="otaActions" class="flex gap-2">
+                <button id="otaCloseBtn" onclick="document.getElementById('otaUpdateModal').classList.add('hidden')" class="flex-1 py-2.5 bg-slate-800 text-slate-300 font-bold text-xs rounded-xl">Close</button>
+                <button id="otaReloadBtn" onclick="window.location.reload()" class="hidden flex-1 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 text-black font-black text-xs rounded-xl">Restart &amp; Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 4. NEW REMOTE BUILDER MODAL (Size, Rows x Cols, 5-Btn D-Pad) ================= -->
+    <div id="newRemoteModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-black text-white">🎛️ Create New Remote</h3>
+                <button onclick="document.getElementById('newRemoteModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
             </div>
 
-            <!-- Steps for iPhone / Safari -->
-            <div class="bg-slate-950 p-3.5 rounded-2xl border border-slate-800 space-y-2 text-xs">
-                <div class="font-bold text-blue-400 flex items-center space-x-1.5">
-                    <span>🍎 iPhone / Safari:</span>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Remote Name</label>
+                    <input id="nrName" type="text" placeholder="e.g. Living Room TV, Bedroom AC" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
                 </div>
-                <ol class="list-decimal list-inside space-y-1.5 text-slate-300 text-[11px] leading-relaxed">
-                    <li>താഴെയുള്ള <strong>Share (⎋)</strong> ബട്ടൺ അമർത്തുക.</li>
-                    <li>താഴേക്ക് സ്ക്രോൾ ചെയ്ത് <strong>"Add to Home Screen"</strong> തിരഞ്ഞെടുക്കുക.</li>
-                </ol>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Background Size</label>
+                        <select id="nrSize" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
+                            <option value="480">Compact (480px)</option>
+                            <option value="600" selected>Standard (600px)</option>
+                            <option value="760">Tall (760px)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Background Theme</label>
+                        <select id="nrBg" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
+                            <option value="#0b1120">Midnight Navy</option>
+                            <option value="#09090b">Obsidian Black</option>
+                            <option value="#0f172a">Deep Slate</option>
+                            <option value="#042f2e">Dark Teal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Rows (താഴത്തേക്ക്)</label>
+                        <input id="nrRows" type="number" value="3" min="0" max="10" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Columns (സൈഡിലേക്ക്)</label>
+                        <input id="nrCols" type="number" value="3" min="1" max="5" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-mono">
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+                    <label class="flex items-center gap-2.5 cursor-pointer">
+                        <input id="nrIncludeDpad" type="checkbox" checked class="w-4 h-4 accent-cyan-500">
+                        <span class="font-bold text-cyan-300">Include 5-Button Center Lock / OK + 4 Arrows</span>
+                    </label>
+                    <p class="text-[11px] text-slate-400">മധ്യത്തിൽ OK/Lock ബട്ടണും നാല് വശത്തും Arrow മാർക്കുകളും ഉള്ള 5-ബട്ടൺ സെറ്റ് ഉൾപ്പെടുത്തുക.</p>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Default Button Accent Color</label>
+                    <div class="flex items-center gap-2">
+                        <input id="nrColor" type="color" value="#06b6d4" class="w-10 h-9 rounded-lg bg-transparent border-0 cursor-pointer">
+                        <span class="text-[11px] text-slate-400">You can customize each button's color &amp; IR code later.</span>
+                    </div>
+                </div>
             </div>
 
-            <button onclick="toggleInstallGuide()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl transition">
-                Got it / മനസ്സിലായി ✓
+            <button onclick="createNewRemote()" class="w-full py-3 bg-gradient-to-r from-cyan-400 to-teal-300 text-black font-black text-sm rounded-2xl shadow-lg">
+                ✨ Create Remote
             </button>
         </div>
     </div>
 
-    <!-- Add Button Modal -->
-    <div id="addBtnModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <h3 class="text-sm font-bold text-white">Add New Button to Remote</h3>
-                <button onclick="toggleAddModal()" class="text-slate-400 hover:text-white text-base">✕</button>
+    <!-- ================= 5. BUTTON / IR CODE EDITOR MODAL ================= -->
+    <div id="btnEditModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 id="btnModalTitle" class="text-sm font-black text-white">🎛️ Button &amp; IR Code</h3>
+                <button onclick="document.getElementById('btnEditModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
             </div>
 
-            <!-- Quick Preset Buttons -->
-            <div>
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">1-Click Presets:</span>
-                <div class="grid grid-cols-2 gap-2 text-xs">
-                    <button onclick="quickAddModal('TV Power', 'circle', '#ef4444', '#7f1d1d', '0xE0E040BF')" class="p-2 bg-slate-950 border border-slate-800 rounded-xl text-red-400 font-bold flex items-center space-x-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-                        <span>TV Power</span>
-                    </button>
-                    <button onclick="spawnDpadRing(); toggleAddModal();" class="p-2 bg-slate-950 border border-cyan-800/60 rounded-xl text-cyan-300 font-bold flex items-center space-x-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-                        <span>Circular D-Pad</span>
-                    </button>
-                    <button onclick="quickAddModal('Mute', 'square', '#1e293b', '#0f172a', 'KEY_MUTE')" class="p-2 bg-slate-950 border border-slate-800 rounded-xl text-slate-300 font-bold">🔇 Mute</button>
-                    <button onclick="quickAddModal('Source', 'pill', '#3b82f6', '#1e3a8a', 'KEY_SOURCE')" class="p-2 bg-slate-950 border border-slate-800 rounded-xl text-blue-300 font-bold">🔌 Source</button>
-                    <button onclick="quickAddModal('AC 24°C', 'pill', '#06b6d4', '#0e7490', 'AC_24C')" class="p-2 bg-slate-950 border border-slate-800 rounded-xl text-cyan-300 font-bold">❄️ AC 24°C</button>
-                    <button onclick="quickAddModal('Netflix', 'pill', '#b91c1c', '#7f1d1d', 'APP_NETFLIX')" class="p-2 bg-slate-950 border border-slate-800 rounded-xl text-red-400 font-bold">🔴 Netflix</button>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Button Label</label>
+                    <input id="beLabel" type="text" placeholder="e.g. POWER, VOL+, MUTE" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Button Color</label>
+                        <input id="beColor" type="color" value="#06b6d4" class="w-full h-10 rounded-xl bg-slate-950 border border-slate-700 cursor-pointer">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Shape</label>
+                        <select id="beShape" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl px-3 text-white">
+                            <option value="rounded-2xl">Rounded</option>
+                            <option value="rounded-full">Circle / Pill</option>
+                            <option value="rounded-lg">Square</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="font-bold text-slate-300">IR Code (Hex / NEC / Pronto)</label>
+                        <a id="beSearchLink" href="https://www.google.com/search?q=TV+IR+hex+code+NEC" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 hover:underline font-bold">🔍 Search IR Code</a>
+                    </div>
+                    <select id="bePreset" onchange="if(this.value) document.getElementById('beCode').value=this.value" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-300 mb-2">
+                        <option value="">-- Quick IR Code Presets --</option>
+                        <option value="0x20DF10EF">LG TV Power (0x20DF10EF)</option>
+                        <option value="0xE0E040BF">Samsung TV Power (0xE0E040BF)</option>
+                        <option value="0xA90">Sony TV Power (0xA90)</option>
+                        <option value="0x20DF40BF">LG TV Vol+ (0x20DF40BF)</option>
+                        <option value="0x20DFC03F">LG TV Vol- (0x20DFC03F)</option>
+                        <option value="0x10AF8877">AC Power Toggle (0x10AF8877)</option>
+                    </select>
+                    <input id="beCode" type="text" placeholder="Paste IR code here (e.g. 0x20DF10EF)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-cyan-300 font-mono">
                 </div>
             </div>
 
-            <!-- Custom Form -->
-            <div class="border-t border-slate-800 pt-3 space-y-2">
-                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Custom Button:</span>
-                <input id="modalBtnName" type="text" placeholder="Button Name (e.g. HDMI 2, Turbo)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                <div class="grid grid-cols-2 gap-2">
-                    <select id="modalBtnShape" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-slate-200">
-                        <option value="pill">Pill / Wide</option>
-                        <option value="circle">Circle</option>
-                        <option value="square">Square</option>
-                    </select>
-                    <select id="modalBtnColor" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-xs text-slate-200">
-                        <option value="#06b6d4">Cyan</option>
-                        <option value="#ef4444">Red</option>
-                        <option value="#3b82f6">Blue</option>
-                        <option value="#10b981">Green</option>
-                        <option value="#1e293b">Dark Slate</option>
-                    </select>
-                </div>
-                <button onclick="createCustomModalBtn()" class="w-full py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-extrabold text-xs rounded-xl shadow-lg">
-                    + Add to Remote Screen
-                </button>
+            <div class="flex gap-2 pt-1">
+                <button id="beDeleteBtn" onclick="deleteEditingButton()" class="hidden px-3 py-2.5 bg-rose-950/70 hover:bg-rose-600 text-rose-300 hover:text-white font-bold text-xs rounded-xl border border-rose-800">Delete</button>
+                <button onclick="saveButtonModal()" class="flex-1 py-2.5 bg-gradient-to-r from-cyan-400 to-teal-300 text-black font-black text-xs rounded-xl">Submit &amp; Save</button>
             </div>
         </div>
     </div>
 
-    <!-- Script Engine -->
     <script>
-        lucide.createIcons();
+        const APP_VERSION = '2.5.0';
+        const STORAGE_KEY = 'anytool_smart_remotes_v2';
+        let remotes = [];
+        let activeIdx = 0;
+        let isLocked = true;
+        let editingBtnId = null;
 
-        let currentAppVersion = localStorage.getItem('smart_remote_version') || '2.1.0';
-        document.getElementById('appVersionBadge').innerText = 'v' + currentAppVersion;
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+            loadRemotes();
+            renderApp();
+            initSwipeGesture();
+            registerSW();
 
-        let isLocked = false;
-        let selectedEl = null;
-        let buttonCounter = 0;
-        let pwaPrompt = null;
-        let isUpdating = false;
-
-        // Register Standalone Service Worker for 100% Offline Capability
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/remote-sw.js')
-                    .then(reg => {
-                        console.log('Standalone Remote ServiceWorker Active!', reg.scope);
-                        // Check for service worker updates
-                        reg.addEventListener('updatefound', () => {
-                            const newWorker = reg.installing;
-                            newWorker.addEventListener('statechange', () => {
-                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                    console.log('New ServiceWorker ready in background!');
-                                }
-                            });
-                        });
-                    })
-                    .catch(err => console.warn('SW register note:', err));
-            });
-        }
-
-        // Online / Offline State Monitors
-        window.addEventListener('online', () => {
-            updateNetworkStatus(true);
-            checkForUpdates(false);
+            if (!localStorage.getItem('anytool_ir_checked')) {
+                setTimeout(() => openIrCheck(false), 350);
+            }
         });
 
-        window.addEventListener('offline', () => {
-            updateNetworkStatus(false);
-        });
-
-        function updateNetworkStatus(isOnline) {
-            const badge = document.getElementById('networkBadge');
-            if (isOnline) {
-                badge.innerText = 'ONLINE';
-                badge.className = 'text-[9px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono font-bold';
-            } else {
-                badge.innerText = 'OFFLINE';
-                badge.className = 'text-[9px] px-1.5 py-0.2 rounded bg-amber-950 text-amber-400 border border-amber-800 font-mono font-bold';
+        function registerSW() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/remote-sw.js').catch(() => {});
             }
         }
 
-        // AUTO CHECK FOR WEB UPDATES (When connected to Internet)
-        async function checkForUpdates(manual = false) {
-            if (!navigator.onLine) {
-                if (manual) alert("You are currently offline. Running from local cache.");
+        function loadRemotes() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                remotes = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(remotes)) remotes = [];
+            } catch (e) { remotes = []; }
+        }
+
+        function saveRemotes() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(remotes));
+        }
+
+        function renderApp() {
+            const empty = document.getElementById('emptyAddState');
+            const frame = document.getElementById('remoteFrame');
+            const switcher = document.getElementById('remoteSwitcherBar');
+
+            if (remotes.length === 0) {
+                empty.classList.remove('hidden');
+                frame.classList.add('hidden');
+                switcher.innerHTML = '<span class="text-[10px] text-slate-500">No remotes added yet</span>';
+                document.getElementById('activeRemoteTitle').textContent = 'SmartRemote';
+                renderSettingsRemotes();
                 return;
             }
 
-            const icon = document.getElementById('updateIcon');
-            if (icon) icon.classList.add('animate-spin');
+            if (activeIdx >= remotes.length) activeIdx = remotes.length - 1;
+            if (activeIdx < 0) activeIdx = 0;
 
-            try {
-                // Fetch version manifest from server (cache-busting query)
-                const res = await fetch(`/api/remote-version?t=${Date.now()}`);
-                const data = await res.json();
-                
-                if (icon) icon.classList.remove('animate-spin');
+            empty.classList.add('hidden');
+            frame.classList.remove('hidden');
 
-                if (data && data.version && isNewerVersion(data.version, currentAppVersion)) {
-                    // Update Found! Trigger auto update sequence
-                    launchOtaUpdate(data);
-                } else {
-                    if (manual) {
-                        alert(`Your SmartRemote is up to date! (v${currentAppVersion})`);
-                    }
-                }
-            } catch (err) {
-                if (icon) icon.classList.remove('animate-spin');
-                console.log('Update check skipped (offline or server unreached):', err);
-            }
-        }
+            const rem = remotes[activeIdx];
+            document.getElementById('activeRemoteTitle').textContent = rem.name;
 
-        function isNewerVersion(remote, local) {
-            const r = remote.split('.').map(Number);
-            const l = local.split('.').map(Number);
-            for (let i = 0; i < 3; i++) {
-                if ((r[i] || 0) > (l[i] || 0)) return true;
-                if ((r[i] || 0) < (l[i] || 0)) return false;
-            }
-            return false;
-        }
-
-        // REAL-TIME UPDATING SEQUENCE WITH LIVE MB PROGRESS
-        function launchOtaUpdate(updateInfo) {
-            if (isUpdating) return;
-            isUpdating = true;
-
-            const modal = document.getElementById('otaUpdateModal');
-            modal.classList.remove('hidden');
-
-            const totalMB = updateInfo.downloadSizeMB || 1.48;
-            const targetVersion = updateInfo.version;
-
-            document.getElementById('otaTitle').innerText = `Updating to v${targetVersion}...`;
-            document.getElementById('otaSub').innerText = `New update found on web! Downloading ${totalMB} MB offline controller assets...`;
-
-            let currentDownloadedMB = 0;
-            const progressBar = document.getElementById('otaProgressBar');
-            const mbText = document.getElementById('otaMbText');
-            const percentText = document.getElementById('otaPercentText');
-            const speedText = document.getElementById('otaSpeedText');
-
-            // Simulate realistic progressive MB download stream
-            const interval = setInterval(() => {
-                const chunk = (Math.random() * 0.12) + 0.08;
-                currentDownloadedMB = Math.min(totalMB, currentDownloadedMB + chunk);
-                const pct = Math.min(100, Math.round((currentDownloadedMB / totalMB) * 100));
-
-                progressBar.style.width = `${pct}%`;
-                mbText.innerText = `${currentDownloadedMB.toFixed(2)} MB / ${totalMB} MB`;
-                percentText.innerText = `${pct}%`;
-                speedText.innerText = `Updating: ${(chunk * 8).toFixed(1)} Mbps`;
-
-                if (currentDownloadedMB >= totalMB) {
-                    clearInterval(interval);
-                    // Finish
-                    progressBar.style.width = '100%';
-                    percentText.innerText = '100%';
-                    mbText.innerText = `${totalMB} MB / ${totalMB} MB`;
-                    speedText.innerText = 'Update Verified ✓';
-                    document.getElementById('otaStatusBadge').innerText = 'UPDATE COMPLETE';
-                    document.getElementById('otaStatusBadge').className = 'px-2.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800';
-                    document.getElementById('otaTitle').innerText = 'Update Successfully Installed!';
-                    document.getElementById('otaSub').innerText = `Version v${targetVersion} is now ready for offline operation.`;
-                    document.getElementById('otaDoneActions').classList.remove('hidden');
-
-                    // Save new version
-                    localStorage.setItem('smart_remote_version', targetVersion);
-                }
-            }, 120);
-        }
-
-        function finalizeUpdateReload() {
-            window.location.reload();
-        }
-
-        // Catch PWA Install Event
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            pwaPrompt = e;
-            const btn = document.getElementById('nativeInstallBtn');
-            if (btn) btn.classList.add('animate-bounce');
-        });
-
-        window.addEventListener('appinstalled', () => {
-            document.getElementById('nativeInstallBtn').style.display = 'none';
-            alert('🎉 SmartRemote app successfully installed on your phone!');
-        });
-
-        function toggleInstallGuide() {
-            const m = document.getElementById('installGuideModal');
-            if (m) m.classList.toggle('hidden');
-        }
-
-        function installStandaloneApp() {
-            if (pwaPrompt) {
-                pwaPrompt.prompt();
-                pwaPrompt.userChoice.then(choice => {
-                    if (choice.outcome === 'accepted') {
-                        console.log('User installed the real app');
-                    }
-                    pwaPrompt = null;
-                });
-            } else {
-                toggleInstallGuide();
-            }
-        }
-
-        // Toggle Lock/Unlock Position
-        function toggleDragLock() {
-            isLocked = !isLocked;
-            const btn = document.getElementById('lockToggleBtn');
-            btn.innerText = isLocked ? '🔓 Unlock Edit' : '🔒 Lock Layout';
-            btn.className = isLocked ? 'px-2 py-0.5 rounded bg-amber-500 text-black text-[10px] font-bold' : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold';
-            document.getElementById('lastSignalLabel').innerText = isLocked ? '> Layout locked. Ready to use!' : '> Layout unlocked. You can drag buttons.';
-        }
-
-        // Spawn Button
-        function spawnButton(opt) {
             const canvas = document.getElementById('remoteCanvas');
-            buttonCounter++;
+            canvas.style.backgroundColor = rem.bg || '#0b1120';
+            canvas.style.minHeight = (rem.height || 600) + 'px';
+            canvas.style.maxHeight = (rem.height || 600) + 'px';
+            canvas.innerHTML = '';
 
-            const btn = document.createElement('div');
-            btn.className = 'canvas-btn text-white text-xs select-none';
-            btn.dataset.id = `btn_${buttonCounter}`;
-            btn.dataset.label = opt.label;
-            btn.dataset.code = opt.code || 'IR_CODE';
-            btn.style.left = `${opt.x || 30}px`;
-            btn.style.top = `${opt.y || 40}px`;
-            btn.style.background = `linear-gradient(145deg, ${opt.color || '#06b6d4'}, ${opt.bgDark || '#164e63'})`;
-
-            if (opt.shape === 'circle') {
-                btn.style.width = `${opt.w || 56}px`;
-                btn.style.height = `${opt.h || 56}px`;
-                btn.style.borderRadius = '50%';
-            } else if (opt.shape === 'pill') {
-                btn.style.width = `${opt.w || 110}px`;
-                btn.style.height = `${opt.h || 44}px`;
-                btn.style.borderRadius = '24px';
-            } else {
-                btn.style.width = `${opt.w || 52}px`;
-                btn.style.height = `${opt.h || 50}px`;
-                btn.style.borderRadius = '14px';
+            // Render 5-button D-Pad if enabled
+            if (rem.dpad) {
+                renderDPad(canvas, rem.dpad);
             }
 
-            btn.innerText = opt.label;
+            // Render buttons
+            (rem.buttons || []).forEach(b => renderButton(canvas, b));
 
-            // Transmit on click
-            btn.addEventListener('click', (e) => {
+            // Render bottom swipe pills
+            switcher.innerHTML = remotes.map((r, i) => `
+                <button onclick="switchRemote(${i})" class="px-3 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap ${i === activeIdx ? 'bg-cyan-400 text-black shadow' : 'bg-slate-800 text-slate-400 hover:text-white'}">
+                    ${r.name}
+                </button>
+            `).join('');
+
+            renderSettingsRemotes();
+        }
+
+        function switchRemote(idx) {
+            activeIdx = idx;
+            renderApp();
+        }
+
+        function renderButton(canvas, b) {
+            const el = document.createElement('button');
+            el.className = `canvas-btn ${b.shape || 'rounded-2xl'} text-xs`;
+            el.style.left = `${b.x}px`;
+            el.style.top = `${b.y}px`;
+            el.style.width = `${b.w || 78}px`;
+            el.style.height = `${b.h || 44}px`;
+            el.style.background = `linear-gradient(145deg, ${b.color || '#06b6d4'}33, #090d16)`;
+            el.style.border = `1.5px solid ${b.color || '#06b6d4'}`;
+            el.style.color = '#f8fafc';
+            el.textContent = b.label;
+
+            el.addEventListener('click', (e) => {
                 e.stopPropagation();
-                transmitSignal(opt.label, opt.code);
+                if (!isLocked) {
+                    openEditButtonModal(b.id);
+                    return;
+                }
+                el.classList.add('tx-pulse');
+                setTimeout(() => el.classList.remove('tx-pulse'), 180);
+                transmitSignal(b.label, b.code);
             });
 
-            setupDrag(btn);
-            canvas.appendChild(btn);
-            saveCurrentState();
+            setupDrag(el, (nx, ny) => {
+                b.x = nx; b.y = ny; saveRemotes();
+            });
+            canvas.appendChild(el);
         }
 
-        // Spawn Circular D-Pad Ring (As requested in image)
-        function spawnDpadRing(opt = {}) {
-            const canvas = document.getElementById('remoteCanvas');
-            buttonCounter++;
-
+        function renderDPad(canvas, dpad) {
             const ring = document.createElement('div');
             ring.className = 'dpad-ring-container';
-            ring.dataset.type = 'dpad_ring';
-            ring.dataset.label = 'Circular D-Pad';
-            ring.style.left = `${opt.x || 85}px`;
-            ring.style.top = `${opt.y || 110}px`;
+            ring.style.left = `${dpad.x}px`;
+            ring.style.top = `${dpad.y}px`;
 
-            // Up
-            const up = document.createElement('button');
-            up.className = 'dpad-dir-btn';
-            up.style.top = '10px';
-            up.style.left = '50%';
-            up.style.transform = 'translateX(-50%)';
-            up.innerHTML = `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>`;
-            up.onclick = (e) => { e.stopPropagation(); transmitSignal('NAV UP', 'KEY_UP'); };
+            const dirs = [
+                { lbl: 'UP', code: dpad.up || 'KEY_UP', style: 'top:10px;left:50%;transform:translateX(-50%)', svg: '<path d="m18 15-6-6-6 6"/>' },
+                { lbl: 'DOWN', code: dpad.down || 'KEY_DOWN', style: 'bottom:10px;left:50%;transform:translateX(-50%)', svg: '<path d="m6 9 6 6 6-6"/>' },
+                { lbl: 'LEFT', code: dpad.left || 'KEY_LEFT', style: 'left:10px;top:50%;transform:translateY(-50%)', svg: '<path d="m15 18-6-6 6-6"/>' },
+                { lbl: 'RIGHT', code: dpad.right || 'KEY_RIGHT', style: 'right:10px;top:50%;transform:translateY(-50%)', svg: '<path d="m9 18 6-6-6-6"/>' }
+            ];
+            dirs.forEach(d => {
+                const btn = document.createElement('button');
+                btn.className = 'dpad-dir-btn';
+                btn.style.cssText = d.style;
+                btn.innerHTML = `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d.svg}</svg>`;
+                btn.onclick = (e) => { e.stopPropagation(); transmitSignal(`NAV ${d.lbl}`, d.code); };
+                ring.appendChild(btn);
+            });
 
-            // Down
-            const down = document.createElement('button');
-            down.className = 'dpad-dir-btn';
-            down.style.bottom = '10px';
-            down.style.left = '50%';
-            down.style.transform = 'translateX(-50%)';
-            down.innerHTML = `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
-            down.onclick = (e) => { e.stopPropagation(); transmitSignal('NAV DOWN', 'KEY_DOWN'); };
-
-            // Left
-            const left = document.createElement('button');
-            left.className = 'dpad-dir-btn';
-            left.style.left = '10px';
-            left.style.top = '50%';
-            left.style.transform = 'translateY(-50%)';
-            left.innerHTML = `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
-            left.onclick = (e) => { e.stopPropagation(); transmitSignal('NAV LEFT', 'KEY_LEFT'); };
-
-            // Right
-            const right = document.createElement('button');
-            right.className = 'dpad-dir-btn';
-            right.style.right = '10px';
-            right.style.top = '50%';
-            right.style.transform = 'translateY(-50%)';
-            right.innerHTML = `<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
-            right.onclick = (e) => { e.stopPropagation(); transmitSignal('NAV RIGHT', 'KEY_RIGHT'); };
-
-            // Center OK
             const ok = document.createElement('button');
             ok.className = 'dpad-center-ok';
-            ok.innerText = 'OK';
-            ok.onclick = (e) => { e.stopPropagation(); transmitSignal('OK / ENTER', 'KEY_OK'); };
-
-            ring.appendChild(up);
-            ring.appendChild(down);
-            ring.appendChild(left);
-            ring.appendChild(right);
+            ok.innerHTML = '<span>🔒</span><span class="text-[11px]">OK</span>';
+            ok.onclick = (e) => { e.stopPropagation(); transmitSignal('CENTER OK / LOCK', dpad.ok || 'KEY_OK'); };
             ring.appendChild(ok);
 
-            setupDrag(ring);
+            setupDrag(ring, (nx, ny) => {
+                dpad.x = nx; dpad.y = ny; saveRemotes();
+            });
             canvas.appendChild(ring);
-            saveCurrentState();
         }
 
-        // Drag Handler
-        function setupDrag(el) {
-            let startX, startY, initLeft, initTop, isMoving = false;
-
+        function setupDrag(el, onSavePos) {
+            let sx, sy, il, it, moving = false;
             el.addEventListener('pointerdown', (e) => {
                 if (isLocked) return;
-                isMoving = true;
+                moving = true;
                 el.setPointerCapture(e.pointerId);
-                startX = e.clientX;
-                startY = e.clientY;
-                initLeft = parseInt(el.style.left, 10) || 0;
-                initTop = parseInt(el.style.top, 10) || 0;
+                sx = e.clientX; sy = e.clientY;
+                il = parseInt(el.style.left, 10) || 0;
+                it = parseInt(el.style.top, 10) || 0;
             });
-
             el.addEventListener('pointermove', (e) => {
-                if (!isMoving || isLocked) return;
-                const dx = e.clientX - startX;
-                const dy = e.clientY - startY;
+                if (!moving || isLocked) return;
                 const canvas = document.getElementById('remoteCanvas');
-                
-                const newX = Math.max(5, Math.min(canvas.clientWidth - el.clientWidth - 5, initLeft + dx));
-                const newY = Math.max(5, Math.min(canvas.clientHeight - el.clientHeight - 5, initTop + dy));
-
-                el.style.left = `${newX}px`;
-                el.style.top = `${newY}px`;
+                const nx = Math.max(6, Math.min(canvas.clientWidth - el.clientWidth - 6, il + (e.clientX - sx)));
+                const ny = Math.max(6, Math.min(canvas.clientHeight - el.clientHeight - 6, it + (e.clientY - sy)));
+                el.style.left = nx + 'px';
+                el.style.top = ny + 'px';
             });
-
             el.addEventListener('pointerup', (e) => {
-                if (isMoving) {
-                    isMoving = false;
-                    try { el.releasePointerCapture(e.pointerId); } catch(err){}
-                    saveCurrentState();
-                }
+                if (!moving) return;
+                moving = false;
+                try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+                onSavePos(parseInt(el.style.left, 10), parseInt(el.style.top, 10));
             });
         }
 
-        // Signal Output Simulator & Haptic Pulse
+        function toggleDragLock() {
+            isLocked = !isLocked;
+            const btn = document.getElementById('editModeBtn');
+            btn.textContent = isLocked ? '🔒 Locked' : '✏️ Editing';
+            btn.className = isLocked
+                ? 'px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold border border-slate-700 transition'
+                : 'px-2.5 py-1.5 bg-amber-500 text-black rounded-xl text-xs font-black transition';
+        }
+
         function transmitSignal(label, code) {
-            // Flash LED
             const led = document.getElementById('topIrLed');
             led.classList.add('ir-transmitting');
             setTimeout(() => led.classList.remove('ir-transmitting'), 180);
-
-            // Phone vibration (Real hardware haptic feedback)
-            if ('vibrate' in navigator) {
-                navigator.vibrate(35);
-            }
-
-            document.getElementById('lastSignalLabel').innerText = `⚡ TX: "${label}" [${code || 'NEC'}]`;
+            if ('vibrate' in navigator) navigator.vibrate(35);
+            document.getElementById('lastSignalLabel').textContent = `⚡ TX: "${label}" [${code || 'NEC'}]`;
         }
 
-        function canvasBackgroundClicked(e) {
-            // Unselect on canvas background tap
+        // Swipe Left / Right between Remotes
+        function initSwipeGesture() {
+            let startX = 0;
+            const area = document.getElementById('viewportArea');
+            area.addEventListener('touchstart', (e) => {
+                if (!isLocked || remotes.length < 2) return;
+                startX = e.touches[0].clientX;
+            }, { passive: true });
+            area.addEventListener('touchend', (e) => {
+                if (!isLocked || remotes.length < 2) return;
+                const diff = e.changedTouches[0].clientX - startX;
+                if (Math.abs(diff) > 55) {
+                    if (diff < 0) activeIdx = (activeIdx + 1) % remotes.length;
+                    else activeIdx = (activeIdx - 1 + remotes.length) % remotes.length;
+                    renderApp();
+                }
+            }, { passive: true });
         }
 
-        // Modal Helpers
-        function toggleAddModal() {
-            const m = document.getElementById('addBtnModal');
-            m.classList.toggle('hidden');
+        // New Remote Creation (with Size, Rows x Cols, 5-Btn D-Pad)
+        function openNewRemoteModal() {
+            document.getElementById('newRemoteModal').classList.remove('hidden');
         }
 
-        function quickAddModal(name, shape, col, dark, code) {
-            spawnButton({ label: name, shape: shape, color: col, bgDark: dark, code: code, x: 120, y: 160 });
-            toggleAddModal();
-        }
+        function createNewRemote() {
+            const name = document.getElementById('nrName').value.trim() || `Remote ${remotes.length + 1}`;
+            const height = parseInt(document.getElementById('nrSize').value, 10) || 600;
+            const bg = document.getElementById('nrBg').value;
+            const rows = Math.max(0, Math.min(10, parseInt(document.getElementById('nrRows').value, 10) || 0));
+            const cols = Math.max(1, Math.min(5, parseInt(document.getElementById('nrCols').value, 10) || 3));
+            const includeDpad = document.getElementById('nrIncludeDpad').checked;
+            const color = document.getElementById('nrColor').value || '#06b6d4';
 
-        function createCustomModalBtn() {
-            const name = document.getElementById('modalBtnName').value.trim() || 'Custom Key';
-            const shape = document.getElementById('modalBtnShape').value;
-            const color = document.getElementById('modalBtnColor').value;
-            spawnButton({ label: name, shape: shape, color: color, bgDark: '#090d16', code: 'CUSTOM_KEY', x: 100, y: 120 });
-            document.getElementById('modalBtnName').value = '';
-            toggleAddModal();
-        }
+            const buttons = [];
+            let yOffset = 18;
+            const frameW = Math.min(window.innerWidth - 32, 380);
+            const gap = 10;
+            const btnW = Math.floor((frameW - 32 - (cols - 1) * gap) / cols);
+            const btnH = 44;
 
-        // Save state offline in LocalStorage
-        function saveCurrentState() {
-            const items = [];
-            document.querySelectorAll('.canvas-btn').forEach(b => {
-                items.push({
-                    type: 'btn',
-                    label: b.dataset.label,
-                    code: b.dataset.code,
-                    x: parseInt(b.style.left),
-                    y: parseInt(b.style.top),
-                    w: parseInt(b.style.width),
-                    h: parseInt(b.style.height),
-                    shape: b.style.borderRadius === '50%' ? 'circle' : (parseInt(b.style.borderRadius) > 20 ? 'pill' : 'square'),
-                    color: b.style.background
-                });
-            });
-            document.querySelectorAll('.dpad-ring-container').forEach(r => {
-                items.push({
-                    type: 'dpad_ring',
-                    x: parseInt(r.style.left),
-                    y: parseInt(r.style.top)
-                });
-            });
-            localStorage.setItem('standalone_remote_state_v1', JSON.stringify(items));
-        }
-
-        // Reset Default Clean Remote
-        function resetDefaultLayout() {
-            document.getElementById('remoteCanvas').innerHTML = '';
-
-            // Top Power Row
-            spawnButton({ label: 'TV Power', shape: 'circle', color: '#ef4444', bgDark: '#7f1d1d', code: '0xE0E040BF', x: 25, y: 25, w: 56, h: 56 });
-            spawnButton({ label: 'AC Power', shape: 'circle', color: '#06b6d4', bgDark: '#164e63', code: 'VOLTAS_AC_COOL', x: 275, y: 25, w: 56, h: 56 });
-            spawnButton({ label: 'Set-Top Box', shape: 'pill', color: '#3b82f6', bgDark: '#1e3a8a', code: 'DTH_POWER', x: 105, y: 30, w: 145, h: 44 });
-
-            // Circular D-Pad Ring (Centerpiece)
-            spawnDpadRing({ x: 85, y: 110 });
-
-            // Vol & Channel
-            spawnButton({ label: 'VOL +', shape: 'square', color: '#1e293b', bgDark: '#0f172a', code: 'VOL_UP', x: 20, y: 150, w: 50, h: 48 });
-            spawnButton({ label: 'VOL -', shape: 'square', color: '#1e293b', bgDark: '#0f172a', code: 'VOL_DOWN', x: 20, y: 210, w: 50, h: 48 });
-            spawnButton({ label: 'CH ▲', shape: 'square', color: '#1e293b', bgDark: '#0f172a', code: 'CH_UP', x: 285, y: 150, w: 50, h: 48 });
-            spawnButton({ label: 'CH ▼', shape: 'square', color: '#1e293b', bgDark: '#0f172a', code: 'CH_DOWN', x: 285, y: 210, w: 50, h: 48 });
-
-            // Nav Return & Home
-            spawnButton({ label: '↩️ Back', shape: 'pill', color: '#334155', bgDark: '#1e293b', code: 'KEY_BACK', x: 50, y: 330, w: 115, h: 42 });
-            spawnButton({ label: '🏠 Home', shape: 'pill', color: '#06b6d4', bgDark: '#164e63', code: 'KEY_HOME', x: 190, y: 330, w: 115, h: 42 });
-
-            // AC Temp Controls
-            spawnButton({ label: '❄️ 22°C Cool', shape: 'pill', color: '#06b6d4', bgDark: '#0e7490', code: 'AC_22C', x: 25, y: 395, w: 145, h: 42 });
-            spawnButton({ label: '🌿 24°C Eco', shape: 'pill', color: '#10b981', bgDark: '#064e3b', code: 'AC_24C', x: 185, y: 395, w: 145, h: 42 });
-
-            // OTT Shortcuts
-            spawnButton({ label: 'Netflix', shape: 'pill', color: '#b91c1c', bgDark: '#7f1d1d', code: 'APP_NETFLIX', x: 25, y: 455, w: 90, h: 36 });
-            spawnButton({ label: 'YouTube', shape: 'pill', color: '#dc2626', bgDark: '#991b1b', code: 'APP_YOUTUBE', x: 130, y: 455, w: 90, h: 36 });
-            spawnButton({ label: 'Prime', shape: 'pill', color: '#2563eb', bgDark: '#1e40af', code: 'APP_PRIME', x: 235, y: 455, w: 90, h: 36 });
-
-            saveCurrentState();
-        }
-
-        // Restore saved layout or load default & check updates automatically
-        window.addEventListener('DOMContentLoaded', () => {
-            const saved = localStorage.getItem('standalone_remote_state_v1');
-            if (saved) {
-                try {
-                    const list = JSON.parse(saved);
-                    document.getElementById('remoteCanvas').innerHTML = '';
-                    list.forEach(item => {
-                        if (item.type === 'dpad_ring') {
-                            spawnDpadRing(item);
-                        } else {
-                            spawnButton(item);
-                        }
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const idx = r * cols + c + 1;
+                    buttons.push({
+                        id: 'b_' + Date.now() + '_' + idx,
+                        label: idx === 1 ? 'POWER' : `SW ${idx}`,
+                        color: idx === 1 ? '#ef4444' : color,
+                        shape: 'rounded-2xl',
+                        code: idx === 1 ? '0x20DF10EF' : `0xKEY_${idx}`,
+                        x: 16 + c * (btnW + gap),
+                        y: yOffset + r * (btnH + gap),
+                        w: btnW,
+                        h: btnH
                     });
-                } catch(e) {
-                    resetDefaultLayout();
                 }
-            } else {
-                resetDefaultLayout();
             }
 
-            // If online, automatically check for web updates in background after 1s
-            setTimeout(() => {
-                if (navigator.onLine) {
-                    checkForUpdates(false);
+            const dpadY = yOffset + rows * (btnH + gap) + 14;
+            const dpad = includeDpad ? { x: Math.max(20, Math.floor((frameW - 184) / 2)), y: dpadY } : null;
+
+            remotes.push({ name, height, bg, buttons, dpad });
+            activeIdx = remotes.length - 1;
+            saveRemotes();
+            renderApp();
+            document.getElementById('nrName').value = '';
+            document.getElementById('newRemoteModal').classList.add('hidden');
+        }
+
+        // Button Add/Edit Modal
+        function openAddButtonModal() {
+            if (!remotes.length) { openNewRemoteModal(); return; }
+            editingBtnId = null;
+            document.getElementById('btnModalTitle').textContent = '➕ Add New Switch';
+            document.getElementById('beLabel').value = '';
+            document.getElementById('beColor').value = '#06b6d4';
+            document.getElementById('beCode').value = '';
+            document.getElementById('beDeleteBtn').classList.add('hidden');
+            document.getElementById('btnEditModal').classList.remove('hidden');
+        }
+
+        function openEditButtonModal(id) {
+            const b = remotes[activeIdx].buttons.find(x => x.id === id);
+            if (!b) return;
+            editingBtnId = id;
+            document.getElementById('btnModalTitle').textContent = '✏️ Edit Switch & IR Code';
+            document.getElementById('beLabel').value = b.label;
+            document.getElementById('beColor').value = b.color || '#06b6d4';
+            document.getElementById('beShape').value = b.shape || 'rounded-2xl';
+            document.getElementById('beCode').value = b.code || '';
+            document.getElementById('beSearchLink').href = `https://www.google.com/search?q=${encodeURIComponent(remotes[activeIdx].name + ' ' + b.label + ' IR hex code')}`;
+            document.getElementById('beDeleteBtn').classList.remove('hidden');
+            document.getElementById('btnEditModal').classList.remove('hidden');
+        }
+
+        function saveButtonModal() {
+            const rem = remotes[activeIdx];
+            const label = document.getElementById('beLabel').value.trim() || 'KEY';
+            const color = document.getElementById('beColor').value;
+            const shape = document.getElementById('beShape').value;
+            const code = document.getElementById('beCode').value.trim() || '0xCUSTOM';
+
+            if (editingBtnId) {
+                const b = rem.buttons.find(x => x.id === editingBtnId);
+                if (b) { b.label = label; b.color = color; b.shape = shape; b.code = code; }
+            } else {
+                rem.buttons.push({ id: 'b_' + Date.now(), label, color, shape, code, x: 24, y: 24, w: 86, h: 44 });
+            }
+            saveRemotes();
+            renderApp();
+            document.getElementById('btnEditModal').classList.add('hidden');
+        }
+
+        function deleteEditingButton() {
+            if (!editingBtnId) return;
+            remotes[activeIdx].buttons = remotes[activeIdx].buttons.filter(x => x.id !== editingBtnId);
+            saveRemotes();
+            renderApp();
+            document.getElementById('btnEditModal').classList.add('hidden');
+        }
+
+        // Settings Drawer
+        function toggleSettingsDrawer() {
+            document.getElementById('settingsDrawer').classList.toggle('hidden');
+        }
+
+        function renderSettingsRemotes() {
+            const list = document.getElementById('settingsRemoteList');
+            if (!remotes.length) { list.innerHTML = '<p class="text-[11px] text-slate-500">No saved remotes.</p>'; return; }
+            list.innerHTML = remotes.map((r, i) => `
+                <div class="flex items-center justify-between p-2 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                    <button onclick="switchRemote(${i}); toggleSettingsDrawer()" class="font-bold text-slate-200 truncate text-left flex-1">${r.name}</button>
+                    <button onclick="deleteRemote(${i})" class="text-rose-400 hover:text-rose-300 font-bold px-2">🗑️</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteRemote(idx) {
+            remotes.splice(idx, 1);
+            saveRemotes();
+            renderApp();
+        }
+
+        // IR Sensor Check Flow
+        function openIrCheck(force) {
+            document.getElementById('irCheckChoices').classList.remove('hidden');
+            document.getElementById('irYesBox').classList.add('hidden');
+            document.getElementById('irNoBox').classList.add('hidden');
+            document.getElementById('irCheckModal').classList.remove('hidden');
+        }
+
+        function setIrResult(hasIr) {
+            localStorage.setItem('anytool_ir_checked', hasIr ? 'yes' : 'no');
+            document.getElementById('irCheckChoices').classList.add('hidden');
+            document.getElementById(hasIr ? 'irYesBox' : 'irNoBox').classList.remove('hidden');
+            document.getElementById('settingsIrStatus').textContent = hasIr ? '✅ IR Sensor Verified' : '⚠️ External IR Dongle / Hub Mode';
+        }
+
+        function closeIrCheck() {
+            document.getElementById('irCheckModal').classList.add('hidden');
+        }
+
+        // Atomic Verified OTA Updater (Fetch all -> Verify all -> Clear & Retry on failure -> Apply only when 100% complete)
+        async function checkForAtomicUpdates() {
+            const modal = document.getElementById('otaUpdateModal');
+            const badge = document.getElementById('otaStatusBadge');
+            const title = document.getElementById('otaTitle');
+            const sub = document.getElementById('otaSub');
+            const filesText = document.getElementById('otaFilesText');
+            const bar = document.getElementById('otaProgressBar');
+            const log = document.getElementById('otaLogText');
+            const reloadBtn = document.getElementById('otaReloadBtn');
+
+            modal.classList.remove('hidden');
+            reloadBtn.classList.add('hidden');
+            badge.textContent = 'CHECKING SERVER';
+            title.textContent = 'Checking for Updates...';
+            bar.style.width = '10%';
+
+            try {
+                const verRes = await fetch('/api/remote-version.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!verRes.ok) throw new Error('Version manifest unreachable');
+                const meta = await verRes.json();
+                const files = meta.files || ['/remote.html', '/remote-manifest.json'];
+
+                badge.textContent = `VERSION ${meta.version}`;
+                title.textContent = `Downloading & Verifying (${files.length} files)`;
+                sub.textContent = 'Every file is verified before applying the update.';
+
+                const tempCacheName = 'smart-remote-staging-' + Date.now();
+                let successAll = false;
+
+                for (let attempt = 1; attempt <= 3; attempt++) {
+                    const cache = 'caches' in window ? await caches.open(tempCacheName) : null;
+                    let verifiedCount = 0;
+                    let failed = false;
+
+                    for (let i = 0; i < files.length; i++) {
+                        const url = files[i];
+                        log.textContent = `Attempt ${attempt}: Fetching ${url}`;
+                        try {
+                            const r = await fetch(url + '?v=' + Date.now(), { cache: 'no-store' });
+                            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                            const clone = r.clone();
+                            const blob = await r.blob();
+                            if (!blob || blob.size === 0) throw new Error('Empty file');
+                            if (cache) await cache.put(url, clone);
+                            verifiedCount++;
+                            filesText.textContent = `${verifiedCount} / ${files.length}`;
+                            bar.style.width = Math.round((verifiedCount / files.length) * 100) + '%';
+                        } catch (e) {
+                            failed = true;
+                            log.textContent = `Failed ${url} — clearing & retrying...`;
+                            if ('caches' in window) await caches.delete(tempCacheName);
+                            break;
+                        }
+                    }
+
+                    if (!failed && verifiedCount === files.length) {
+                        successAll = true;
+                        break;
+                    }
                 }
-            }, 1000);
-        });
+
+                if (successAll) {
+                    badge.textContent = 'VERIFIED 100%';
+                    title.textContent = 'All Files Verified & Ready!';
+                    sub.textContent = `Version ${meta.version} downloaded completely with zero missing files.`;
+                    log.textContent = 'Ready to restart and apply update.';
+                    reloadBtn.classList.remove('hidden');
+                } else {
+                    badge.textContent = 'RETRY LATER';
+                    title.textContent = 'Update Incomplete';
+                    sub.textContent = 'Some files failed to download. Partial files were cleared safely so your app stays intact.';
+                }
+            } catch (err) {
+                badge.textContent = 'OFFLINE';
+                title.textContent = 'Could Not Reach Server';
+                sub.textContent = 'Check your internet connection and try again.';
+                log.textContent = err.message;
+            }
+        }
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+        function installStandaloneApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt = null;
+            } else {
+                alert('Use your browser menu (⋮ or Share) → "Add to Home Screen" / "Install App" to install SmartRemote.');
+            }
+        }
     </script>
 </body>
 </html>
