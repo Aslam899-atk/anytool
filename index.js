@@ -392,6 +392,14 @@ app.get(['/number-converter', '/binary-calculator'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'number-converter.html'));
 });
 
+app.get(['/rto-test', '/kerala-rto-test'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'rto-test.html'));
+});
+
+app.get(['/cyrillic-tools', '/cyrillic-converter', '/cyrillic'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'cyrillic-tools.html'));
+});
+
 app.get('/privacy', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
 });

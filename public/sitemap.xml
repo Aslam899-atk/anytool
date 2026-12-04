@@ -309,4 +309,18 @@
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
+  <!-- Kerala RTO Driving Mock Test -->
+  <url>
+    <loc>https://any-tools.onrender.com/rto-test</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <!-- Cyrillic Tools Studio -->
+  <url>
+    <loc>https://any-tools.onrender.com/cyrillic-tools</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
 </urlset>

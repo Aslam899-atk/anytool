@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyrillic Tools Studio - Transliteration, Keyboard &amp; Homoglyph Detector | AnyTool</title>
+    <meta name="description" content="Free online Cyrillic toolkit: Bidirectional Latin to Cyrillic transliteration (Russian, Ukrainian, Bulgarian, Serbian), interactive Cyrillic keyboard, homoglyph spoofing detector, and Unicode converter.">
+    <meta name="keywords" content="cyrillic converter, latin to cyrillic, cyrillic to latin, russian transliteration, cyrillic keyboard, homoglyph detector, unicode cyrillic, anytool">
+    <link rel="canonical" href="https://any-tools.onrender.com/cyrillic-tools">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "AnyTool Cyrillic Tools Studio",
+      "url": "https://any-tools.onrender.com/cyrillic-tools",
+      "description": "Bidirectional Latin-Cyrillic transliterator, virtual keyboard, homoglyph detector, and Unicode encoder running 100% in-browser.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#06b6d4">
+
+    <style>
+        .cyr-tab-btn.active {
+            background-color: rgba(6, 182, 212, 0.18);
+            border-color: #06b6d4;
+            color: #22d3ee;
+            font-weight: 700;
+        }
+        [data-theme="light"] .cyr-tab-btn.active {
+            background-color: rgba(2, 132, 199, 0.12);
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        .kbd-key {
+            transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .kbd-key:active {
+            transform: scale(0.94);
+        }
+    </style>
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-white">
+
+    <!-- Top Navigation -->
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg shadow-sm border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">AnyTool<span class="text-purple-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                        <span>☀️</span><span class="hidden sm:inline">Light</span>
+                    </button>
+                    <button onclick="AnyTool.toggleLanguage()" class="lang-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                        🌐 മലയാളം
+                    </button>
+                    <a href="/" class="text-xs sm:text-sm font-semibold text-slate-400 hover:text-cyan-400 transition">
+                        ← All Tools
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Banner -->
+    <header class="py-10 px-4 text-center max-w-4xl mx-auto">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1 bg-cyan-950/60 text-cyan-400 rounded-full text-xs font-bold mb-3 border border-cyan-800/60 shadow-sm">
+            <span id="badgeText">🔤 Cyrillic Script Studio • 100% In-Browser &amp; Private</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">
+            Cyrillic <span class="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">Tools Studio</span>
+        </h1>
+        <p id="heroDesc" class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+            Convert Latin &amp; Cyrillic text, type with an interactive phonetic keyboard, detect Cyrillic homoglyph spoofing, and encode Unicode instantly.
+        </p>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 flex-grow w-full">
+
+        <!-- Tab Navigation -->
+        <div class="bg-slate-900/80 p-2 rounded-2xl border border-slate-800 mb-8 flex flex-wrap gap-2 justify-center">
+            <button onclick="switchCyrTab('tab-translit', this)" class="cyr-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+                🔄 Transliterator (Latin ⇄ Cyrillic)
+            </button>
+            <button onclick="switchCyrTab('tab-keyboard', this)" class="cyr-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+                ⌨️ Cyrillic Keyboard &amp; Map
+            </button>
+            <button onclick="switchCyrTab('tab-homoglyph', this)" class="cyr-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+                🛡️ Homoglyph / Spoof Detector
+            </button>
+            <button onclick="switchCyrTab('tab-encode', this)" class="cyr-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:text-white transition">
+                🧬 Unicode &amp; Case Tools
+            </button>
+        </div>
+
+        <!-- TAB 1: BIDIRECTIONAL TRANSLITERATOR -->
+        <section id="tab-translit" class="cyr-panel space-y-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label for="scriptVariant" class="text-xs font-bold uppercase tracking-wider text-slate-400">Alphabet:</label>
+                        <select id="scriptVariant" onchange="runTranslit()" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-cyan-500">
+                            <option value="ru">Russian (Русский)</option>
+                            <option value="uk">Ukrainian (Українська)</option>
+                            <option value="bg">Bulgarian (Български)</option>
+                            <option value="sr">Serbian (Српски)</option>
+                        </select>
+
+                        <button onclick="toggleDirection()" id="dirBtn" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                            <span id="dirLabel">Latin → Cyrillic</span>
+                            <span>⇄</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="loadSampleTranslit()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition">
+                            ✨ Sample
+                        </button>
+                        <button onclick="clearTranslit()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-700 text-xs font-semibold text-slate-300 hover:text-rose-300 transition">
+                            🗑️ Clear
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span id="srcHeading" class="text-xs font-bold uppercase tracking-wider text-cyan-400">Input (Latin)</span>
+                            <span id="srcCount" class="text-xs font-mono text-slate-500">0 chars</span>
+                        </div>
+                        <textarea id="translitInput" rows="8" oninput="runTranslit()" placeholder="Type Latin text here (e.g. Privet mir! Shkola, yozh, Moskva)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm sm:text-base text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono resize-y"></textarea>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <span id="dstHeading" class="text-xs font-bold uppercase tracking-wider text-purple-400">Output (Cyrillic)</span>
+                            <button onclick="copyElement('translitOutput')" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 transition">📋 Copy Output</button>
+                        </div>
+                        <textarea id="translitOutput" rows="8" readonly placeholder="Converted output will appear here..." class="w-full bg-slate-950/70 border border-slate-800 rounded-xl p-4 text-sm sm:text-base text-cyan-100 placeholder-slate-600 focus:outline-none font-mono resize-y"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CYRILLIC VIRTUAL KEYBOARD & CHARACTER MAP -->
+        <section id="tab-keyboard" class="cyr-panel hidden space-y-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Interactive Cyrillic Keyboard</h2>
+                        <p class="text-xs text-slate-400">Click any character to type into the pad below (or copy directly).</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleKbdCase()" id="kbdCaseBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition">
+                            ⇧ Shift: lowercase
+                        </button>
+                        <button onclick="copyElement('kbdPad')" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+                            📋 Copy Text
+                        </button>
+                        <button onclick="document.getElementById('kbdPad').value=''" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="kbdPad" rows="4" placeholder="Click Cyrillic keys below to compose text..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-base sm:text-lg text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono mb-5"></textarea>
+
+                <div class="mb-3 flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Russian &amp; Extended Cyrillic Alphabet</span>
+                    <span class="text-xs text-slate-500">Shows letter • phonetic • Unicode</span>
+                </div>
+                <div id="cyrillicGrid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-11 gap-2"></div>
+            </div>
+        </section>
+
+        <!-- TAB 3: HOMOGLYPH / SPOOF DETECTOR -->
+        <section id="tab-homoglyph" class="cyr-panel hidden space-y-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Cyrillic Homoglyph &amp; Mixed-Script Detector</h2>
+                        <p class="text-xs text-slate-400">Detects lookalike Cyrillic characters hidden inside Latin/English words or URLs (IDN homograph attacks).</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="loadSampleHomoglyph()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition">
+                            🧪 Load Spoof Example
+                        </button>
+                        <button onclick="cleanHomoglyphs()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                            ✨ Normalize to Latin
+                        </button>
+                    </div>
+                </div>
+
+                <textarea id="homoglyphInput" rows="4" oninput="analyzeHomoglyphs()" placeholder="Paste a URL, email, or text to check for hidden Cyrillic lookalikes (e.g. gооgle.com with Cyrillic о)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm sm:text-base text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono"></textarea>
+
+                <div id="homoglyphSummary" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm text-slate-300">
+                    Enter text above to inspect script mixing and homoglyphs.
+                </div>
+
+                <div id="homoglyphHighlight" class="p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-base break-all leading-relaxed hidden"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: UNICODE & CASE UTILITIES -->
+        <section id="tab-encode" class="cyr-panel hidden space-y-6">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-5">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Cyrillic Case, URL &amp; Unicode Encoder</h2>
+                    <p class="text-xs text-slate-400">Transform Cyrillic text into uppercase, lowercase, URL-encoded strings, HTML entities, or JavaScript Unicode escapes.</p>
+                </div>
+
+                <textarea id="encodeInput" rows="4" oninput="runEncodeTools()" placeholder="Введите кириллический текст (e.g. Привет мир!)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm sm:text-base text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 font-mono"></textarea>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-cyan-400 uppercase">UPPERCASE</span>
+                            <button onclick="copyElement('encUpper')" class="text-xs text-slate-400 hover:text-white">Copy</button>
+                        </div>
+                        <pre id="encUpper" class="text-xs sm:text-sm font-mono text-slate-200 whitespace-pre-wrap break-all min-h-[2.5rem]">—</pre>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-blue-400 uppercase">lowercase</span>
+                            <button onclick="copyElement('encLower')" class="text-xs text-slate-400 hover:text-white">Copy</button>
+                        </div>
+                        <pre id="encLower" class="text-xs sm:text-sm font-mono text-slate-200 whitespace-pre-wrap break-all min-h-[2.5rem]">—</pre>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-purple-400 uppercase">JavaScript Unicode (\uXXXX)</span>
+                            <button onclick="copyElement('encUnicode')" class="text-xs text-slate-400 hover:text-white">Copy</button>
+                        </div>
+                        <pre id="encUnicode" class="text-xs sm:text-sm font-mono text-slate-200 whitespace-pre-wrap break-all min-h-[2.5rem]">—</pre>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-emerald-400 uppercase">HTML Entities (&amp;#1055;)</span>
+                            <button onclick="copyElement('encHtml')" class="text-xs text-slate-400 hover:text-white">Copy</button>
+                        </div>
+                        <pre id="encHtml" class="text-xs sm:text-sm font-mono text-slate-200 whitespace-pre-wrap break-all min-h-[2.5rem]">—</pre>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 md:col-span-2">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-bold text-amber-400 uppercase">URL Encoded (UTF-8 Percent-Encoding)</span>
+                            <button onclick="copyElement('encUrl')" class="text-xs text-slate-400 hover:text-white">Copy</button>
+                        </div>
+                        <pre id="encUrl" class="text-xs sm:text-sm font-mono text-slate-200 whitespace-pre-wrap break-all min-h-[2.5rem]">—</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900/90 border-t border-slate-800 py-8 text-center text-slate-400 text-xs sm:text-sm">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <p class="font-bold text-white">AnyTool<span class="text-cyan-400">.io</span> — Cyrillic Tools Studio</p>
+            <div class="flex space-x-6">
+                <a href="/" class="hover:text-cyan-400 transition">Home</a>
+                <a href="/text-tools" class="hover:text-cyan-400 transition">Text Tools</a>
+                <a href="/privacy" class="hover:text-cyan-400 transition">Privacy</a>
+                <a href="/terms" class="hover:text-cyan-400 transition">Terms</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        let direction = 'lat2cyr'; // or 'cyr2lat'
+        let kbdUppercase = false;
+
+        const TRANSLIT_MAPS = {
+            ru: {
+                multiLat2Cyr: [
+                    ['shch', 'щ'], ['SHCH', 'Щ'], ['Shch', 'Щ'],
+                    ['sch', 'щ'], ['SCH', 'Щ'], ['Sch', 'Щ'],
+                    ['yo', 'ё'], ['YO', 'Ё'], ['Yo', 'Ё'],
+                    ['zh', 'ж'], ['ZH', 'Ж'], ['Zh', 'Ж'],
+                    ['kh', 'х'], ['KH', 'Х'], ['Kh', 'Х'],
+                    ['ts', 'ц'], ['TS', 'Ц'], ['Ts', 'Ц'],
+                    ['ch', 'ч'], ['CH', 'Ч'], ['Ch', 'Ч'],
+                    ['sh', 'ш'], ['SH', 'Ш'], ['Sh', 'Ш'],
+                    ['yu', 'ю'], ['YU', 'Ю'], ['Yu', 'Ю'],
+                    ['ya', 'я'], ['YA', 'Я'], ['Ya', 'Я'],
+                    ['ye', 'е'], ['YE', 'Е'], ['Ye', 'Е']
+                ],
+                singleLat2Cyr: {
+                    a:'а', b:'б', v:'в', g:'г', d:'д', e:'е', z:'з', i:'и', j:'й', y:'ы',
+                    k:'к', l:'л', m:'м', n:'н', o:'о', p:'п', r:'р', s:'с', t:'т', u:'у',
+                    f:'ф', h:'х', c:'ц', w:'в', q:'к', x:'кс',
+                    A:'А', B:'Б', V:'В', G:'Г', D:'Д', E:'Е', Z:'З', I:'И', J:'Й', Y:'Ы',
+                    K:'К', L:'Л', M:'М', N:'Н', O:'О', P:'П', R:'Р', S:'С', T:'Т', U:'У',
+                    F:'Ф', H:'Х', C:'Ц', W:'В', Q:'К', X:'КС'
+                },
+                cyr2Lat: {
+                    'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i',
+                    'й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t',
+                    'у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':"'",
+                    'э':'e','ю':'yu','я':'ya',
+                    'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'Yo','Ж':'Zh','З':'Z','И':'I',
+                    'Й':'Y','К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T',
+                    'У':'U','Ф':'F','Х':'Kh','Ц':'Ts','Ч':'Ch','Ш':'Sh','Щ':'Shch','Ъ':'','Ы':'Y','Ь':"'",
+                    'Э':'E','Ю':'Yu','Я':'Ya'
+                }
+            },
+            uk: {
+                multiLat2Cyr: [
+                    ['shch', 'щ'], ['SHCH', 'Щ'], ['Shch', 'Щ'],
+                    ['zh', 'ж'], ['ZH', 'Ж'], ['Zh', 'Ж'],
+                    ['kh', 'х'], ['KH', 'Х'], ['Kh', 'Х'],
+                    ['ts', 'ц'], ['TS', 'Ц'], ['Ts', 'Ц'],
+                    ['ch', 'ч'], ['CH', 'Ч'], ['Ch', 'Ч'],
+                    ['sh', 'ш'], ['SH', 'Ш'], ['Sh', 'Ш'],
+                    ['yu', 'ю'], ['YU', 'Ю'], ['Yu', 'Ю'],
+                    ['ya', 'я'], ['YA', 'Я'], ['Ya', 'Я'],
+                    ['ye', 'є'], ['YE', 'Є'], ['Ye', 'Є'],
+                    ['yi', 'ї'], ['YI', 'Ї'], ['Yi', 'Ї']
+                ],
+                singleLat2Cyr: {
+                    a:'а', b:'б', v:'в', g:'ґ', h:'г', d:'д', e:'е', z:'з', y:'и', i:'і', j:'й',
+                    k:'к', l:'л', m:'м', n:'н', o:'о', p:'п', r:'р', s:'с', t:'т', u:'у', f:'ф', c:'ц',
+                    A:'А', B:'Б', V:'В', G:'Ґ', H:'Г', D:'Д', E:'Е', Z:'З', Y:'И', I:'І', J:'Й',
+                    K:'К', L:'Л', M:'М', N:'Н', O:'О', P:'П', R:'Р', S:'С', T:'Т', U:'У', F:'Ф', C:'Ц'
+                },
+                cyr2Lat: {
+                    'а':'a','б':'b','в':'v','г':'h','ґ':'g','д':'d','е':'e','є':'ye','ж':'zh','з':'z',
+                    'и':'y','і':'i','ї':'yi','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p',
+                    'р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch',
+                    'ь':"'",'ю':'yu','я':'ya',
+                    'А':'A','Б':'B','В':'V','Г':'H','Ґ':'G','Д':'D','Е':'E','Є':'Ye','Ж':'Zh','З':'Z',
+                    'И':'Y','І':'I','Ї':'Yi','Й':'Y','К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P',
+                    'Р':'R','С':'S','Т':'T','У':'U','Ф':'F','Х':'Kh','Ц':'Ts','Ч':'Ch','Ш':'Sh','Щ':'Shch',
+                    'Ь':"'",'Ю':'Yu','Я':'Ya'
+                }
+            },
+            bg: {
+                multiLat2Cyr: [
+                    ['sht', 'щ'], ['SHT', 'Щ'], ['Sht', 'Щ'],
+                    ['zh', 'ж'], ['ZH', 'Ж'], ['Zh', 'Ж'],
+                    ['ts', 'ц'], ['TS', 'Ц'], ['Ts', 'Ц'],
+                    ['ch', 'ч'], ['CH', 'Ч'], ['Ch', 'Ч'],
+                    ['sh', 'ш'], ['SH', 'Ш'], ['Sh', 'Ш'],
+                    ['yu', 'ю'], ['YU', 'Ю'], ['Yu', 'Ю'],
+                    ['ya', 'я'], ['YA', 'Я'], ['Ya', 'Я']
+                ],
+                singleLat2Cyr: {
+                    a:'а', b:'б', v:'в', g:'г', d:'д', e:'е', z:'з', i:'и', y:'й', k:'к', l:'л',
+                    m:'м', n:'н', o:'о', p:'п', r:'р', s:'с', t:'т', u:'у', f:'ф', h:'х', c:'ц',
+                    A:'А', B:'Б', V:'В', G:'Г', D:'Д', E:'Е', Z:'З', I:'И', Y:'Й', K:'К', L:'Л',
+                    M:'М', N:'Н', O:'О', P:'П', R:'Р', S:'С', T:'Т', U:'У', F:'Ф', H:'Х', C:'Ц'
+                },
+                cyr2Lat: {
+                    'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ж':'zh','з':'z','и':'i','й':'y',
+                    'к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u',
+                    'ф':'f','х':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sht','ъ':'a','ь':'y','ю':'yu','я':'ya',
+                    'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ж':'Zh','З':'Z','И':'I','Й':'Y',
+                    'К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U',
+                    'Ф':'F','Х':'H','Ц':'Ts','Ч':'Ch','Ш':'Sh','Щ':'Sht','Ъ':'A','Ь':'Y','Ю':'Yu','Я':'Ya'
+                }
+            },
+            sr: {
+                multiLat2Cyr: [
+                    ['dž', 'џ'], ['DŽ', 'Џ'], ['Dž', 'Џ'],
+                    ['dz', 'џ'], ['DZ', 'Џ'], ['Dz', 'Џ'],
+                    ['lj', 'љ'], ['LJ', 'Љ'], ['Lj', 'Љ'],
+                    ['nj', 'њ'], ['NJ', 'Њ'], ['Nj', 'Њ']
+                ],
+                singleLat2Cyr: {
+                    a:'а', b:'б', v:'в', g:'г', d:'д', đ:'ђ', e:'е', ž:'ж', z:'з', i:'и', j:'ј',
+                    k:'к', l:'л', m:'м', n:'н', o:'о', p:'п', r:'р', s:'с', t:'т', ć:'ћ', u:'у',
+                    f:'ф', h:'х', c:'ц', č:'ч', š:'ш',
+                    A:'А', B:'Б', V:'В', G:'Г', D:'Д', Đ:'Ђ', E:'Е', Ž:'Ж', Z:'З', I:'И', J:'Ј',
+                    K:'К', L:'Л', M:'М', N:'Н', O:'О', P:'П', R:'Р', S:'С', T:'Т', Ć:'Ћ', U:'У',
+                    F:'Ф', H:'Х', C:'Ц', Č:'Ч', Š:'Ш'
+                },
+                cyr2Lat: {
+                    'а':'a','б':'b','в':'v','г':'g','д':'d','ђ':'đ','е':'e','ж':'ž','з':'z','и':'i',
+                    'ј':'j','к':'k','л':'l','љ':'lj','м':'m','н':'n','њ':'nj','о':'o','п':'p','р':'r',
+                    'с':'s','т':'t','ћ':'ć','у':'u','ф':'f','х':'h','ц':'c','ч':'č','џ':'dž','ш':'š',
+                    'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Ђ':'Đ','Е':'E','Ж':'Ž','З':'Z','И':'I',
+                    'Ј':'J','К':'K','Л':'L','Љ':'Lj','М':'M','Н':'N','Њ':'Nj','О':'O','П':'P','Р':'R',
+                    'С':'S','Т':'T','Ћ':'Ć','У':'U','Ф':'F','Х':'H','Ц':'C','Ч':'Č','Џ':'Dž','Ш':'Š'
+                }
+            }
+        };
+
+        const CYRILLIC_KEYS = [
+            ['а','a'],['б','b'],['в','v'],['г','g'],['д','d'],['е','e'],['ё','yo'],['ж','zh'],
+            ['з','z'],['и','i'],['й','y'],['к','k'],['л','l'],['м','m'],['н','n'],['о','o'],
+            ['п','p'],['р','r'],['с','s'],['т','t'],['у','u'],['ф','f'],['х','kh'],['ц','ts'],
+            ['ч','ch'],['ш','sh'],['щ','shch'],['ъ','ʺ'],['ы','y'],['ь','ʹ'],['э','e'],['ю','yu'],
+            ['я','ya'],['є','ye'],['і','i'],['ї','yi'],['ґ','g'],['ђ','đ'],['љ','lj'],['њ','nj'],
+            ['ћ','ć'],['џ','dž'],['ј','j'],[' ','space']
+        ];
+
+        const HOMOGLYPHS = {
+            'а':'a', 'А':'A', 'в':'b', 'В':'B', 'е':'e', 'Е':'E', 'ё':'e', 'Ё':'E',
+            'з':'3', 'З':'3', 'и':'u', 'к':'k', 'К':'K', 'м':'m', 'М':'M', 'н':'h', 'Н':'H',
+            'о':'o', 'О':'O', 'р':'p', 'Р':'P', 'с':'c', 'С':'C', 'т':'t', 'Т':'T',
+            'у':'y', 'х':'x', 'Х':'X', 'і':'i', 'І':'I', 'ј':'j', 'Ј':'J', 'ѕ':'s', 'Ѕ':'S'
+        };
+
+        function switchCyrTab(tabId, btn) {
+            document.querySelectorAll('.cyr-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.querySelectorAll('.cyr-tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function toggleDirection() {
+            const inp = document.getElementById('translitInput');
+            const out = document.getElementById('translitOutput');
+            direction = direction === 'lat2cyr' ? 'cyr2lat' : 'lat2cyr';
+            document.getElementById('dirLabel').textContent = direction === 'lat2cyr' ? 'Latin → Cyrillic' : 'Cyrillic → Latin';
+            document.getElementById('srcHeading').textContent = direction === 'lat2cyr' ? 'Input (Latin)' : 'Input (Cyrillic)';
+            document.getElementById('dstHeading').textContent = direction === 'lat2cyr' ? 'Output (Cyrillic)' : 'Output (Latin)';
+            if (out.value.trim()) {
+                inp.value = out.value;
+            }
+            runTranslit();
+        }
+
+        function runTranslit() {
+            const variant = document.getElementById('scriptVariant').value;
+            const map = TRANSLIT_MAPS[variant];
+            let text = document.getElementById('translitInput').value;
+            document.getElementById('srcCount').textContent = `${text.length} chars`;
+
+            if (!text) {
+                document.getElementById('translitOutput').value = '';
+                return;
+            }
+
+            if (direction === 'lat2cyr') {
+                for (const [lat, cyr] of map.multiLat2Cyr) {
+                    text = text.split(lat).join(cyr);
+                }
+                let res = '';
+                for (const ch of text) {
+                    res += map.singleLat2Cyr[ch] !== undefined ? map.singleLat2Cyr[ch] : ch;
+                }
+                document.getElementById('translitOutput').value = res;
+            } else {
+                let res = '';
+                for (const ch of text) {
+                    res += map.cyr2Lat[ch] !== undefined ? map.cyr2Lat[ch] : ch;
+                }
+                document.getElementById('translitOutput').value = res;
+            }
+        }
+
+        function loadSampleTranslit() {
+            direction = 'lat2cyr';
+            document.getElementById('dirLabel').textContent = 'Latin → Cyrillic';
+            document.getElementById('srcHeading').textContent = 'Input (Latin)';
+            document.getElementById('dstHeading').textContent = 'Output (Cyrillic)';
+            document.getElementById('translitInput').value = 'Privet mir! AnyTool Cyrillic Studio — Shkola, Moskva, Yozh.';
+            runTranslit();
+        }
+
+        function clearTranslit() {
+            document.getElementById('translitInput').value = '';
+            document.getElementById('translitOutput').value = '';
+            document.getElementById('srcCount').textContent = '0 chars';
+        }
+
+        function renderKeyboard() {
+            const grid = document.getElementById('cyrillicGrid');
+            grid.innerHTML = CYRILLIC_KEYS.map(([ch, phon]) => {
+                const displayChar = ch === ' ' ? '␣' : (kbdUppercase ? ch.toUpperCase() : ch);
+                const code = ch === ' ' ? 'SPACE' : 'U+' + displayChar.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0');
+                return `<button type="button" onclick="insertCyrChar('${ch}')" class="kbd-key bg-slate-950 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/60 rounded-xl p-2 text-center flex flex-col items-center justify-center">
+                    <span class="text-lg font-bold text-white leading-tight">${displayChar}</span>
+                    <span class="text-[10px] text-cyan-400 font-mono">${phon}</span>
+                    <span class="text-[9px] text-slate-500 font-mono">${code}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function toggleKbdCase() {
+            kbdUppercase = !kbdUppercase;
+            document.getElementById('kbdCaseBtn').textContent = kbdUppercase ? '⇧ Shift: UPPERCASE' : '⇧ Shift: lowercase';
+            renderKeyboard();
+        }
+
+        function insertCyrChar(ch) {
+            const pad = document.getElementById('kbdPad');
+            const val = ch === ' ' ? ' ' : (kbdUppercase ? ch.toUpperCase() : ch);
+            const start = pad.selectionStart || pad.value.length;
+            const end = pad.selectionEnd || pad.value.length;
+            pad.value = pad.value.slice(0, start) + val + pad.value.slice(end);
+            pad.focus();
+            pad.setSelectionRange(start + val.length, start + val.length);
+        }
+
+        function loadSampleHomoglyph() {
+            // Contains Cyrillic 'о', 'а', 'е' disguised in Latin domain/text
+            document.getElementById('homoglyphInput').value = 'https://gооgle.com/login  |  pаypаl-security.net  |  NormalText';
+            analyzeHomoglyphs();
+        }
+
+        function escapeHtml(s) {
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function analyzeHomoglyphs() {
+            const text = document.getElementById('homoglyphInput').value;
+            const summary = document.getElementById('homoglyphSummary');
+            const highlight = document.getElementById('homoglyphHighlight');
+
+            if (!text) {
+                summary.innerHTML = 'Enter text above to inspect script mixing and homoglyphs.';
+                highlight.classList.add('hidden');
+                return;
+            }
+
+            let cyrCount = 0;
+            let latCount = 0;
+            const foundHomoglyphs = [];
+            let html = '';
+
+            for (const ch of text) {
+                const code = ch.charCodeAt(0);
+                const isCyr = code >= 0x0400 && code <= 0x04FF;
+                const isLat = (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+                if (isCyr) {
+                    cyrCount++;
+                    const u = 'U+' + code.toString(16).toUpperCase().padStart(4, '0');
+                    const look = HOMOGLYPHS[ch] ? ` (looks like '${HOMOGLYPHS[ch]}')` : '';
+                    foundHomoglyphs.push(`${ch} [${u}]${look}`);
+                    html += `<span class="bg-rose-500/25 text-rose-300 border border-rose-500/50 rounded px-1 mx-0.5" title="Cyrillic ${u}${look}">${escapeHtml(ch)}</span>`;
+                } else {
+                    if (isLat) latCount++;
+                    html += escapeHtml(ch);
+                }
+            }
+
+            const mixed = cyrCount > 0 && latCount > 0;
+            if (mixed) {
+                summary.innerHTML = `<div class="text-rose-400 font-bold mb-1">⚠️ Mixed Script / Spoofing Risk Detected!</div>
+                    <div class="text-xs text-slate-300">Found <b>${cyrCount}</b> Cyrillic character(s) mixed with <b>${latCount}</b> Latin character(s): <span class="font-mono text-rose-300">${escapeHtml([...new Set(foundHomoglyphs)].join(', '))}</span></div>`;
+            } else if (cyrCount > 0) {
+                summary.innerHTML = `<div class="text-cyan-400 font-bold">✅ Pure Cyrillic Text (${cyrCount} Cyrillic characters, 0 Latin)</div>`;
+            } else {
+                summary.innerHTML = `<div class="text-emerald-400 font-bold">✅ Safe — No Cyrillic characters detected (${latCount} Latin characters)</div>`;
+            }
+
+            highlight.innerHTML = html;
+            highlight.classList.remove('hidden');
+        }
+
+        function cleanHomoglyphs() {
+            const inp = document.getElementById('homoglyphInput');
+            if (!inp.value) return;
+            let cleaned = '';
+            for (const ch of inp.value) {
+                cleaned += HOMOGLYPHS[ch] !== undefined ? HOMOGLYPHS[ch] : ch;
+            }
+            inp.value = cleaned;
+            analyzeHomoglyphs();
+            AnyTool.showToast('Normalized lookalike Cyrillic characters to Latin!', 'success');
+        }
+
+        function runEncodeTools() {
+            const text = document.getElementById('encodeInput').value;
+            if (!text) {
+                ['encUpper', 'encLower', 'encUnicode', 'encHtml', 'encUrl'].forEach(id => {
+                    document.getElementById(id).textContent = '—';
+                });
+                return;
+            }
+            document.getElementById('encUpper').textContent = text.toUpperCase();
+            document.getElementById('encLower').textContent = text.toLowerCase();
+            document.getElementById('encUnicode').textContent = Array.from(text).map(c => {
+                const code = c.charCodeAt(0);
+                return code > 127 ? '\\u' + code.toString(16).toUpperCase().padStart(4, '0') : c;
+            }).join('');
+            document.getElementById('encHtml').textContent = Array.from(text).map(c => {
+                const code = c.charCodeAt(0);
+                return code > 127 ? `&#${code};` : c;
+            }).join('');
+            document.getElementById('encUrl').textContent = encodeURIComponent(text);
+        }
+
+        function copyElement(id) {
+            const el = document.getElementById(id);
+            const val = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' ? el.value : el.textContent;
+            if (!val || val === '—') return;
+            navigator.clipboard.writeText(val).then(() => {
+                AnyTool.showToast(AnyTool.currentLang === 'ml' ? 'ക്ലിപ്പ്ബോർഡിലേക്ക് കോപ്പി ചെയ്തു! ✓' : 'Copied to clipboard! ✓', 'success');
+            });
+        }
+
+        renderKeyboard();
+    </script>
+</body>
+</html>

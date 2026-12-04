@@ -45,6 +45,7 @@ const ALL_SITE_ASSETS = [
   '/turtle-runner.html',
   '/cs-tools.html',
   '/text-tools.html',
+  '/cyrillic-tools.html',
 
   // Cyber Security & Networking
   '/cyber-tools.html',
