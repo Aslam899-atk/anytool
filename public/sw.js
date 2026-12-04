@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anytool-master-offline-v2';
+const CACHE_NAME = 'anytool-master-offline-v4';
 
 // Every single tool and asset across the entire website
 const ALL_SITE_ASSETS = [
@@ -92,8 +92,16 @@ const ALL_SITE_ASSETS = [
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
-  // 1) HTML പേജുകൾക്ക് (/, /rto-test.html മുതലായവ) എപ്പോഴും പുതിയത് സെർവറിൽ നിന്ന് എടുക്കുക (Network-First)
-  if (event.request.mode === 'navigate') {
+  const url = new URL(event.request.url);
+
+  // Never cache /api/ requests — always fetch live from server
+  if (url.pathname.startsWith('/api/')) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
+  // HTML, JS, CSS: Network-First so updates apply immediately
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
     event.respondWith(
       fetch(event.request).then(networkResponse => {
         if (networkResponse && networkResponse.status === 200) {
@@ -104,14 +112,13 @@ self.addEventListener('fetch', event => {
         }
         return networkResponse;
       }).catch(() => {
-        // ഇന്റർനെറ്റ് ഇല്ലാത്തപ്പോൾ മാത്രം കാഷിൽ നിന്ന് എടുക്കുക
         return caches.match(event.request).then(res => res || caches.match('/'));
       })
     );
     return;
   }
 
-  // 2) CSS, JS, ഇമേജുകൾക്ക് വേഗത്തിനായി Cache-First
+  // Static images/icons: Cache-First
   event.respondWith(
     caches.match(event.request).then(cachedResponse => {
       if (cachedResponse) return cachedResponse;

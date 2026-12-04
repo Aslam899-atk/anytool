@@ -849,11 +849,18 @@
             const stack = document.getElementById('userAvatarStack');
             if (!stack) return;
             try {
-                const res = await fetch('/api/auth/users');
+                const res = await fetch('/api/auth/users?t=' + Date.now(), { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
-                const users = Array.isArray(data.users) ? data.users : [];
-                const total = Number(data.total) || users.length;
+                let users = Array.isArray(data.users) ? data.users : [];
+
+                // Ensure currently logged-in user is also reflected immediately
+                const cur = (window.AnyTool && AnyTool.Auth && AnyTool.Auth.currentUser) ? AnyTool.Auth.currentUser : null;
+                if (cur && cur.email && !users.some(u => (u.email || '').toLowerCase() === cur.email.toLowerCase())) {
+                    users = [cur, ...users];
+                }
+
+                const total = Math.max(Number(data.total) || 0, users.length);
                 if (total === 0) return;
 
                 const gradients = [

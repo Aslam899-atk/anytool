@@ -628,7 +628,7 @@ AnyTool.Auth = {
     const u = this.currentUser;
     const initial = (u.given_name || u.name || 'U').charAt(0).toUpperCase();
     const avatarHtml = u.picture 
-      ? `<img src="${u.picture}" alt="${u.name}" class="w-9 h-9 rounded-full object-cover border-2 border-cyan-500 shadow-md">`
+      ? `<img src="${u.picture}" alt="${u.name}" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full object-cover border-2 border-cyan-500 shadow-md">`
       : `<div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-600 to-indigo-600 text-white font-bold flex items-center justify-center text-xs shadow-md border-2 border-cyan-500">${initial}</div>`;
 
     widget.innerHTML = `
