@@ -3,150 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zero-Remote DIY Custom Studio - Build Your Own Phone Remote | AnyTool.io</title>
-    
-    <meta name="description" content="No remote needed! Build your 100% custom remote from scratch on your phone. Choose button types, custom colors, round D-pad ring, hex IR/WiFi codes, freely drag & position buttons anywhere, and export/install your remote layout.">
-    <meta name="keywords" content="build custom remote app, diy remote builder, phone ir blaster custom layout, drag drop remote buttons, universal remote maker, circular dpad remote, anytool">
-    <meta name="author" content="AnyTool.io">
-    <meta name="robots" content="index, follow">
+    <title>SmartRemote Web IR Bundle Configurator - Build &amp; Export .irpack | AnyTool.io</title>
+    <meta name="description" content="Pick only the TV, AC, Set-Top Box, Fan, and Audio IR remotes you own. Inspect NEC/Sony/RC5/Pronto HEX codes, arrange your swipe order, and export a .irpack bundle or QR sync code.">
+    <meta name="keywords" content="ir remote builder, irpack generator, pronto hex codes, nec ir codes, custom tv remote, universal remote configurator, anytool">
     <link rel="canonical" href="https://any-tools.onrender.com/smart-remote" />
-
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://any-tools.onrender.com/smart-remote">
-    <meta property="og:title" content="Zero-Remote DIY Custom Studio - AnyTool.io">
-    <meta property="og:description" content="Build your dream remote from blank canvas. Drag, color, circular D-pad controller, assign IR hex codes, and control all home appliances in one phone screen.">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
-
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="manifest" href="/manifest.json">
-
-    <style>
-        /* Mobile Canvas Viewport */
-        .phone-mockup {
-            width: 360px;
-            min-height: 680px;
-            background: linear-gradient(170deg, #0b1120 0%, #030712 100%);
-            border: 10px solid #1e293b;
-            border-radius: 44px;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 35px rgba(6, 182, 212, 0.2);
-            position: relative;
-            overflow: hidden;
-            user-select: none;
-        }
-
-        /* Remote Canvas Grid Area */
-        .remote-canvas {
-            position: relative;
-            width: 100%;
-            height: 560px;
-            background-size: 20px 20px;
-            background-image: 
-                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            overflow-y: auto;
-            overflow-x: hidden;
-        }
-
-        /* Canvas Remote Button Element */
-        .canvas-btn {
-            position: absolute;
-            cursor: move;
-            transition: transform 0.08s ease, box-shadow 0.15s ease;
-            touch-action: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.2);
-            user-select: none;
-        }
-        .canvas-btn:active {
-            transform: scale(0.93);
-            filter: brightness(1.25);
-        }
-        .canvas-btn.selected {
-            outline: 2px dashed #06b6d4;
-            outline-offset: 3px;
-        }
-
-        /* Circular D-Pad Disc (As requested in image) */
-        .dpad-ring-container {
-            position: absolute;
-            width: 180px;
-            height: 180px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #475569 0%, #1e293b 60%, #0f172a 100%);
-            border: 3px solid #334155;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.15);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: move;
-            touch-action: none;
-            user-select: none;
-        }
-        .dpad-ring-container.selected {
-            outline: 2px dashed #06b6d4;
-            outline-offset: 4px;
-        }
-        .dpad-dir-btn {
-            position: absolute;
-            background: transparent;
-            border: none;
-            color: #e2e8f0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: transform 0.1s, color 0.1s;
-        }
-        .dpad-dir-btn:active {
-            transform: scale(0.85);
-            color: #38bdf8;
-        }
-        .dpad-center-ok {
-            width: 76px;
-            height: 76px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 35% 35%, #1e293b 0%, #090d16 100%);
-            border: 2px solid #334155;
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.15);
-            cursor: pointer;
-            transition: transform 0.1s, background-color 0.1s;
-        }
-        .dpad-center-ok:active {
-            transform: scale(0.9);
-            background: #0284c7;
-        }
-
-        /* Glowing IR LED */
-        .ir-bulb {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #475569;
-            transition: all 0.15s;
-        }
-        .ir-transmitting {
-            background: #ef4444 !important;
-            box-shadow: 0 0 20px #ef4444, 0 0 40px #f43f5e;
-            transform: scale(1.3);
-        }
-    </style>
 </head>
 <body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
 
@@ -156,37 +26,26 @@
             <div class="flex justify-between h-16 items-center">
                 <a href="/" class="flex items-center space-x-3 group">
                     <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
-                    <div>
-                        <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
-                    </div>
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
                 </a>
-
-                <div class="flex items-center space-x-3">
-                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center space-x-1.5">
-                        <i data-lucide="arrow-left" class="w-4 h-4 text-cyan-400"></i>
-                        <span class="hidden sm:inline">All Tools</span>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                        <span>☀️</span><span class="hidden sm:inline">Light</span>
+                    </button>
+                    <a href="/remote.html" class="text-xs font-bold text-black bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 px-3.5 py-1.5 rounded-xl transition flex items-center space-x-1.5 shadow-md">
+                        <span>📱 Open Remote App →</span>
                     </a>
-                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center space-x-1">
-                        <span>☀️</span>
-                        <span class="hidden sm:inline">Theme</span>
-                    </button>
-                    <button onclick="exportRemoteLayout()" class="text-xs font-bold text-cyan-300 hover:text-white bg-cyan-950/60 px-3 py-1.5 rounded-xl border border-cyan-800/80 transition flex items-center space-x-1">
-                        <i data-lucide="save" class="w-3.5 h-3.5"></i>
-                        <span>Save Remote</span>
-                    </button>
-                    <button id="pwaInstallHeaderBtn" onclick="triggerPwaInstall()" class="text-xs font-bold text-black bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 px-3.5 py-1.5 rounded-xl transition flex items-center space-x-1.5 shadow-md shadow-cyan-500/20">
-                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                        <span class="font-extrabold">Install App</span>
-                    </button>
+                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                        ← All Tools
+                    </a>
                 </div>
             </div>
         </div>
     </nav>
 
-    <!-- Header Intro -->
-    <header class="pt-8 pb-4 px-4 text-center max-w-5xl mx-auto space-y-5">
-        <!-- App Logo (Left) + Download Button (Right) Banner -->
-        <div class="bg-slate-900/90 border border-cyan-500/30 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-5 text-left">
+    <!-- Hero Header: App Logo (Left) + Download (Right) + How to Use (Below) -->
+    <header class="pt-7 pb-4 px-4 max-w-7xl mx-auto w-full space-y-4">
+        <div class="bg-slate-900/90 border border-cyan-500/30 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-5">
             <div class="flex items-center space-x-4">
                 <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 p-0.5 shadow-lg shadow-cyan-500/30 flex-shrink-0">
                     <div class="w-full h-full bg-[#070b14] rounded-[14px] flex items-center justify-center">
@@ -203,12 +62,12 @@
                 </div>
                 <div>
                     <div class="inline-flex items-center space-x-2 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-[10px] font-bold uppercase tracking-wider mb-1">
-                        <span>📱 SmartRemote App • v2.5.0</span>
+                        <span>📱 SmartRemote v3.0 • Zero-Bloat IR Configurator</span>
                     </div>
                     <h1 class="text-xl sm:text-3xl font-black text-white tracking-tight">
-                        Universal <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-500 bg-clip-text text-transparent">Smart Remote</span>
+                        My Home <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-500 bg-clip-text text-transparent">IR Remote Builder</span>
                     </h1>
-                    <p class="text-slate-400 text-xs sm:text-sm mt-0.5">Build, customize &amp; swipe multiple TV/AC/STB remotes offline.</p>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-0.5">Pick only the devices you own, inspect/edit IR codes, and export a swipe-ready <code class="text-cyan-300 font-mono">.irpack</code> bundle.</p>
                 </div>
             </div>
 
@@ -218,1045 +77,412 @@
                     <span>Download App</span>
                 </button>
                 <a href="/remote.html" class="flex-1 sm:flex-initial px-4 py-3 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs sm:text-sm rounded-2xl border border-slate-700 transition flex items-center justify-center space-x-1.5 whitespace-nowrap">
-                    <span>🚀 Open App</span>
+                    <span>🚀 Launch App</span>
                 </a>
             </div>
         </div>
 
-        <!-- How to Use Instructions (Below Banner) -->
-        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 sm:p-5 text-left">
-            <div class="text-xs font-extrabold text-cyan-400 uppercase tracking-wider mb-3">📖 How to Use (എങ്ങനെ ഉപയോഗിക്കാം)</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-                    <span class="font-bold text-white block mb-1">1. Download &amp; IR Check</span>
-                    <span class="text-slate-400">ആപ്പ് ഡൗൺലോഡ് ചെയ്ത് തുറക്കുമ്പോൾ ഫോണിൽ <b>IR Sensor</b> ഉണ്ടോ എന്ന് പരിശോധിക്കും (ഇല്ലെങ്കിൽ IR Dongle / Hub ഓപ്ഷൻ കാണിക്കും).</span>
-                </div>
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-                    <span class="font-bold text-white block mb-1">2. Check Updates (☰)</span>
-                    <span class="text-slate-400">മുകളിലെ <b>☰ Settings</b>-ൽ പോയി <b>Check Update</b> അമർത്തിയാൽ എല്ലാ ഫയലുകളും സുരക്ഷിതമായി വെരിഫൈ ചെയ്ത് അപ്ഡേറ്റ് ആകും.</span>
-                </div>
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-                    <span class="font-bold text-white block mb-1">3. Grid, Size &amp; 5-Btn D-Pad</span>
-                    <span class="text-slate-400"><b>+</b> അമർത്തി റിമോട്ടിന്റെ സൈസ്, <b>Rows × Columns</b>, 5-ബട്ടൺ <b>Center Lock + Arrows</b>, കളർ, IR കോഡ് എന്നിവ സെറ്റ് ചെയ്യാം.</span>
-                </div>
-                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
-                    <span class="font-bold text-white block mb-1">4. Swipe Multiple Remotes</span>
-                    <span class="text-slate-400">3–4 റിമോട്ടുകൾ ആഡ് ചെയ്താൽ അടിയിൽ വിരൽ കൊണ്ട് ഇടത്തോട്ടും വലത്തോട്ടും <b>Swipe</b> ചെയ്ത് മാറി മാറി ഉപയോഗിക്കാം.</span>
-                </div>
+        <!-- How to Use -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 text-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+                <b class="text-cyan-400 block mb-0.5">1. Pick Your Devices</b>
+                <span class="text-slate-400">Browse TV, AC, Set-Top Box, Fan &amp; Audio models below and inspect their IR codes.</span>
             </div>
-        </div>
-        <div class="pt-1">
-            <button type="button" onclick="const w=document.getElementById('studioWorkspace');w.classList.toggle('hidden');this.textContent=w.classList.contains('hidden')?'🛠️ Open Web Preview Studio (Optional)':'▲ Hide Web Preview Studio';" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 transition">
-                🛠️ Open Web Preview Studio (Optional)
-            </button>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+                <b class="text-cyan-400 block mb-0.5">2. Build Home Bundle</b>
+                <span class="text-slate-400">Add only your home remotes, set room names, and arrange the exact swipe order.</span>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+                <b class="text-cyan-400 block mb-0.5">3. Export .irpack / Code</b>
+                <span class="text-slate-400">Download your <code class="font-mono text-slate-200">.irpack</code> file or generate a 6-char sync code &amp; QR.</span>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+                <b class="text-cyan-400 block mb-0.5">4. Vertical Swipe App</b>
+                <span class="text-slate-400">Open the companion app and swipe up/down cleanly only through your saved remotes.</span>
+            </div>
         </div>
     </header>
 
-    <!-- Main Workspace (Optional Web Preview Studio - Hidden by default) -->
-    <main id="studioWorkspace" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow w-full">
-        
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            
-            <!-- LEFT: Component Builder & Customization Controls (7 Cols) -->
-            <div class="lg:col-span-7 space-y-6">
-                
-                <!-- Quick 1-Click Multi-Button Library -->
+    <!-- Main 2-Column Configurator Workspace -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 pb-16 flex-grow w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT (7 Cols): IR Device Catalog & Code Inspector -->
+            <section class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-lg font-black text-white">📡 Device &amp; IR Code Catalog</h2>
+                        <p class="text-xs text-slate-400">Select Category → Brand → Model to inspect &amp; customize IR codes.</p>
+                    </div>
+                    <input id="catalogSearch" type="text" oninput="renderCatalog()" placeholder="Search brand/model..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 w-full sm:w-48">
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div id="catPills" class="flex flex-wrap gap-2"></div>
+
+                <!-- Model Selector Grid -->
+                <div id="modelGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[260px] overflow-y-auto pr-1"></div>
+
+                <!-- Selected Model Inspector & Customization -->
+                <div id="inspectorCard" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                        <div>
+                            <span id="inspMeta" class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">SELECT A MODEL</span>
+                            <h3 id="inspTitle" class="text-base font-black text-white">No Model Selected</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="inspRoomName" type="text" placeholder="Room / Label (e.g. Hall TV)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500 w-44">
+                            <button onclick="addSelectedToBundle()" class="px-4 py-2 bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 text-black font-black text-xs rounded-xl shadow transition whitespace-nowrap">
+                                ➕ Add to Bundle
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="inspButtons" class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
+                </div>
+            </section>
+
+            <!-- RIGHT (5 Cols): "My Home Remotes" Bundle Builder & Export -->
+            <aside class="lg:col-span-5 space-y-5 lg:sticky lg:top-20">
                 <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                        <div class="flex items-center space-x-2.5">
-                            <div class="p-2 bg-gradient-to-br from-cyan-500 to-blue-600 text-black rounded-xl font-black text-xs">
-                                ⚡ FAST
-                            </div>
-                            <div>
-                                <h2 class="text-base font-bold text-white">Quick Add Buttons (ഒറ്റ ക്ലിക്കിൽ ബട്ടണുകൾ ചേർക്കാം)</h2>
-                                <p class="text-xs text-slate-400">Click any button below to instantly spawn on your phone</p>
-                            </div>
-                        </div>
-                        <span class="text-[10px] font-mono text-cyan-400 bg-cyan-950/80 px-2 py-0.5 rounded-full border border-cyan-800/80">35+ Presets</span>
-                    </div>
-
-                    <!-- Category Tab Switcher -->
-                    <div class="flex flex-wrap gap-1.5 text-xs">
-                        <button onclick="showQuickCat('tv')" id="qcat-tv" class="qcat-btn px-3 py-1.5 rounded-xl bg-cyan-500 text-black font-extrabold transition">📺 TV & Media</button>
-                        <button onclick="showQuickCat('dpad')" id="qcat-dpad" class="qcat-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold transition">🔘 Circular D-Pad Ring</button>
-                        <button onclick="showQuickCat('ac')" id="qcat-ac" class="qcat-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold transition">❄️ AC & Cooling</button>
-                        <button onclick="showQuickCat('numpad')" id="qcat-numpad" class="qcat-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold transition">🔢 Number Pad (0-9)</button>
-                        <button onclick="showQuickCat('ott')" id="qcat-ott" class="qcat-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold transition">🎬 OTT Apps</button>
-                        <button onclick="showQuickCat('smarthome')" id="qcat-smarthome" class="qcat-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold transition">💡 Lights & Fan</button>
-                    </div>
-
-                    <!-- Quick Buttons Container (D-Pad Special) -->
-                    <div id="qbox-dpad" class="qbox-panel hidden p-4 bg-slate-950/90 rounded-2xl border border-cyan-500/30 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <h3 class="text-xs font-bold text-white flex items-center space-x-1.5">
-                                    <span class="text-cyan-400 font-extrabold">🔘 Image-Style Circular D-Pad Disc</span>
-                                </h3>
-                                <p class="text-[11px] text-slate-400">നിങ്ങൾ ചോദിച്ച ഇമേജിലുള്ള വൃത്താകൃതിയിലുള്ള OK + 4 നാവിഗേഷൻ കൺട്രോളർ റിംഗ്</p>
-                            </div>
-                            <button onclick="spawnDpadRing()" class="py-2 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-black font-extrabold text-xs rounded-xl transition flex items-center space-x-1.5 shadow-lg shadow-cyan-500/20">
-                                <span>+ Spawn Circular D-Pad Ring</span>
-                            </button>
-                        </div>
-                        <div class="text-[10px] text-slate-400 border-t border-slate-800 pt-2 flex items-center space-x-2">
-                            <span>💡 Features:</span>
-                            <span class="text-slate-300">Central OK Disc</span> • 
-                            <span class="text-slate-300">Top ▲, Bottom ▼, Left ◀, Right ▶</span> • 
-                            <span class="text-slate-300">100% Freely Draggable</span>
-                        </div>
-                    </div>
-
-                    <!-- Quick Buttons Container (TV) -->
-                    <div id="qbox-tv" class="qbox-panel grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <button onclick="quickAdd('TV PWR', 'circle', '#ef4444', '#7f1d1d', '0xE0E040BF')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-red-400 flex items-center space-x-1.5 transition">
-                            <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
-                            <span>TV Power</span>
-                        </button>
-                        <button onclick="quickAdd('MUTE', 'square', '#1e293b', '#0f172a', 'KEY_MUTE')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 flex items-center space-x-1.5 transition">
-                            <span>🔇 Mute</span>
-                        </button>
-                        <button onclick="quickAdd('INPUT', 'pill', '#3b82f6', '#1e3a8a', 'KEY_SOURCE')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-blue-300 flex items-center space-x-1.5 transition">
-                            <span>🔌 Input/HDMI</span>
-                        </button>
-                        <button onclick="quickAdd('HOME', 'pill', '#06b6d4', '#164e63', 'KEY_HOME')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-300 flex items-center space-x-1.5 transition">
-                            <span>🏠 Home Menu</span>
-                        </button>
-                        <button onclick="quickAdd('VOL +', 'square', '#1e293b', '#0f172a', 'VOL_UP')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-emerald-400 flex items-center space-x-1.5 transition">
-                            <span>🔊 Vol Up</span>
-                        </button>
-                        <button onclick="quickAdd('VOL -', 'square', '#1e293b', '#0f172a', 'VOL_DOWN')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-emerald-400 flex items-center space-x-1.5 transition">
-                            <span>🔉 Vol Down</span>
-                        </button>
-                        <button onclick="quickAdd('CH ▲', 'square', '#1e293b', '#0f172a', 'CH_UP')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-400 flex items-center space-x-1.5 transition">
-                            <span>▲ Channel +</span>
-                        </button>
-                        <button onclick="quickAdd('CH ▼', 'square', '#1e293b', '#0f172a', 'CH_DOWN')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-400 flex items-center space-x-1.5 transition">
-                            <span>▼ Channel -</span>
-                        </button>
-                        <button onclick="quickAdd('BACK', 'pill', '#334155', '#1e293b', 'KEY_BACK')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 flex items-center space-x-1.5 transition">
-                            <span>↩️ Return / Back</span>
-                        </button>
-                        <button onclick="quickAdd('EXIT', 'pill', '#334155', '#1e293b', 'KEY_EXIT')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 flex items-center space-x-1.5 transition">
-                            <span>🚪 Exit</span>
-                        </button>
-                        <button onclick="quickAdd('INFO', 'square', '#1e293b', '#0f172a', 'KEY_INFO')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-amber-300 flex items-center space-x-1.5 transition">
-                            <span>ℹ️ Info Guide</span>
-                        </button>
-                        <button onclick="quickAdd('SETTINGS', 'pill', '#475569', '#1e293b', 'KEY_SETTINGS')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-slate-200 flex items-center space-x-1.5 transition">
-                            <span>⚙️ Settings</span>
-                        </button>
-                    </div>
-
-                    <!-- Quick Buttons Container (AC) -->
-                    <div id="qbox-ac" class="qbox-panel hidden grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <button onclick="quickAdd('AC PWR', 'circle', '#06b6d4', '#164e63', 'AC_POWER')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-400 flex items-center space-x-1.5 transition">
-                            <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span>
-                            <span>AC Power</span>
-                        </button>
-                        <button onclick="quickAdd('❄️ 18°C Turbo', 'pill', '#0284c7', '#075985', 'AC_TURBO_18C')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-200 flex items-center space-x-1.5 transition">
-                            <span>❄️ 18°C Turbo</span>
-                        </button>
-                        <button onclick="quickAdd('❄️ 22°C Cool', 'pill', '#06b6d4', '#0e7490', 'AC_COOL_22C')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-300 flex items-center space-x-1.5 transition">
-                            <span>❄️ 22°C Cool</span>
-                        </button>
-                        <button onclick="quickAdd('❄️ 24°C Eco', 'pill', '#10b981', '#064e3b', 'AC_ECO_24C')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-emerald-300 flex items-center space-x-1.5 transition">
-                            <span>🌿 24°C Eco</span>
-                        </button>
-                        <button onclick="quickAdd('TEMP +', 'square', '#1e293b', '#0f172a', 'AC_TEMP_UP')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-white flex items-center space-x-1.5 transition">
-                            <span>🔺 Temp +</span>
-                        </button>
-                        <button onclick="quickAdd('TEMP -', 'square', '#1e293b', '#0f172a', 'AC_TEMP_DOWN')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-white flex items-center space-x-1.5 transition">
-                            <span>🔻 Temp -</span>
-                        </button>
-                        <button onclick="quickAdd('FAN AUTO', 'pill', '#334155', '#1e293b', 'AC_FAN_AUTO')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 flex items-center space-x-1.5 transition">
-                            <span>💨 Fan Auto</span>
-                        </button>
-                        <button onclick="quickAdd('SWING', 'pill', '#334155', '#1e293b', 'AC_SWING_ON')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-slate-300 flex items-center space-x-1.5 transition">
-                            <span>↔️ Swing</span>
-                        </button>
-                    </div>
-
-                    <!-- Quick Buttons Container (Numpad) -->
-                    <div id="qbox-numpad" class="qbox-panel hidden space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs text-slate-400">Add whole 0-9 Numpad to Canvas at once:</span>
-                            <button onclick="spawnEntireNumpad()" class="px-3 py-1 bg-gradient-to-r from-cyan-500 to-blue-500 text-black font-bold text-xs rounded-xl transition">
-                                + Spawn All 10 Keys
-                            </button>
-                        </div>
-                        <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                            <button onclick="quickAdd('1', 'square', '#1e293b', '#0f172a', 'KEY_1', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">1</button>
-                            <button onclick="quickAdd('2', 'square', '#1e293b', '#0f172a', 'KEY_2', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">2</button>
-                            <button onclick="quickAdd('3', 'square', '#1e293b', '#0f172a', 'KEY_3', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">3</button>
-                            <button onclick="quickAdd('4', 'square', '#1e293b', '#0f172a', 'KEY_4', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">4</button>
-                            <button onclick="quickAdd('5', 'square', '#1e293b', '#0f172a', 'KEY_5', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">5</button>
-                            <button onclick="quickAdd('6', 'square', '#1e293b', '#0f172a', 'KEY_6', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">6</button>
-                            <button onclick="quickAdd('7', 'square', '#1e293b', '#0f172a', 'KEY_7', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">7</button>
-                            <button onclick="quickAdd('8', 'square', '#1e293b', '#0f172a', 'KEY_8', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">8</button>
-                            <button onclick="quickAdd('9', 'square', '#1e293b', '#0f172a', 'KEY_9', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">9</button>
-                            <button onclick="quickAdd('0', 'square', '#1e293b', '#0f172a', 'KEY_0', 44, 44)" class="p-2 bg-slate-950 border border-slate-800 rounded-lg text-xs font-bold text-center">0</button>
-                        </div>
-                    </div>
-
-                    <!-- Quick Buttons Container (OTT Apps) -->
-                    <div id="qbox-ott" class="qbox-panel hidden grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <button onclick="quickAdd('Netflix', 'pill', '#b91c1c', '#7f1d1d', 'APP_NETFLIX')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-red-400 flex items-center space-x-1.5 transition">
-                            <span>🔴 Netflix</span>
-                        </button>
-                        <button onclick="quickAdd('YouTube', 'pill', '#dc2626', '#991b1b', 'APP_YOUTUBE')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-red-500 flex items-center space-x-1.5 transition">
-                            <span>▶️ YouTube</span>
-                        </button>
-                        <button onclick="quickAdd('Prime Video', 'pill', '#2563eb', '#1e40af', 'APP_PRIME')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-blue-400 flex items-center space-x-1.5 transition">
-                            <span>📦 Prime</span>
-                        </button>
-                        <button onclick="quickAdd('Hotstar', 'pill', '#0284c7', '#0369a1', 'APP_HOTSTAR')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-300 flex items-center space-x-1.5 transition">
-                            <span>⭐ Hotstar</span>
-                        </button>
-                        <button onclick="quickAdd('Spotify', 'pill', '#10b981', '#064e3b', 'APP_SPOTIFY')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-emerald-400 flex items-center space-x-1.5 transition">
-                            <span>🎵 Spotify</span>
-                        </button>
-                        <button onclick="quickAdd('JioCinema', 'pill', '#db2777', '#831843', 'APP_JIOCINEMA')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-pink-400 flex items-center space-x-1.5 transition">
-                            <span>🎬 JioCinema</span>
-                        </button>
-                    </div>
-
-                    <!-- Quick Buttons Container (Smart Home Lights & Fan) -->
-                    <div id="qbox-smarthome" class="qbox-panel hidden grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <button onclick="quickAdd('LIGHT ON', 'circle', '#f59e0b', '#78350f', 'LIGHT_POWER_ON')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-amber-300 flex items-center space-x-1.5 transition">
-                            <span>💡 Light ON</span>
-                        </button>
-                        <button onclick="quickAdd('LIGHT OFF', 'circle', '#334155', '#1e293b', 'LIGHT_POWER_OFF')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-slate-400 flex items-center space-x-1.5 transition">
-                            <span>🌑 Light OFF</span>
-                        </button>
-                        <button onclick="quickAdd('FAN SPD 1', 'square', '#06b6d4', '#164e63', 'FAN_SPEED_1')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-300 flex items-center space-x-1.5 transition">
-                            <span>🌀 Fan Speed 1</span>
-                        </button>
-                        <button onclick="quickAdd('FAN SPD 5', 'square', '#06b6d4', '#164e63', 'FAN_SPEED_5')" class="p-2 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs font-bold text-cyan-300 flex items-center space-x-1.5 transition">
-                            <span>🌪️ Fan Max (5)</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Custom Button Builder Tool -->
-                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-7 shadow-xl space-y-5">
-                    
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                        <div class="flex items-center space-x-2.5">
-                            <div class="p-2 bg-cyan-500/10 text-cyan-400 rounded-xl">
-                                <i data-lucide="sliders" class="w-5 h-5"></i>
-                            </div>
-                            <div>
-                                <h2 class="text-base font-bold text-white">Custom Button Builder (സ്വന്തം ബട്ടൺ ഉണ്ടാക്കാം)</h2>
-                                <p class="text-xs text-slate-400">Design any custom shape, name, color & signal code</p>
-                            </div>
-                        </div>
-                        <span class="text-[11px] font-mono text-cyan-400 bg-cyan-950/60 px-2.5 py-1 rounded-full border border-cyan-800/60">Fully Custom</span>
-                    </div>
-
-                    <!-- Shape & Type Selector -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Button Shape & Type / ബട്ടൺ രൂപം</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                            <button type="button" onclick="selectShape('circle')" id="shape-circle" class="shape-opt p-3 rounded-2xl border-2 border-cyan-500 bg-cyan-500/10 text-cyan-300 font-bold text-xs flex flex-col items-center justify-center space-y-1.5 transition">
-                                <div class="w-6 h-6 rounded-full border-2 border-cyan-400"></div>
-                                <span>Circle</span>
-                            </button>
-                            <button type="button" onclick="selectShape('dpad_disc')" id="shape-dpad_disc" class="shape-opt p-3 rounded-2xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:text-white font-bold text-xs flex flex-col items-center justify-center space-y-1.5 transition">
-                                <div class="w-7 h-7 rounded-full border-2 border-cyan-400 flex items-center justify-center text-[8px] font-black">OK</div>
-                                <span>D-Pad Ring</span>
-                            </button>
-                            <button type="button" onclick="selectShape('pill')" id="shape-pill" class="shape-opt p-3 rounded-2xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:text-white font-bold text-xs flex flex-col items-center justify-center space-y-1.5 transition">
-                                <div class="w-8 h-4 rounded-full border-2 border-slate-500"></div>
-                                <span>Pill / Wide</span>
-                            </button>
-                            <button type="button" onclick="selectShape('square')" id="shape-square" class="shape-opt p-3 rounded-2xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:text-white font-bold text-xs flex flex-col items-center justify-center space-y-1.5 transition">
-                                <div class="w-5 h-5 rounded-lg border-2 border-slate-500"></div>
-                                <span>Square Key</span>
-                            </button>
-                            <button type="button" onclick="selectShape('rocker')" id="shape-rocker" class="shape-opt p-3 rounded-2xl border-2 border-slate-800 bg-slate-950 text-slate-400 hover:text-white font-bold text-xs flex flex-col items-center justify-center space-y-1.5 transition">
-                                <div class="w-4 h-7 rounded-md border-2 border-slate-500"></div>
-                                <span>Rocker</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Button Label & Appliance -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Button Label (പേര്)</label>
-                            <input id="inputBtnLabel" type="text" value="Power" placeholder="e.g. Power, Vol +, HDMI 1, AC 24°C" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-semibold">
+                            <h2 class="text-lg font-black text-white">🏠 My Home Remotes</h2>
+                            <p class="text-xs text-slate-400">Swipe sequence order (Top = First Remote)</p>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Appliance Category</label>
-                            <select id="inputDeviceCat" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-cyan-500 font-semibold">
-                                <option value="tv">📺 Smart TV / Set-top Box</option>
-                                <option value="ac">❄️ Air Conditioner (AC)</option>
-                                <option value="audio">🔊 Audio / Soundbar</option>
-                                <option value="lights">💡 Smart Lights / Fan</option>
-                                <option value="custom">⚡ Other Appliance</option>
-                            </select>
+                        <span id="bundleCountBadge" class="px-2.5 py-1 rounded-full bg-cyan-950 text-cyan-300 border border-cyan-800 text-xs font-mono font-bold">0 Remotes</span>
+                    </div>
+
+                    <div id="bundleList" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
+                        <div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-800 rounded-2xl">
+                            No remotes added yet. Pick your devices on the left to build your personalized bundle.
                         </div>
                     </div>
 
-                    <!-- Custom Color Picker Palette -->
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Choose Button Color / ബട്ടൺ കളർ</label>
-                        <div class="flex flex-wrap items-center gap-2.5" id="colorPalette">
-                            <button type="button" onclick="selectColor('#ef4444', '#7f1d1d')" class="color-dot w-8 h-8 rounded-full bg-red-500 border-2 border-white ring-2 ring-red-500 transition scale-110" data-color="#ef4444"></button>
-                            <button type="button" onclick="selectColor('#06b6d4', '#164e63')" class="color-dot w-8 h-8 rounded-full bg-cyan-500 border-2 border-transparent transition" data-color="#06b6d4"></button>
-                            <button type="button" onclick="selectColor('#3b82f6', '#1e3a8a')" class="color-dot w-8 h-8 rounded-full bg-blue-500 border-2 border-transparent transition" data-color="#3b82f6"></button>
-                            <button type="button" onclick="selectColor('#10b981', '#064e3b')" class="color-dot w-8 h-8 rounded-full bg-emerald-500 border-2 border-transparent transition" data-color="#10b981"></button>
-                            <button type="button" onclick="selectColor('#8b5cf6', '#4c1d95')" class="color-dot w-8 h-8 rounded-full bg-purple-500 border-2 border-transparent transition" data-color="#8b5cf6"></button>
-                            <button type="button" onclick="selectColor('#f59e0b', '#78350f')" class="color-dot w-8 h-8 rounded-full bg-amber-500 border-2 border-transparent transition" data-color="#f59e0b"></button>
-                            <button type="button" onclick="selectColor('#334155', '#1e293b')" class="color-dot w-8 h-8 rounded-full bg-slate-700 border-2 border-transparent transition" data-color="#334155"></button>
-                            <div class="flex items-center space-x-1.5 ml-2">
-                                <input type="color" id="customColorPicker" value="#06b6d4" onchange="customColorChosen(this.value)" class="w-8 h-8 rounded-full bg-transparent border-0 cursor-pointer">
-                                <span class="text-[11px] text-slate-400 font-mono">Custom Hex</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- IR Hex Code & Signal Definition -->
-                    <div class="p-4 bg-slate-950/80 rounded-2xl border border-slate-800 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <label class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center space-x-1.5">
-                                <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
-                                <span>IR Code / Protocol (No physical remote needed)</span>
-                            </label>
-                            <span class="text-[10px] text-slate-500 font-mono">Auto Pronto / NEC Hex</span>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <select id="presetDeviceSelect" onchange="autoFillCode()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
-                                    <option value="samsung_power">⚡ Samsung TV Power (NEC: 0xE0E040BF)</option>
-                                    <option value="lg_power">⚡ LG webOS Power (NEC: 0x20DF10EF)</option>
-                                    <option value="sony_power">⚡ Sony Bravia Power (SONY: 0xA90)</option>
-                                    <option value="voltas_ac">❄️ Voltas / BlueStar AC 24°C Cool</option>
-                                    <option value="dth_power">📺 Tata Play / Airtel DTH Box Power</option>
-                                    <option value="custom_hex">✏️ Custom Pronto Hex / WiFi HTTP Command</option>
-                                </select>
-                            </div>
-                            <div>
-                                <input id="irCodeInput" type="text" value="0x0000000000E0E040BF" placeholder="Hex Code or WiFi Endpoint" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-cyan-300 focus:outline-none focus:border-cyan-500">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action: Push Button onto Canvas -->
-                    <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                        <button type="button" onclick="spawnButtonToCanvas()" class="flex-grow py-3 px-5 bg-gradient-to-r from-cyan-500 via-teal-400 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-black font-black text-xs sm:text-sm rounded-2xl shadow-lg shadow-cyan-500/20 transition flex items-center justify-center space-x-2">
-                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                            <span>Add Button To Canvas / ക്യാൻവാസിലേക്ക് ചേർക്കുക</span>
+                    <!-- Export Actions -->
+                    <div class="pt-3 border-t border-slate-800 space-y-2.5">
+                        <button onclick="downloadIrPack()" class="w-full py-3 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs sm:text-sm rounded-2xl transition flex items-center justify-center gap-2">
+                            <span>📥 Download .irpack File</span>
                         </button>
-                        <button type="button" onclick="loadTemplate('tv_combo')" class="py-3 px-4 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-2xl border border-slate-700 transition flex items-center justify-center space-x-1.5">
-                            <i data-lucide="layout-template" class="w-4 h-4 text-cyan-400"></i>
-                            <span>Reset Default Template</span>
+                        <button onclick="generateSyncCode()" id="syncCodeBtn" class="w-full py-3 px-4 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-black font-black text-xs sm:text-sm rounded-2xl shadow-lg transition flex items-center justify-center gap-2">
+                            <span>🔗 Generate 6-Char Sync Code &amp; QR</span>
                         </button>
                     </div>
 
-                </div>
-
-                <!-- Selected Button Position & Customization Fine-tuner -->
-                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
-                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center space-x-2">
-                            <i data-lucide="move" class="w-4 h-4 text-cyan-400"></i>
-                            <span>Button Position & Layout Manager (Move Anywhere)</span>
-                        </span>
-                        <span id="selectedBtnBadge" class="text-[10px] font-mono text-slate-400">Selected: None (Tap any button on phone)</span>
-                    </div>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                        <div>
-                            <span class="text-slate-400 block mb-1">X Position (Left):</span>
-                            <div class="flex items-center space-x-1">
-                                <button onclick="nudgeSelected('x', -10)" class="px-2 py-1 bg-slate-800 rounded text-slate-200 hover:bg-slate-700">◀</button>
-                                <span id="valX" class="font-mono text-cyan-400 flex-grow text-center">0px</span>
-                                <button onclick="nudgeSelected('x', 10)" class="px-2 py-1 bg-slate-800 rounded text-slate-200 hover:bg-slate-700">▶</button>
-                            </div>
+                    <!-- Generated Sync Code & QR Card -->
+                    <div id="syncOutputCard" class="hidden bg-slate-950 border border-cyan-500/40 rounded-2xl p-4 text-center space-y-3">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Bundle Sync Ready!</div>
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="syncCodeText" class="text-2xl font-mono font-black tracking-widest text-white bg-slate-900 px-4 py-2 rounded-xl border border-slate-700">------</span>
+                            <button onclick="copySyncCode()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold rounded-xl border border-slate-700">Copy</button>
                         </div>
-                        <div>
-                            <span class="text-slate-400 block mb-1">Y Position (Top):</span>
-                            <div class="flex items-center space-x-1">
-                                <button onclick="nudgeSelected('y', -10)" class="px-2 py-1 bg-slate-800 rounded text-slate-200 hover:bg-slate-700">▲</button>
-                                <span id="valY" class="font-mono text-cyan-400 flex-grow text-center">0px</span>
-                                <button onclick="nudgeSelected('y', 10)" class="px-2 py-1 bg-slate-800 rounded text-slate-200 hover:bg-slate-700">▼</button>
-                            </div>
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block mb-1">Size / Width:</span>
-                            <div class="flex items-center space-x-1">
-                                <button onclick="scaleSelected(-5)" class="px-2 py-1 bg-slate-800 rounded text-slate-200 hover:bg-slate-700">-</button>
-                                <span id="valW" class="font-mono text-cyan-400 flex-grow text-center">60px</span>
-                                <button onclick="scaleSelected(5)" class="px-2 py-1 bg-slate-800 rounded text-slate-200 hover:bg-slate-700">+</button>
-                            </div>
-                        </div>
-                        <div class="flex items-end">
-                            <button onclick="deleteSelected()" class="w-full py-1.5 bg-rose-950/60 hover:bg-rose-900 border border-rose-800/80 text-rose-300 rounded font-bold transition flex items-center justify-center space-x-1">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                <span>Delete Button</span>
-                            </button>
-                        </div>
+                        <div id="syncQrWrap" class="flex justify-center bg-white p-2.5 rounded-xl w-fit mx-auto"></div>
+                        <a id="openBundleLink" href="/remote.html" class="block w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-xl transition">
+                            🚀 Open This Bundle in Remote App →
+                        </a>
                     </div>
                 </div>
-
-                <!-- Live Signal Monitor & Packet Inspector -->
-                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-2">
-                    <div class="flex justify-between items-center">
-                        <span class="text-xs font-mono font-bold text-slate-400 flex items-center space-x-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-ping"></span>
-                            <span>Live Transmitter Monitor (IR Blaster / WiFi Output):</span>
-                        </span>
-                        <button onclick="clearMonitor()" class="text-[11px] text-cyan-400 hover:underline">Clear Output</button>
-                    </div>
-                    <div id="liveMonitorLog" class="h-24 bg-slate-950 rounded-2xl p-3 font-mono text-[11px] text-emerald-400 border border-slate-800/80 overflow-y-auto space-y-1">
-                        <div>> Ready. Click or drag any button on the phone screen to test...</div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- RIGHT: Smartphone Canvas Area (5 Cols) -->
-            <div class="lg:col-span-5 flex flex-col items-center">
-                
-                <div class="text-center mb-3">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Interactive Phone Screen</span>
-                    <p class="text-[11px] text-cyan-400">Tap buttons to trigger signal • Drag freely to rearrange</p>
-                </div>
-
-                <!-- Phone Hardware Mockup -->
-                <div class="phone-mockup">
-                    
-                    <!-- Top Phone Header: IR Blaster LED & Camera Notch -->
-                    <div class="h-12 bg-slate-900/90 border-b border-slate-800/80 flex items-center justify-between px-6 z-20 relative">
-                        <div class="flex items-center space-x-1.5">
-                            <div id="topIrLed" class="ir-bulb"></div>
-                            <span class="text-[9px] font-mono text-slate-400 font-bold">IR TX</span>
-                        </div>
-                        <div class="w-16 h-3 bg-black rounded-full border border-slate-800"></div>
-                        <div class="flex items-center space-x-1 text-[10px] font-mono text-cyan-400">
-                            <i data-lucide="wifi" class="w-3 h-3"></i>
-                            <span>100%</span>
-                        </div>
-                    </div>
-
-                    <!-- Custom Remote Title & Profile Bar -->
-                    <div class="px-4 py-2 bg-slate-950/90 border-b border-slate-800 flex justify-between items-center text-xs">
-                        <div class="font-bold text-white flex items-center space-x-1.5">
-                            <i data-lucide="home" class="w-3.5 h-3.5 text-cyan-400"></i>
-                            <span id="canvasRemoteTitle">My Living Room Suite</span>
-                        </div>
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-950 text-cyan-300 font-mono">Custom DIY</span>
-                    </div>
-
-                    <!-- DRAGGABLE CANVAS WORKSPACE -->
-                    <div id="phoneCanvas" class="remote-canvas" onclick="canvasBackgroundClicked(event)">
-                        <!-- Dynamically spawned buttons & D-pad live here -->
-                    </div>
-
-                    <!-- Bottom Navigation Bar & Home Pill -->
-                    <div class="h-10 bg-slate-950/90 border-t border-slate-800 flex items-center justify-center">
-                        <div class="w-24 h-1 bg-slate-700 rounded-full"></div>
-                    </div>
-
-                </div>
-
-                <!-- Export & Instructions -->
-                <div class="mt-4 flex flex-col items-center space-y-2">
-                    <div class="flex items-center space-x-2">
-                        <button onclick="clearCanvasButtons()" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-950/30 px-3 py-1.5 rounded-xl border border-rose-900/50 transition">
-                            Clear Canvas
-                        </button>
-                        <button onclick="exportRemoteLayout()" class="text-xs text-cyan-400 hover:text-cyan-300 bg-cyan-950/40 px-3 py-1.5 rounded-xl border border-cyan-800/60 transition">
-                            Save Layout to Storage
-                        </button>
-                        <button onclick="triggerPwaInstall()" class="text-xs text-emerald-400 hover:text-emerald-300 bg-emerald-950/40 px-3 py-1.5 rounded-xl border border-emerald-800/60 transition font-bold">
-                            Install on Phone
-                        </button>
-                    </div>
-                    <p class="text-[11px] text-slate-500 text-center max-w-xs">
-                        🔒 Layouts save automatically to your phone browser. Zero servers, 100% private.
-                    </p>
-                </div>
-
-            </div>
+            </aside>
 
         </div>
-
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-slate-950 border-t border-slate-900 mt-16 py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 space-y-2">
-            <p>© 2026 AnyTool.io — Free In-Browser Digital Tools & Utilities. 100% Client-Side & Private.</p>
-            <div class="flex justify-center space-x-4">
-                <a href="/" class="hover:text-cyan-400 transition">Home</a>
-                <a href="/smart-remote.html" class="hover:text-cyan-400 transition">Smart Remote Studio</a>
-                <a href="/privacy.html" class="hover:text-cyan-400 transition">Privacy</a>
-            </div>
-        </div>
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • SmartRemote Web IR Bundle Configurator</p>
     </footer>
 
-    <!-- Interactive Canvas & Remote Builder Engine -->
+    <script src="/js/core.js"></script>
     <script>
-        lucide.createIcons();
-
-        // State Store
-        let currentShape = 'circle';
-        let currentColor = '#ef4444';
-        let currentBgDark = '#7f1d1d';
-        let selectedButtonEl = null;
-        let buttonCounter = 0;
-        let deferredPrompt = null;
-
-        // Register Service Worker for PWA Offline & Install Support
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.log('AnyTool Remote PWA ServiceWorker Registered! Scope:', reg.scope))
-                    .catch(err => console.log('ServiceWorker registration skipped:', err));
-            });
-        }
-
-        // Catch PWA Install Prompt
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            const btn = document.getElementById('pwaInstallHeaderBtn');
-            if (btn) {
-                btn.classList.add('animate-pulse');
+        const IR_CATALOG = [
+            {
+                id: 'cat_samsung_tv', category: 'TV', brand: 'Samsung', model: 'Smart LED / QLED (BN59)',
+                buttons: [
+                    { id: 'pwr', label: 'POWER', icon: 'power', irProtocol: 'NEC', irCodeHex: '0xE0E040BF', repeatCount: 1 },
+                    { id: 'vol_u', label: 'VOL +', icon: 'volume-2', irProtocol: 'NEC', irCodeHex: '0xE0E0E01F', repeatCount: 2 },
+                    { id: 'vol_d', label: 'VOL -', icon: 'volume-1', irProtocol: 'NEC', irCodeHex: '0xE0E0D02F', repeatCount: 2 },
+                    { id: 'mute', label: 'MUTE', icon: 'volume-x', irProtocol: 'NEC', irCodeHex: '0xE0E0F00F', repeatCount: 1 },
+                    { id: 'ch_u', label: 'CH +', icon: 'chevron-up', irProtocol: 'NEC', irCodeHex: '0xE0E048B7', repeatCount: 1 },
+                    { id: 'ch_d', label: 'CH -', icon: 'chevron-down', irProtocol: 'NEC', irCodeHex: '0xE0E008F7', repeatCount: 1 },
+                    { id: 'home', label: 'HOME', icon: 'home', irProtocol: 'NEC', irCodeHex: '0xE0E09E61', repeatCount: 1 },
+                    { id: 'src', label: 'SOURCE', icon: 'plug', irProtocol: 'NEC', irCodeHex: '0xE0E0807F', repeatCount: 1 }
+                ]
+            },
+            {
+                id: 'cat_lg_tv', category: 'TV', brand: 'LG', model: 'WebOS Smart TV (AKB75)',
+                buttons: [
+                    { id: 'pwr', label: 'POWER', icon: 'power', irProtocol: 'NEC', irCodeHex: '0x20DF10EF', repeatCount: 1 },
+                    { id: 'vol_u', label: 'VOL +', icon: 'volume-2', irProtocol: 'NEC', irCodeHex: '0x20DF40BF', repeatCount: 2 },
+                    { id: 'vol_d', label: 'VOL -', icon: 'volume-1', irProtocol: 'NEC', irCodeHex: '0x20DFC03F', repeatCount: 2 },
+                    { id: 'mute', label: 'MUTE', icon: 'volume-x', irProtocol: 'NEC', irCodeHex: '0x20DF906F', repeatCount: 1 },
+                    { id: 'home', label: 'HOME', icon: 'home', irProtocol: 'NEC', irCodeHex: '0x20DF3EC1', repeatCount: 1 },
+                    { id: 'back', label: 'BACK', icon: 'undo', irProtocol: 'NEC', irCodeHex: '0x20DF14EB', repeatCount: 1 },
+                    { id: 'input', label: 'INPUT', icon: 'plug', irProtocol: 'NEC', irCodeHex: '0x20DFD02F', repeatCount: 1 }
+                ]
+            },
+            {
+                id: 'cat_sony_tv', category: 'TV', brand: 'Sony', model: 'Bravia Android TV (SIRC)',
+                buttons: [
+                    { id: 'pwr', label: 'POWER', icon: 'power', irProtocol: 'Sony', irCodeHex: '0xA90', repeatCount: 3 },
+                    { id: 'vol_u', label: 'VOL +', icon: 'volume-2', irProtocol: 'Sony', irCodeHex: '0x490', repeatCount: 3 },
+                    { id: 'vol_d', label: 'VOL -', icon: 'volume-1', irProtocol: 'Sony', irCodeHex: '0xC90', repeatCount: 3 },
+                    { id: 'mute', label: 'MUTE', icon: 'volume-x', irProtocol: 'Sony', irCodeHex: '0x290', repeatCount: 3 },
+                    { id: 'home', label: 'HOME', icon: 'home', irProtocol: 'Sony', irCodeHex: '0x070', repeatCount: 3 },
+                    { id: 'input', label: 'INPUT', icon: 'plug', irProtocol: 'Sony', irCodeHex: '0xA50', repeatCount: 3 }
+                ]
+            },
+            {
+                id: 'cat_voltas_ac', category: 'AC', brand: 'Voltas', model: 'Split Inverter AC (1.5T)',
+                buttons: [
+                    { id: 'pwr', label: 'AC POWER', icon: 'power', irProtocol: 'NEC', irCodeHex: '0x10AF8877', repeatCount: 1 },
+                    { id: 't_up', label: 'TEMP +', icon: 'plus', irProtocol: 'NEC', irCodeHex: '0x10AF48B7', repeatCount: 1 },
+                    { id: 't_dn', label: 'TEMP -', icon: 'minus', irProtocol: 'NEC', irCodeHex: '0x10AFC837', repeatCount: 1 },
+                    { id: 'cool', label: 'COOL 24°C', icon: 'snowflake', irProtocol: 'Pronto HEX', irCodeHex: '0000 006D 0022 0002 0157 00AC', repeatCount: 1 },
+                    { id: 'fan', label: 'FAN SPEED', icon: 'wind', irProtocol: 'NEC', irCodeHex: '0x10AF28D7', repeatCount: 1 },
+                    { id: 'swing', label: 'SWING', icon: 'move-vertical', irProtocol: 'NEC', irCodeHex: '0x10AF6897', repeatCount: 1 }
+                ]
+            },
+            {
+                id: 'cat_daikin_ac', category: 'AC', brand: 'Daikin', model: 'Inverter AC (ARC480)',
+                buttons: [
+                    { id: 'pwr', label: 'AC ON/OFF', icon: 'power', irProtocol: 'Pronto HEX', irCodeHex: '0000 006D 0000 0022 0080 0040', repeatCount: 1 },
+                    { id: 't_up', label: 'TEMP +', icon: 'plus', irProtocol: 'Pronto HEX', irCodeHex: '0000 006D 0000 0022 0080 0044', repeatCount: 1 },
+                    { id: 't_dn', label: 'TEMP -', icon: 'minus', irProtocol: 'Pronto HEX', irCodeHex: '0000 006D 0000 0022 0080 0048', repeatCount: 1 },
+                    { id: 'eco', label: 'ECONO', icon: 'leaf', irProtocol: 'Pronto HEX', irCodeHex: '0000 006D 0000 0022 0080 0052', repeatCount: 1 },
+                    { id: 'swing', label: 'SWING', icon: 'move-vertical', irProtocol: 'Pronto HEX', irCodeHex: '0000 006D 0000 0022 0080 0060', repeatCount: 1 }
+                ]
+            },
+            {
+                id: 'cat_tataplay_stb', category: 'Set-Top Box', brand: 'Tata Play', model: 'HD / Binge+ STB',
+                buttons: [
+                    { id: 'pwr', label: 'STB POWER', icon: 'power', irProtocol: 'RC5', irCodeHex: '0x0C', repeatCount: 1 },
+                    { id: 'ch_u', label: 'CH +', icon: 'chevron-up', irProtocol: 'RC5', irCodeHex: '0x20', repeatCount: 1 },
+                    { id: 'ch_d', label: 'CH -', icon: 'chevron-down', irProtocol: 'RC5', irCodeHex: '0x21', repeatCount: 1 },
+                    { id: 'guide', label: 'TV GUIDE', icon: 'tv', irProtocol: 'RC5', irCodeHex: '0x2F', repeatCount: 1 },
+                    { id: 'back', label: 'BACK', icon: 'undo', irProtocol: 'RC5', irCodeHex: '0x0A', repeatCount: 1 },
+                    { id: 'ok', label: 'SELECT/OK', icon: 'check', irProtocol: 'RC5', irCodeHex: '0x3B', repeatCount: 1 }
+                ]
+            },
+            {
+                id: 'cat_atomberg_fan', category: 'Fan', brand: 'Atomberg', model: 'Renesa BLDC Ceiling Fan',
+                buttons: [
+                    { id: 'pwr', label: 'FAN ON/OFF', icon: 'power', irProtocol: 'NEC', irCodeHex: '0x01FE48B7', repeatCount: 1 },
+                    { id: 's1', label: 'SPEED +', icon: 'plus', irProtocol: 'NEC', irCodeHex: '0x01FE50AF', repeatCount: 1 },
+                    { id: 's2', label: 'SPEED -', icon: 'minus', irProtocol: 'NEC', irCodeHex: '0x01FE7887', repeatCount: 1 },
+                    { id: 'boost', label: 'BOOST', icon: 'zap', irProtocol: 'NEC', irCodeHex: '0x01FE807F', repeatCount: 1 },
+                    { id: 'led', label: 'LED', icon: 'lightbulb', irProtocol: 'NEC', irCodeHex: '0x01FE906F', repeatCount: 1 },
+                    { id: 'timer', label: 'TIMER', icon: 'clock', irProtocol: 'NEC', irCodeHex: '0x01FEA05F', repeatCount: 1 }
+                ]
+            },
+            {
+                id: 'cat_sony_avr', category: 'Audio/AVR', brand: 'Sony', model: 'HT-S20R Soundbar',
+                buttons: [
+                    { id: 'pwr', label: 'POWER', icon: 'power', irProtocol: 'Sony', irCodeHex: '0x540A', repeatCount: 3 },
+                    { id: 'vol_u', label: 'VOL +', icon: 'volume-2', irProtocol: 'Sony', irCodeHex: '0x240A', repeatCount: 3 },
+                    { id: 'vol_d', label: 'VOL -', icon: 'volume-1', irProtocol: 'Sony', irCodeHex: '0x640A', repeatCount: 3 },
+                    { id: 'bt', label: 'BLUETOOTH', icon: 'bluetooth', irProtocol: 'Sony', irCodeHex: '0x4E0A', repeatCount: 3 },
+                    { id: 'mute', label: 'MUTE', icon: 'volume-x', irProtocol: 'Sony', irCodeHex: '0x140A', repeatCount: 3 }
+                ]
             }
-            logSignal('📱 App Install prompt ready! Tap "Install App" anytime.');
-        });
+        ];
 
-        function triggerPwaInstall() {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        logSignal('User accepted the PWA install prompt!');
-                    } else {
-                        logSignal('User dismissed PWA install.');
-                    }
-                    deferredPrompt = null;
-                });
-            } else {
-                alert("To Install AnyTool Smart Remote on your phone:\n\n" +
-                      "1. Open in Google Chrome / Safari / Samsung Internet.\n" +
-                      "2. Tap the 3-dots Menu (or Share button on iPhone).\n" +
-                      "3. Tap 'Install app' or 'Add to Home Screen' (ഹോം സ്ക്രീനിലേക്ക് ചേർക്കുക).\n\n" +
-                      "ഇത് നിങ്ങളുടെ ഫോണിൽ ഒരു യഥാർത്ഥ ആപ്പ് പോലെ ഓഫ്‌ലൈനിലും വർക്ക് ചെയ്യും!");
-            }
+        const CATEGORIES = ['All', 'TV', 'AC', 'Set-Top Box', 'Fan', 'Audio/AVR'];
+        let activeCat = 'All';
+        let selectedModel = IR_CATALOG[0];
+        let workingButtons = [];
+        let homeBundle = JSON.parse(localStorage.getItem('anytool_home_bundle_draft') || '[]');
+
+        function init() {
+            if (window.lucide) lucide.createIcons();
+            renderCatPills();
+            renderCatalog();
+            selectModel(IR_CATALOG[0].id);
+            renderBundle();
         }
 
-        // Quick Category Tab Switcher
-        function showQuickCat(cat) {
-            document.querySelectorAll('.qcat-btn').forEach(b => {
-                b.classList.remove('bg-cyan-500', 'text-black', 'font-extrabold');
-                b.classList.add('bg-slate-800', 'text-slate-300', 'font-bold');
-            });
-            const activeTab = document.getElementById(`qcat-${cat}`);
-            if (activeTab) {
-                activeTab.classList.remove('bg-slate-800', 'text-slate-300', 'font-bold');
-                activeTab.classList.add('bg-cyan-500', 'text-black', 'font-extrabold');
-            }
-
-            document.querySelectorAll('.qbox-panel').forEach(p => p.classList.add('hidden'));
-            const activePanel = document.getElementById(`qbox-${cat}`);
-            if (activePanel) {
-                activePanel.classList.remove('hidden');
-            }
+        function renderCatPills() {
+            document.getElementById('catPills').innerHTML = CATEGORIES.map(c => `
+                <button onclick="activeCat='${c}';renderCatPills();renderCatalog()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${activeCat === c ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'}">
+                    ${c}
+                </button>
+            `).join('');
         }
 
-        // Quick Add single button helper
-        function quickAdd(label, shape, color, bgDark, code, w = null, h = null) {
-            spawnButtonToCanvas({
-                label: label,
-                shape: shape,
-                color: color,
-                bgDark: bgDark,
-                code: code,
-                w: w,
-                h: h
+        function renderCatalog() {
+            const q = document.getElementById('catalogSearch').value.trim().toLowerCase();
+            const list = IR_CATALOG.filter(m => {
+                if (activeCat !== 'All' && m.category !== activeCat) return false;
+                if (!q) return true;
+                return `${m.category} ${m.brand} ${m.model}`.toLowerCase().includes(q);
             });
+            document.getElementById('modelGrid').innerHTML = list.map(m => `
+                <button onclick="selectModel('${m.id}')" class="text-left p-3.5 rounded-2xl border transition ${selectedModel && selectedModel.id === m.id ? 'bg-cyan-950/40 border-cyan-400' : 'bg-slate-950 border-slate-800 hover:border-slate-700'}">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-mono font-bold uppercase text-cyan-400">${m.category}</span>
+                        <span class="text-[10px] text-slate-500 font-mono">${m.buttons.length} keys</span>
+                    </div>
+                    <div class="text-sm font-extrabold text-white">${m.brand}</div>
+                    <div class="text-xs text-slate-400 truncate">${m.model}</div>
+                </button>
+            `).join('') || '<div class="col-span-full text-xs text-slate-500 py-4 text-center">No matching models found.</div>';
         }
 
-        // SPAWN CIRCULAR D-PAD DISC (Like in user uploaded image)
-        function spawnDpadRing(opt = null) {
-            const canvas = document.getElementById('phoneCanvas');
-            buttonCounter++;
-
-            const x = opt && opt.x !== undefined ? opt.x : 85;
-            const y = opt && opt.y !== undefined ? opt.y : 90;
-
-            const ring = document.createElement('div');
-            ring.className = 'dpad-ring-container';
-            ring.dataset.id = `dpad_${buttonCounter}`;
-            ring.dataset.type = 'dpad_disc';
-            ring.dataset.label = 'Circular D-Pad Ring';
-            ring.style.left = `${x}px`;
-            ring.style.top = `${y}px`;
-
-            // Up Arrow
-            const btnUp = document.createElement('button');
-            btnUp.className = 'dpad-dir-btn';
-            btnUp.style.top = '10px';
-            btnUp.style.left = '50%';
-            btnUp.style.transform = 'translateX(-50%)';
-            btnUp.innerHTML = `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>`;
-            btnUp.addEventListener('click', (e) => {
-                e.stopPropagation();
-                transmitSignal('D-PAD UP', 'NAV_UP');
-            });
-
-            // Down Arrow
-            const btnDown = document.createElement('button');
-            btnDown.className = 'dpad-dir-btn';
-            btnDown.style.bottom = '10px';
-            btnDown.style.left = '50%';
-            btnDown.style.transform = 'translateX(-50%)';
-            btnDown.innerHTML = `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
-            btnDown.addEventListener('click', (e) => {
-                e.stopPropagation();
-                transmitSignal('D-PAD DOWN', 'NAV_DOWN');
-            });
-
-            // Left Arrow
-            const btnLeft = document.createElement('button');
-            btnLeft.className = 'dpad-dir-btn';
-            btnLeft.style.left = '10px';
-            btnLeft.style.top = '50%';
-            btnLeft.style.transform = 'translateY(-50%)';
-            btnLeft.innerHTML = `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
-            btnLeft.addEventListener('click', (e) => {
-                e.stopPropagation();
-                transmitSignal('D-PAD LEFT', 'NAV_LEFT');
-            });
-
-            // Right Arrow
-            const btnRight = document.createElement('button');
-            btnRight.className = 'dpad-dir-btn';
-            btnRight.style.right = '10px';
-            btnRight.style.top = '50%';
-            btnRight.style.transform = 'translateY(-50%)';
-            btnRight.innerHTML = `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>`;
-            btnRight.addEventListener('click', (e) => {
-                e.stopPropagation();
-                transmitSignal('D-PAD RIGHT', 'NAV_RIGHT');
-            });
-
-            // Center OK Disc
-            const btnOk = document.createElement('button');
-            btnOk.className = 'dpad-center-ok';
-            btnOk.innerText = 'OK';
-            btnOk.addEventListener('click', (e) => {
-                e.stopPropagation();
-                transmitSignal('D-PAD OK', 'KEY_OK');
-            });
-
-            ring.appendChild(btnUp);
-            ring.appendChild(btnDown);
-            ring.appendChild(btnLeft);
-            ring.appendChild(btnRight);
-            ring.appendChild(btnOk);
-
-            // Drag support for the whole ring
-            setupDraggable(ring);
-
-            ring.addEventListener('click', (e) => {
-                e.stopPropagation();
-                selectButtonElement(ring);
-            });
-
-            canvas.appendChild(ring);
-            selectButtonElement(ring);
-            logSignal('Spawned Image-Style Circular D-Pad Disc (OK + Navigation Arrows)!');
+        function selectModel(id) {
+            const m = IR_CATALOG.find(x => x.id === id);
+            if (!m) return;
+            selectedModel = m;
+            workingButtons = m.buttons.map(b => ({ ...b, enabled: true }));
+            document.getElementById('inspMeta').textContent = `${m.category} • ${m.brand}`;
+            document.getElementById('inspTitle').textContent = `${m.brand} ${m.model}`;
+            document.getElementById('inspRoomName').value = `${m.brand} ${m.category}`;
+            renderCatalog();
+            renderInspectorButtons();
         }
 
-        // Spawn Entire 0-9 Numpad
-        function spawnEntireNumpad() {
-            const startX = 60;
-            const startY = 320;
-            const size = 46;
-            const gap = 12;
+        function renderInspectorButtons() {
+            document.getElementById('inspButtons').innerHTML = workingButtons.map((b, i) => `
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs">
+                    <input type="checkbox" ${b.enabled ? 'checked' : ''} onchange="workingButtons[${i}].enabled=this.checked" class="w-4 h-4 accent-cyan-500 flex-shrink-0">
+                    <input type="text" value="${b.label}" onchange="workingButtons[${i}].label=this.value" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-bold w-28 flex-shrink-0">
+                    <span class="px-2 py-1 rounded bg-slate-800 text-cyan-300 font-mono text-[10px] flex-shrink-0">${b.irProtocol}</span>
+                    <input type="text" value="${b.irCodeHex}" onchange="workingButtons[${i}].irCodeHex=this.value" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-emerald-300 font-mono text-[11px] flex-1 min-w-[120px]">
+                    <button onclick="navigator.clipboard.writeText('${b.irCodeHex}');AnyTool.showToast('IR Code copied!','info')" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-[11px] font-bold">Copy</button>
+                </div>
+            `).join('');
+        }
 
-            const numbers = [
-                ['1', '2', '3'],
-                ['4', '5', '6'],
-                ['7', '8', '9'],
-                ['*', '0', '#']
-            ];
-
-            numbers.forEach((row, rIdx) => {
-                row.forEach((num, cIdx) => {
-                    spawnButtonToCanvas({
-                        label: num,
-                        shape: 'square',
-                        color: '#1e293b',
-                        bgDark: '#0f172a',
-                        code: `KEY_${num}`,
-                        x: startX + (cIdx * (size + gap)),
-                        y: startY + (rIdx * (size + gap)),
-                        w: size,
-                        h: size
-                    });
-                });
+        function addSelectedToBundle() {
+            if (!selectedModel) return;
+            const picked = workingButtons.filter(b => b.enabled).map(({ enabled, ...rest }) => rest);
+            if (!picked.length) { AnyTool.showToast('Select at least 1 button!', 'error'); return; }
+            const roomName = document.getElementById('inspRoomName').value.trim() || `${selectedModel.brand} ${selectedModel.category}`;
+            homeBundle.push({
+                id: 'rem_' + Date.now().toString(36),
+                name: roomName,
+                room: roomName,
+                category: selectedModel.category,
+                brand: selectedModel.brand,
+                orderIndex: homeBundle.length,
+                buttons: picked
             });
-
-            logSignal('Spawned full 0-9 number keypad on phone canvas!');
+            saveDraft();
+            renderBundle();
+            AnyTool.showToast(`Added "${roomName}" to My Home Remotes!`, 'success');
         }
 
-        // Shape Selection
-        function selectShape(shape) {
-            currentShape = shape;
-            document.querySelectorAll('.shape-opt').forEach(btn => {
-                btn.classList.remove('border-cyan-500', 'bg-cyan-500/10', 'text-cyan-300');
-                btn.classList.add('border-slate-800', 'bg-slate-950', 'text-slate-400');
-            });
-            const active = document.getElementById(`shape-${shape}`);
-            if (active) {
-                active.classList.remove('border-slate-800', 'bg-slate-950', 'text-slate-400');
-                active.classList.add('border-cyan-500', 'bg-cyan-500/10', 'text-cyan-300');
-            }
+        function saveDraft() {
+            homeBundle.forEach((r, i) => { r.orderIndex = i; });
+            localStorage.setItem('anytool_home_bundle_draft', JSON.stringify(homeBundle));
         }
 
-        // Color Selection
-        function selectColor(color, darkColor) {
-            currentColor = color;
-            currentBgDark = darkColor;
-            document.querySelectorAll('.color-dot').forEach(dot => {
-                dot.classList.remove('border-white', 'ring-2', 'scale-110');
-                dot.classList.add('border-transparent');
-                if (dot.dataset.color === color) {
-                    dot.classList.add('border-white', 'ring-2', 'scale-110');
-                    dot.classList.remove('border-transparent');
-                }
-            });
-        }
-
-        function customColorChosen(hex) {
-            currentColor = hex;
-            currentBgDark = hex;
-            selectColor(hex, hex);
-        }
-
-        // Auto-fill IR Code presets
-        function autoFillCode() {
-            const val = document.getElementById('presetDeviceSelect').value;
-            const input = document.getElementById('irCodeInput');
-            const label = document.getElementById('inputBtnLabel');
-            
-            if (val === 'samsung_power') {
-                input.value = '0xE0E040BF';
-                label.value = 'TV Power';
-                selectColor('#ef4444', '#7f1d1d');
-            } else if (val === 'lg_power') {
-                input.value = '0x20DF10EF';
-                label.value = 'LG Power';
-                selectColor('#ef4444', '#7f1d1d');
-            } else if (val === 'sony_power') {
-                input.value = '0x00000A90';
-                label.value = 'Sony Power';
-                selectColor('#10b981', '#064e3b');
-            } else if (val === 'voltas_ac') {
-                input.value = 'VOLTAS_AC_COOL_24C_FAN_AUTO';
-                label.value = 'AC 24°C Cool';
-                selectColor('#06b6d4', '#164e63');
-                selectShape('pill');
-            } else if (val === 'dth_power') {
-                input.value = 'DTH_STB_POWER_ON_OFF';
-                label.value = 'SetTop Box';
-                selectColor('#3b82f6', '#1e3a8a');
-                selectShape('pill');
-            }
-        }
-
-        // Spawn Regular Button Onto Canvas
-        function spawnButtonToCanvas(opt = null) {
-            const shape = opt ? opt.shape : currentShape;
-            if (shape === 'dpad_disc') {
-                spawnDpadRing(opt);
+        function renderBundle() {
+            document.getElementById('bundleCountBadge').textContent = `${homeBundle.length} Remote${homeBundle.length === 1 ? '' : 's'}`;
+            const el = document.getElementById('bundleList');
+            if (!homeBundle.length) {
+                el.innerHTML = `<div class="text-center py-8 text-xs text-slate-500 border border-dashed border-slate-800 rounded-2xl">No remotes added yet. Pick your devices on the left.</div>`;
                 return;
             }
-
-            const canvas = document.getElementById('phoneCanvas');
-            buttonCounter++;
-
-            const label = opt ? opt.label : document.getElementById('inputBtnLabel').value.trim() || `Key ${buttonCounter}`;
-            const color = opt ? opt.color : currentColor;
-            const bgDark = opt ? opt.bgDark : currentBgDark;
-            const code = opt ? opt.code : document.getElementById('irCodeInput').value;
-            const x = opt && opt.x !== undefined ? opt.x : 20 + ((buttonCounter * 30) % 200);
-            const y = opt && opt.y !== undefined ? opt.y : 20 + ((buttonCounter * 40) % 360);
-
-            const btn = document.createElement('div');
-            btn.className = 'canvas-btn text-white text-xs select-none';
-            btn.dataset.id = `btn_${buttonCounter}`;
-            btn.dataset.label = label;
-            btn.dataset.code = code;
-            btn.dataset.color = color;
-            btn.dataset.bgDark = bgDark;
-            btn.dataset.shape = shape;
-            btn.style.left = `${x}px`;
-            btn.style.top = `${y}px`;
-            btn.style.background = `linear-gradient(145deg, ${color}, ${bgDark})`;
-
-            // Shape Styling
-            if (shape === 'circle') {
-                btn.style.width = opt && opt.w ? `${opt.w}px` : '54px';
-                btn.style.height = opt && opt.h ? `${opt.h}px` : '54px';
-                btn.style.borderRadius = '50%';
-            } else if (shape === 'pill') {
-                btn.style.width = opt && opt.w ? `${opt.w}px` : '100px';
-                btn.style.height = opt && opt.h ? `${opt.h}px` : '42px';
-                btn.style.borderRadius = '24px';
-            } else if (shape === 'square') {
-                btn.style.width = opt && opt.w ? `${opt.w}px` : '52px';
-                btn.style.height = opt && opt.h ? `${opt.h}px` : '52px';
-                btn.style.borderRadius = '14px';
-            } else if (shape === 'rocker') {
-                btn.style.width = opt && opt.w ? `${opt.w}px` : '50px';
-                btn.style.height = opt && opt.h ? `${opt.h}px` : '90px';
-                btn.style.borderRadius = '18px';
-            }
-
-            btn.innerText = label;
-
-            // Click action: Send Signal
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                selectButtonElement(btn);
-                transmitSignal(btn.dataset.label, btn.dataset.code);
-            });
-
-            // Drag Action
-            setupDraggable(btn);
-
-            canvas.appendChild(btn);
-            selectButtonElement(btn);
-            logSignal(`Spawned button "${label}" [${shape}] with signal ${code}`);
+            el.innerHTML = homeBundle.map((r, i) => `
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-black flex items-center justify-center">${i + 1}</span>
+                            <span class="text-sm font-extrabold text-white truncate">${r.name}</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 font-mono mt-0.5 pl-7">${r.category} • ${r.brand} • ${r.buttons.length} buttons</div>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <button onclick="moveBundle(${i},-1)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs text-slate-300" title="Move Up">▲</button>
+                        <button onclick="moveBundle(${i},1)" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs text-slate-300" title="Move Down">▼</button>
+                        <button onclick="removeBundle(${i})" class="px-2 py-1 bg-rose-950/70 hover:bg-rose-600 rounded-lg text-xs text-rose-300 hover:text-white" title="Remove">✕</button>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        // Drag Engine
-        function setupDraggable(el) {
-            let isDragging = false;
-            let startX, startY, initialLeft, initialTop;
-
-            el.addEventListener('pointerdown', (e) => {
-                // If clicking an inner interactive button in dpad, allow click but drag if moved
-                isDragging = true;
-                el.setPointerCapture(e.pointerId);
-                startX = e.clientX;
-                startY = e.clientY;
-                initialLeft = parseInt(el.style.left, 10) || 0;
-                initialTop = parseInt(el.style.top, 10) || 0;
-                selectButtonElement(el);
-            });
-
-            el.addEventListener('pointermove', (e) => {
-                if (!isDragging) return;
-                const dx = e.clientX - startX;
-                const dy = e.clientY - startY;
-                const canvas = document.getElementById('phoneCanvas');
-                
-                let newLeft = Math.max(0, Math.min(canvas.clientWidth - el.clientWidth, initialLeft + dx));
-                let newTop = Math.max(0, Math.min(canvas.clientHeight - el.clientHeight, initialTop + dy));
-
-                el.style.left = `${newLeft}px`;
-                el.style.top = `${newTop}px`;
-                updatePositionDisplay(newLeft, newTop);
-            });
-
-            el.addEventListener('pointerup', (e) => {
-                if (isDragging) {
-                    isDragging = false;
-                    try { el.releasePointerCapture(e.pointerId); } catch(err){}
-                    logSignal(`Repositioned "${el.dataset.label || 'Element'}" to (${el.style.left}, ${el.style.top})`);
-                }
-            });
+        function moveBundle(idx, dir) {
+            const next = idx + dir;
+            if (next < 0 || next >= homeBundle.length) return;
+            [homeBundle[idx], homeBundle[next]] = [homeBundle[next], homeBundle[idx]];
+            saveDraft();
+            renderBundle();
         }
 
-        // Selection Handlers
-        function selectButtonElement(el) {
-            document.querySelectorAll('.canvas-btn, .dpad-ring-container').forEach(b => b.classList.remove('selected'));
-            selectedButtonEl = el;
-            if (el) {
-                el.classList.add('selected');
-                document.getElementById('selectedBtnBadge').innerText = `Selected: "${el.dataset.label || 'Element'}"`;
-                updatePositionDisplay(parseInt(el.style.left), parseInt(el.style.top), parseInt(el.style.width));
-            } else {
-                document.getElementById('selectedBtnBadge').innerText = 'Selected: None';
-            }
+        function removeBundle(idx) {
+            homeBundle.splice(idx, 1);
+            saveDraft();
+            renderBundle();
         }
 
-        function canvasBackgroundClicked(e) {
-            if (e.target.id === 'phoneCanvas') {
-                selectButtonElement(null);
-            }
+        function buildPackPayload() {
+            return {
+                bundleId: 'irpack_' + Date.now().toString(36),
+                createdAt: new Date().toISOString(),
+                remotes: homeBundle
+            };
         }
 
-        function updatePositionDisplay(x, y, w = null) {
-            document.getElementById('valX').innerText = `${Math.round(x)}px`;
-            document.getElementById('valY').innerText = `${Math.round(y)}px`;
-            if (w) document.getElementById('valW').innerText = `${Math.round(w)}px`;
+        function downloadIrPack() {
+            if (!homeBundle.length) { AnyTool.showToast('Add at least 1 remote first!', 'error'); return; }
+            const payload = buildPackPayload();
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `my-home-remotes.irpack`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            AnyTool.showToast('Downloaded .irpack bundle!', 'success');
         }
 
-        function nudgeSelected(axis, amount) {
-            if (!selectedButtonEl) return;
-            const current = parseInt(selectedButtonEl.style[axis === 'x' ? 'left' : 'top'], 10) || 0;
-            const updated = Math.max(0, current + amount);
-            selectedButtonEl.style[axis === 'x' ? 'left' : 'top'] = `${updated}px`;
-            updatePositionDisplay(parseInt(selectedButtonEl.style.left), parseInt(selectedButtonEl.style.top));
-        }
-
-        function scaleSelected(amount) {
-            if (!selectedButtonEl) return;
-            const currentW = parseInt(selectedButtonEl.style.width, 10) || 60;
-            const currentH = parseInt(selectedButtonEl.style.height, 10) || 60;
-            const newW = Math.max(40, currentW + amount);
-            const newH = Math.max(40, currentH + amount);
-            selectedButtonEl.style.width = `${newW}px`;
-            selectedButtonEl.style.height = `${newH}px`;
-            updatePositionDisplay(parseInt(selectedButtonEl.style.left), parseInt(selectedButtonEl.style.top), newW);
-        }
-
-        function deleteSelected() {
-            if (!selectedButtonEl) return;
-            const name = selectedButtonEl.dataset.label || 'Element';
-            selectedButtonEl.remove();
-            selectedButtonEl = null;
-            selectButtonElement(null);
-            logSignal(`Deleted "${name}"`);
-        }
-
-        function clearCanvasButtons() {
-            document.getElementById('phoneCanvas').innerHTML = '';
-            selectedButtonEl = null;
-            selectButtonElement(null);
-            logSignal('Cleared all buttons from canvas.');
-        }
-
-        // Transmit Signal Simulation
-        function transmitSignal(label, code) {
-            const led = document.getElementById('topIrLed');
-            led.classList.add('ir-transmitting');
-            setTimeout(() => led.classList.remove('ir-transmitting'), 200);
-
-            // Vibrate phone if supported
-            if ('vibrate' in navigator) {
-                navigator.vibrate(35);
-            }
-
-            logSignal(`[TX EMIT] Action: "${label}" | Code: ${code}`);
-        }
-
-        function logSignal(msg) {
-            const container = document.getElementById('liveMonitorLog');
-            const time = new Date().toLocaleTimeString();
-            const div = document.createElement('div');
-            div.innerHTML = `<span class="text-slate-500">[${time}]</span> ${msg}`;
-            container.appendChild(div);
-            container.scrollTop = container.scrollHeight;
-        }
-
-        function clearMonitor() {
-            document.getElementById('liveMonitorLog').innerHTML = '<div>> Monitor reset. Ready.</div>';
-        }
-
-        // Preset Templates with Circular D-Pad Ring
-        function loadTemplate(tpl) {
-            clearCanvasButtons();
-            if (tpl === 'tv_combo') {
-                // TV Power (Top Left)
-                spawnButtonToCanvas({ label: 'TV PWR', shape: 'circle', color: '#ef4444', bgDark: '#7f1d1d', code: '0xE0E040BF', x: 25, y: 18, w: 52, h: 52 });
-                // AC Power (Top Right)
-                spawnButtonToCanvas({ label: 'AC PWR', shape: 'circle', color: '#06b6d4', bgDark: '#164e63', code: 'VOLTAS_AC_COOL_24C', x: 265, y: 18, w: 52, h: 52 });
-                // Set Top Box Power (Pill)
-                spawnButtonToCanvas({ label: 'Set-Top Box', shape: 'pill', color: '#3b82f6', bgDark: '#1e3a8a', code: 'DTH_POWER', x: 95, y: 22, w: 150, h: 42 });
-
-                // CIRCULAR D-PAD RING (Center piece like user image)
-                spawnDpadRing({ x: 80, y: 85 });
-
-                // Vol Rocker (Left)
-                spawnButtonToCanvas({ label: 'VOL +', shape: 'square', color: '#1e293b', bgDark: '#0f172a', code: 'VOL_UP', x: 20, y: 120, w: 50, h: 46 });
-                spawnButtonToCanvas({ label: 'VOL -', shape: 'square', color: '#1e293b', bgDark: '#0f172a', code: 'VOL_DOWN', x: 20, y: 175, w: 50, h: 46 });
-
-                // Channel Rocker (Right)
-                spawnButtonToCanvas({ label: 'CH ▲', shape: 'square', color: '#1e293b', bgDark: '#0f172a', code: 'CH_UP', x: 270, y: 120, w: 50, h: 46 });
-                spawnButtonToCanvas({ label: 'CH ▼', shape: 'square', color: '#1e293b', bgDark: '#0f172a', code: 'CH_DOWN', x: 270, y: 175, w: 50, h: 46 });
-
-                // Back and Home Navigation
-                spawnButtonToCanvas({ label: '↩️ Back', shape: 'pill', color: '#334155', bgDark: '#1e293b', code: 'KEY_BACK', x: 45, y: 290, w: 110, h: 40 });
-                spawnButtonToCanvas({ label: '🏠 Home', shape: 'pill', color: '#06b6d4', bgDark: '#164e63', code: 'KEY_HOME', x: 185, y: 290, w: 110, h: 40 });
-
-                // AC Quick Cooling
-                spawnButtonToCanvas({ label: '❄️ 22°C Cool', shape: 'pill', color: '#06b6d4', bgDark: '#0e7490', code: 'AC_22C', x: 25, y: 350, w: 140, h: 40 });
-                spawnButtonToCanvas({ label: '🌿 24°C Eco', shape: 'pill', color: '#10b981', bgDark: '#064e3b', code: 'AC_24C', x: 175, y: 350, w: 140, h: 40 });
-
-                // OTT Shortcuts
-                spawnButtonToCanvas({ label: 'Netflix', shape: 'pill', color: '#b91c1c', bgDark: '#7f1d1d', code: 'APP_NETFLIX', x: 25, y: 405, w: 90, h: 36 });
-                spawnButtonToCanvas({ label: 'YouTube', shape: 'pill', color: '#dc2626', bgDark: '#991b1b', code: 'APP_YOUTUBE', x: 125, y: 405, w: 90, h: 36 });
-                spawnButtonToCanvas({ label: 'Prime', shape: 'pill', color: '#2563eb', bgDark: '#1e40af', code: 'APP_PRIME', x: 225, y: 405, w: 90, h: 36 });
-
-                logSignal('Loaded "Smart TV + AC Combo" with Circular D-Pad Disc!');
-            }
-        }
-
-        // Export / Save Layout (Supports D-pad Disc & Regular Buttons)
-        function exportRemoteLayout() {
-            const btns = [];
-            // Regular buttons
-            document.querySelectorAll('.canvas-btn').forEach(b => {
-                btns.push({
-                    type: 'btn',
-                    label: b.dataset.label,
-                    code: b.dataset.code,
-                    color: b.dataset.color,
-                    bgDark: b.dataset.bgDark,
-                    x: parseInt(b.style.left),
-                    y: parseInt(b.style.top),
-                    w: parseInt(b.style.width),
-                    h: parseInt(b.style.height),
-                    shape: b.dataset.shape || (b.style.borderRadius === '50%' ? 'circle' : (parseInt(b.style.borderRadius) > 20 ? 'pill' : 'square'))
+        async function generateSyncCode() {
+            if (!homeBundle.length) { AnyTool.showToast('Add at least 1 remote first!', 'error'); return; }
+            const btn = document.getElementById('syncCodeBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Generating Sync Code...';
+            try {
+                const payload = buildPackPayload();
+                const res = await fetch('/api/ir-bundle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
                 });
-            });
-            // D-Pad rings
-            document.querySelectorAll('.dpad-ring-container').forEach(r => {
-                btns.push({
-                    type: 'dpad_disc',
-                    x: parseInt(r.style.left),
-                    y: parseInt(r.style.top)
-                });
-            });
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error || 'Sync failed');
 
-            localStorage.setItem('anytool_custom_remote_v2', JSON.stringify(btns));
-            alert('🎉 Remote Layout Saved!\n\nYour customized buttons and circular D-pad are stored in your device storage.');
-            logSignal(`Saved ${btns.length} items to LocalStorage.`);
+                const code = data.code;
+                const syncUrl = `${window.location.origin}/remote.html?bundle=${code}`;
+                document.getElementById('syncCodeText').textContent = code;
+                document.getElementById('openBundleLink').href = `/remote.html?bundle=${code}`;
+                const qrWrap = document.getElementById('syncQrWrap');
+                qrWrap.innerHTML = '';
+                new QRCodeStyling({ width: 150, height: 150, data: syncUrl, dotsOptions: { color: '#0f172a', type: 'rounded' } }).append(qrWrap);
+                document.getElementById('syncOutputCard').classList.remove('hidden');
+                AnyTool.showToast(`Bundle Code ${code} Ready!`, 'success');
+            } catch (err) {
+                console.error(err);
+                AnyTool.showToast('Failed to generate sync code.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>🔗 Generate 6-Char Sync Code &amp; QR</span>';
+            }
         }
 
-        // Initial setup
-        window.addEventListener('DOMContentLoaded', () => {
-            const saved = localStorage.getItem('anytool_custom_remote_v2');
-            if (saved) {
-                try {
-                    const list = JSON.parse(saved);
-                    clearCanvasButtons();
-                    list.forEach(item => {
-                        if (item.type === 'dpad_disc') {
-                            spawnDpadRing(item);
-                        } else {
-                            spawnButtonToCanvas(item);
-                        }
-                    });
-                    logSignal(`Restored ${list.length} custom elements from cache.`);
-                } catch(e) {
-                    loadTemplate('tv_combo');
-                }
-            } else {
-                loadTemplate('tv_combo');
-            }
-        });
+        function copySyncCode() {
+            const c = document.getElementById('syncCodeText').textContent;
+            navigator.clipboard.writeText(c);
+            AnyTool.showToast(`Copied code ${c}`, 'info');
+        }
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+        function triggerPwaInstall() {
+            if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+            else { window.location.href = '/remote.html'; }
+        }
+
+        init();
     </script>
-    <script src="/js/core.js"></script>
 </body>
 </html>

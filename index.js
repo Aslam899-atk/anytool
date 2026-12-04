@@ -170,16 +170,66 @@ app.get('/api/auth/config', (req, res) => {
 // Smart Remote OTA Version Check API
 app.get('/api/remote-version', (req, res) => {
     res.json({
-        version: '2.4.0',
+        version: '3.0.0',
         buildDate: new Date().toISOString(),
-        downloadSizeMB: 1.48,
+        downloadSizeMB: 1.58,
         changelog: [
-            'Circular D-Pad Ring ultra precision response',
-            'Offline caching protocol v2 upgrade',
-            'New AC & TV combined macro engine',
-            'Instant Haptic Vibration feedback'
+            'Vertical Swipe Remote Deck (Up/Down)',
+            '.irpack Bundle Import/Export & 6-Char Sync Code',
+            'AndroidIR Native & Wi-Fi Bridge Transmission Engine'
         ]
     });
+});
+
+// --- IR REMOTE BUNDLE SYNC API (.irpack 6-char code) ---
+const irBundlesFilePath = path.join(__dirname, 'data', 'ir-bundles.json');
+function getIrBundles() {
+    try {
+        if (!fs.existsSync(irBundlesFilePath)) return {};
+        return JSON.parse(fs.readFileSync(irBundlesFilePath, 'utf8'));
+    } catch (e) {
+        return {};
+    }
+}
+function saveIrBundles(map) {
+    const dataDir = path.join(__dirname, 'data');
+    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+    fs.writeFileSync(irBundlesFilePath, JSON.stringify(map, null, 2), 'utf8');
+}
+
+app.post('/api/ir-bundle', (req, res) => {
+    try {
+        const bundle = req.body;
+        if (!bundle || !Array.isArray(bundle.remotes) || bundle.remotes.length === 0) {
+            return res.status(400).json({ error: 'Bundle must contain at least 1 remote.' });
+        }
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const bundles = getIrBundles();
+        let code = '';
+        for (let attempt = 0; attempt < 10; attempt++) {
+            code = Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+            if (!bundles[code]) break;
+        }
+        bundles[code] = {
+            bundleId: bundle.bundleId || `irpack_${code.toLowerCase()}`,
+            createdAt: bundle.createdAt || new Date().toISOString(),
+            remotes: bundle.remotes
+        };
+        saveIrBundles(bundles);
+        res.json({ success: true, code, bundle: bundles[code] });
+    } catch (err) {
+        console.error('IR Bundle Save Error:', err);
+        res.status(500).json({ error: 'Failed to save IR bundle' });
+    }
+});
+
+app.get('/api/ir-bundle/:code', (req, res) => {
+    const code = (req.params.code || '').toUpperCase().trim();
+    const bundles = getIrBundles();
+    if (!bundles[code]) {
+        return res.status(404).json({ error: 'Bundle code not found' });
+    }
+    res.json({ success: true, code, bundle: bundles[code] });
 });
 
 // Google Sign-In / User Registration Endpoint
