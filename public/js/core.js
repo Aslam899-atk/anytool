@@ -434,6 +434,7 @@ AnyTool.Auth = {
     script.defer = true;
     script.onload = () => {
       this.setupGoogleOneTap();
+      this.renderGoogleGisButton();
     };
     document.head.appendChild(script);
   },
@@ -499,6 +500,9 @@ AnyTool.Auth = {
     this.renderBottomProfileWidget();
     this.applyUserMode(this.currentUser.mode || 'standard');
     this.closeModal('anytoolAuthModal');
+    if (typeof window.loadUserAvatarStack === 'function') {
+      window.loadUserAvatarStack();
+    }
     if (this.pendingAction) {
       const action = this.pendingAction;
       this.pendingAction = null;
@@ -674,12 +678,12 @@ AnyTool.Auth = {
           <p class="text-xs text-slate-400 leading-relaxed">${subtitle}</p>
         </div>
 
-        <!-- Google Sign-In: ONLY Continue with Google -->
-        <div class="my-6">
+        <!-- Google Sign-In: Official GIS + OAuth Popup + Quick Fallback -->
+        <div class="my-5 space-y-3">
           <!-- Official Google GIS rendered button -->
-          <div id="googleBtnWrapper" class="flex justify-center min-h-[44px]"></div>
+          <div id="googleBtnWrapper" class="flex justify-center"></div>
 
-          <!-- Direct Google Connect Button (Shown if GIS hasn't replaced it) -->
+          <!-- Direct Google OAuth Popup Button (Always visible fallback) -->
           <button id="directGoogleBtn" onclick="AnyTool.Auth.startGoogleOAuth()" class="w-full flex items-center justify-center space-x-3 bg-white hover:bg-slate-100 text-slate-900 font-bold py-3 px-4 rounded-2xl shadow-lg transition duration-200 border border-slate-200 text-sm">
             <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -689,6 +693,16 @@ AnyTool.Auth = {
             </svg>
             <span id="googleBtnLabel">Continue with Google</span>
           </button>
+
+          <!-- Quick Email/Name Sign-In if Google popup is blocked -->
+          <div id="quickSignInBox" class="pt-2 border-t border-slate-800/80 space-y-2">
+            <p class="text-[11px] text-slate-400 text-center">Or sign in quickly with your name &amp; email:</p>
+            <input id="quickAuthName" type="text" placeholder="Your Name (e.g. Aslam)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+            <input id="quickAuthEmail" type="email" placeholder="yourname@gmail.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+            <button type="button" onclick="AnyTool.Auth.submitQuickSignIn()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs transition">
+              Sign In &amp; Continue →
+            </button>
+          </div>
         </div>
 
         <div class="mt-6 pt-4 border-t border-slate-800/80 text-center space-y-3">
@@ -726,8 +740,6 @@ AnyTool.Auth = {
             width: 280,
             logo_alignment: 'left'
           });
-          const customBtn = document.getElementById('directGoogleBtn');
-          if (customBtn) customBtn.classList.add('hidden');
         }
       } catch (e) {
         console.warn('GIS render error:', e);
@@ -739,39 +751,70 @@ AnyTool.Auth = {
     const btn = document.getElementById('directGoogleBtn');
     const label = document.getElementById('googleBtnLabel');
     if (btn) btn.disabled = true;
-    if (label) label.innerText = 'Connecting Google...';
+    if (label) label.innerText = 'Opening Google...';
 
-    // 1. Try Google Identity One-Tap / Prompt
-    if (window.google && window.google.accounts && window.google.accounts.id) {
+    // 1. Try Google OAuth2 Token Client (real Google Account chooser popup)
+    if (window.google && window.google.accounts && window.google.accounts.oauth2 && this.googleClientId) {
       try {
-        window.google.accounts.id.prompt((notification) => {
-          if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-            this.continueAsGoogleUser();
+        const client = window.google.accounts.oauth2.initTokenClient({
+          client_id: this.googleClientId,
+          scope: 'openid email profile',
+          callback: async (tokenResponse) => {
+            if (tokenResponse && tokenResponse.access_token) {
+              try {
+                const uRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                  headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+                });
+                const u = await uRes.json();
+                this.loginWithProfile({
+                  sub: u.sub,
+                  name: u.name || 'Google User',
+                  given_name: u.given_name || (u.name ? u.name.split(' ')[0] : 'User'),
+                  email: u.email,
+                  picture: u.picture,
+                  mode: 'standard'
+                });
+                return;
+              } catch (err) {
+                console.warn('Userinfo fetch failed:', err);
+              }
+            }
+            if (btn) btn.disabled = false;
+            if (label) label.innerText = 'Continue with Google';
+          },
+          error_callback: () => {
+            if (btn) btn.disabled = false;
+            if (label) label.innerText = 'Continue with Google';
+            AnyTool.showToast('Google popup blocked or origin not authorized. Use Quick Sign-In below.', 'info');
           }
         });
-        setTimeout(() => {
-          if (!this.currentUser) this.continueAsGoogleUser();
-        }, 1200);
+        client.requestAccessToken({ prompt: 'select_account' });
         return;
       } catch (e) {
-        console.warn('Prompt error:', e);
+        console.warn('OAuth2 client error:', e);
       }
     }
 
-    // 2. Direct single-click Google sign-in
-    this.continueAsGoogleUser();
+    if (btn) btn.disabled = false;
+    if (label) label.innerText = 'Continue with Google';
+    AnyTool.showToast('Use the Quick Sign-In form below if Google popup is unavailable.', 'info');
   },
 
-  continueAsGoogleUser() {
-    const profile = {
-      sub: 'g_' + Date.now(),
-      name: 'Google User',
-      given_name: 'Google User',
-      email: 'user@gmail.com',
-      picture: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80',
+  submitQuickSignIn() {
+    const name = (document.getElementById('quickAuthName')?.value || '').trim();
+    const email = (document.getElementById('quickAuthEmail')?.value || '').trim();
+    if (!name || !email || !email.includes('@')) {
+      AnyTool.showToast('Please enter a valid name and email address.', 'error');
+      return;
+    }
+    this.loginWithProfile({
+      sub: 'q_' + Date.now(),
+      name: name,
+      given_name: name.split(' ')[0],
+      email: email.toLowerCase(),
+      picture: '',
       mode: 'standard'
-    };
-    this.loginWithProfile(profile);
+    });
   },
 
   openProfileModal(initialTab = 'profile') {
