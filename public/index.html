@@ -349,15 +349,37 @@
                 url: "/hash-generator"
             },
             {
-                id: "ip-subnet",
-                title: "IPv4 & IPv6 Subnet Calculator",
-                titleMl: "IP സബ്നെറ്റ് കാൽക്കുലേറ്റർ",
-                desc: "Calculate CIDR prefixes, subnet masks, usable host ranges, and broadcast addresses.",
-                descMl: "CIDR പ്രിഫിക്സുകൾ, സബ്നെറ്റ് മാസ്ക്, ഉപയോഗിക്കാവുന്ന IP റേഞ്ചുകൾ കണക്കാക്കാൻ.",
+                id: "ipv4-calc",
+                title: "IPv4 Subnet & CIDR Calculator",
+                titleMl: "IPv4 സബ്നെറ്റ് കാൽക്കുലേറ്റർ",
+                desc: "Dedicated IPv4 calculator for CIDR prefixes, subnet masks, wildcard masks, broadcast & usable host ranges.",
+                descMl: "IPv4 അഡ്രസ്സ്, CIDR പ്രിഫിക്സ്, സബ്നെറ്റ് മാസ്ക്, ഹോസ്റ്റ് റേഞ്ച് കണക്കാക്കാൻ.",
                 category: "cyber",
-                categoryLabel: "Networking",
+                categoryLabel: "IPv4 / Networking",
                 icon: "🌐",
-                url: "/ip-tools"
+                url: "/ipv4-calculator"
+            },
+            {
+                id: "ipv6-calc",
+                title: "IPv6 Subnet & Address Calculator",
+                titleMl: "IPv6 സബ്നെറ്റ് കാൽക്കുലേറ്റർ",
+                desc: "Dedicated IPv6 tool to expand/compress 128-bit addresses, calculate /64 & /48 prefixes, and map IPv4 to IPv6.",
+                descMl: "IPv6 അഡ്രസ്സ് എക്സ്പാൻഡ്/കംപ്രസ് ചെയ്യാനും 128-ബിറ്റ് പ്രിഫിക്സ് കണക്കാക്കാനും.",
+                category: "cyber",
+                categoryLabel: "IPv6 / Networking",
+                icon: "🛰️",
+                url: "/ipv6-calculator"
+            },
+            {
+                id: "binary-tools",
+                title: "Binary Code Translator (0101)",
+                titleMl: "ബൈനറി കോഡ് ട്രാൻസ്ലേറ്റർ",
+                desc: "Dedicated Text to Binary and Binary to Text converter with 8-bit formatting and instant copy.",
+                descMl: "ടെക്സ്റ്റും ബൈനറി കോഡും (01) തമ്മിൽ തത്സമയം മാറ്റാൻ.",
+                category: "dev",
+                categoryLabel: "Binary",
+                icon: "01",
+                url: "/binary-tools"
             },
 
             // Developer Tools
@@ -592,6 +614,39 @@
                 categoryLabel: "Calculators",
                 icon: "🧮",
                 url: "/calc-tools"
+            },
+            {
+                id: "json-formatter",
+                title: "JSON / SQL Formatter & UUID Generator",
+                titleMl: "JSON / SQL ഫോർമാറ്റർ & UUID",
+                desc: "Beautify, validate, and minify JSON or SQL queries, generate UUID v4, and preview Markdown.",
+                descMl: "JSON, SQL എന്നിവ ഫോർമാറ്റ് ചെയ്യാനും UUID ഉണ്ടാക്കാനും.",
+                category: "dev",
+                categoryLabel: "JSON / SQL",
+                icon: "🧾",
+                url: "/developer-tools"
+            },
+            {
+                id: "jwt-aes",
+                title: "JWT Decoder, AES-256 & Password Generator",
+                titleMl: "JWT ഡീകോഡർ, AES-256 & പാസ്‌വേഡ്",
+                desc: "Decode JWT tokens, encrypt/decrypt text with AES-256, and generate strong random passwords.",
+                descMl: "JWT ടോക്കൺ ഡീകോഡ് ചെയ്യാനും AES-256 എൻക്രിപ്ഷനും പാസ്‌വേഡ് ജനറേറ്ററും.",
+                category: "cyber",
+                categoryLabel: "JWT / AES",
+                icon: "🔐",
+                url: "/cyber-tools"
+            },
+            {
+                id: "word-counter-csv",
+                title: "Word Counter, Case Converter & CSV to JSON",
+                titleMl: "വേഡ് കൗണ്ടർ, കേസ് കൺവെർട്ടർ & CSV",
+                desc: "Count words/characters, convert camelCase/snake_case, remove duplicate lines, and convert CSV to JSON.",
+                descMl: "വാക്കുകൾ എണ്ണാനും, കേസ് മാറ്റാനും, CSV-യെ JSON ആക്കാനും.",
+                category: "text",
+                categoryLabel: "Word Counter",
+                icon: "📊",
+                url: "/text-tools"
             },
             // RTO Test
             {

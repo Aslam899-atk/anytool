@@ -420,6 +420,14 @@ app.get(['/unlock-pdf', '/decrypt-pdf'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'unlock-pdf.html'));
 });
 
+app.get(['/ipv4-calculator', '/ipv4-subnet'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'ipv4-calculator.html'));
+});
+
+app.get(['/ipv6-calculator', '/ipv6-subnet'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'ipv6-calculator.html'));
+});
+
 app.get(['/smart-remote', '/diy-remote'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'smart-remote.html'));
 });

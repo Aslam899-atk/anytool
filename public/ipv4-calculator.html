@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPv4 Subnet Calculator - CIDR, Netmask &amp; Host Range | AnyTool.io</title>
+    <meta name="description" content="Free dedicated IPv4 Subnet & CIDR Calculator. Instantly compute network address, broadcast address, subnet mask, wildcard mask, usable host range, and binary IPv4.">
+    <meta name="keywords" content="ipv4 calculator, ipv4 subnet calculator, cidr calculator, subnet mask calculator, broadcast address, wildcard mask, anytool">
+    <link rel="canonical" href="https://any-tools.onrender.com/ipv4-calculator">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-teal-500 selection:text-white">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-2.5">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                        <span>☀️</span><span class="hidden sm:inline">Light</span>
+                    </button>
+                    <a href="/ipv6-calculator" class="text-xs sm:text-sm font-bold text-cyan-400 hover:text-cyan-300 bg-cyan-950/60 px-3 py-1.5 rounded-xl border border-cyan-800/60 transition">
+                        🌐 IPv6 Calculator →
+                    </a>
+                    <a href="/" class="text-xs sm:text-sm font-semibold text-slate-400 hover:text-teal-400 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="py-10 px-4 text-center max-w-4xl mx-auto">
+        <div class="inline-flex items-center space-x-2 px-3 py-1 bg-teal-950/70 text-teal-300 rounded-full text-xs font-bold mb-3 border border-teal-800/70">
+            <span>🌐 Dedicated IPv4 Networking Tool • 100% Client-Side</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">
+            IPv4 <span class="bg-gradient-to-r from-teal-400 to-emerald-400 bg-clip-text text-transparent">Subnet Calculator</span>
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+            Calculate CIDR blocks, subnet masks, wildcard masks, usable host ranges, broadcast addresses, and binary IPv4 representation.
+        </p>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
+        <div class="bg-slate-900/80 rounded-3xl border border-slate-800 p-6 sm:p-8 space-y-6 shadow-xl">
+            <!-- Presets -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">Presets:</span>
+                <button type="button" onclick="setV4('192.168.1.10', 24)" class="px-3 py-1.5 bg-slate-800 hover:bg-teal-900/60 border border-slate-700 rounded-xl text-xs font-mono text-slate-200 transition">192.168.1.10/24</button>
+                <button type="button" onclick="setV4('10.0.0.1', 16)" class="px-3 py-1.5 bg-slate-800 hover:bg-teal-900/60 border border-slate-700 rounded-xl text-xs font-mono text-slate-200 transition">10.0.0.1/16</button>
+                <button type="button" onclick="setV4('172.16.5.4', 20)" class="px-3 py-1.5 bg-slate-800 hover:bg-teal-900/60 border border-slate-700 rounded-xl text-xs font-mono text-slate-200 transition">172.16.5.4/20</button>
+                <button type="button" onclick="setV4('203.0.113.5', 30)" class="px-3 py-1.5 bg-slate-800 hover:bg-teal-900/60 border border-slate-700 rounded-xl text-xs font-mono text-slate-200 transition">203.0.113.5/30 (P2P)</button>
+            </div>
+
+            <!-- Inputs -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">IPv4 Address</label>
+                    <input id="v4Ip" type="text" value="192.168.1.10" oninput="calcV4()" placeholder="e.g. 192.168.1.1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-base font-mono text-white focus:outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">CIDR Prefix (/0 – /32)</label>
+                    <select id="v4Cidr" onchange="calcV4()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-base font-mono text-white focus:outline-none focus:border-teal-500"></select>
+                </div>
+            </div>
+
+            <div id="v4Error" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-700 text-rose-300 text-xs font-bold"></div>
+
+            <!-- Results Grid -->
+            <div id="v4Results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><div class="text-[11px] text-slate-400 uppercase font-bold">Network Address</div><div id="rNet" class="text-lg font-mono font-bold text-teal-400 mt-1">—</div></div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><div class="text-[11px] text-slate-400 uppercase font-bold">Broadcast Address</div><div id="rBcast" class="text-lg font-mono font-bold text-amber-400 mt-1">—</div></div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><div class="text-[11px] text-slate-400 uppercase font-bold">Subnet Mask</div><div id="rMask" class="text-lg font-mono font-bold text-white mt-1">—</div></div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><div class="text-[11px] text-slate-400 uppercase font-bold">Wildcard Mask</div><div id="rWild" class="text-lg font-mono font-bold text-slate-300 mt-1">—</div></div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><div class="text-[11px] text-slate-400 uppercase font-bold">Usable Host Range</div><div id="rRange" class="text-sm font-mono font-bold text-emerald-400 mt-1.5">—</div></div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4"><div class="text-[11px] text-slate-400 uppercase font-bold">Total / Usable Hosts</div><div id="rHosts" class="text-base font-mono font-bold text-cyan-400 mt-1">—</div></div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:col-span-2 lg:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div><span class="text-[11px] text-slate-400 uppercase font-bold">Binary IPv4: </span><span id="rBin" class="font-mono text-xs sm:text-sm text-indigo-300">—</span></div>
+                    <div><span class="text-[11px] text-slate-400 uppercase font-bold">Class &amp; Scope: </span><span id="rScope" class="font-mono text-xs sm:text-sm text-emerald-300">—</span></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • Dedicated IPv4 Subnet Calculator</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        const cidrSel = document.getElementById('v4Cidr');
+        for (let c = 32; c >= 0; c--) {
+            const maskInt = c === 0 ? 0 : (0xffffffff << (32 - c)) >>> 0;
+            const maskStr = [maskInt>>>24, (maskInt>>>16)&255, (maskInt>>>8)&255, maskInt&255].join('.');
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = `/${c} (${maskStr})`;
+            if (c === 24) opt.selected = true;
+            cidrSel.appendChild(opt);
+        }
+
+        function setV4(ip, cidr) {
+            document.getElementById('v4Ip').value = ip;
+            document.getElementById('v4Cidr').value = cidr;
+            calcV4();
+        }
+
+        function intToIp(n) {
+            return [(n>>>24)&255, (n>>>16)&255, (n>>>8)&255, n&255].join('.');
+        }
+
+        function calcV4() {
+            const raw = document.getElementById('v4Ip').value.trim();
+            const cidr = parseInt(document.getElementById('v4Cidr').value, 10);
+            const errEl = document.getElementById('v4Error');
+            const parts = raw.split('.');
+            if (parts.length !== 4 || parts.some(p => p === '' || isNaN(p) || Number(p) < 0 || Number(p) > 255)) {
+                errEl.textContent = 'Please enter a valid IPv4 address (e.g. 192.168.1.10).';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            const o = parts.map(Number);
+            const ipInt = ((o[0]<<24) | (o[1]<<16) | (o[2]<<8) | o[3]) >>> 0;
+            const maskInt = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
+            const wildInt = (~maskInt) >>> 0;
+            const netInt = (ipInt & maskInt) >>> 0;
+            const bcastInt = (netInt | wildInt) >>> 0;
+
+            const total = Math.pow(2, 32 - cidr);
+            const usable = cidr >= 31 ? (cidr === 32 ? 1 : 2) : Math.max(0, total - 2);
+            const firstHost = cidr >= 31 ? netInt : (netInt + 1) >>> 0;
+            const lastHost = cidr >= 31 ? bcastInt : (bcastInt - 1) >>> 0;
+
+            document.getElementById('rNet').textContent = `${intToIp(netInt)}/${cidr}`;
+            document.getElementById('rBcast').textContent = intToIp(bcastInt);
+            document.getElementById('rMask').textContent = intToIp(maskInt);
+            document.getElementById('rWild').textContent = intToIp(wildInt);
+            document.getElementById('rRange').textContent = cidr === 32 ? intToIp(netInt) : `${intToIp(firstHost)} – ${intToIp(lastHost)}`;
+            document.getElementById('rHosts').textContent = `${total.toLocaleString()} total / ${usable.toLocaleString()} usable`;
+            document.getElementById('rBin').textContent = o.map(x => x.toString(2).padStart(8,'0')).join('.');
+
+            let cls = o[0] < 128 ? 'Class A' : o[0] < 192 ? 'Class B' : o[0] < 224 ? 'Class C' : o[0] < 240 ? 'Class D (Multicast)' : 'Class E';
+            let scope = 'Public IP';
+            if (o[0] === 10 || (o[0] === 172 && o[1] >= 16 && o[1] <= 31) || (o[0] === 192 && o[1] === 168)) scope = 'Private (RFC 1918)';
+            else if (o[0] === 127) scope = 'Loopback';
+            else if (o[0] === 169 && o[1] === 254) scope = 'Link-Local (APIPA)';
+            document.getElementById('rScope').textContent = `${cls} • ${scope}`;
+        }
+
+        calcV4();
+    </script>
+</body>
+</html>

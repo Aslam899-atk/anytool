@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPv6 Subnet &amp; Address Calculator - Expand, Compress &amp; Prefix | AnyTool.io</title>
+    <meta name="description" content="Free dedicated IPv6 Subnet Calculator. Expand & compress IPv6 addresses, calculate /64 and /48 network prefix ranges, identify IPv6 scope, and map IPv4 to IPv6.">
+    <meta name="keywords" content="ipv6 calculator, ipv6 subnet calculator, expand ipv6, compress ipv6, ipv6 prefix calculator, ipv4 to ipv6, anytool">
+    <link rel="canonical" href="https://any-tools.onrender.com/ipv6-calculator">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-white">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-2.5">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-purple-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                        <span>☀️</span><span class="hidden sm:inline">Light</span>
+                    </button>
+                    <a href="/ipv4-calculator" class="text-xs sm:text-sm font-bold text-teal-400 hover:text-teal-300 bg-teal-950/60 px-3 py-1.5 rounded-xl border border-teal-800/60 transition">
+                        🌐 IPv4 Calculator →
+                    </a>
+                    <a href="/" class="text-xs sm:text-sm font-semibold text-slate-400 hover:text-cyan-400 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="py-10 px-4 text-center max-w-4xl mx-auto">
+        <div class="inline-flex items-center space-x-2 px-3 py-1 bg-cyan-950/70 text-cyan-300 rounded-full text-xs font-bold mb-3 border border-cyan-800/70">
+            <span>🌐 Dedicated IPv6 Networking Tool • 128-bit Precision</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">
+            IPv6 <span class="bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">Subnet &amp; Address Calculator</span>
+        </h1>
+        <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto">
+            Expand &amp; compress IPv6 addresses, compute 128-bit prefix ranges (/48, /64, /128), inspect address scope, and map IPv4 to IPv6.
+        </p>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
+        <!-- IPv6 Subnet Card -->
+        <div class="bg-slate-900/80 rounded-3xl border border-slate-800 p-6 sm:p-8 space-y-6 shadow-xl">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-400">Presets:</span>
+                <button type="button" onclick="setV6('2001:db8:85a3::8a2e:370:7334', 64)" class="px-3 py-1.5 bg-slate-800 hover:bg-cyan-900/60 border border-slate-700 rounded-xl text-xs font-mono text-slate-200 transition">2001:db8:85a3::8a2e:370:7334/64</button>
+                <button type="button" onclick="setV6('fe80::1ff:fe23:4567:890a', 64)" class="px-3 py-1.5 bg-slate-800 hover:bg-cyan-900/60 border border-slate-700 rounded-xl text-xs font-mono text-slate-200 transition">fe80::.../64 (Link-Local)</button>
+                <button type="button" onclick="setV6('fc00::1', 48)" class="px-3 py-1.5 bg-slate-800 hover:bg-cyan-900/60 border border-slate-700 rounded-xl text-xs font-mono text-slate-200 transition">fc00::1/48 (Unique Local)</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">IPv6 Address</label>
+                    <input id="v6Ip" type="text" value="2001:db8:85a3::8a2e:370:7334" oninput="calcV6()" placeholder="e.g. 2001:db8::1" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm sm:text-base font-mono text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Prefix Length (/1 – /128)</label>
+                    <input id="v6Prefix" type="number" value="64" min="1" max="128" oninput="calcV6()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-base font-mono text-white focus:outline-none focus:border-cyan-500">
+                </div>
+            </div>
+
+            <div id="v6Error" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-700 text-rose-300 text-xs font-bold"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 uppercase font-bold">Expanded (Full 128-bit)</div>
+                    <div id="v6Full" class="text-sm font-mono font-bold text-cyan-400 mt-1 break-all">—</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 uppercase font-bold">Compressed (RFC 5952)</div>
+                    <div id="v6Comp" class="text-sm font-mono font-bold text-emerald-400 mt-1 break-all">—</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 uppercase font-bold">Network Start Address</div>
+                    <div id="v6Start" class="text-xs sm:text-sm font-mono font-bold text-white mt-1 break-all">—</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-[11px] text-slate-400 uppercase font-bold">Network End Address</div>
+                    <div id="v6End" class="text-xs sm:text-sm font-mono font-bold text-amber-300 mt-1 break-all">—</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div><span class="text-[11px] text-slate-400 uppercase font-bold">Total IPs in Subnet: </span><span id="v6Count" class="font-mono text-sm font-bold text-purple-300">—</span></div>
+                    <div><span class="text-[11px] text-slate-400 uppercase font-bold">Scope / Type: </span><span id="v6Scope" class="font-mono text-sm font-bold text-cyan-300">—</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- IPv4 to IPv6 Mapper -->
+        <div class="bg-slate-900/80 rounded-3xl border border-slate-800 p-6 sm:p-8 space-y-4 shadow-xl">
+            <h2 class="text-lg font-extrabold text-white">🔄 IPv4 → IPv6 Notation Mapper</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">IPv4 Address</label>
+                    <input id="mapV4" type="text" value="192.0.2.128" oninput="mapV4ToV6()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400 uppercase font-bold">IPv4-Mapped IPv6</div>
+                    <div id="mappedOut" class="text-xs sm:text-sm font-mono text-cyan-300 mt-0.5 break-all">::ffff:c000:0280</div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+                    <div class="text-[10px] text-slate-400 uppercase font-bold">6to4 Prefix</div>
+                    <div id="sixToFourOut" class="text-xs sm:text-sm font-mono text-indigo-300 mt-0.5 break-all">2002:c000:0280::/48</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • Dedicated IPv6 Subnet &amp; Address Calculator</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        function setV6(ip, prefix) {
+            document.getElementById('v6Ip').value = ip;
+            document.getElementById('v6Prefix').value = prefix;
+            calcV6();
+        }
+
+        function parseIPv6(addr) {
+            const halves = addr.split('::');
+            if (halves.length > 2) return null;
+            const left = halves[0] ? halves[0].split(':') : [];
+            const right = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+            if (halves.length === 1 && left.length !== 8) return null;
+            const missing = 8 - (left.length + right.length);
+            if (missing < 0) return null;
+            const groups = [...left, ...Array(halves.length === 2 ? missing : 0).fill('0'), ...right];
+            if (groups.length !== 8) return null;
+            if (groups.some(g => !/^[0-9a-fA-F]{1,4}$/.test(g))) return null;
+            return groups.map(g => g.toLowerCase().padStart(4, '0'));
+        }
+
+        function compressIPv6(groups) {
+            const stripped = groups.map(g => g.replace(/^0+/, '') || '0');
+            let bestStart = -1, bestLen = 0, curStart = -1, curLen = 0;
+            for (let i = 0; i < 8; i++) {
+                if (stripped[i] === '0') {
+                    if (curStart === -1) curStart = i;
+                    curLen++;
+                    if (curLen > bestLen) { bestStart = curStart; bestLen = curLen; }
+                } else { curStart = -1; curLen = 0; }
+            }
+            if (bestLen > 1) {
+                const before = stripped.slice(0, bestStart).join(':');
+                const after = stripped.slice(bestStart + bestLen).join(':');
+                return `${before}::${after}`;
+            }
+            return stripped.join(':');
+        }
+
+        function bigIntToGroups(bn) {
+            const out = [];
+            for (let i = 7; i >= 0; i--) {
+                out.unshift(((bn >> BigInt(i * 16)) & 0xffffn).toString(16).padStart(4, '0'));
+            }
+            return out.reverse();
+        }
+
+        function calcV6() {
+            const raw = document.getElementById('v6Ip').value.trim();
+            const prefix = Math.max(1, Math.min(128, parseInt(document.getElementById('v6Prefix').value, 10) || 64));
+            const errEl = document.getElementById('v6Error');
+
+            const groups = parseIPv6(raw);
+            if (!groups) {
+                errEl.textContent = 'Invalid IPv6 address format.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            let ipBig = 0n;
+            for (const g of groups) ipBig = (ipBig << 16n) | BigInt('0x' + g);
+
+            const hostBits = BigInt(128 - prefix);
+            const maskBig = ((1n << 128n) - 1n) ^ ((1n << hostBits) - 1n);
+            const startBig = ipBig & maskBig;
+            const endBig = startBig | ((1n << hostBits) - 1n);
+
+            const fmtGroups = (bn) => {
+                const arr = [];
+                for (let i = 0; i < 8; i++) {
+                    arr.unshift(((bn >> BigInt(i * 16)) & 0xffffn).toString(16).padStart(4, '0'));
+                }
+                return arr.join(':');
+            };
+
+            document.getElementById('v6Full').textContent = groups.join(':');
+            document.getElementById('v6Comp').textContent = compressIPv6(groups);
+            document.getElementById('v6Start').textContent = fmtGroups(startBig);
+            document.getElementById('v6End').textContent = fmtGroups(endBig);
+
+            const totalBig = 1n << hostBits;
+            document.getElementById('v6Count').textContent = totalBig <= 1000000n ? totalBig.toLocaleString() : `2^${128 - prefix} addresses`;
+
+            const first = groups[0];
+            let scope = 'Global Unicast / Reserved';
+            if (groups.join(':') === '0000:0000:0000:0000:0000:0000:0000:0001') scope = 'Loopback (::1)';
+            else if (first.startsWith('fe8') || first.startsWith('fe9') || first.startsWith('fea') || first.startsWith('feb')) scope = 'Link-Local (fe80::/10)';
+            else if (first.startsWith('fc') || first.startsWith('fd')) scope = 'Unique Local (fc00::/7)';
+            else if (first.startsWith('ff')) scope = 'Multicast (ff00::/8)';
+            else if (first === '2001' && groups[1] === '0db8') scope = 'Documentation (2001:db8::/32)';
+            else if (first.startsWith('2') || first.startsWith('3')) scope = 'Global Unicast (2000::/3)';
+            document.getElementById('v6Scope').textContent = scope;
+        }
+
+        function mapV4ToV6() {
+            const p = document.getElementById('mapV4').value.trim().split('.');
+            if (p.length !== 4 || p.some(x => x === '' || isNaN(x) || +x < 0 || +x > 255)) return;
+            const hex = p.map(x => Number(x).toString(16).padStart(2, '0'));
+            const g1 = `${hex[0]}${hex[1]}`;
+            const g2 = `${hex[2]}${hex[3]}`;
+            document.getElementById('mappedOut').textContent = `::ffff:${g1}:${g2}`;
+            document.getElementById('sixToFourOut').textContent = `2002:${g1}:${g2}::/48`;
+        }
+
+        calcV6();
+        mapV4ToV6();
+    </script>
+</body>
+</html>

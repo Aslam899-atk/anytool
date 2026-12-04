@@ -53,6 +53,8 @@ const ALL_SITE_ASSETS = [
   '/cyber-tools.html',
   '/hash-generator.html',
   '/ip-tools.html',
+  '/ipv4-calculator.html',
+  '/ipv6-calculator.html',
 
   // Calculators & Converters
   '/calc-tools.html',
