@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protect PDF Online Free - Add Password &amp; Encrypt PDF | AnyTool.io</title>
+    <meta name="description" content="Lock and encrypt your PDF files with a strong password online for free. Control print, copy, and edit permissions 100% inside your browser without uploading files.">
+    <meta name="keywords" content="protect pdf, lock pdf, encrypt pdf with password, pdf password protector, secure pdf online, anytool">
+    <link rel="canonical" href="https://any-tools.onrender.com/protect-pdf">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-rose-400 via-pink-500 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-rose-500">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                        <span>☀️</span><span class="hidden sm:inline">Light</span>
+                    </button>
+                    <a href="/unlock-pdf" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 bg-emerald-950/60 px-3 py-1.5 rounded-xl border border-emerald-800/60 transition hidden sm:inline-flex items-center gap-1">
+                        <span>🔓</span><span>Unlock PDF</span>
+                    </a>
+                    <a href="/pdf-tools" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                        📄 All PDF Tools
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-10 pb-6 px-4 text-center max-w-4xl mx-auto space-y-3">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-rose-950/60 text-rose-300 rounded-full text-xs font-bold border border-rose-800/80">
+            <span>🔒 Password Encryption • 100% In-Browser • Zero Uploads</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            Protect &amp; <span class="bg-gradient-to-r from-rose-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">Lock PDF</span>
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-base max-w-2xl mx-auto">
+            Add password protection to sensitive PDF documents. Your file never leaves your device.
+        </p>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
+        <!-- Upload Dropzone -->
+        <div id="dropzoneCard" class="cyber-card rounded-3xl p-8 sm:p-12 text-center border-2 border-dashed border-slate-700 hover:border-rose-500 transition duration-300 relative group cursor-pointer bg-slate-900/50">
+            <input type="file" id="pdfInput" accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+            <div class="w-16 h-16 bg-rose-950/60 text-rose-400 border border-rose-800/80 rounded-3xl flex items-center justify-center mx-auto mb-4 text-3xl">🔒</div>
+            <h3 class="text-lg sm:text-2xl font-black text-white mb-2">Drop your PDF here, or <span class="text-rose-400 underline">Browse File</span></h3>
+            <p class="text-xs sm:text-sm text-slate-400">Select the PDF you want to encrypt with a password.</p>
+        </div>
+
+        <!-- Config Card -->
+        <div id="protectPanel" class="hidden cyber-card rounded-3xl p-6 sm:p-8 bg-slate-900/90 border border-slate-800 space-y-6">
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-rose-950/80 border border-rose-800 flex items-center justify-center text-xl flex-shrink-0">📄</div>
+                    <div class="min-w-0">
+                        <h3 id="fileName" class="font-bold text-white truncate text-sm sm:text-base">document.pdf</h3>
+                        <p id="fileMeta" class="text-xs font-mono text-rose-400">Loading pages...</p>
+                    </div>
+                </div>
+                <button onclick="resetTool()" class="text-xs font-bold text-slate-400 hover:text-rose-400 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700">✕ Change</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Set Open Password</label>
+                    <div class="relative">
+                        <input id="pwd1" type="password" oninput="checkStrength()" placeholder="Enter strong password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-rose-500 pr-10">
+                        <button type="button" onclick="togglePwd('pwd1')" class="absolute right-3 top-3 text-slate-400 hover:text-white text-sm">👁️</button>
+                    </div>
+                    <div id="strengthText" class="text-[11px] font-mono mt-1.5 text-slate-400">Minimum 4 characters recommended</div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Confirm Password</label>
+                    <div class="relative">
+                        <input id="pwd2" type="password" placeholder="Re-enter password" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-rose-500 pr-10">
+                        <button type="button" onclick="togglePwd('pwd2')" class="absolute right-3 top-3 text-slate-400 hover:text-white text-sm">👁️</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Document Permissions</div>
+                <div class="flex flex-wrap gap-4 text-xs text-slate-300">
+                    <label class="flex items-center gap-2 cursor-pointer"><input id="permPrint" type="checkbox" checked class="w-4 h-4 accent-rose-500"> Allow Printing</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input id="permCopy" type="checkbox" class="w-4 h-4 accent-rose-500"> Allow Copying Text/Images</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input id="permModify" type="checkbox" class="w-4 h-4 accent-rose-500"> Allow Modifying</label>
+                </div>
+            </div>
+
+            <div id="progressWrap" class="hidden space-y-2">
+                <div class="flex justify-between text-xs font-mono text-rose-300">
+                    <span id="progressLabel">Encrypting PDF...</span>
+                    <span id="progressPct">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-rose-500 to-pink-500 transition-all duration-200" style="width:0%"></div>
+                </div>
+            </div>
+
+            <button id="protectBtn" onclick="protectPDF()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-black text-sm sm:text-base shadow-lg transition">
+                🔒 Encrypt &amp; Download Protected PDF
+            </button>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • 100% Client-Side PDF Protection</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        let currentFile = null;
+        let pdfDoc = null;
+
+        const dropzone = document.getElementById('dropzoneCard');
+        const input = document.getElementById('pdfInput');
+
+        ['dragenter','dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('border-rose-500'); }));
+        ['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('border-rose-500'); }));
+        dropzone.addEventListener('drop', e => { if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+        input.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+
+        function togglePwd(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        function checkStrength() {
+            const v = document.getElementById('pwd1').value;
+            const st = document.getElementById('strengthText');
+            if (!v) { st.textContent = 'Minimum 4 characters recommended'; st.className = 'text-[11px] font-mono mt-1.5 text-slate-400'; return; }
+            if (v.length < 4) { st.textContent = 'Weak (too short)'; st.className = 'text-[11px] font-mono mt-1.5 text-rose-400'; }
+            else if (v.length < 8) { st.textContent = 'Medium strength'; st.className = 'text-[11px] font-mono mt-1.5 text-amber-400'; }
+            else { st.textContent = 'Strong password ✓'; st.className = 'text-[11px] font-mono mt-1.5 text-emerald-400'; }
+        }
+
+        async function loadFile(file) {
+            if (file.type !== 'application/pdf') {
+                AnyTool.showToast('Please select a valid PDF file.', 'error');
+                return;
+            }
+            currentFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            const kb = (file.size / 1024).toFixed(1);
+            try {
+                const buf = await file.arrayBuffer();
+                pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+                document.getElementById('fileMeta').textContent = `${pdfDoc.numPages} page(s) • ${kb} KB`;
+                dropzone.classList.add('hidden');
+                document.getElementById('protectPanel').classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+                if (err.name === 'PasswordException') {
+                    AnyTool.showToast('This PDF is already password-protected! Use Unlock PDF first.', 'error');
+                } else {
+                    AnyTool.showToast('Could not read this PDF file.', 'error');
+                }
+            }
+        }
+
+        async function protectPDF() {
+            if (!pdfDoc) return;
+            const p1 = document.getElementById('pwd1').value;
+            const p2 = document.getElementById('pwd2').value;
+            if (!p1 || p1.length < 1) { AnyTool.showToast('Please enter a password.', 'error'); return; }
+            if (p1 !== p2) { AnyTool.showToast('Passwords do not match!', 'error'); return; }
+
+            const perms = [];
+            if (document.getElementById('permPrint').checked) perms.push('print');
+            if (document.getElementById('permCopy').checked) perms.push('copy');
+            if (document.getElementById('permModify').checked) perms.push('modify');
+
+            const btn = document.getElementById('protectBtn');
+            const pWrap = document.getElementById('progressWrap');
+            const pBar = document.getElementById('progressBar');
+            const pLbl = document.getElementById('progressLabel');
+            const pPct = document.getElementById('progressPct');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            pWrap.classList.remove('hidden');
+
+            try {
+                const { jsPDF } = window.jspdf;
+                let doc = null;
+                const total = pdfDoc.numPages;
+
+                for (let i = 1; i <= total; i++) {
+                    pLbl.textContent = `Encrypting page ${i} of ${total}...`;
+                    const pct = Math.round((i / total) * 100);
+                    pPct.textContent = `${pct}%`;
+                    pBar.style.width = `${pct}%`;
+
+                    const page = await pdfDoc.getPage(i);
+                    const vp = page.getViewport({ scale: 2.0 });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = vp.width;
+                    canvas.height = vp.height;
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+
+                    const wPt = (vp.width / 2.0) * 0.75;
+                    const hPt = (vp.height / 2.0) * 0.75;
+                    const orient = wPt > hPt ? 'l' : 'p';
+
+                    if (i === 1) {
+                        doc = new jsPDF({
+                            orientation: orient,
+                            unit: 'pt',
+                            format: [wPt, hPt],
+                            encryption: {
+                                userPassword: p1,
+                                ownerPassword: p1 + '_owner',
+                                userPermissions: perms
+                            }
+                        });
+                    } else {
+                        doc.addPage([wPt, hPt], orient);
+                    }
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+                    doc.addImage(imgData, 'JPEG', 0, 0, wPt, hPt);
+                }
+
+                const outName = 'protected_' + currentFile.name;
+                doc.save(outName);
+                AnyTool.showToast('Protected PDF downloaded! 🔒', 'success');
+            } catch (err) {
+                console.error(err);
+                AnyTool.showToast('Failed to encrypt PDF.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }
+        }
+
+        function resetTool() {
+            currentFile = null;
+            pdfDoc = null;
+            input.value = '';
+            document.getElementById('pwd1').value = '';
+            document.getElementById('pwd2').value = '';
+            document.getElementById('progressWrap').classList.add('hidden');
+            document.getElementById('protectPanel').classList.add('hidden');
+            dropzone.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

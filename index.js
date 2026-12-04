@@ -12,6 +12,18 @@ const port = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+// SEO: Redirect /index.html to / and add canonical Link header for .html aliases
+app.use((req, res, next) => {
+    if (req.path === '/index.html') {
+        return res.redirect(301, '/');
+    }
+    if (req.path.endsWith('.html') && !req.path.startsWith('/google')) {
+        const cleanPath = req.path.slice(0, -5);
+        res.setHeader('Link', `<https://any-tools.onrender.com${cleanPath}>; rel="canonical"`);
+    }
+    next();
+});
+
 // Serve static files from the "public" directory
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -400,6 +412,22 @@ app.get(['/cyrillic-tools', '/cyrillic-converter', '/cyrillic'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'cyrillic-tools.html'));
 });
 
+app.get(['/protect-pdf', '/lock-pdf', '/encrypt-pdf'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'protect-pdf.html'));
+});
+
+app.get(['/unlock-pdf', '/decrypt-pdf'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'unlock-pdf.html'));
+});
+
+app.get(['/smart-remote', '/diy-remote'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'smart-remote.html'));
+});
+
+app.get('/remote', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'remote.html'));
+});
+
 app.get('/privacy', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
 });
@@ -419,9 +447,28 @@ app.get('/robots.txt', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
 });
 
-// Fallback for missing routes: serve homepage
-app.get(/(.*)/, (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+// Proper 404 handler (avoids Soft 404 penalties in Google Search Console)
+app.use((req, res) => {
+    res.status(404).send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, follow">
+    <title>404 - Page Not Found | AnyTool</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0a0e17; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; text-align: center; }
+        a { color: #06b6d4; text-decoration: none; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <div>
+        <h1>404 - Page Not Found</h1>
+        <p>The tool or page you are looking for does not exist.</p>
+        <p><a href="/">← Back to AnyTool Home</a></p>
+    </div>
+</body>
+</html>`);
 });
 
 // Global error handler

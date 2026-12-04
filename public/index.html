@@ -3,17 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AnyTool.io - One Website – All Digital Tools</title>
-    <meta name="description" content="One Website – All Digital Tools. 100% Free, secure, in-browser utilities: PDF Suite, AI Background Remover, QR Codes, Cybersecurity, Developer Tools, and Daily Calculators.">
-    <meta name="keywords" content="free online tools, pdf tools, ai background remover, qr generator, developer tools, cybersecurity tools, subnet calculator, binary converter, anytool">
+    <title>AnyTool (AnyTool.io) - One Website, All Free Online Digital Tools</title>
+    <meta name="description" content="AnyTool (AnyTools) — One Website, All Digital Tools. 100% Free, secure, in-browser utilities: PDF Suite, AI Background Remover, QR & Barcode Studio, Cybersecurity, Developer Tools, Kerala RTO Mock Test, and Daily Calculators.">
+    <meta name="keywords" content="anytool, anytools, any tool, anytool.io, free online tools, pdf tools, merge pdf, compress pdf, ai background remover, qr code generator, developer tools, cybersecurity tools, subnet calculator, binary converter, kerala rto mock test">
+    <meta name="author" content="AnyTool">
+    <meta name="application-name" content="AnyTool">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="canonical" href="https://any-tools.onrender.com/">
 
     <!-- Open Graph / SEO -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="AnyTool">
     <meta property="og:url" content="https://any-tools.onrender.com/">
-    <meta property="og:title" content="AnyTool.io - One Website – All Digital Tools">
-    <meta property="og:description" content="100% Free, secure, in-browser digital toolkit. Zero data collection, zero registration.">
-    <meta property="og:image" content="/images/anytool-brand.jpg">
+    <meta property="og:title" content="AnyTool - One Website, All Free Online Digital Tools">
+    <meta property="og:description" content="AnyTool is a 100% free, secure, in-browser digital toolkit with 60+ utilities: PDF Suite, AI Background Remover, QR Studio, Cyber Tools, Dev Tools & more. Zero data collection.">
+    <meta property="og:image" content="https://any-tools.onrender.com/images/anytool-brand.jpg">
+    <meta property="og:image:alt" content="AnyTool - One Website, All Digital Tools">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AnyTool - One Website, All Free Online Digital Tools">
+    <meta name="twitter:description" content="100% Free, secure, in-browser digital toolkit. PDF Suite, AI Background Remover, QR Studio, Cyber & Dev Tools. Zero registration.">
+    <meta name="twitter:image" content="https://any-tools.onrender.com/images/anytool-brand.jpg">
 
     <!-- Favicon & Brand Icons -->
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -37,19 +48,38 @@
         }
     </style>
 
-    <!-- Schema.org WebSite Structured Data -->
+    <!-- Schema.org WebSite & Organization Structured Data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "AnyTool.io",
-      "url": "https://any-tools.onrender.com/",
-      "description": "One Website – All Digital Tools. 100% Free, secure, in-browser utilities.",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://any-tools.onrender.com/?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://any-tools.onrender.com/#website",
+          "name": "AnyTool",
+          "alternateName": ["AnyTool.io", "AnyTools", "Any Tools", "Any-Tools"],
+          "url": "https://any-tools.onrender.com/",
+          "description": "AnyTool — One Website, All Digital Tools. 100% Free, secure, in-browser utilities including PDF tools, AI Background Remover, QR & Barcode Studio, Cybersecurity, and Developer Tools.",
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://any-tools.onrender.com/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "Organization",
+          "@id": "https://any-tools.onrender.com/#organization",
+          "name": "AnyTool",
+          "alternateName": "AnyTool.io",
+          "url": "https://any-tools.onrender.com/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://any-tools.onrender.com/images/app-icon-512.png",
+            "width": 512,
+            "height": 512
+          }
+        }
+      ]
     }
     </script>
 </head>
@@ -163,8 +193,34 @@
             <div id="recentsGrid" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Master Tools Grid -->
-        <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        <!-- Master Tools Grid (Pre-rendered for SEO & crawlers, enhanced by JS) -->
+        <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <a href="/smart-remote" class="cyber-card rounded-3xl p-6 block"><h3>Universal Smart Remote Hub &amp; App Studio</h3><p>Turn your phone into a custom remote for Smart TV, AC, Set-top Box, &amp; Home Audio.</p></a>
+            <a href="/cyber-tools" class="cyber-card rounded-3xl p-6 block"><h3>Cybersecurity &amp; Cryptography Suite</h3><p>AES-256 encryption, Hash Identifier, JWT debugger, and password entropy auditing.</p></a>
+            <a href="/hash-generator" class="cyber-card rounded-3xl p-6 block"><h3>Cryptographic Hash Generator &amp; Checksum</h3><p>Generate SHA-256, MD5, SHA-512, and SHA-1 hashes; verify file tamper detection.</p></a>
+            <a href="/ip-tools" class="cyber-card rounded-3xl p-6 block"><h3>IPv4 &amp; IPv6 Subnet Calculator</h3><p>Calculate CIDR prefixes, subnet masks, usable host ranges, and broadcast addresses.</p></a>
+            <a href="/developer-tools" class="cyber-card rounded-3xl p-6 block"><h3>Developer Tools &amp; Code Studio</h3><p>JSON/SQL formatters, code minifiers, UUID generator, Cron builder, and Markdown previewer.</p></a>
+            <a href="/hex-tools" class="cyber-card rounded-3xl p-6 block"><h3>Hexadecimal Converter</h3><p>Convert text to hexadecimal and hex to plain text with custom delimiters.</p></a>
+            <a href="/base64-tools" class="cyber-card rounded-3xl p-6 block"><h3>Base64 Encoder &amp; Decoder</h3><p>Encode strings and files into Base64; decode Base64 back to text or files.</p></a>
+            <a href="/compress-pdf" class="cyber-card rounded-3xl p-6 block"><h3>Compress PDF</h3><p>Reduce PDF file size up to 80% with extreme, recommended, and low compression presets.</p></a>
+            <a href="/pdf-to-image" class="cyber-card rounded-3xl p-6 block"><h3>PDF to Images (JPG/PNG)</h3><p>Extract PDF pages into high-resolution JPG or PNG pictures with bulk ZIP download.</p></a>
+            <a href="/merge-pdf" class="cyber-card rounded-3xl p-6 block"><h3>Merge PDF</h3><p>Combine multiple PDF documents into one single organized file with thumbnail preview.</p></a>
+            <a href="/split-pdf" class="cyber-card rounded-3xl p-6 block"><h3>Split PDF</h3><p>Extract specific pages or page ranges from any PDF document.</p></a>
+            <a href="/image-to-pdf" class="cyber-card rounded-3xl p-6 block"><h3>Image to PDF Converter</h3><p>Convert multiple JPG, PNG, and WebP pictures into a clean PDF document.</p></a>
+            <a href="/bg-remover" class="cyber-card rounded-3xl p-6 block"><h3>Pro AI Background Remover</h3><p>Studio-quality background cutout in 5 seconds with edge smoothing and brush touch-up.</p></a>
+            <a href="/image-converter" class="cyber-card rounded-3xl p-6 block"><h3>Image Studio &amp; Compressor</h3><p>Convert JPG/PNG/WebP, resize dimensions, and strip EXIF metadata.</p></a>
+            <a href="/qr-tools" class="cyber-card rounded-3xl p-6 block"><h3>Unified QR Code Studio</h3><p>Generate custom QR with logos, colors &amp; eye patterns + Scan &amp; decode QR from images or live camera.</p></a>
+            <a href="/barcode-tools" class="cyber-card rounded-3xl p-6 block"><h3>Barcode Studio &amp; Scanner</h3><p>Generate CODE128, EAN-13, UPC-A, CODE39 barcodes and scan barcodes via camera or images.</p></a>
+            <a href="/video-downloader" class="cyber-card rounded-3xl p-6 block"><h3>Video &amp; Media Utilities</h3><p>Fast in-browser video compression, clipping, GIF extraction, and audio conversion.</p></a>
+            <a href="/cs-tools" class="cyber-card rounded-3xl p-6 block"><h3>Computer Science &amp; Logic Suite</h3><p>Logic gate simulator, searchable ASCII table, and bitwise calculators.</p></a>
+            <a href="/number-converter" class="cyber-card rounded-3xl p-6 block"><h3>Complete Number System Converter</h3><p>Convert Binary, Decimal, Hexadecimal, and Octal with live binary math.</p></a>
+            <a href="/text-tools" class="cyber-card rounded-3xl p-6 block"><h3>Document &amp; Text Tools Suite</h3><p>Word counter, Case converter, duplicate line cleaner, CSV to JSON, and diff checker.</p></a>
+            <a href="/cyrillic-tools" class="cyber-card rounded-3xl p-6 block"><h3>Cyrillic Tools Studio</h3><p>Latin to Cyrillic transliterator, phonetic keyboard, homoglyph spoof detector, and Unicode encoder.</p></a>
+            <a href="/calc-tools" class="cyber-card rounded-3xl p-6 block"><h3>Daily Utilities &amp; Calculators</h3><p>Exact age calculator, percentage, unit converter, GST tax, and world timezones.</p></a>
+            <a href="/rto-test" class="cyber-card rounded-3xl p-6 block"><h3>Kerala RTO Driving Mock Test (2026)</h3><p>2026 updated 498-question study bank &amp; 30-question timed learner's license mock test.</p></a>
+            <a href="/python-runner" class="cyber-card rounded-3xl p-6 block"><h3>Online Python 3 Code Runner</h3><p>Run Python 3 algorithms, loops, and scripts natively inside your browser.</p></a>
+            <a href="/turtle-runner" class="cyber-card rounded-3xl p-6 block"><h3>Python Turtle Graphics Studio</h3><p>Design procedural artwork, mandalas, and spirals with Python Turtle and export PNG.</p></a>
+        </div>
 
         <!-- Fallback if No Results -->
         <div id="noResults" class="hidden text-center py-20">
@@ -267,7 +323,7 @@
                 category: "qr",
                 categoryLabel: "Smart Remote",
                 icon: "📱",
-                url: "/smart-remote.html"
+                url: "/smart-remote"
             },
             // Cyber Security
             {
@@ -355,12 +411,34 @@
                 id: "pdf-to-image",
                 title: "PDF to Images (JPG/PNG)",
                 titleMl: "PDF ഫോട്ടോകളാക്കി മാറ്റുക",
-                desc: "Extract PDF pages into high-resolution JPG or PNG pictures with bulk ZIP download.",
-                descMl: "PDF പേജുകൾ ഹൈ-ക്വാളിറ്റി JPG അല്ലെങ്കിൽ PNG ഫോട്ടോകളാക്കാം.",
+                desc: "Preview every PDF page, select pages, and export as JPG, PNG, or WebP with bulk ZIP download.",
+                descMl: "PDF പേജുകൾ പ്രിവ്യൂ ചെയ്ത് JPG, PNG, WebP ഫോട്ടോകളാക്കി മാറ്റാം.",
                 category: "pdf",
                 categoryLabel: "PDF",
                 icon: "🖼️",
                 url: "/pdf-to-image"
+            },
+            {
+                id: "protect-pdf",
+                title: "Protect & Lock PDF",
+                titleMl: "PDF പാസ്‌വേഡ് ലോക്ക് ചെയ്യുക",
+                desc: "Encrypt PDF files with a password and control print/copy/edit permissions 100% in-browser.",
+                descMl: "PDF ഫയലുകൾക്ക് പാസ്‌വേഡ് ലോക്ക് നൽകാം.",
+                category: "pdf",
+                categoryLabel: "PDF",
+                icon: "🔒",
+                url: "/protect-pdf"
+            },
+            {
+                id: "unlock-pdf",
+                title: "Unlock PDF",
+                titleMl: "PDF പാസ്‌വേഡ് അൺലോക്ക് ചെയ്യുക",
+                desc: "Remove password protection from your PDF files locally without uploading anywhere.",
+                descMl: "പാസ്‌വേഡ് ഉള്ള PDF ഫയലുകൾ അൺലോക്ക് ചെയ്ത് സേവ് ചെയ്യാം.",
+                category: "pdf",
+                categoryLabel: "PDF",
+                icon: "🔓",
+                url: "/unlock-pdf"
             },
             {
                 id: "merge-pdf",

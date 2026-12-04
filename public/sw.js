@@ -30,6 +30,8 @@ const ALL_SITE_ASSETS = [
   '/compress-pdf.html',
   '/image-to-pdf.html',
   '/pdf-to-image.html',
+  '/protect-pdf.html',
+  '/unlock-pdf.html',
 
   // Media & AI
   '/bg-remover.html',

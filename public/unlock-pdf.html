@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock PDF Online Free - Remove PDF Password | AnyTool.io</title>
+    <meta name="description" content="Unlock password-protected PDF files and remove restrictions online for free. 100% client-side in-browser decryption with zero file uploads.">
+    <meta name="keywords" content="unlock pdf, remove pdf password, decrypt pdf online, pdf password remover, anytool">
+    <link rel="canonical" href="https://any-tools.onrender.com/unlock-pdf">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-emerald-400 via-cyan-400 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-emerald-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                        <span>☀️</span><span class="hidden sm:inline">Light</span>
+                    </button>
+                    <a href="/protect-pdf" class="text-xs font-bold text-rose-400 hover:text-rose-300 bg-rose-950/60 px-3 py-1.5 rounded-xl border border-rose-800/60 transition hidden sm:inline-flex items-center gap-1">
+                        <span>🔒</span><span>Protect PDF</span>
+                    </a>
+                    <a href="/pdf-tools" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                        📄 All PDF Tools
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-10 pb-6 px-4 text-center max-w-4xl mx-auto space-y-3">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-emerald-950/60 text-emerald-300 rounded-full text-xs font-bold border border-emerald-800/80">
+            <span>🔓 Remove PDF Password • 100% In-Browser • Private</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            Unlock <span class="bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-400 bg-clip-text text-transparent">Protected PDF</span>
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-base max-w-2xl mx-auto">
+            Enter the PDF password once to save a permanently unlocked copy without password prompts.
+        </p>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
+        <!-- Upload Dropzone -->
+        <div id="dropzoneCard" class="cyber-card rounded-3xl p-8 sm:p-12 text-center border-2 border-dashed border-slate-700 hover:border-emerald-500 transition duration-300 relative group cursor-pointer bg-slate-900/50">
+            <input type="file" id="pdfInput" accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+            <div class="w-16 h-16 bg-emerald-950/60 text-emerald-400 border border-emerald-800/80 rounded-3xl flex items-center justify-center mx-auto mb-4 text-3xl">🔓</div>
+            <h3 class="text-lg sm:text-2xl font-black text-white mb-2">Drop your locked PDF here, or <span class="text-emerald-400 underline">Browse File</span></h3>
+            <p class="text-xs sm:text-sm text-slate-400">Works 100% locally in your browser — nothing is uploaded.</p>
+        </div>
+
+        <!-- Unlock Panel -->
+        <div id="unlockPanel" class="hidden cyber-card rounded-3xl p-6 sm:p-8 bg-slate-900/90 border border-slate-800 space-y-6">
+            <div class="flex items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-950/80 border border-emerald-800 flex items-center justify-center text-xl flex-shrink-0">📄</div>
+                    <div class="min-w-0">
+                        <h3 id="fileName" class="font-bold text-white truncate text-sm sm:text-base">document.pdf</h3>
+                        <p id="fileMeta" class="text-xs font-mono text-emerald-400">Checking encryption...</p>
+                    </div>
+                </div>
+                <button onclick="resetTool()" class="text-xs font-bold text-slate-400 hover:text-rose-400 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700">✕ Change</button>
+            </div>
+
+            <div id="pwdWrap">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Enter Current PDF Password</label>
+                <div class="relative">
+                    <input id="pdfPwd" type="password" placeholder="Enter password to unlock" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 pr-10">
+                    <button type="button" onclick="const el=document.getElementById('pdfPwd');el.type=el.type==='password'?'text':'password'" class="absolute right-3 top-3 text-slate-400 hover:text-white text-sm">👁️</button>
+                </div>
+            </div>
+
+            <div id="progressWrap" class="hidden space-y-2">
+                <div class="flex justify-between text-xs font-mono text-emerald-300">
+                    <span id="progressLabel">Unlocking PDF...</span>
+                    <span id="progressPct">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div id="progressBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-500 transition-all duration-200" style="width:0%"></div>
+                </div>
+            </div>
+
+            <button id="unlockBtn" onclick="unlockPDF()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 text-black font-black text-sm sm:text-base shadow-lg transition">
+                🔓 Unlock &amp; Download PDF
+            </button>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • 100% Client-Side PDF Decryption</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        let currentFile = null;
+        let fileBuffer = null;
+
+        const dropzone = document.getElementById('dropzoneCard');
+        const input = document.getElementById('pdfInput');
+
+        ['dragenter','dragover'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('border-emerald-500'); }));
+        ['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('border-emerald-500'); }));
+        dropzone.addEventListener('drop', e => { if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); });
+        input.addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+
+        async function loadFile(file) {
+            if (file.type !== 'application/pdf') {
+                AnyTool.showToast('Please select a valid PDF file.', 'error');
+                return;
+            }
+            currentFile = file;
+            fileBuffer = await file.arrayBuffer();
+            document.getElementById('fileName').textContent = file.name;
+            const kb = (file.size / 1024).toFixed(1);
+
+            try {
+                const doc = await pdfjsLib.getDocument({ data: fileBuffer.slice(0) }).promise;
+                document.getElementById('fileMeta').textContent = `${doc.numPages} page(s) • ${kb} KB • No open password (may have owner restrictions)`;
+            } catch (err) {
+                if (err.name === 'PasswordException') {
+                    document.getElementById('fileMeta').textContent = `🔒 Password Protected • ${kb} KB`;
+                } else {
+                    AnyTool.showToast('Could not read this PDF file.', 'error');
+                    return;
+                }
+            }
+
+            dropzone.classList.add('hidden');
+            document.getElementById('unlockPanel').classList.remove('hidden');
+            document.getElementById('pdfPwd').focus();
+        }
+
+        async function unlockPDF() {
+            if (!fileBuffer) return;
+            const pwd = document.getElementById('pdfPwd').value;
+            const btn = document.getElementById('unlockBtn');
+            const pWrap = document.getElementById('progressWrap');
+            const pBar = document.getElementById('progressBar');
+            const pLbl = document.getElementById('progressLabel');
+            const pPct = document.getElementById('progressPct');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+
+            try {
+                const pdfDoc = await pdfjsLib.getDocument({ data: fileBuffer.slice(0), password: pwd }).promise;
+                pWrap.classList.remove('hidden');
+
+                const { jsPDF } = window.jspdf;
+                let outDoc = null;
+                const total = pdfDoc.numPages;
+
+                for (let i = 1; i <= total; i++) {
+                    pLbl.textContent = `Unlocking page ${i} of ${total}...`;
+                    const pct = Math.round((i / total) * 100);
+                    pPct.textContent = `${pct}%`;
+                    pBar.style.width = `${pct}%`;
+
+                    const page = await pdfDoc.getPage(i);
+                    const vp = page.getViewport({ scale: 2.0 });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = vp.width;
+                    canvas.height = vp.height;
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+
+                    const wPt = (vp.width / 2.0) * 0.75;
+                    const hPt = (vp.height / 2.0) * 0.75;
+                    const orient = wPt > hPt ? 'l' : 'p';
+
+                    if (i === 1) {
+                        outDoc = new jsPDF({ orientation: orient, unit: 'pt', format: [wPt, hPt] });
+                    } else {
+                        outDoc.addPage([wPt, hPt], orient);
+                    }
+                    outDoc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, wPt, hPt);
+                }
+
+                outDoc.save('unlocked_' + currentFile.name);
+                AnyTool.showToast('PDF unlocked and downloaded! 🔓', 'success');
+            } catch (err) {
+                console.error(err);
+                if (err.name === 'PasswordException') {
+                    AnyTool.showToast('Incorrect password! Please try again.', 'error');
+                } else {
+                    AnyTool.showToast('Failed to unlock PDF.', 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60');
+            }
+        }
+
+        function resetTool() {
+            currentFile = null;
+            fileBuffer = null;
+            input.value = '';
+            document.getElementById('pdfPwd').value = '';
+            document.getElementById('progressWrap').classList.add('hidden');
+            document.getElementById('unlockPanel').classList.add('hidden');
+            dropzone.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
