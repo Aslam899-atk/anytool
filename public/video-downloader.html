@@ -159,11 +159,52 @@
             }
         });
 
-        // Form Submit Loading Animation
-        downloadForm.addEventListener('submit', () => {
+        // Form Submit via Fetch + Blob Download
+        downloadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const url = mediaUrlInput.value.trim();
+            const formatOption = (document.querySelector('input[name="formatOption"]:checked') || {}).value || 'video';
+            if (!url) return;
+
             fetchBtn.disabled = true;
             btnText.innerText = "Processing & Downloading...";
+            statusArea.className = "text-center p-4 rounded-xl font-semibold text-sm bg-blue-950/60 border border-blue-800 text-blue-300";
+            statusArea.innerText = "വീഡിയോ / ഓഡിയോ ഡൗൺലോഡ് ആയിക്കൊണ്ടിരിക്കുന്നു, ദയവായി കാത്തിരിക്കൂ...";
             statusArea.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url, formatOption })
+                });
+                if (!res.ok) {
+                    const msg = await res.text();
+                    throw new Error(msg || 'Download failed');
+                }
+                const disp = res.headers.get('Content-Disposition') || '';
+                const match = disp.match(/filename="?([^"]+)"?/i);
+                const filename = match ? match[1] : `anytool_media.${formatOption === 'audio' ? 'mp3' : (formatOption === 'image' ? 'jpg' : 'mp4')}`;
+
+                const blob = await res.blob();
+                const dlUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = dlUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(dlUrl);
+
+                statusArea.className = "text-center p-4 rounded-xl font-semibold text-sm bg-emerald-950/60 border border-emerald-700 text-emerald-300";
+                statusArea.innerText = "✅ Download Complete! (" + filename + ")";
+            } catch (err) {
+                statusArea.className = "text-center p-4 rounded-xl font-semibold text-sm bg-rose-950/60 border border-rose-700 text-rose-300";
+                statusArea.innerText = "❌ " + err.message;
+            } finally {
+                fetchBtn.disabled = false;
+                btnText.innerText = "Download Media Now";
+            }
         });
     </script>
     <script src="/js/core.js"></script>

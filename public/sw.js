@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anytool-master-offline-v6';
+const CACHE_NAME = 'anytool-master-offline-v7';
 
 // Every single tool and asset across the entire website
 const ALL_SITE_ASSETS = [
@@ -51,6 +51,7 @@ const ALL_SITE_ASSETS = [
   '/typing-master.html',
   '/scientific-calculator.html',
   '/photo-resizer.html',
+  '/pc-controller.html',
   '/joystick.html',
 
   // Cyber Security & Networking

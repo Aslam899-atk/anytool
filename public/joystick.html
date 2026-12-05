@@ -2,48 +2,159 @@
 <html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game Boy &amp; Joystick Controller - Coming Soon | AnyTool.io</title>
-    <meta name="description" content="Turn your phone into a wireless Game Boy / Joystick game controller. Coming Soon on AnyTool.io.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wireless Game Boy &amp; Joystick Controller | AnyTool.io</title>
+    <meta name="description" content="Turn your phone into a fast wireless Game Boy &amp; Joystick controller for PC games over Wi-Fi/LAN or USB.">
+    <link rel="canonical" href="https://any-tools.onrender.com/joystick">
+
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <style>
+        body { touch-action: none; overscroll-behavior: none; }
+        .gp-btn { transition: transform 0.06s ease, filter 0.08s ease; -webkit-tap-highlight-color: transparent; }
+        .gp-btn:active, .gp-btn.pressed { transform: scale(0.9); filter: brightness(1.35); }
+    </style>
 </head>
-<body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col">
-    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between h-16 items-center">
-            <a href="/" class="flex items-center space-x-2.5">
-                <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700">
-                <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
-            </a>
-            <a href="/" class="text-xs sm:text-sm font-bold text-slate-300 hover:text-purple-400 bg-slate-800 px-3.5 py-1.5 rounded-xl border border-slate-700 transition">← Back to All Tools</a>
-        </div>
-    </nav>
+<body class="bg-[#070b14] text-slate-100 h-screen flex flex-col overflow-hidden select-none">
 
-    <main class="flex-grow flex items-center justify-center px-4 py-16">
-        <div class="max-w-lg w-full bg-slate-900/90 border border-purple-500/30 rounded-3xl p-8 sm:p-10 text-center space-y-5 shadow-2xl">
-            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-purple-500/20 to-pink-600/20 border border-purple-500/40 flex items-center justify-center mx-auto text-4xl">
-                🎮
+    <!-- Top Bar -->
+    <header class="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 h-14 flex items-center justify-between flex-shrink-0 z-40">
+        <div class="flex items-center space-x-2.5 min-w-0">
+            <a href="/" class="text-slate-400 hover:text-white text-sm font-bold">←</a>
+            <span class="text-sm sm:text-base font-black text-white truncate">🎮 Game Boy &amp; Joystick</span>
+            <span id="connBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold">OFFLINE</span>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            <button onclick="document.getElementById('connModal').classList.remove('hidden')" class="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 text-purple-300 text-xs font-bold flex items-center gap-1.5">
+                <span>📡</span><span>Connectivity</span>
+            </button>
+            <a href="/downloads/joystick-receiver.py" download class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold hidden sm:inline-flex items-center gap-1">
+                ⬇️ PC App
+            </a>
+        </div>
+    </header>
+
+    <!-- Gamepad Layout -->
+    <main class="flex-grow flex flex-col justify-between p-4 sm:p-6 max-w-4xl mx-auto w-full">
+
+        <!-- Shoulder Buttons L1 / R1 -->
+        <div class="flex justify-between gap-4">
+            <button data-gp="L1" class="gp-btn w-32 sm:w-44 py-3 rounded-2xl bg-slate-800 border-2 border-slate-700 font-black text-sm text-slate-200 shadow-lg">L1 / LB</button>
+            <button data-gp="R1" class="gp-btn w-32 sm:w-44 py-3 rounded-2xl bg-slate-800 border-2 border-slate-700 font-black text-sm text-slate-200 shadow-lg">R1 / RB</button>
+        </div>
+
+        <!-- Center Pad: D-Pad (Left) + Action Buttons (Right) -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-8 my-auto py-4">
+
+            <!-- Left D-Pad -->
+            <div class="grid grid-cols-3 gap-2 w-48 h-48">
+                <div></div>
+                <button data-gp="UP" class="gp-btn bg-slate-800 border-2 border-slate-700 rounded-2xl flex items-center justify-center text-xl font-black text-cyan-300 shadow-lg">▲</button>
+                <div></div>
+                <button data-gp="LEFT" class="gp-btn bg-slate-800 border-2 border-slate-700 rounded-2xl flex items-center justify-center text-xl font-black text-cyan-300 shadow-lg">◀</button>
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 flex items-center justify-center text-[10px] font-mono text-slate-500">D-PAD</div>
+                <button data-gp="RIGHT" class="gp-btn bg-slate-800 border-2 border-slate-700 rounded-2xl flex items-center justify-center text-xl font-black text-cyan-300 shadow-lg">▶</button>
+                <div></div>
+                <button data-gp="DOWN" class="gp-btn bg-slate-800 border-2 border-slate-700 rounded-2xl flex items-center justify-center text-xl font-black text-cyan-300 shadow-lg">▼</button>
+                <div></div>
             </div>
-            <span class="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold uppercase tracking-wider">
-                ⏳ Coming Soon
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-black text-white">Game Boy &amp; Joystick</h1>
-            <p class="text-sm text-slate-400 leading-relaxed">
-                Play games using a virtual Game Boy / Wireless Joystick controller right from your phone &amp; browser — launching soon!
-                <br><span class="text-purple-300 font-semibold mt-1 block">ഗെയിം ബോയ് / ജോയ്സ്റ്റിക്ക് — ഉടൻ വരുന്നു!</span>
-            </p>
-            <div class="pt-2 flex flex-wrap justify-center gap-3">
-                <a href="/" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-xs sm:text-sm shadow-lg">← Explore Other Tools</a>
-                <a href="/smart-remote" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-slate-700">📱 Phone Remote</a>
+
+            <!-- Right A / B / X / Y -->
+            <div class="grid grid-cols-3 gap-2 w-48 h-48">
+                <div></div>
+                <button data-gp="Y" class="gp-btn bg-amber-500/20 border-2 border-amber-400 rounded-full flex items-center justify-center text-lg font-black text-amber-300 shadow-lg">Y</button>
+                <div></div>
+                <button data-gp="X" class="gp-btn bg-blue-500/20 border-2 border-blue-400 rounded-full flex items-center justify-center text-lg font-black text-blue-300 shadow-lg">X</button>
+                <div></div>
+                <button data-gp="B" class="gp-btn bg-rose-500/20 border-2 border-rose-400 rounded-full flex items-center justify-center text-lg font-black text-rose-300 shadow-lg">B</button>
+                <div></div>
+                <button data-gp="A" class="gp-btn bg-emerald-500/20 border-2 border-emerald-400 rounded-full flex items-center justify-center text-lg font-black text-emerald-300 shadow-lg">A</button>
+                <div></div>
             </div>
+        </div>
+
+        <!-- Bottom SELECT / START -->
+        <div class="flex justify-center gap-6 pb-2">
+            <button data-gp="SELECT" class="gp-btn px-6 py-2.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-black tracking-wider text-slate-300">SELECT</button>
+            <button data-gp="START" class="gp-btn px-6 py-2.5 rounded-full bg-purple-600 border border-purple-400 text-xs font-black tracking-wider text-white shadow-lg">START</button>
         </div>
     </main>
 
-    <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500">
-        © 2026 AnyTool.io • Game Boy &amp; Joystick — Coming Soon
-    </footer>
-    <script src="/js/core.js"></script>
+    <!-- CONNECTIVITY MODAL -->
+    <div id="connModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-black text-white">📡 Joystick Connectivity Setup</h3>
+                <button onclick="document.getElementById('connModal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300 leading-relaxed">
+                <b>Fast Wireless Wi-Fi / LAN:</b> Connect Phone &amp; PC to the same Wi-Fi, run <code class="text-purple-300">joystick-receiver.py</code> on PC, and connect to <code class="text-purple-300">ws://PC-IP:8766</code>. (USB: <code class="text-cyan-300">adb reverse tcp:8766 tcp:8766</code> → <code class="text-cyan-300">ws://127.0.0.1:8766</code>)
+            </div>
+
+            <div class="flex gap-2">
+                <input id="wsUrlInput" type="text" value="ws://192.168.1.5:8766" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-white">
+                <button onclick="connectWS()" class="px-4 py-2.5 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-black text-xs rounded-xl">Connect</button>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                <div class="text-xs font-bold text-emerald-400">🎮 Separate PC Joystick Receiver Software</div>
+                <p class="text-[11px] text-slate-400 font-mono">pip install websockets pynput<br>python joystick-receiver.py</p>
+                <a href="/downloads/joystick-receiver.py" download class="block w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl text-center">
+                    ⬇️ Download joystick-receiver.py
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        function connectWS() {
+            const url = document.getElementById('wsUrlInput').value.trim();
+            if (!url) return;
+            if (ws) try { ws.close(); } catch (_) {}
+            const badge = document.getElementById('connBadge');
+            badge.textContent = 'CONNECTING';
+            try {
+                ws = new WebSocket(url);
+                ws.onopen = () => {
+                    badge.textContent = 'CONNECTED';
+                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold';
+                    document.getElementById('connModal').classList.add('hidden');
+                };
+                ws.onclose = () => {
+                    badge.textContent = 'OFFLINE';
+                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold';
+                };
+            } catch (_) { badge.textContent = 'ERROR'; }
+        }
+
+        function emitBtn(button, action) {
+            if (action === 'down' && 'vibrate' in navigator) navigator.vibrate(18);
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ button, action }));
+            }
+        }
+
+        document.querySelectorAll('[data-gp]').forEach(btn => {
+            const name = btn.dataset.gp;
+            btn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                btn.classList.add('pressed');
+                emitBtn(name, 'down');
+            });
+            const release = (e) => {
+                e.preventDefault();
+                btn.classList.remove('pressed');
+                emitBtn(name, 'up');
+            };
+            btn.addEventListener('pointerup', release);
+            btn.addEventListener('pointercancel', release);
+            btn.addEventListener('pointerleave', release);
+        });
+    </script>
 </body>
 </html>

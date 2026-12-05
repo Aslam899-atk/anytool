@@ -164,6 +164,11 @@
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
                     <span>Draw Art (Ctrl+Enter)</span>
                 </button>
+                <label class="cursor-pointer bg-slate-800 hover:bg-slate-700/80 text-cyan-300 hover:text-white border border-slate-700 font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center space-x-1.5">
+                    <input type="file" id="importPyInput" accept=".py,.txt" class="hidden">
+                    <span>📂</span>
+                    <span>Import .py</span>
+                </label>
                 <button id="exportImageBtn" class="bg-slate-800 hover:bg-slate-700/80 text-teal-300 hover:text-white border border-slate-700 font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm transition flex items-center space-x-1.5">
                     <span>💾</span>
                     <span>Download PNG</span>
@@ -432,9 +437,42 @@ turtle.done()
 
         resetCanvasBtn.addEventListener('click', clearCanvas);
 
+        const CUSTOM_PY_MODULES = {
+            'src/lib/colorsys.py': `
+def hsv_to_rgb(h, s, v):
+    if s == 0.0: return (v, v, v)
+    i = int(h * 6.0)
+    f = (h * 6.0) - i
+    p = v * (1.0 - s)
+    q = v * (1.0 - s * f)
+    t = v * (1.0 - s * (1.0 - f))
+    i = i % 6
+    if i == 0: return (v, t, p)
+    if i == 1: return (q, v, p)
+    if i == 2: return (p, v, t)
+    if i == 3: return (p, q, v)
+    if i == 4: return (t, p, v)
+    if i == 5: return (v, p, q)
+`
+        };
+
+        document.getElementById('importPyInput').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                editor.setValue(reader.result);
+                updateLineCount();
+                runTurtle();
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
         function builtinRead(x) {
+            if (CUSTOM_PY_MODULES[x]) return CUSTOM_PY_MODULES[x];
             if (typeof Sk === 'undefined' || Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
-                throw "Module or file not found: '" + x + "'. Check internet connection for Skulpt stdlib.";
+                throw "Module or file not found: '" + x + "'.";
             }
             return Sk.builtinFiles["files"][x];
         }
@@ -455,7 +493,9 @@ turtle.done()
                 height: 420
             };
 
-            const prog = editor.getValue();
+            let prog = editor.getValue();
+            // Prevent blocking calls like turtle.done() / exitonclick() / mainloop() from hanging Skulpt
+            prog = prog.replace(/\b(turtle\.)?(done|exitonclick|mainloop)\s*\(\s*\)/g, 'pass');
 
             Sk.configure({
                 output: function(text) {
@@ -463,7 +503,8 @@ turtle.done()
                     consoleOutput.innerText += text;
                 },
                 read: builtinRead,
-                __future__: Sk.python3
+                __future__: Sk.python3,
+                execLimit: 20000
             });
 
             const myPromise = Sk.misceval.asyncToPromise(() => {

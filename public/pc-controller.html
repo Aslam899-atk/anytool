@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Phone PC Mouse &amp; Keyboard Controller | AnyTool.io</title>
+    <meta name="description" content="Control your PC mouse and keyboard wirelessly from your phone over Wi-Fi/LAN or USB. Fast low-latency touchpad and full keyboard.">
+    <link rel="canonical" href="https://any-tools.onrender.com/pc-controller">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <style>
+        body { touch-action: manipulation; overscroll-behavior: none; }
+        #touchpadArea { touch-action: none; }
+    </style>
+</head>
+<body class="bg-[#070b14] text-slate-100 h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- Top Bar with Connectivity + 3-Dot Mode Switcher -->
+    <header class="bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 h-14 flex items-center justify-between flex-shrink-0 z-40">
+        <div class="flex items-center space-x-2.5 min-w-0">
+            <a href="/" class="text-slate-400 hover:text-white text-sm font-bold">←</a>
+            <span class="text-sm sm:text-base font-black text-white truncate">🖱️ PC Mouse &amp; Keyboard</span>
+            <span id="connBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold">OFFLINE</span>
+        </div>
+
+        <div class="flex items-center space-x-2 relative">
+            <!-- Connectivity Button -->
+            <button onclick="openConnModal()" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-bold flex items-center gap-1.5 transition">
+                <span>📡</span>
+                <span>Connectivity</span>
+            </button>
+
+            <!-- 3-Dot Menu (Switch Mouse / Keyboard) -->
+            <button onclick="document.getElementById('modeMenu').classList.toggle('hidden')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-black text-sm" title="Switch Mode">
+                ⋮
+            </button>
+
+            <div id="modeMenu" class="hidden absolute right-0 top-12 w-52 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-1.5 z-50 space-y-1 text-xs">
+                <button onclick="setViewMode('mouse')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 font-bold text-white flex items-center gap-2">🖱️ Mouse Touchpad</button>
+                <button onclick="setViewMode('keyboard')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 font-bold text-white flex items-center gap-2">⌨️ Full Keyboard</button>
+                <button onclick="setViewMode('both')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 font-bold text-cyan-300 flex items-center gap-2">⚡ Split (Mouse + Keys)</button>
+                <div class="border-t border-slate-800 my-1"></div>
+                <a href="/downloads/pc-mouse-keyboard-receiver.py" download class="block px-3 py-2 rounded-xl hover:bg-slate-800 font-bold text-emerald-400">⬇️ Download PC App (.py)</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Controller Area -->
+    <main class="flex-grow flex flex-col p-3 sm:p-4 gap-3 overflow-hidden">
+
+        <!-- MOUSE TOUCHPAD PANEL -->
+        <section id="mousePanel" class="flex-grow flex flex-col gap-2.5 min-h-0">
+            <div class="flex-grow flex gap-2 min-h-0">
+                <div id="touchpadArea" class="flex-grow bg-slate-900/90 border-2 border-slate-800 hover:border-cyan-500/40 rounded-3xl flex flex-col items-center justify-center relative overflow-hidden cursor-crosshair">
+                    <div class="text-slate-500 text-xs font-mono pointer-events-none text-center px-4">
+                        <div class="text-2xl mb-1">🖱️</div>
+                        Drag to move cursor • Tap to Left-Click
+                    </div>
+                </div>
+                <!-- Vertical Scroll Strip -->
+                <div id="scrollStrip" class="w-12 sm:w-14 bg-slate-900 border border-slate-800 rounded-2xl flex flex-col items-center justify-between py-3 text-slate-400 font-bold text-xs">
+                    <button onclick="sendMsg({type:'scroll',dy:120})" class="p-2 hover:text-white">▲</button>
+                    <span class="text-[9px] font-mono rotate-90">SCROLL</span>
+                    <button onclick="sendMsg({type:'scroll',dy:-120})" class="p-2 hover:text-white">▼</button>
+                </div>
+            </div>
+
+            <!-- Left / Middle / Right Click Buttons -->
+            <div class="grid grid-cols-3 gap-2.5 h-14 flex-shrink-0">
+                <button onclick="sendMsg({type:'click',button:'left'})" class="bg-slate-800 active:bg-cyan-500 active:text-black border border-slate-700 rounded-2xl font-extrabold text-xs sm:text-sm transition">Left Click</button>
+                <button onclick="sendMsg({type:'click',button:'middle'})" class="bg-slate-900 active:bg-cyan-500 active:text-black border border-slate-800 rounded-2xl font-bold text-xs text-slate-400 transition">Middle</button>
+                <button onclick="sendMsg({type:'click',button:'right'})" class="bg-slate-800 active:bg-cyan-500 active:text-black border border-slate-700 rounded-2xl font-extrabold text-xs sm:text-sm transition">Right Click</button>
+            </div>
+        </section>
+
+        <!-- KEYBOARD PANEL -->
+        <section id="keyboardPanel" class="hidden flex-col gap-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 flex-shrink-0">
+            <div class="flex gap-2">
+                <input id="liveTextInput" type="text" placeholder="Type here to send directly to PC..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500">
+                <button onclick="sendTypedText()" class="px-4 py-2 bg-cyan-500 text-black font-black text-xs rounded-xl">Send</button>
+            </div>
+
+            <div class="grid grid-cols-4 sm:grid-cols-6 gap-2 text-xs font-mono font-bold">
+                <button onclick="sendKey('esc')" class="py-2.5 bg-slate-800 active:bg-cyan-500 active:text-black rounded-xl border border-slate-700">ESC</button>
+                <button onclick="sendKey('tab')" class="py-2.5 bg-slate-800 active:bg-cyan-500 active:text-black rounded-xl border border-slate-700">TAB</button>
+                <button onclick="sendKey('backspace')" class="py-2.5 bg-rose-950/70 active:bg-rose-500 rounded-xl border border-rose-800 text-rose-300">⌫ DEL</button>
+                <button onclick="sendKey('enter')" class="py-2.5 bg-emerald-950/70 active:bg-emerald-500 rounded-xl border border-emerald-800 text-emerald-300">↵ ENTER</button>
+                <button onclick="sendKey('space')" class="py-2.5 bg-slate-800 active:bg-cyan-500 rounded-xl border border-slate-700">SPACE</button>
+                <button onclick="sendKey('win')" class="py-2.5 bg-slate-800 active:bg-cyan-500 rounded-xl border border-slate-700">⊞ WIN</button>
+                <button onclick="sendHotkey(['ctrl','c'])" class="py-2.5 bg-slate-950 active:bg-cyan-500 rounded-xl border border-slate-800 text-cyan-300">Ctrl+C</button>
+                <button onclick="sendHotkey(['ctrl','v'])" class="py-2.5 bg-slate-950 active:bg-cyan-500 rounded-xl border border-slate-800 text-cyan-300">Ctrl+V</button>
+                <button onclick="sendHotkey(['alt','tab'])" class="py-2.5 bg-slate-950 active:bg-cyan-500 rounded-xl border border-slate-800 text-amber-300">Alt+Tab</button>
+                <button onclick="sendKey('up')" class="py-2.5 bg-slate-800 active:bg-cyan-500 rounded-xl border border-slate-700">▲</button>
+                <button onclick="sendKey('down')" class="py-2.5 bg-slate-800 active:bg-cyan-500 rounded-xl border border-slate-700">▼</button>
+                <button onclick="sendKey('left')" class="py-2.5 bg-slate-800 active:bg-cyan-500 rounded-xl border border-slate-700">◀</button>
+                <button onclick="sendKey('right')" class="py-2.5 bg-slate-800 active:bg-cyan-500 rounded-xl border border-slate-700">▶</button>
+                <button onclick="sendKey('volumeup')" class="py-2.5 bg-slate-950 active:bg-cyan-500 rounded-xl border border-slate-800">🔊 Vol+</button>
+                <button onclick="sendKey('volumedown')" class="py-2.5 bg-slate-950 active:bg-cyan-500 rounded-xl border border-slate-800">🔉 Vol-</button>
+                <button onclick="sendKey('volumemute')" class="py-2.5 bg-slate-950 active:bg-cyan-500 rounded-xl border border-slate-800">🔇 Mute</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- CONNECTIVITY MODAL (Wi-Fi / LAN, USB, Bluetooth Info + PC Software Download) -->
+    <div id="connModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-black text-white">📡 PC Connectivity Setup</h3>
+                <button onclick="document.getElementById('connModal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                <button onclick="selectConnType('wifi')" id="cBtnWifi" class="py-2.5 rounded-xl bg-cyan-500/20 border border-cyan-400 text-cyan-300">📶 Wi-Fi / LAN</button>
+                <button onclick="selectConnType('usb')" id="cBtnUsb" class="py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">🔌 USB</button>
+                <button onclick="selectConnType('bt')" id="cBtnBt" class="py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-400">🔵 Bluetooth</button>
+            </div>
+
+            <div id="connHelpText" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] text-slate-300 leading-relaxed">
+                <b>Recommended (Fastest):</b> Connect Phone &amp; PC to the same Wi-Fi/Hotspot, run the PC receiver app, and enter the <code class="text-cyan-300">ws://IP:8765</code> address below.
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-300">PC Receiver Address (WebSocket)</label>
+                <div class="flex gap-2">
+                    <input id="wsUrlInput" type="text" value="ws://192.168.1.5:8765" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-white">
+                    <button onclick="connectWS()" class="px-4 py-2.5 bg-gradient-to-r from-cyan-400 to-teal-300 text-black font-black text-xs rounded-xl">Connect</button>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                <div class="text-xs font-bold text-emerald-400">💻 Companion PC Software (Required on Computer)</div>
+                <p class="text-[11px] text-slate-400 font-mono">pip install websockets pyautogui<br>python pc-mouse-keyboard-receiver.py</p>
+                <a href="/downloads/pc-mouse-keyboard-receiver.py" download class="block w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl text-center transition">
+                    ⬇️ Download pc-mouse-keyboard-receiver.py
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let sensitivity = 1.6;
+
+        function setViewMode(mode) {
+            document.getElementById('modeMenu').classList.add('hidden');
+            const m = document.getElementById('mousePanel');
+            const k = document.getElementById('keyboardPanel');
+            if (mode === 'mouse') { m.classList.remove('hidden'); k.classList.add('hidden'); }
+            else if (mode === 'keyboard') { m.classList.add('hidden'); k.classList.remove('hidden'); k.classList.add('flex'); }
+            else { m.classList.remove('hidden'); k.classList.remove('hidden'); k.classList.add('flex'); }
+        }
+
+        function openConnModal() {
+            document.getElementById('connModal').classList.remove('hidden');
+        }
+
+        function selectConnType(t) {
+            const help = document.getElementById('connHelpText');
+            const inp = document.getElementById('wsUrlInput');
+            if (t === 'wifi') {
+                help.innerHTML = '<b>Recommended (Fastest):</b> Connect Phone &amp; PC to the same Wi-Fi/Hotspot, run the PC receiver, and enter <code class="text-cyan-300">ws://PC-IP:8765</code>.';
+            } else if (t === 'usb') {
+                help.innerHTML = '<b>USB Cable Mode:</b> Enable USB Debugging on Android, run <code class="text-cyan-300">adb reverse tcp:8765 tcp:8765</code> on PC, and connect to <code class="text-cyan-300">ws://127.0.0.1:8765</code>.';
+                inp.value = 'ws://127.0.0.1:8765';
+            } else {
+                help.innerHTML = '<b>Bluetooth Note:</b> Browsers cannot emulate a Bluetooth HID keyboard/mouse directly due to Web Bluetooth security rules. Use <b>Wi-Fi / LAN</b> or <b>Bluetooth Tethering</b> with <code class="text-cyan-300">ws://IP:8765</code> for zero-lag control!';
+            }
+        }
+
+        function connectWS() {
+            const url = document.getElementById('wsUrlInput').value.trim();
+            if (!url) return;
+            if (ws) try { ws.close(); } catch (_) {}
+            const badge = document.getElementById('connBadge');
+            badge.textContent = 'CONNECTING';
+            try {
+                ws = new WebSocket(url);
+                ws.onopen = () => {
+                    badge.textContent = 'CONNECTED';
+                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold';
+                    document.getElementById('connModal').classList.add('hidden');
+                };
+                ws.onclose = () => {
+                    badge.textContent = 'OFFLINE';
+                    badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold';
+                };
+            } catch (e) {
+                badge.textContent = 'ERROR';
+            }
+        }
+
+        function sendMsg(obj) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify(obj));
+            }
+        }
+
+        function sendKey(k) {
+            if ('vibrate' in navigator) navigator.vibrate(20);
+            sendMsg({ type: 'key', key: k });
+        }
+        function sendHotkey(keys) {
+            if ('vibrate' in navigator) navigator.vibrate(25);
+            sendMsg({ type: 'hotkey', keys });
+        }
+        function sendTypedText() {
+            const inp = document.getElementById('liveTextInput');
+            if (!inp.value) return;
+            sendMsg({ type: 'text', text: inp.value });
+            inp.value = '';
+        }
+
+        // Touchpad Pointer Tracking
+        const pad = document.getElementById('touchpadArea');
+        let lastX = 0, lastY = 0, downTime = 0, moved = false, activePtr = null;
+        pad.addEventListener('pointerdown', (e) => {
+            activePtr = e.pointerId;
+            pad.setPointerCapture(e.pointerId);
+            lastX = e.clientX; lastY = e.clientY;
+            downTime = Date.now(); moved = false;
+        });
+        pad.addEventListener('pointermove', (e) => {
+            if (activePtr !== e.pointerId) return;
+            const dx = (e.clientX - lastX) * sensitivity;
+            const dy = (e.clientY - lastY) * sensitivity;
+            if (Math.abs(dx) > 1 || Math.abs(dy) > 1) moved = true;
+            lastX = e.clientX; lastY = e.clientY;
+            sendMsg({ type: 'move', dx: Math.round(dx), dy: Math.round(dy) });
+        });
+        pad.addEventListener('pointerup', (e) => {
+            if (activePtr !== e.pointerId) return;
+            activePtr = null;
+            if (!moved && Date.now() - downTime < 220) {
+                sendMsg({ type: 'click', button: 'left' });
+            }
+        });
+    </script>
+</body>
+</html>

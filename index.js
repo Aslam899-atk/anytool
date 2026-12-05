@@ -5,12 +5,15 @@ const multer = require('multer');
 const { PDFDocument } = require('pdf-lib');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const { spawn } = require('child_process');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // SEO: Redirect /index.html to / and add canonical Link header for .html aliases
 app.use((req, res, next) => {
@@ -66,6 +69,60 @@ function escapeHtml(text) {
         .replace(/>/g, '&gt;');
 }
 
+// 1B. Video / Audio / Thumbnail Downloader (Python yt-dlp)
+app.post('/download', (req, res) => {
+    const mediaUrl = (req.body.url || '').trim();
+    const formatOption = req.body.formatOption || 'video';
+    if (!mediaUrl || !/^https?:\/\//i.test(mediaUrl)) {
+        return res.status(400).send('Please enter a valid http/https URL.');
+    }
+
+    const jobDir = fs.mkdtempSync(path.join(os.tmpdir(), 'anytool_dl_'));
+    const outTemplate = path.join(jobDir, '%(title).80s.%(ext)s');
+    const args = [
+        '-m', 'yt_dlp',
+        '--no-playlist',
+        '--no-check-certificates',
+        '--restrict-filenames',
+        '--js-runtimes', `node:${process.execPath}`,
+        '--extractor-args', 'youtube:player_client=android,web',
+        '-o', outTemplate
+    ];
+
+    if (formatOption === 'audio') {
+        args.push('-f', 'bestaudio[ext=m4a]/bestaudio/best');
+    } else if (formatOption === 'image') {
+        args.push('--skip-download', '--write-thumbnail', '--convert-thumbnails', 'jpg');
+    } else {
+        args.push('-f', 'best[ext=mp4]/best');
+    }
+    args.push(mediaUrl);
+
+    const pyCmd = process.platform === 'win32' ? 'python' : 'python3';
+    const child = spawn(pyCmd, args, { windowsHide: true });
+    let errLog = '';
+    child.stderr.on('data', d => { errLog += d.toString(); });
+    child.on('error', (err) => {
+        try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
+        if (!res.headersSent) res.status(500).send('Downloader engine error: ' + err.message);
+    });
+    child.on('close', (code) => {
+        try {
+            const files = fs.existsSync(jobDir) ? fs.readdirSync(jobDir) : [];
+            if (code !== 0 || files.length === 0) {
+                try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
+                return res.status(500).send('Download failed. ' + (errLog.split('\n').filter(Boolean).slice(-2).join(' ') || 'Check URL or try another video.'));
+            }
+            const filePath = path.join(jobDir, files[0]);
+            res.download(filePath, files[0], () => {
+                try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
+            });
+        } catch (e) {
+            try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
+            if (!res.headersSent) res.status(500).send('Server error: ' + e.message);
+        }
+    });
+});
 // 2. User Feedback API (Store opinions/suggestions & Send to Telegram)
 app.post('/api/feedback', async (req, res) => {
     try {
@@ -492,6 +549,10 @@ app.get(['/photo-resizer', '/passport-photo'], (req, res) => {
 
 app.get(['/joystick', '/gameboy'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'joystick.html'));
+});
+
+app.get(['/pc-controller', '/pc-mouse-keyboard'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'pc-controller.html'));
 });
 
 app.get(['/smart-remote', '/diy-remote'], (req, res) => {
