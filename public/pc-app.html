@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AnyTool PC Mouse &amp; Keyboard App</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#070b14">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body { touch-action: none; overscroll-behavior: none; background: #070b14; user-select: none; -webkit-user-select: none; }
+        #laptopPad { touch-action: none; }
+        .k-btn { transition: transform 0.06s ease, background-color 0.08s ease; }
+        .k-btn:active { transform: scale(0.92); background-color: #06b6d4; color: #000; }
+    </style>
+</head>
+<body class="text-slate-100 h-screen flex flex-col overflow-hidden">
+
+    <!-- Top Bar -->
+    <header class="bg-slate-900/95 border-b border-slate-800 px-3 h-13 py-2 flex items-center justify-between flex-shrink-0 z-40">
+        <div class="flex items-center gap-2">
+            <span class="text-sm font-black text-white">🖱️ PC Remote</span>
+            <span id="connBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold">OFFLINE</span>
+        </div>
+        <div class="flex items-center gap-2 relative">
+            <button onclick="document.getElementById('connModal').classList.remove('hidden')" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-bold">📡 Connect</button>
+            <button onclick="document.getElementById('modeMenu').classList.toggle('hidden')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-black text-sm">⋮</button>
+            <div id="modeMenu" class="hidden absolute right-0 top-11 w-48 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-1.5 z-50 text-xs space-y-1">
+                <button onclick="setMode('mouse')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 font-bold">🖱️ Laptop Touchpad</button>
+                <button onclick="setMode('keyboard')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 font-bold">⌨️ Full PC Keyboard</button>
+                <button onclick="setMode('both')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 font-bold text-cyan-300">⚡ Split View</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col p-2.5 gap-2.5 overflow-hidden">
+        <!-- LAPTOP-STYLE MULTI-TOUCHPAD -->
+        <section id="mousePanel" class="flex-grow flex flex-col gap-2 min-h-0">
+            <div id="laptopPad" class="flex-grow bg-slate-900 border-2 border-slate-800 rounded-3xl flex flex-col items-center justify-center relative overflow-hidden">
+                <div class="text-center pointer-events-none px-4 space-y-1">
+                    <div class="text-2xl">🖱️</div>
+                    <div class="text-xs font-bold text-slate-300">Laptop Precision Touchpad</div>
+                    <div class="text-[10px] font-mono text-slate-500">1-Finger: Move/Tap • 2-Finger: Scroll/Right-Click • 3-Finger: Switch Tab</div>
+                </div>
+                <div id="gestureToast" class="hidden absolute bottom-3 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[11px] font-mono font-bold"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 h-12 flex-shrink-0">
+                <button onclick="sendMsg({type:'click',button:'left'})" class="bg-slate-800 active:bg-cyan-500 active:text-black border border-slate-700 rounded-2xl font-extrabold text-xs">Left Click</button>
+                <button onclick="sendMsg({type:'click',button:'right'})" class="bg-slate-800 active:bg-cyan-500 active:text-black border border-slate-700 rounded-2xl font-extrabold text-xs">Right Click</button>
+            </div>
+        </section>
+
+        <!-- FULL REALISTIC PC KEYBOARD -->
+        <section id="keyboardPanel" class="hidden flex-col gap-1.5 bg-slate-900 border border-slate-800 rounded-3xl p-2.5 flex-shrink-0 font-mono text-[11px] font-bold">
+            <div class="grid grid-cols-10 gap-1">
+                <button onclick="sendKey('esc')" class="k-btn py-2 bg-rose-950/60 border border-rose-800 rounded-lg text-rose-300">ESC</button>
+                <button onclick="sendKey('1')" class="k-btn py-2 bg-slate-800 rounded-lg">1</button>
+                <button onclick="sendKey('2')" class="k-btn py-2 bg-slate-800 rounded-lg">2</button>
+                <button onclick="sendKey('3')" class="k-btn py-2 bg-slate-800 rounded-lg">3</button>
+                <button onclick="sendKey('4')" class="k-btn py-2 bg-slate-800 rounded-lg">4</button>
+                <button onclick="sendKey('5')" class="k-btn py-2 bg-slate-800 rounded-lg">5</button>
+                <button onclick="sendKey('6')" class="k-btn py-2 bg-slate-800 rounded-lg">6</button>
+                <button onclick="sendKey('7')" class="k-btn py-2 bg-slate-800 rounded-lg">7</button>
+                <button onclick="sendKey('8')" class="k-btn py-2 bg-slate-800 rounded-lg">8</button>
+                <button onclick="sendKey('backspace')" class="k-btn py-2 bg-rose-950/60 border border-rose-800 rounded-lg text-rose-300">⌫</button>
+            </div>
+            <div class="grid grid-cols-10 gap-1">
+                <button onclick="sendKey('q')" class="k-btn py-2.5 bg-slate-800 rounded-lg">Q</button>
+                <button onclick="sendKey('w')" class="k-btn py-2.5 bg-slate-800 rounded-lg">W</button>
+                <button onclick="sendKey('e')" class="k-btn py-2.5 bg-slate-800 rounded-lg">E</button>
+                <button onclick="sendKey('r')" class="k-btn py-2.5 bg-slate-800 rounded-lg">R</button>
+                <button onclick="sendKey('t')" class="k-btn py-2.5 bg-slate-800 rounded-lg">T</button>
+                <button onclick="sendKey('y')" class="k-btn py-2.5 bg-slate-800 rounded-lg">Y</button>
+                <button onclick="sendKey('u')" class="k-btn py-2.5 bg-slate-800 rounded-lg">U</button>
+                <button onclick="sendKey('i')" class="k-btn py-2.5 bg-slate-800 rounded-lg">I</button>
+                <button onclick="sendKey('o')" class="k-btn py-2.5 bg-slate-800 rounded-lg">O</button>
+                <button onclick="sendKey('p')" class="k-btn py-2.5 bg-slate-800 rounded-lg">P</button>
+            </div>
+            <div class="grid grid-cols-10 gap-1">
+                <button onclick="sendKey('a')" class="k-btn py-2.5 bg-slate-800 rounded-lg">A</button>
+                <button onclick="sendKey('s')" class="k-btn py-2.5 bg-slate-800 rounded-lg">S</button>
+                <button onclick="sendKey('d')" class="k-btn py-2.5 bg-slate-800 rounded-lg">D</button>
+                <button onclick="sendKey('f')" class="k-btn py-2.5 bg-slate-800 rounded-lg">F</button>
+                <button onclick="sendKey('g')" class="k-btn py-2.5 bg-slate-800 rounded-lg">G</button>
+                <button onclick="sendKey('h')" class="k-btn py-2.5 bg-slate-800 rounded-lg">H</button>
+                <button onclick="sendKey('j')" class="k-btn py-2.5 bg-slate-800 rounded-lg">J</button>
+                <button onclick="sendKey('k')" class="k-btn py-2.5 bg-slate-800 rounded-lg">K</button>
+                <button onclick="sendKey('l')" class="k-btn py-2.5 bg-slate-800 rounded-lg">L</button>
+                <button onclick="sendKey('enter')" class="k-btn py-2.5 bg-emerald-950/70 border border-emerald-700 rounded-lg text-emerald-300">↵</button>
+            </div>
+            <div class="grid grid-cols-10 gap-1">
+                <button onclick="sendKey('tab')" class="k-btn py-2.5 bg-slate-950 border border-slate-700 rounded-lg text-cyan-300">TAB</button>
+                <button onclick="sendKey('z')" class="k-btn py-2.5 bg-slate-800 rounded-lg">Z</button>
+                <button onclick="sendKey('x')" class="k-btn py-2.5 bg-slate-800 rounded-lg">X</button>
+                <button onclick="sendKey('c')" class="k-btn py-2.5 bg-slate-800 rounded-lg">C</button>
+                <button onclick="sendKey('v')" class="k-btn py-2.5 bg-slate-800 rounded-lg">V</button>
+                <button onclick="sendKey('b')" class="k-btn py-2.5 bg-slate-800 rounded-lg">B</button>
+                <button onclick="sendKey('n')" class="k-btn py-2.5 bg-slate-800 rounded-lg">N</button>
+                <button onclick="sendKey('m')" class="k-btn py-2.5 bg-slate-800 rounded-lg">M</button>
+                <button onclick="sendKey('up')" class="k-btn py-2.5 bg-slate-950 border border-slate-700 rounded-lg">▲</button>
+                <button onclick="sendKey('win')" class="k-btn py-2.5 bg-slate-950 border border-slate-700 rounded-lg">⊞</button>
+            </div>
+            <div class="grid grid-cols-10 gap-1">
+                <button onclick="sendHotkey(['ctrl','c'])" class="k-btn col-span-2 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-cyan-300">Ctrl+C</button>
+                <button onclick="sendKey('space')" class="k-btn col-span-4 py-2.5 bg-slate-800 rounded-lg">SPACE</button>
+                <button onclick="sendHotkey(['ctrl','v'])" class="k-btn col-span-1 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-cyan-300">^V</button>
+                <button onclick="sendKey('left')" class="k-btn py-2.5 bg-slate-950 border border-slate-700 rounded-lg">◀</button>
+                <button onclick="sendKey('down')" class="k-btn py-2.5 bg-slate-950 border border-slate-700 rounded-lg">▼</button>
+                <button onclick="sendKey('right')" class="k-btn py-2.5 bg-slate-950 border border-slate-700 rounded-lg">▶</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Connect Modal -->
+    <div id="connModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-3">
+            <div class="flex justify-between items-center"><b class="text-sm">📡 Connect to PC</b><button onclick="document.getElementById('connModal').classList.add('hidden')">✕</button></div>
+            <input id="wsUrlInput" type="text" value="ws://192.168.1.5:8765" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-white">
+            <button onclick="connectWS()" class="w-full py-2.5 bg-cyan-400 text-black font-black text-xs rounded-xl">Connect</button>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        function setMode(m) {
+            document.getElementById('modeMenu').classList.add('hidden');
+            const mp = document.getElementById('mousePanel'), kp = document.getElementById('keyboardPanel');
+            if (m === 'mouse') { mp.classList.remove('hidden'); kp.classList.add('hidden'); }
+            else if (m === 'keyboard') { mp.classList.add('hidden'); kp.classList.remove('hidden'); kp.classList.add('flex'); }
+            else { mp.classList.remove('hidden'); kp.classList.remove('hidden'); kp.classList.add('flex'); }
+        }
+        function connectWS() {
+            const url = document.getElementById('wsUrlInput').value.trim();
+            if (!url) return;
+            if (ws) try { ws.close(); } catch (_) {}
+            ws = new WebSocket(url);
+            const b = document.getElementById('connBadge');
+            ws.onopen = () => { b.textContent = 'CONNECTED'; b.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold'; document.getElementById('connModal').classList.add('hidden'); };
+            ws.onclose = () => { b.textContent = 'OFFLINE'; b.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold'; };
+        }
+        function sendMsg(o) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(o)); }
+        function sendKey(k) { if ('vibrate' in navigator) navigator.vibrate(18); sendMsg({ type: 'key', key: k }); }
+        function sendHotkey(keys) { if ('vibrate' in navigator) navigator.vibrate(25); sendMsg({ type: 'hotkey', keys }); }
+        function showGesture(txt) {
+            const t = document.getElementById('gestureToast');
+            t.textContent = txt; t.classList.remove('hidden');
+            clearTimeout(t._tm); t._tm = setTimeout(() => t.classList.add('hidden'), 900);
+        }
+
+        // Laptop Multi-Touchpad (1-finger move/tap, 2-finger scroll/right-click, 3-finger tab switch)
+        const pad = document.getElementById('laptopPad');
+        let lastTouches = [], maxFingers = 0, moved = false, startX3 = 0;
+        pad.addEventListener('touchstart', (e) => {
+            maxFingers = Math.max(maxFingers, e.touches.length);
+            lastTouches = Array.from(e.touches).map(t => ({ x: t.clientX, y: t.clientY }));
+            if (e.touches.length === 1) moved = false;
+            if (e.touches.length === 3) startX3 = e.touches[0].clientX;
+        }, { passive: false });
+        pad.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches.length === 1 && lastTouches.length >= 1) {
+                const dx = (e.touches[0].clientX - lastTouches[0].x) * 1.6;
+                const dy = (e.touches[0].clientY - lastTouches[0].y) * 1.6;
+                if (Math.abs(dx) > 1 || Math.abs(dy) > 1) moved = true;
+                sendMsg({ type: 'move', dx: Math.round(dx), dy: Math.round(dy) });
+            } else if (e.touches.length === 2 && lastTouches.length >= 2) {
+                const dy = e.touches[0].clientY - lastTouches[0].y;
+                if (Math.abs(dy) > 2) {
+                    moved = true;
+                    sendMsg({ type: 'scroll', dy: Math.round(dy * 3) });
+                    showGesture('↕ 2-Finger Scroll');
+                }
+            }
+            lastTouches = Array.from(e.touches).map(t => ({ x: t.clientX, y: t.clientY }));
+        }, { passive: false });
+        pad.addEventListener('touchend', (e) => {
+            if (e.touches.length === 0) {
+                if (maxFingers === 1 && !moved) sendMsg({ type: 'click', button: 'left' });
+                else if (maxFingers === 2 && !moved) { sendMsg({ type: 'click', button: 'right' }); showGesture('2-Finger Right Click'); }
+                else if (maxFingers === 3 && lastTouches.length) {
+                    const diffX = lastTouches[0].x - startX3;
+                    if (Math.abs(diffX) > 40) {
+                        sendHotkey(['alt', 'tab']);
+                        showGesture('3-Finger Switch Tab');
+                    }
+                }
+                maxFingers = 0;
+            }
+        });
+    </script>
+</body>
+</html>

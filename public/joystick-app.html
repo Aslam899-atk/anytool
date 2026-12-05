@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AnyTool Game Boy &amp; Joystick App</title>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#070b14">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { touch-action: none; overscroll-behavior: none; background: #070b14; user-select: none; -webkit-user-select: none; }
+        .gp-btn { transition: transform 0.06s ease, filter 0.08s ease; -webkit-tap-highlight-color: transparent; }
+        .gp-btn:active, .gp-btn.pressed { transform: scale(0.9); filter: brightness(1.35); }
+    </style>
+</head>
+<body class="text-slate-100 h-screen flex flex-col overflow-hidden">
+    <header class="bg-slate-900/95 border-b border-slate-800 px-3 py-2 flex items-center justify-between flex-shrink-0">
+        <div class="flex items-center gap-2">
+            <span class="text-sm font-black text-white">🎮 Joystick</span>
+            <span id="connBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold">OFFLINE</span>
+        </div>
+        <button onclick="document.getElementById('connModal').classList.remove('hidden')" class="px-3 py-1.5 rounded-xl bg-purple-500/20 border border-purple-500/50 text-purple-300 text-xs font-bold">📡 Connect</button>
+    </header>
+    <main class="flex-grow flex flex-col justify-between p-4 max-w-2xl mx-auto w-full">
+        <div class="flex justify-between gap-4">
+            <button data-gp="L1" class="gp-btn w-28 py-2.5 rounded-2xl bg-slate-800 border-2 border-slate-700 font-black text-xs">L1</button>
+            <button data-gp="R1" class="gp-btn w-28 py-2.5 rounded-2xl bg-slate-800 border-2 border-slate-700 font-black text-xs">R1</button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-6 my-auto">
+            <div class="grid grid-cols-3 gap-2 w-44 h-44">
+                <div></div><button data-gp="UP" class="gp-btn bg-slate-800 border-2 border-slate-700 rounded-2xl text-lg font-black text-cyan-300">▲</button><div></div>
+                <button data-gp="LEFT" class="gp-btn bg-slate-800 border-2 border-slate-700 rounded-2xl text-lg font-black text-cyan-300">◀</button>
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 flex items-center justify-center text-[9px] font-mono text-slate-500">D-PAD</div>
+                <button data-gp="RIGHT" class="gp-btn bg-slate-800 border-2 border-slate-700 rounded-2xl text-lg font-black text-cyan-300">▶</button>
+                <div></div><button data-gp="DOWN" class="gp-btn bg-slate-800 border-2 border-slate-700 rounded-2xl text-lg font-black text-cyan-300">▼</button><div></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 w-44 h-44">
+                <div></div><button data-gp="Y" class="gp-btn bg-amber-500/20 border-2 border-amber-400 rounded-full text-base font-black text-amber-300">Y</button><div></div>
+                <button data-gp="X" class="gp-btn bg-blue-500/20 border-2 border-blue-400 rounded-full text-base font-black text-blue-300">X</button><div></div>
+                <button data-gp="B" class="gp-btn bg-rose-500/20 border-2 border-rose-400 rounded-full text-base font-black text-rose-300">B</button>
+                <div></div><button data-gp="A" class="gp-btn bg-emerald-500/20 border-2 border-emerald-400 rounded-full text-base font-black text-emerald-300">A</button><div></div>
+            </div>
+        </div>
+        <div class="flex justify-center gap-5 pb-1">
+            <button data-gp="SELECT" class="gp-btn px-5 py-2 rounded-full bg-slate-800 border border-slate-700 text-xs font-black">SELECT</button>
+            <button data-gp="START" class="gp-btn px-5 py-2 rounded-full bg-purple-600 border border-purple-400 text-xs font-black">START</button>
+        </div>
+    </main>
+    <div id="connModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-3">
+            <div class="flex justify-between items-center"><b class="text-sm">📡 Connect Joystick</b><button onclick="document.getElementById('connModal').classList.add('hidden')">✕</button></div>
+            <input id="wsUrlInput" type="text" value="ws://192.168.1.5:8766" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-white">
+            <button onclick="connectWS()" class="w-full py-2.5 bg-purple-500 text-white font-black text-xs rounded-xl">Connect</button>
+        </div>
+    </div>
+    <script>
+        let ws = null;
+        function connectWS() {
+            const url = document.getElementById('wsUrlInput').value.trim();
+            if (!url) return;
+            if (ws) try { ws.close(); } catch (_) {}
+            ws = new WebSocket(url);
+            const b = document.getElementById('connBadge');
+            ws.onopen = () => { b.textContent = 'CONNECTED'; b.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold'; document.getElementById('connModal').classList.add('hidden'); };
+            ws.onclose = () => { b.textContent = 'OFFLINE'; b.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold'; };
+        }
+        function emitBtn(button, action) {
+            if (action === 'down' && 'vibrate' in navigator) navigator.vibrate(18);
+            if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ button, action }));
+        }
+        document.querySelectorAll('[data-gp]').forEach(btn => {
+            const n = btn.dataset.gp;
+            btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.classList.add('pressed'); emitBtn(n, 'down'); });
+            const rel = e => { e.preventDefault(); btn.classList.remove('pressed'); emitBtn(n, 'up'); };
+            btn.addEventListener('pointerup', rel); btn.addEventListener('pointercancel', rel); btn.addEventListener('pointerleave', rel);
+        });
+    </script>
+</body>
+</html>
