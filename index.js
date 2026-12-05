@@ -478,6 +478,22 @@ app.get(['/ipv6-calculator', '/ipv6-subnet'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'ipv6-calculator.html'));
 });
 
+app.get(['/typing-master', '/typing-test'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'typing-master.html'));
+});
+
+app.get(['/scientific-calculator', '/sci-calc'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'scientific-calculator.html'));
+});
+
+app.get(['/photo-resizer', '/passport-photo'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'photo-resizer.html'));
+});
+
+app.get(['/joystick', '/gameboy'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'joystick.html'));
+});
+
 app.get(['/smart-remote', '/diy-remote'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'smart-remote.html'));
 });

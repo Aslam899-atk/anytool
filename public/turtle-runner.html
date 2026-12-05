@@ -433,28 +433,37 @@ turtle.done()
         resetCanvasBtn.addEventListener('click', clearCanvas);
 
         function builtinRead(x) {
-            if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
-                throw "File not found: '" + x + "'";
+            if (typeof Sk === 'undefined' || Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+                throw "Module or file not found: '" + x + "'. Check internet connection for Skulpt stdlib.";
             }
             return Sk.builtinFiles["files"][x];
         }
 
         function runTurtle() {
+            if (typeof Sk === 'undefined' || !Sk.builtinFiles) {
+                renderStatus.innerText = "Loading Engine...";
+                setTimeout(runTurtle, 350);
+                return;
+            }
             clearCanvas();
             renderStatus.innerText = "Rendering...";
             renderStatus.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-800/70";
 
-            (Sk.TurtleGraphics || (Sk.TurtleGraphics = {})).target = 'turtleCanvas';
-            Sk.TurtleGraphics.width = 500;
-            Sk.TurtleGraphics.height = 420;
+            Sk.TurtleGraphics = {
+                target: 'turtleCanvas',
+                width: 500,
+                height: 420
+            };
 
             const prog = editor.getValue();
 
             Sk.configure({
-                read: builtinRead,
                 output: function(text) {
+                    consoleWrapper.classList.remove('hidden');
                     consoleOutput.innerText += text;
-                }
+                },
+                read: builtinRead,
+                __future__: Sk.python3
             });
 
             const myPromise = Sk.misceval.asyncToPromise(() => {
@@ -482,17 +491,24 @@ turtle.done()
             }
         });
 
-        // Export Canvas to PNG
+        // Export Canvas to PNG (composite all Skulpt layers)
         exportImageBtn.addEventListener('click', () => {
-            const canvas = document.querySelector('#turtleCanvas canvas');
-            if (!canvas) {
+            const canvases = document.querySelectorAll('#turtleCanvas canvas');
+            if (!canvases.length) {
                 alert("Please draw an image first!");
                 return;
             }
-            const imageURL = canvas.toDataURL("image/png");
+            const out = document.createElement('canvas');
+            out.width = canvases[0].width || 500;
+            out.height = canvases[0].height || 420;
+            const ctx = out.getContext('2d');
+            const bgColor = document.getElementById('turtleCanvas').style.backgroundColor || '#ffffff';
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, out.width, out.height);
+            canvases.forEach(c => ctx.drawImage(c, 0, 0));
             const dlLink = document.createElement('a');
             dlLink.download = "turtle_art.png";
-            dlLink.href = imageURL;
+            dlLink.href = out.toDataURL("image/png");
             dlLink.click();
         });
 

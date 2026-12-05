@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passport &amp; Exam Photo / Signature Resizer (KB Target) | AnyTool.io</title>
+    <meta name="description" content="Resize and compress Passport Photo & Signature to exact KB size (20KB, 30KB, 50KB, 100KB) and dimensions for Kerala PSC, UPSC, SSC, Passport, and online exams.">
+    <link rel="canonical" href="https://any-tools.onrender.com/photo-resizer">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-2.5">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">AnyTool<span class="text-pink-500">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">☀️ Light</button>
+                    <a href="/" class="text-xs sm:text-sm font-semibold text-slate-300 hover:text-emerald-400 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-8 pb-4 px-4 text-center max-w-3xl mx-auto space-y-2">
+        <div class="inline-flex items-center px-3 py-1 bg-emerald-950/70 text-emerald-300 rounded-full text-xs font-bold border border-emerald-800/70">
+            🪪 Kerala PSC • Passport • Exam Photo &amp; Signature KB Resizer
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Photo &amp; Signature <span class="text-emerald-400">KB Resizer</span></h1>
+        <p class="text-xs sm:text-sm text-slate-400">Compress and resize any photo or signature to exact dimensions &amp; target KB size 100% in-browser.</p>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-xl">
+            <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-2xl p-8 text-center cursor-pointer bg-slate-950/60 transition">
+                <input type="file" accept="image/*" onchange="loadImg(this.files[0])" class="hidden">
+                <div class="text-3xl mb-2">📷</div>
+                <div class="text-sm font-bold text-white">Select Photo or Signature Image</div>
+                <div class="text-xs text-slate-400 mt-1">JPG, PNG, WebP supported</div>
+            </label>
+
+            <div id="workArea" class="hidden space-y-5">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="applyPreset(150,200,30)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC Photo (150×200, 30KB)</button>
+                    <button onclick="applyPreset(150,100,20)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Signature (150×100, 20KB)</button>
+                    <button onclick="applyPreset(413,531,50)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport (35×45mm, 50KB)</button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Width (px)</label>
+                        <input id="wIn" type="number" value="150" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Height (px)</label>
+                        <input id="hIn" type="number" value="200" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Max Size (KB)</label>
+                        <input id="kbIn" type="number" value="30" min="5" max="5000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                    </div>
+                </div>
+
+                <button onclick="processResize()" class="w-full py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-black font-black text-sm rounded-2xl shadow-lg">
+                    ⚡ Resize &amp; Compress to Target KB
+                </button>
+
+                <div id="outBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <img id="outImg" src="" alt="Preview" class="max-h-32 rounded-xl border border-slate-700 bg-white">
+                        <div class="text-xs font-mono space-y-1">
+                            <div id="outDims" class="text-white font-bold"></div>
+                            <div id="outSize" class="text-emerald-400 font-bold"></div>
+                        </div>
+                    </div>
+                    <a id="outDl" href="#" download="resized_photo.jpg" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-xl">⬇ Download JPG</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • 100% Client-Side Image Resizer</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        let loadedImg = null;
+        function loadImg(file) {
+            if (!file) return;
+            const img = new Image();
+            img.onload = () => {
+                loadedImg = img;
+                document.getElementById('wIn').value = img.width;
+                document.getElementById('hIn').value = img.height;
+                document.getElementById('workArea').classList.remove('hidden');
+            };
+            img.src = URL.createObjectURL(file);
+        }
+        function applyPreset(w, h, kb) {
+            document.getElementById('wIn').value = w;
+            document.getElementById('hIn').value = h;
+            document.getElementById('kbIn').value = kb;
+            processResize();
+        }
+        function processResize() {
+            if (!loadedImg) return;
+            const w = Math.max(20, parseInt(document.getElementById('wIn').value, 10) || 150);
+            const h = Math.max(20, parseInt(document.getElementById('hIn').value, 10) || 200);
+            const targetBytes = (parseInt(document.getElementById('kbIn').value, 10) || 30) * 1024;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(loadedImg, 0, 0, w, h);
+
+            let q = 0.95;
+            let dataUrl = canvas.toDataURL('image/jpeg', q);
+            while (Math.round((dataUrl.length - 23) * 0.75) > targetBytes && q > 0.1) {
+                q -= 0.05;
+                dataUrl = canvas.toDataURL('image/jpeg', q);
+            }
+            const kbSize = (Math.round((dataUrl.length - 23) * 0.75) / 1024).toFixed(1);
+            document.getElementById('outImg').src = dataUrl;
+            document.getElementById('outDims').textContent = `${w} × ${h} px`;
+            document.getElementById('outSize').textContent = `Size: ${kbSize} KB`;
+            document.getElementById('outDl').href = dataUrl;
+            document.getElementById('outBox').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

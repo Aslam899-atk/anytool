@@ -48,6 +48,10 @@ const ALL_SITE_ASSETS = [
   '/cs-tools.html',
   '/text-tools.html',
   '/cyrillic-tools.html',
+  '/typing-master.html',
+  '/scientific-calculator.html',
+  '/photo-resizer.html',
+  '/joystick.html',
 
   // Cyber Security & Networking
   '/cyber-tools.html',

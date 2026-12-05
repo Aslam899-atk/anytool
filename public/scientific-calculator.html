@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator (fx-991EX Style) - Exam &amp; Engineering | AnyTool.io</title>
+    <meta name="description" content="Free online exam-grade scientific calculator with DEG/RAD, SHIFT 2nd functions, sin/cos/tan, inverse trig, log/ln, factorials, powers, memory (M+/MR/MC), ANS, and history.">
+    <meta name="keywords" content="scientific calculator online, exam scientific calculator, casio fx-991ex online, trig calculator, log calculator, anytool">
+    <link rel="canonical" href="https://any-tools.onrender.com/scientific-calculator">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <style>
+        .calc-btn { transition: transform 0.08s ease, filter 0.12s ease; }
+        .calc-btn:active { transform: scale(0.94); filter: brightness(1.2); }
+    </style>
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-2.5">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                        <span>☀️</span><span class="hidden sm:inline">Light</span>
+                    </button>
+                    <a href="/calc-tools" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">🧮 Daily Calculators</a>
+                    <a href="/" class="text-xs sm:text-sm font-semibold text-slate-300 hover:text-amber-400 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-7 pb-4 px-4 text-center max-w-3xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-950/60 text-amber-300 rounded-full text-xs font-bold border border-amber-800/70">
+            <span>🔬 Exam &amp; Engineering Scientific Calculator • DEG / RAD • SHIFT • History</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            Scientific <span class="bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">Calculator</span>
+        </h1>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Calculator Body -->
+            <div class="lg:col-span-8 bg-slate-900 border border-slate-700/80 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
+                <!-- LCD Screen -->
+                <div class="bg-[#0d1720] border-2 border-slate-700 rounded-2xl p-4 space-y-1.5 shadow-inner">
+                    <div class="flex items-center justify-between text-[11px] font-mono">
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggleAngle()" id="degBtn" class="px-2 py-0.5 rounded bg-amber-500 text-black font-black">DEG</button>
+                            <button onclick="toggleShift()" id="shiftBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold">SHIFT</button>
+                            <span id="memBadge" class="hidden px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700 font-bold">M</span>
+                        </div>
+                        <span class="text-slate-500">fx-991EX Web</span>
+                    </div>
+                    <div id="exprDisplay" class="text-right font-mono text-sm sm:text-base text-slate-400 min-h-[24px] break-all">0</div>
+                    <div id="resDisplay" class="text-right font-mono text-2xl sm:text-4xl font-black text-emerald-300 min-h-[42px] break-all">0</div>
+                </div>
+
+                <!-- Scientific Function Keys -->
+                <div class="grid grid-cols-5 gap-2 text-xs font-mono font-bold">
+                    <button onclick="toggleShift()" class="calc-btn py-2.5 rounded-xl bg-amber-500/20 border border-amber-500/50 text-amber-300">SHIFT</button>
+                    <button onclick="toggleAngle()" class="calc-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300">DEG/RAD</button>
+                    <button onclick="memOp('MC')" class="calc-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">MC</button>
+                    <button onclick="memOp('MR')" class="calc-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">MR</button>
+                    <button onclick="memOp('M+')" class="calc-btn py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">M+</button>
+
+                    <button onclick="trigOp('sin')" id="btnSin" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500 text-cyan-200">sin</button>
+                    <button onclick="trigOp('cos')" id="btnCos" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500 text-cyan-200">cos</button>
+                    <button onclick="trigOp('tan')" id="btnTan" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500 text-cyan-200">tan</button>
+                    <button onclick="fnOp('log10(')" id="btnLog" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500 text-cyan-200">log</button>
+                    <button onclick="fnOp('ln(')" id="btnLn" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500 text-cyan-200">ln</button>
+
+                    <button onclick="appendExpr('^2')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-purple-300">x²</button>
+                    <button onclick="appendExpr('^')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-purple-300">xʸ</button>
+                    <button onclick="appendExpr('sqrt(')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-purple-300">√x</button>
+                    <button onclick="appendExpr('cbrt(')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-purple-300">³√x</button>
+                    <button onclick="appendExpr('!')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-purple-300">x!</button>
+
+                    <button onclick="appendExpr('(')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200">(</button>
+                    <button onclick="appendExpr(')')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200">)</button>
+                    <button onclick="appendExpr('pi')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-amber-300">π</button>
+                    <button onclick="appendExpr('e')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-amber-300">e</button>
+                    <button onclick="appendExpr('%')" class="calc-btn py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-amber-300">%</button>
+                </div>
+
+                <!-- Standard Numpad -->
+                <div class="grid grid-cols-5 gap-2 text-base font-mono font-bold">
+                    <button onclick="appendExpr('7')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">7</button>
+                    <button onclick="appendExpr('8')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">8</button>
+                    <button onclick="appendExpr('9')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">9</button>
+                    <button onclick="backspace()" class="calc-btn py-3.5 rounded-xl bg-rose-950/70 border border-rose-700 text-rose-300">DEL</button>
+                    <button onclick="clearAll()" class="calc-btn py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white">AC</button>
+
+                    <button onclick="appendExpr('4')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">4</button>
+                    <button onclick="appendExpr('5')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">5</button>
+                    <button onclick="appendExpr('6')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">6</button>
+                    <button onclick="appendExpr('*')" class="calc-btn py-3.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-300">×</button>
+                    <button onclick="appendExpr('/')" class="calc-btn py-3.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-300">÷</button>
+
+                    <button onclick="appendExpr('1')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">1</button>
+                    <button onclick="appendExpr('2')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">2</button>
+                    <button onclick="appendExpr('3')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">3</button>
+                    <button onclick="appendExpr('+')" class="calc-btn py-3.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-300">+</button>
+                    <button onclick="appendExpr('-')" class="calc-btn py-3.5 rounded-xl bg-slate-800 border border-slate-700 text-amber-300">−</button>
+
+                    <button onclick="appendExpr('0')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">0</button>
+                    <button onclick="appendExpr('.')" class="calc-btn py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">.</button>
+                    <button onclick="appendExpr('ANS')" class="calc-btn py-3.5 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300 text-xs">ANS</button>
+                    <button onclick="evaluateExpr()" class="calc-btn col-span-2 py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black text-lg shadow-lg">=</button>
+                </div>
+            </div>
+
+            <!-- History Tape -->
+            <aside class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                    <h2 class="text-sm font-black text-white">📜 Calculation History</h2>
+                    <button onclick="history=[];renderHistory()" class="text-xs text-slate-400 hover:text-rose-400">Clear</button>
+                </div>
+                <div id="historyList" class="space-y-2 max-h-[420px] overflow-y-auto text-xs font-mono">
+                    <p class="text-slate-500 italic">No calculations yet.</p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • Exam Scientific Calculator</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        let expr = '';
+        let ans = 0;
+        let memory = 0;
+        let isDeg = true;
+        let isShift = false;
+        let history = [];
+
+        function updateScreen() {
+            document.getElementById('exprDisplay').textContent = expr || '0';
+        }
+
+        function toggleAngle() {
+            isDeg = !isDeg;
+            document.getElementById('degBtn').textContent = isDeg ? 'DEG' : 'RAD';
+        }
+
+        function toggleShift() {
+            isShift = !isShift;
+            document.getElementById('shiftBadge').className = isShift
+                ? 'px-2 py-0.5 rounded bg-cyan-400 text-black font-black'
+                : 'px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-bold';
+            document.getElementById('btnSin').textContent = isShift ? 'sin⁻¹' : 'sin';
+            document.getElementById('btnCos').textContent = isShift ? 'cos⁻¹' : 'cos';
+            document.getElementById('btnTan').textContent = isShift ? 'tan⁻¹' : 'tan';
+            document.getElementById('btnLog').textContent = isShift ? '10ˣ' : 'log';
+            document.getElementById('btnLn').textContent = isShift ? 'eˣ' : 'ln';
+        }
+
+        function trigOp(fn) {
+            if (isShift) {
+                appendExpr(`a${fn}(`);
+                toggleShift();
+            } else {
+                appendExpr(`${fn}(`);
+            }
+        }
+
+        function fnOp(fn) {
+            if (isShift) {
+                appendExpr(fn === 'log10(' ? '10^(' : 'e^(');
+                toggleShift();
+            } else {
+                appendExpr(fn);
+            }
+        }
+
+        function appendExpr(v) {
+            expr += v;
+            updateScreen();
+        }
+
+        function backspace() {
+            expr = expr.slice(0, -1);
+            updateScreen();
+        }
+
+        function clearAll() {
+            expr = '';
+            document.getElementById('exprDisplay').textContent = '0';
+            document.getElementById('resDisplay').textContent = '0';
+        }
+
+        function memOp(op) {
+            const cur = parseFloat(document.getElementById('resDisplay').textContent) || 0;
+            if (op === 'MC') memory = 0;
+            if (op === 'M+') memory += cur;
+            if (op === 'MR') appendExpr(String(memory));
+            document.getElementById('memBadge').classList.toggle('hidden', memory === 0);
+        }
+
+        function fact(n) {
+            n = Math.floor(n);
+            if (n < 0 || n > 170) return NaN;
+            let r = 1;
+            for (let i = 2; i <= n; i++) r *= i;
+            return r;
+        }
+
+        function evaluateExpr() {
+            if (!expr) return;
+            try {
+                const toRad = x => (isDeg ? x * Math.PI / 180 : x);
+                const fromRad = x => (isDeg ? x * 180 / Math.PI : x);
+                const sin = x => Math.sin(toRad(x));
+                const cos = x => Math.cos(toRad(x));
+                const tan = x => Math.tan(toRad(x));
+                const asin = x => fromRad(Math.asin(x));
+                const acos = x => fromRad(Math.acos(x));
+                const atan = x => fromRad(Math.atan(x));
+                const log10 = x => Math.log10(x);
+                const ln = x => Math.log(x);
+                const sqrt = x => Math.sqrt(x);
+                const cbrt = x => Math.cbrt(x);
+
+                let jsExpr = expr
+                    .replace(/ANS/g, `(${ans})`)
+                    .replace(/\bpi\b/g, 'Math.PI')
+                    .replace(/\be\b/g, 'Math.E')
+                    .replace(/(\d+(?:\.\d+)?)%/g, '($1/100)')
+                    .replace(/(\d+(?:\.\d+)?)!/g, 'fact($1)')
+                    .replace(/\^/g, '**');
+
+                const result = Function('sin','cos','tan','asin','acos','atan','log10','ln','sqrt','cbrt','fact', `"use strict"; return (${jsExpr});`)(
+                    sin, cos, tan, asin, acos, atan, log10, ln, sqrt, cbrt, fact
+                );
+
+                if (typeof result !== 'number' || !isFinite(result)) throw new Error('Math Error');
+                const clean = Number(result.toPrecision(12));
+                ans = clean;
+                document.getElementById('resDisplay').textContent = clean;
+                history.unshift({ expr, res: clean });
+                if (history.length > 25) history.pop();
+                renderHistory();
+            } catch (e) {
+                document.getElementById('resDisplay').textContent = 'Syntax / Math Error';
+            }
+        }
+
+        function renderHistory() {
+            const el = document.getElementById('historyList');
+            if (!history.length) { el.innerHTML = '<p class="text-slate-500 italic">No calculations yet.</p>'; return; }
+            el.innerHTML = history.map(h => `
+                <button onclick="expr='${h.expr.replace(/'/g,"\\'")}';updateScreen()" class="w-full text-right p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 transition block">
+                    <div class="text-slate-400 truncate">${h.expr}</div>
+                    <div class="text-emerald-300 font-bold text-sm">= ${h.res}</div>
+                </button>
+            `).join('');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); evaluateExpr(); }
+            else if (e.key === 'Backspace') { e.preventDefault(); backspace(); }
+            else if (/^[0-9+\-*/().^%]$/.test(e.key)) { appendExpr(e.key); }
+        });
+    </script>
+</body>
+</html>
