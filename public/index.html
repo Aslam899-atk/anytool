@@ -301,18 +301,18 @@
             </div>
         </div>
 
-        <!-- Active Users / Google Accounts Avatar Stack -->
+        <!-- Active Users / Google Accounts Avatar Stack (Right-to-Left fill with +N overflow) -->
         <div class="max-w-7xl mx-auto pb-6 mb-6 border-b border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div id="userAvatarStack" class="flex items-center -space-x-2.5 min-h-[36px]"></div>
-                <div>
-                    <div class="text-xs font-bold text-white" id="userAvatarLabel">Google Signed-In Users</div>
-                    <div class="text-[11px] text-slate-500" id="userAvatarSub">Loading community profiles...</div>
-                </div>
+            <div>
+                <div class="text-xs font-bold text-white" id="userAvatarLabel">Google Signed-In Users</div>
+                <div class="text-[11px] text-slate-500" id="userAvatarSub">Sign in with Google to appear here</div>
             </div>
-            <span class="text-[11px] font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 px-3 py-1.5 rounded-full">
-                ● Live Community Counter
-            </span>
+            <div class="flex items-center gap-3">
+                <div id="userAvatarStack" class="flex flex-row-reverse items-center -space-x-2.5 space-x-reverse min-h-[36px]"></div>
+                <span class="text-[11px] font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 px-3 py-1.5 rounded-full whitespace-nowrap">
+                    ● Live Users
+                </span>
+            </div>
         </div>
 
         <div class="max-w-7xl mx-auto pt-2 flex flex-col sm:flex-row justify-between items-center gap-4 text-slate-500">
