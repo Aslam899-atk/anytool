@@ -729,6 +729,8 @@ footer{position:relative;z-index:1;border-top:1px solid #1e293b;background:rgba(
         <div class="q-meta">
           <span class="q-count" id="qCount">ചോദ്യം 1 / 30</span>
           <span class="q-cat" id="qCat">ട്രാഫിക് ചിഹ്നങ്ങൾ</span>
+          <span class="q-cat" id="liveCorrect" style="background:rgba(16,185,129,.16);color:#34d399;border-color:rgba(16,185,129,.35)">✓ ശരി: 0</span>
+          <span class="q-cat" id="liveWrong" style="background:rgba(244,63,94,.16);color:#fb7185;border-color:rgba(244,63,94,.35)">✗ തെറ്റ്: 0</span>
         </div>
         <div class="timer" id="timer">
           <svg viewBox="0 0 80 80" aria-hidden="true">
@@ -1504,10 +1506,25 @@ function startQuiz(){
 /* ============================================================
    QUIZ ENGINE
    ============================================================ */
+function updateLiveScore(){
+  let ok = 0, bad = 0;
+  for (let i = 0; i < state.current; i++) {
+    const ans = state.answers[i];
+    if (ans === null || ans === undefined) continue;
+    if (ans === state.quiz[i].a) ok++;
+    else bad++;
+  }
+  const cEl = $('#liveCorrect');
+  const wEl = $('#liveWrong');
+  if (cEl) cEl.textContent = `✓ ശരി: ${ok}`;
+  if (wEl) wEl.textContent = `✗ തെറ്റ്: ${bad}`;
+}
+
 function renderQuestion(){
   const q = state.quiz[state.current];
   state.locked = false;
 
+  updateLiveScore();
   $('#qCount').textContent = 'ചോദ്യം ' + (state.current + 1) + ' / ' + state.quiz.length;
   $('#qCat').textContent = q.c;
   $('#qText').textContent = q.q;

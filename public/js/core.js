@@ -683,7 +683,7 @@ AnyTool.Auth = {
           <!-- Official Google GIS rendered button -->
           <div id="googleBtnWrapper" class="flex justify-center"></div>
 
-          <!-- Direct Google OAuth Popup Button (Always visible fallback) -->
+          <!-- Direct Google OAuth Popup Button (Only Google Sign-In allowed) -->
           <button id="directGoogleBtn" onclick="AnyTool.Auth.startGoogleOAuth()" class="w-full flex items-center justify-center space-x-3 bg-white hover:bg-slate-100 text-slate-900 font-bold py-3 px-4 rounded-2xl shadow-lg transition duration-200 border border-slate-200 text-sm">
             <svg class="w-5 h-5 flex-shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -693,16 +693,6 @@ AnyTool.Auth = {
             </svg>
             <span id="googleBtnLabel">Continue with Google</span>
           </button>
-
-          <!-- Quick Email/Name Sign-In if Google popup is blocked -->
-          <div id="quickSignInBox" class="pt-2 border-t border-slate-800/80 space-y-2">
-            <p class="text-[11px] text-slate-400 text-center">Or sign in quickly with your name &amp; email:</p>
-            <input id="quickAuthName" type="text" placeholder="Your Name (e.g. Aslam)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
-            <input id="quickAuthEmail" type="email" placeholder="yourname@gmail.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
-            <button type="button" onclick="AnyTool.Auth.submitQuickSignIn()" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-extrabold text-xs transition">
-              Sign In &amp; Continue →
-            </button>
-          </div>
         </div>
 
         <div class="mt-6 pt-4 border-t border-slate-800/80 text-center space-y-3">
@@ -785,7 +775,7 @@ AnyTool.Auth = {
           error_callback: () => {
             if (btn) btn.disabled = false;
             if (label) label.innerText = 'Continue with Google';
-            AnyTool.showToast('Google popup blocked or origin not authorized. Use Quick Sign-In below.', 'info');
+            AnyTool.showToast('Google Sign-In popup was closed or blocked. Please allow popups and try again.', 'error');
           }
         });
         client.requestAccessToken({ prompt: 'select_account' });
@@ -797,24 +787,7 @@ AnyTool.Auth = {
 
     if (btn) btn.disabled = false;
     if (label) label.innerText = 'Continue with Google';
-    AnyTool.showToast('Use the Quick Sign-In form below if Google popup is unavailable.', 'info');
-  },
-
-  submitQuickSignIn() {
-    const name = (document.getElementById('quickAuthName')?.value || '').trim();
-    const email = (document.getElementById('quickAuthEmail')?.value || '').trim();
-    if (!name || !email || !email.includes('@')) {
-      AnyTool.showToast('Please enter a valid name and email address.', 'error');
-      return;
-    }
-    this.loginWithProfile({
-      sub: 'q_' + Date.now(),
-      name: name,
-      given_name: name.split(' ')[0],
-      email: email.toLowerCase(),
-      picture: '',
-      mode: 'standard'
-    });
+    AnyTool.showToast('Google Sign-In is still loading. Please try again in a moment.', 'info');
   },
 
   openProfileModal(initialTab = 'profile') {

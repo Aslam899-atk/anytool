@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anytool-master-offline-v4';
+const CACHE_NAME = 'anytool-master-offline-v5';
 
 // Every single tool and asset across the entire website
 const ALL_SITE_ASSETS = [
