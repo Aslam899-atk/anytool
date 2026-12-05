@@ -446,7 +446,8 @@ AnyTool.Auth = {
           client_id: this.googleClientId,
           callback: (response) => this.handleGoogleCredentialResponse(response),
           auto_select: false,
-          cancel_on_tap_outside: true
+          cancel_on_tap_outside: true,
+          use_fedcm_for_prompt: false
         });
       } catch (err) {
         console.warn('Google One Tap init:', err);
@@ -678,7 +679,7 @@ AnyTool.Auth = {
           <p class="text-xs text-slate-400 leading-relaxed">${subtitle}</p>
         </div>
 
-        <!-- Google Sign-In: Official GIS + OAuth Popup + Quick Fallback -->
+        <!-- Google Sign-In: ONLY Continue with Google -->
         <div class="my-5 space-y-3">
           <!-- Official Google GIS rendered button -->
           <div id="googleBtnWrapper" class="flex justify-center"></div>
@@ -693,6 +694,8 @@ AnyTool.Auth = {
             </svg>
             <span id="googleBtnLabel">Continue with Google</span>
           </button>
+
+          <div id="googleAuthNotice" class="hidden p-3 rounded-xl bg-amber-950/60 border border-amber-700/70 text-[11px] text-amber-200 leading-relaxed text-left"></div>
         </div>
 
         <div class="mt-6 pt-4 border-t border-slate-800/80 text-center space-y-3">
@@ -772,10 +775,15 @@ AnyTool.Auth = {
             if (btn) btn.disabled = false;
             if (label) label.innerText = 'Continue with Google';
           },
-          error_callback: () => {
+          error_callback: (err) => {
             if (btn) btn.disabled = false;
             if (label) label.innerText = 'Continue with Google';
-            AnyTool.showToast('Google Sign-In popup was closed or blocked. Please allow popups and try again.', 'error');
+            const notice = document.getElementById('googleAuthNotice');
+            if (notice) {
+              notice.innerHTML = `<b>Google Popup Closed / Blocked:</b> Make sure <code>${window.location.origin}</code> is added to <b>Authorized JavaScript origins</b> in your Google Cloud OAuth Client ID, and allow browser popups.`;
+              notice.classList.remove('hidden');
+            }
+            AnyTool.showToast('Google Sign-In popup closed or origin not authorized.', 'error');
           }
         });
         client.requestAccessToken({ prompt: 'select_account' });
