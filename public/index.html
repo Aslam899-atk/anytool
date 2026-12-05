@@ -938,19 +938,44 @@
             const stack = document.getElementById('userAvatarStack');
             if (!stack) return;
             try {
-                const res = await fetch('/api/auth/users?t=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                let users = Array.isArray(data.users) ? data.users : [];
+                let serverUsers = [];
+                try {
+                    const res = await fetch('/api/auth/users?t=' + Date.now(), { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (Array.isArray(data.users)) serverUsers = data.users;
+                    }
+                } catch (_) {}
+
+                let localKnown = [];
+                try {
+                    localKnown = JSON.parse(localStorage.getItem('anytool_known_users') || '[]');
+                    if (!Array.isArray(localKnown)) localKnown = [];
+                } catch (_) { localKnown = []; }
 
                 const cur = (window.AnyTool && AnyTool.Auth && AnyTool.Auth.currentUser) ? AnyTool.Auth.currentUser : null;
-                if (cur && cur.email && !users.some(u => (u.email || '').toLowerCase() === cur.email.toLowerCase())) {
-                    users = [cur, ...users];
+                const combined = [...(cur ? [cur] : []), ...serverUsers, ...localKnown];
+
+                // Deduplicate by email (keep real accounts only)
+                const seen = new Set();
+                const realUsers = [];
+                for (const u of combined) {
+                    const key = (u && u.email ? u.email : '').toLowerCase().trim();
+                    if (!key || seen.has(key)) continue;
+                    seen.add(key);
+                    realUsers.push(u);
                 }
 
-                const total = Math.max(Number(data.total) || 0, users.length);
-                if (total === 0) return;
-                renderAvatarStackUI(users, total);
+                localStorage.setItem('anytool_known_users', JSON.stringify(realUsers));
+
+                if (realUsers.length === 0) {
+                    stack.innerHTML = '';
+                    const sub = document.getElementById('userAvatarSub');
+                    if (sub) sub.textContent = 'Sign in with Google to appear here';
+                    return;
+                }
+
+                renderAvatarStackUI(realUsers, realUsers.length);
             } catch (_) {}
         }
     </script>
