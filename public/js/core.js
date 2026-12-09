@@ -317,11 +317,16 @@ AnyTool.Auth = {
   pendingAction: null,
 
   init() {
-    // 1. Load saved user from localStorage
+    // 1. Load saved user from localStorage & silently sync with server
     try {
       const saved = localStorage.getItem('anytool_user');
       if (saved) {
         this.currentUser = JSON.parse(saved);
+        fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.currentUser)
+        }).catch(() => {});
       }
     } catch (e) {
       this.currentUser = null;

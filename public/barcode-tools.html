@@ -33,6 +33,7 @@
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
     <!-- html5-qrcode for barcode scanning -->
     <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -89,12 +90,15 @@
             </p>
 
             <!-- Mode Switcher -->
-            <div class="inline-flex p-1.5 bg-slate-200/70 rounded-2xl shadow-inner max-w-md w-full justify-center">
-                <button id="modeGenBtn" class="mode-tab active flex-1 py-3 px-6 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-2">
-                    <span>🏷️ Generate Barcode</span>
+            <div class="inline-flex flex-wrap sm:flex-nowrap p-1.5 bg-slate-200/70 rounded-2xl shadow-inner max-w-xl w-full justify-center gap-1">
+                <button id="modeGenBtn" onclick="switchBcMode('gen')" class="mode-tab active flex-1 py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-1.5">
+                    <span>🏷️ Generate</span>
                 </button>
-                <button id="modeScanBtn" class="mode-tab flex-1 py-3 px-6 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-2">
-                    <span>📷 Scan Barcode</span>
+                <button id="modeScanBtn" onclick="switchBcMode('scan')" class="mode-tab flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-1.5">
+                    <span>📷 Scan</span>
+                </button>
+                <button id="modeBulkBtn" onclick="switchBcMode('bulk')" class="mode-tab flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-1.5">
+                    <span>📦 Bulk Generate</span>
                 </button>
             </div>
         </div>
@@ -509,6 +513,170 @@
             bcCopyBtn.innerText = "Copied! \u2713";
             setTimeout(() => bcCopyBtn.innerText = "Copy", 2000);
         });
+
+        // === BULK BARCODE STUDIO ===
+        (function injectBulkBarcodeUI() {
+            const footer = document.querySelector('footer');
+            if (!footer) return;
+            const bulkMain = document.createElement('main');
+            bulkMain.id = 'bulkSection';
+            bulkMain.className = 'hidden max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full space-y-6';
+            bulkMain.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-slate-900">📦 Bulk Barcode Generator</h2>
+                            <p class="text-xs text-slate-500">Generate up to 100 barcodes at once using Pattern ({i}) or Custom List, with full format &amp; color options.</p>
+                        </div>
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                            <button type="button" id="bcBulkPatBtn" onclick="setBcBulkMode('pattern')" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white">Pattern</button>
+                            <button type="button" id="bcBulkListBtn" onclick="setBcBulkMode('list')" class="px-3 py-1.5 rounded-lg text-slate-600">Custom List</button>
+                        </div>
+                    </div>
+
+                    <div id="bcBulkPatPanel" class="space-y-3">
+                        <input id="bcBulkTpl" type="text" value="ITEM-{i}" placeholder="e.g. ITEM-{i} or 890123400{i}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono text-slate-900">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <select id="bcBulkSeq" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800">
+                                <option value="numbers">Numbers (1..100)</option>
+                                <option value="upper">Letters (A..Z)</option>
+                            </select>
+                            <input id="bcBulkStart" type="text" value="1" placeholder="Start (1 or A)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono text-slate-900">
+                            <input id="bcBulkEnd" type="text" value="10" placeholder="End (10 or J)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono text-slate-900">
+                            <select id="bcBulkPad" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800">
+                                <option value="0">Pad: None</option>
+                                <option value="2">Pad: 01</option>
+                                <option value="3">Pad: 001</option>
+                                <option value="4">Pad: 0001</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="bcBulkListPanel" class="hidden">
+                        <textarea id="bcBulkList" rows="4" placeholder="ITEM-001&#10;ITEM-002&#10;ITEM-003" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-mono text-slate-900"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs pt-2 border-t border-slate-100">
+                        <select id="bcBulkFmt" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
+                            <option value="CODE128">CODE128</option>
+                            <option value="CODE39">CODE39</option>
+                            <option value="EAN13">EAN-13</option>
+                            <option value="UPC">UPC-A</option>
+                            <option value="ITF14">ITF-14</option>
+                            <option value="MSI">MSI</option>
+                        </select>
+                        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-600">Line:</span>
+                            <input id="bcBulkFg" type="color" value="#0f172a" class="w-6 h-6 border-0 bg-transparent cursor-pointer">
+                        </div>
+                        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                            <span class="font-bold text-slate-600">BG:</span>
+                            <input id="bcBulkBg" type="color" value="#ffffff" class="w-6 h-6 border-0 bg-transparent cursor-pointer">
+                        </div>
+                        <label class="flex items-center gap-1.5 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-700 cursor-pointer">
+                            <input id="bcBulkText" type="checkbox" checked class="w-4 h-4"> Show Text
+                        </label>
+                        <button type="button" onclick="generateBulkBarcodes()" class="py-2 px-4 bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-extrabold rounded-xl shadow">⚡ Generate</button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" id="bcBulkZipBtn" onclick="downloadBulkBarcodeZip()" class="hidden px-4 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl">📦 Download All ZIP</button>
+                        <button type="button" id="bcBulkPrintBtn" onclick="window.print()" class="hidden px-4 py-2 bg-slate-800 text-white font-bold text-xs rounded-xl">🖨️ Print Sheet</button>
+                    </div>
+                </div>
+                <div id="bcBulkGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+            `;
+            footer.parentNode.insertBefore(bulkMain, footer);
+        })();
+
+        let bcBulkMode = 'pattern';
+        let bcBulkItems = [];
+        window.switchBcMode = function(mode) {
+            const gen = document.getElementById('generatorSection');
+            const scan = document.getElementById('scannerSection');
+            const bulk = document.getElementById('bulkSection');
+            const bG = document.getElementById('modeGenBtn');
+            const bS = document.getElementById('modeScanBtn');
+            const bB = document.getElementById('modeBulkBtn');
+            const act = 'mode-tab active flex-1 py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-1.5';
+            const idl = 'mode-tab flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-1.5';
+            bG.className = mode === 'gen' ? act : idl;
+            bS.className = mode === 'scan' ? act : idl;
+            bB.className = mode === 'bulk' ? act : idl;
+            if (gen) gen.classList.toggle('hidden', mode !== 'gen');
+            if (scan) scan.classList.toggle('hidden', mode !== 'scan');
+            if (bulk) bulk.classList.toggle('hidden', mode !== 'bulk');
+        };
+        window.setBcBulkMode = function(m) {
+            bcBulkMode = m;
+            document.getElementById('bcBulkPatPanel').classList.toggle('hidden', m !== 'pattern');
+            document.getElementById('bcBulkListPanel').classList.toggle('hidden', m !== 'list');
+        };
+        window.generateBulkBarcodes = function() {
+            const fmt = document.getElementById('bcBulkFmt').value;
+            const fg = document.getElementById('bcBulkFg').value;
+            const bg = document.getElementById('bcBulkBg').value;
+            const showText = document.getElementById('bcBulkText').checked;
+            let values = [];
+            if (bcBulkMode === 'list') {
+                values = document.getElementById('bcBulkList').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 100);
+            } else {
+                const tpl = document.getElementById('bcBulkTpl').value.trim() || 'ITEM-{i}';
+                const seq = document.getElementById('bcBulkSeq').value;
+                const pad = parseInt(document.getElementById('bcBulkPad').value, 10) || 0;
+                if (seq === 'numbers') {
+                    let s = parseInt(document.getElementById('bcBulkStart').value, 10) || 1;
+                    let e = parseInt(document.getElementById('bcBulkEnd').value, 10) || 10;
+                    if (e < s) [s, e] = [e, s];
+                    for (let n = s; n <= Math.min(e, s + 99); n++) {
+                        const tok = pad > 0 ? String(n).padStart(pad, '0') : String(n);
+                        values.push(tpl.includes('{i}') ? tpl.split('{i}').join(tok) : tpl + tok);
+                    }
+                } else {
+                    let s = (document.getElementById('bcBulkStart').value || 'A').toUpperCase().charCodeAt(0);
+                    let e = (document.getElementById('bcBulkEnd').value || 'J').toUpperCase().charCodeAt(0);
+                    if (e < s) [s, e] = [e, s];
+                    for (let c = Math.max(65, s); c <= Math.min(90, e); c++) {
+                        const tok = String.fromCharCode(c);
+                        values.push(tpl.includes('{i}') ? tpl.split('{i}').join(tok) : tpl + tok);
+                    }
+                }
+            }
+            const grid = document.getElementById('bcBulkGrid');
+            grid.innerHTML = '';
+            bcBulkItems = [];
+            values.forEach((val, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl p-3 border border-slate-200 flex flex-col items-center gap-2';
+                const canvas = document.createElement('canvas');
+                card.appendChild(canvas);
+                try {
+                    JsBarcode(canvas, val, { format: fmt, lineColor: fg, background: bg, displayValue: showText, height: 60, width: 1.8 });
+                    bcBulkItems.push({ val, canvas });
+                } catch (err) {
+                    const msg = document.createElement('div');
+                    msg.className = 'text-xs text-rose-600 font-bold';
+                    msg.textContent = `Invalid ${fmt}: ${val}`;
+                    card.appendChild(msg);
+                }
+                grid.appendChild(card);
+            });
+            document.getElementById('bcBulkZipBtn').classList.toggle('hidden', bcBulkItems.length === 0);
+            document.getElementById('bcBulkPrintBtn').classList.toggle('hidden', bcBulkItems.length === 0);
+        };
+        window.downloadBulkBarcodeZip = async function() {
+            if (!bcBulkItems.length || typeof JSZip === 'undefined') return;
+            const zip = new JSZip();
+            bcBulkItems.forEach((item, i) => {
+                const b64 = item.canvas.toDataURL('image/png').split(',')[1];
+                zip.file(`barcode_${i + 1}_${item.val.replace(/[^a-zA-Z0-9_-]/g, '_')}.png`, b64, { base64: true });
+            });
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `anytool_barcodes_${bcBulkItems.length}.zip`;
+            a.click();
+        };
     </script>
     <script src="/js/core.js"></script>
 </body>

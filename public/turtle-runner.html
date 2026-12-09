@@ -494,7 +494,8 @@ def hsv_to_rgb(h, s, v):
             };
 
             let prog = editor.getValue();
-            // Prevent blocking calls like turtle.done() / exitonclick() / mainloop() from hanging Skulpt
+            // Fix Skulpt compatibility: turtle.bgcolor(...) -> turtle.Screen().bgcolor(...), and non-blocking done()
+            prog = prog.replace(/\bturtle\.bgcolor\s*\(/g, 'turtle.Screen().bgcolor(');
             prog = prog.replace(/\b(turtle\.)?(done|exitonclick|mainloop)\s*\(\s*\)/g, 'pass');
 
             Sk.configure({
