@@ -109,6 +109,12 @@
                 <h2 class="text-base font-black text-white">👥 Signed-In Users</h2>
                 <div id="usersTable" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
             </section>
+
+            <!-- Contact & Suggestions List -->
+            <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                <h2 class="text-base font-black text-white">📩 Contact &amp; Suggestions (with Media)</h2>
+                <div id="contactsTable" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+            </section>
         </main>
     </div>
 
@@ -153,6 +159,15 @@
                     <span class="text-[10px] font-mono text-cyan-400">Logins: ${u.loginCount || 1}</span>
                 </div>
             `).join('') : '<p class="text-slate-500">No users signed in yet.</p>';
+
+            const cList = data.contacts || [];
+            document.getElementById('contactsTable').innerHTML = cList.length ? cList.map(c => `
+                <div class="p-3 bg-slate-950 border border-slate-800 rounded-xl space-y-1">
+                    <div class="flex justify-between"><b class="text-cyan-300">${c.name} • ${c.subject}</b><span class="text-[10px] text-slate-500 font-mono">${new Date(c.date).toLocaleString()}</span></div>
+                    <p class="text-slate-300">${c.message}</p>
+                    ${(c.attachments || []).length ? `<div class="flex flex-wrap gap-2 pt-1">${c.attachments.map(a => `<a href="${a}" target="_blank" class="text-emerald-400 underline font-mono">📎 Attachment</a>`).join('')}</div>` : ''}
+                </div>
+            `).join('') : '<p class="text-slate-500">No contact messages yet.</p>';
         }
 
         function populateAppForm() {

@@ -615,6 +615,11 @@ app.get('/api/admin/overview', (req, res) => {
         const fbPath = path.join(__dirname, 'data', 'feedbacks.json');
         if (fs.existsSync(fbPath)) feedbacks = JSON.parse(fs.readFileSync(fbPath, 'utf8'));
     } catch (_) {}
+    let contacts = [];
+    try {
+        const cPath = path.join(__dirname, 'data', 'contacts.json');
+        if (fs.existsSync(cPath)) contacts = JSON.parse(fs.readFileSync(cPath, 'utf8'));
+    } catch (_) {}
     res.json({
         success: true,
         totalVisits: a.totalVisits || 0,
@@ -622,6 +627,8 @@ app.get('/api/admin/overview', (req, res) => {
         totalUsers: users.length,
         users,
         totalFeedbacks: feedbacks.length,
+        feedbacks,
+        contacts,
         apps: getAppsConfig()
     });
 });
