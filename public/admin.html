@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnyTool Admin Dashboard</title>
+    <meta name="robots" content="noindex, nofollow">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Login Gate -->
+    <div id="loginGate" class="flex-grow flex items-center justify-center p-4">
+        <div class="max-w-sm w-full bg-slate-900 border border-slate-800 rounded-3xl p-7 space-y-5 shadow-2xl text-center">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-400 flex items-center justify-center mx-auto text-2xl">🔐</div>
+            <div>
+                <h1 class="text-xl font-black text-white">AnyTool Admin</h1>
+                <p class="text-xs text-slate-400 mt-1">Enter Admin Password to continue</p>
+            </div>
+            <input id="adminPwd" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter') doAdminLogin()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500">
+            <div id="loginErr" class="hidden text-xs text-rose-400 font-bold">Incorrect password!</div>
+            <button onclick="doAdminLogin()" class="w-full py-3 bg-gradient-to-r from-cyan-400 to-teal-300 text-black font-black text-sm rounded-2xl shadow-lg">Unlock Dashboard →</button>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDash" class="hidden flex-grow flex flex-col">
+        <nav class="bg-slate-900/95 border-b border-slate-800 px-4 sm:px-8 h-16 flex items-center justify-between sticky top-0 z-40">
+            <div class="flex items-center gap-3">
+                <img src="/favicon-32x32.png" class="w-8 h-8 rounded-lg border border-slate-700">
+                <span class="font-black text-lg text-white">AnyTool <span class="text-cyan-400">Admin</span></span>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">← View Site</a>
+                <button onclick="loadOverview()" class="text-xs font-bold text-cyan-300 bg-cyan-950/60 px-3 py-1.5 rounded-xl border border-cyan-800">🔄 Refresh</button>
+            </div>
+        </nav>
+
+        <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full space-y-8">
+            <!-- Overview Stats -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <div class="text-xs font-bold uppercase text-slate-400">Total Site Visits</div>
+                    <div id="statVisits" class="text-3xl font-mono font-black text-cyan-400 mt-1">0</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <div class="text-xs font-bold uppercase text-slate-400">Google Signed-In Users</div>
+                    <div id="statUsers" class="text-3xl font-mono font-black text-emerald-400 mt-1">0</div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <div class="text-xs font-bold uppercase text-slate-400">Feedbacks Received</div>
+                    <div id="statFeedbacks" class="text-3xl font-mono font-black text-amber-400 mt-1">0</div>
+                </div>
+            </section>
+
+            <!-- App Manager (Phone Remote & Student Attendance) -->
+            <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <h2 class="text-lg font-black text-white">📱 App &amp; Content Manager</h2>
+                        <p class="text-xs text-slate-400">Upload app file (.apk/.zip/.exe), add introduction, photos &amp; YouTube link.</p>
+                    </div>
+                    <select id="appSelect" onchange="populateAppForm()" class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-xs font-bold text-cyan-300">
+                        <option value="phone-remote">📱 Phone Remote (/smart-remote)</option>
+                        <option value="student-attendance">🎓 Student Attendance App (/student-attendance)</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">App Title</label>
+                        <input id="appTitle" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Status</label>
+                        <select id="appStatus" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white">
+                            <option value="Coming Soon">⏳ Coming Soon</option>
+                            <option value="Available">✅ Available (Downloadable)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block font-bold text-slate-300 mb-1">Introduction (ഇൻട്രൊഡക്ഷൻ)</label>
+                        <textarea id="appIntro" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3.5 text-white"></textarea>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">YouTube Video Link (Optional)</label>
+                        <input id="appYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-300 mb-1">Photos / Screenshot URLs (one per line)</label>
+                        <textarea id="appPhotos" rows="2" placeholder="https://.../img1.jpg" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white font-mono"></textarea>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <input id="appFileInput" type="file" class="text-xs text-slate-400">
+                        <button onclick="uploadAppFile()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl">⬆️ Upload App File</button>
+                        <span id="currentFileTag" class="text-[11px] font-mono text-emerald-400"></span>
+                    </div>
+                    <button onclick="saveAppContent()" class="px-6 py-2.5 bg-gradient-to-r from-cyan-400 to-teal-300 text-black font-black text-xs rounded-xl shadow-lg">💾 Save Content</button>
+                </div>
+            </section>
+
+            <!-- Logged-in Users List -->
+            <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+                <h2 class="text-base font-black text-white">👥 Signed-In Users</h2>
+                <div id="usersTable" class="space-y-2 max-h-72 overflow-y-auto text-xs"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let adminPass = '';
+        let appsData = {};
+
+        async function doAdminLogin() {
+            const pw = document.getElementById('adminPwd').value.trim();
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pw })
+            });
+            if (res.ok) {
+                adminPass = pw;
+                document.getElementById('loginGate').classList.add('hidden');
+                document.getElementById('adminDash').classList.remove('hidden');
+                loadOverview();
+            } else {
+                document.getElementById('loginErr').classList.remove('hidden');
+            }
+        }
+
+        async function loadOverview() {
+            const res = await fetch('/api/admin/overview', { headers: { 'x-admin-pass': adminPass } });
+            if (!res.ok) return;
+            const data = await res.json();
+            document.getElementById('statVisits').textContent = (data.totalVisits || 0).toLocaleString();
+            document.getElementById('statUsers').textContent = (data.totalUsers || 0).toLocaleString();
+            document.getElementById('statFeedbacks').textContent = (data.totalFeedbacks || 0).toLocaleString();
+            appsData = data.apps || {};
+            populateAppForm();
+
+            const uList = data.users || [];
+            document.getElementById('usersTable').innerHTML = uList.length ? uList.map(u => `
+                <div class="flex items-center justify-between p-3 bg-slate-950 border border-slate-800 rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <img src="${u.picture || '/favicon-32x32.png'}" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full object-cover">
+                        <div><div class="font-bold text-white">${u.name}</div><div class="text-slate-400 font-mono">${u.email}</div></div>
+                    </div>
+                    <span class="text-[10px] font-mono text-cyan-400">Logins: ${u.loginCount || 1}</span>
+                </div>
+            `).join('') : '<p class="text-slate-500">No users signed in yet.</p>';
+        }
+
+        function populateAppForm() {
+            const id = document.getElementById('appSelect').value;
+            const d = appsData[id] || {};
+            document.getElementById('appTitle').value = d.title || '';
+            document.getElementById('appStatus').value = d.status || 'Coming Soon';
+            document.getElementById('appIntro').value = d.intro || '';
+            document.getElementById('appYoutube').value = d.youtubeUrl || '';
+            document.getElementById('appPhotos').value = (d.photos || []).join('\n');
+            document.getElementById('currentFileTag').textContent = d.appFileName ? `File: ${d.appFileName}` : 'No file uploaded';
+        }
+
+        async function saveAppContent() {
+            const appId = document.getElementById('appSelect').value;
+            const photos = document.getElementById('appPhotos').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const res = await fetch('/api/admin/save-app', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-admin-pass': adminPass },
+                body: JSON.stringify({
+                    appId,
+                    title: document.getElementById('appTitle').value.trim(),
+                    status: document.getElementById('appStatus').value,
+                    intro: document.getElementById('appIntro').value.trim(),
+                    youtubeUrl: document.getElementById('appYoutube').value.trim(),
+                    photos
+                })
+            });
+            if (res.ok) { alert('Saved!'); loadOverview(); }
+        }
+
+        async function uploadAppFile() {
+            const file = document.getElementById('appFileInput').files[0];
+            if (!file) { alert('Select a file first!'); return; }
+            const fd = new FormData();
+            fd.append('appId', document.getElementById('appSelect').value);
+            fd.append('appFile', file);
+            const res = await fetch('/api/admin/upload-app', { method: 'POST', headers: { 'x-admin-pass': adminPass }, body: fd });
+            if (res.ok) { alert('File uploaded!'); loadOverview(); }
+        }
+    </script>
+</body>
+</html>

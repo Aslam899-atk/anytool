@@ -547,12 +547,125 @@ app.get(['/photo-resizer', '/passport-photo'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'photo-resizer.html'));
 });
 
-app.get(['/joystick', '/gameboy'], (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'joystick.html'));
+// --- 5. ADMIN & APP MANAGER APIs ---
+const ADMIN_PASS = '746aslam313';
+const analyticsFilePath = path.join(__dirname, 'data', 'analytics.json');
+const appsConfigFilePath = path.join(__dirname, 'data', 'apps-config.json');
+const appUploadsDir = path.join(__dirname, 'public', 'uploads', 'apps');
+if (!fs.existsSync(appUploadsDir)) fs.mkdirSync(appUploadsDir, { recursive: true });
+
+const appStorage = multer.diskStorage({
+    destination: (req, file, cb) => cb(null, appUploadsDir),
+    filename: (req, file, cb) => {
+        const safe = file.originalname.replace(/[^a-zA-Z0-9._-]/g, '_');
+        cb(null, Date.now() + '_' + safe);
+    }
+});
+const appUpload = multer({ storage: appStorage, limits: { fileSize: 100 * 1024 * 1024 } });
+
+function getAnalytics() {
+    try {
+        if (!fs.existsSync(analyticsFilePath)) return { totalVisits: 0, lastVisit: null };
+        return JSON.parse(fs.readFileSync(analyticsFilePath, 'utf8'));
+    } catch (e) { return { totalVisits: 0, lastVisit: null }; }
+}
+
+function getAppsConfig() {
+    try {
+        if (!fs.existsSync(appsConfigFilePath)) {
+            return {
+                'phone-remote': { title: 'Phone Remote', status: 'Coming Soon', intro: 'Universal Phone Remote for TV, AC & Set-Top Box — Coming Soon!', youtubeUrl: '', photos: [], appFileUrl: '', appFileName: '' },
+                'student-attendance': { title: 'Student Attendance App', status: 'Coming Soon', intro: 'Smart Student Attendance Management App for schools & colleges — Coming Soon!', youtubeUrl: '', photos: [], appFileUrl: '', appFileName: '' }
+            };
+        }
+        return JSON.parse(fs.readFileSync(appsConfigFilePath, 'utf8'));
+    } catch (e) { return {}; }
+}
+
+app.post('/api/track-visit', (req, res) => {
+    const a = getAnalytics();
+    a.totalVisits = (a.totalVisits || 0) + 1;
+    a.lastVisit = new Date().toISOString();
+    const dataDir = path.join(__dirname, 'data');
+    if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+    fs.writeFileSync(analyticsFilePath, JSON.stringify(a, null, 2), 'utf8');
+    res.json({ success: true, totalVisits: a.totalVisits });
 });
 
-app.get(['/pc-controller', '/pc-mouse-keyboard'], (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'pc-controller.html'));
+app.get('/api/apps-config/:appId', (req, res) => {
+    const cfg = getAppsConfig();
+    res.json({ success: true, data: cfg[req.params.appId] || null });
+});
+
+app.post('/api/admin/login', (req, res) => {
+    const pw = (req.body.password || '').trim();
+    if (pw === ADMIN_PASS || pw === '746 അസ്‌ലം 313') {
+        return res.json({ success: true });
+    }
+    res.status(401).json({ success: false, error: 'Invalid admin password' });
+});
+
+app.get('/api/admin/overview', (req, res) => {
+    const pw = (req.headers['x-admin-pass'] || '').trim();
+    if (pw !== ADMIN_PASS && pw !== '746 അസ്‌ലം 313') return res.status(401).json({ error: 'Unauthorized' });
+    const a = getAnalytics();
+    const users = getUsers();
+    let feedbacks = [];
+    try {
+        const fbPath = path.join(__dirname, 'data', 'feedbacks.json');
+        if (fs.existsSync(fbPath)) feedbacks = JSON.parse(fs.readFileSync(fbPath, 'utf8'));
+    } catch (_) {}
+    res.json({
+        success: true,
+        totalVisits: a.totalVisits || 0,
+        lastVisit: a.lastVisit,
+        totalUsers: users.length,
+        users,
+        totalFeedbacks: feedbacks.length,
+        apps: getAppsConfig()
+    });
+});
+
+app.post('/api/admin/save-app', (req, res) => {
+    const pw = (req.headers['x-admin-pass'] || '').trim();
+    if (pw !== ADMIN_PASS && pw !== '746 അസ്‌ലം 313') return res.status(401).json({ error: 'Unauthorized' });
+    const { appId, title, status, intro, youtubeUrl, photos } = req.body;
+    if (!appId) return res.status(400).json({ error: 'Missing appId' });
+    const cfg = getAppsConfig();
+    cfg[appId] = {
+        ...(cfg[appId] || {}),
+        title: title || appId,
+        status: status || 'Coming Soon',
+        intro: intro || '',
+        youtubeUrl: youtubeUrl || '',
+        photos: Array.isArray(photos) ? photos : []
+    };
+    fs.writeFileSync(appsConfigFilePath, JSON.stringify(cfg, null, 2), 'utf8');
+    res.json({ success: true, data: cfg[appId] });
+});
+
+app.post('/api/admin/upload-app', appUpload.single('appFile'), (req, res) => {
+    const pw = (req.headers['x-admin-pass'] || '').trim();
+    if (pw !== ADMIN_PASS && pw !== '746 അസ്‌ലം 313') return res.status(401).json({ error: 'Unauthorized' });
+    const appId = req.body.appId;
+    if (!appId || !req.file) return res.status(400).json({ error: 'Missing appId or file' });
+    const cfg = getAppsConfig();
+    cfg[appId] = {
+        ...(cfg[appId] || {}),
+        appFileUrl: `/uploads/apps/${req.file.filename}`,
+        appFileName: req.file.originalname,
+        status: 'Available'
+    };
+    fs.writeFileSync(appsConfigFilePath, JSON.stringify(cfg, null, 2), 'utf8');
+    res.json({ success: true, fileUrl: cfg[appId].appFileUrl, fileName: req.file.originalname });
+});
+
+app.get('/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'admin.html'));
+});
+
+app.get(['/student-attendance', '/attendance-app'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'student-attendance.html'));
 });
 
 app.get(['/smart-remote', '/diy-remote'], (req, res) => {

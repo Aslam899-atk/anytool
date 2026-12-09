@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AnyTool (AnyTool.io) - One Website, All Free Online Digital Tools</title>
-    <meta name="description" content="AnyTool (AnyTools) — One Website, All Digital Tools. 100% Free, secure, in-browser utilities: PDF Suite, AI Background Remover, QR & Barcode Studio, Cybersecurity, Developer Tools, Kerala RTO Mock Test, and Daily Calculators.">
-    <meta name="keywords" content="anytool, anytools, any tool, anytool.io, free online tools, pdf tools, merge pdf, compress pdf, ai background remover, qr code generator, developer tools, cybersecurity tools, subnet calculator, binary converter, kerala rto mock test">
+    <meta name="description"
+        content="AnyTool (AnyTools) — One Website, All Digital Tools. 100% Free, secure, in-browser utilities: PDF Suite, AI Background Remover, QR & Barcode Studio, Cybersecurity, Developer Tools, Kerala RTO Mock Test, and Daily Calculators.">
+    <meta name="keywords"
+        content="anytool, anytools, any tool, anytool.io, free online tools, pdf tools, merge pdf, compress pdf, ai background remover, qr code generator, developer tools, cybersecurity tools, subnet calculator, binary converter, kerala rto mock test">
     <meta name="author" content="AnyTool">
     <meta name="application-name" content="AnyTool">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
@@ -16,14 +19,16 @@
     <meta property="og:site_name" content="AnyTool">
     <meta property="og:url" content="https://any-tools.onrender.com/">
     <meta property="og:title" content="AnyTool - One Website, All Free Online Digital Tools">
-    <meta property="og:description" content="AnyTool is a 100% free, secure, in-browser digital toolkit with 60+ utilities: PDF Suite, AI Background Remover, QR Studio, Cyber Tools, Dev Tools & more. Zero data collection.">
+    <meta property="og:description"
+        content="AnyTool is a 100% free, secure, in-browser digital toolkit with 60+ utilities: PDF Suite, AI Background Remover, QR Studio, Cyber Tools, Dev Tools & more. Zero data collection.">
     <meta property="og:image" content="https://any-tools.onrender.com/images/anytool-brand.jpg">
     <meta property="og:image:alt" content="AnyTool - One Website, All Digital Tools">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AnyTool - One Website, All Free Online Digital Tools">
-    <meta name="twitter:description" content="100% Free, secure, in-browser digital toolkit. PDF Suite, AI Background Remover, QR Studio, Cyber & Dev Tools. Zero registration.">
+    <meta name="twitter:description"
+        content="100% Free, secure, in-browser digital toolkit. PDF Suite, AI Background Remover, QR Studio, Cyber & Dev Tools. Zero registration.">
     <meta name="twitter:image" content="https://any-tools.onrender.com/images/anytool-brand.jpg">
 
     <!-- Favicon & Brand Icons -->
@@ -35,7 +40,9 @@
     <meta name="theme-color" content="#4f46e5">
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
 
     <style>
@@ -83,6 +90,7 @@
     }
     </script>
 </head>
+
 <body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
 
     <!-- Top Navigation Bar -->
@@ -91,22 +99,27 @@
             <div class="flex justify-between h-16 items-center">
                 <!-- Brand Logo & Tagline -->
                 <a href="/" class="flex items-center space-x-3 group">
-                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg shadow-sm border border-slate-700 group-hover:scale-105 transition">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo"
+                        class="w-8 h-8 rounded-lg shadow-sm border border-slate-700 group-hover:scale-105 transition">
                     <div>
-                        <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent">AnyTool<span class="text-pink-500">.io</span></span>
+                        <span
+                            class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent">AnyTool<span
+                                class="text-pink-500">.io</span></span>
                     </div>
                 </a>
 
                 <!-- Quick Action Header Badges & Language Switcher -->
                 <div class="flex items-center space-x-3">
-                    <button onclick="AnyTool.toggleLanguage()" class="lang-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center space-x-1">
+                    <button onclick="AnyTool.toggleLanguage()"
+                        class="lang-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center space-x-1">
                         <span>🌐</span>
                         <span id="langBtnText">മലയാളം</span>
                     </button>
-                    
-                    
 
-                    <span class="hidden md:inline-flex text-[11px] font-mono px-3 py-1 bg-emerald-950/60 text-emerald-400 border border-emerald-800/80 rounded-full font-bold">
+
+
+                    <span
+                        class="hidden md:inline-flex text-[11px] font-mono px-3 py-1 bg-emerald-950/60 text-emerald-400 border border-emerald-800/80 rounded-full font-bold">
                         ● 100% Free Tools
                     </span>
 
@@ -119,64 +132,80 @@
 
     <!-- Hero Section -->
     <header class="pt-12 pb-6 px-4 text-center max-w-4xl mx-auto space-y-4">
-        <div class="inline-flex items-center space-x-2 px-4 py-1.5 bg-cyan-950/60 text-cyan-400 rounded-full text-xs font-bold border border-cyan-800/60 shadow-lg shadow-cyan-950/50">
+        <div
+            class="inline-flex items-center space-x-2 px-4 py-1.5 bg-cyan-950/60 text-cyan-400 rounded-full text-xs font-bold border border-cyan-800/60 shadow-lg shadow-cyan-950/50">
             <span>🚀 60+ In-Browser Tools • Zero Data Retention • Fast & Private</span>
         </div>
 
         <h1 class="text-4xl sm:text-6xl font-black text-white tracking-tight leading-tight">
-            One Website – <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-purple-400 bg-clip-text text-transparent">All Digital Tools.</span>
+            One Website – <span
+                class="bg-gradient-to-r from-cyan-400 via-teal-300 to-purple-400 bg-clip-text text-transparent">All
+                Digital Tools.</span>
         </h1>
 
         <p id="heroSubText" class="text-slate-400 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed">
-            100% Free, secure, in-browser digital toolkit. Zero data collection, zero registration — private and instant.
+            100% Free, secure, in-browser digital toolkit. Zero data collection, zero registration — private and
+            instant.
         </p>
 
         <!-- Global Search Bar & Command Shortcut -->
         <div class="relative max-w-2xl mx-auto pt-2">
             <div class="absolute inset-y-0 left-0 pl-4 pt-2 flex items-center pointer-events-none text-cyan-400">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
             </div>
-            <input 
-                id="mainSearchInput" 
-                type="text" 
-                placeholder="Search 50+ tools (e.g. merge pdf, hash, json, base64, subnet)..." 
-                class="w-full pl-12 pr-28 py-4 bg-slate-900/90 text-slate-100 rounded-2xl shadow-xl border border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition text-sm sm:text-base font-medium placeholder-slate-500"
-            >
+            <input id="mainSearchInput" type="text"
+                placeholder="Search 50+ tools (e.g. merge pdf, hash, json, base64, subnet)..."
+                class="w-full pl-12 pr-28 py-4 bg-slate-900/90 text-slate-100 rounded-2xl shadow-xl border border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500 transition text-sm sm:text-base font-medium placeholder-slate-500">
             <div class="absolute inset-y-0 right-0 pr-3 pt-2 flex items-center space-x-1.5 pointer-events-none">
-                <kbd class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-1 bg-slate-800 border border-slate-700 text-slate-400 rounded-lg">Ctrl + K</kbd>
+                <kbd
+                    class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-1 bg-slate-800 border border-slate-700 text-slate-400 rounded-lg">Ctrl
+                    + K</kbd>
             </div>
         </div>
 
         <!-- Category Filter Pills -->
         <div class="flex flex-wrap justify-center gap-2 pt-4" id="categoryPillBar">
-            <button onclick="filterCategory('all')" data-cat="all" class="filter-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('all')" data-cat="all"
+                class="filter-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 ⚡ All Tools
             </button>
-            <button onclick="filterCategory('cyber')" data-cat="cyber" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('cyber')" data-cat="cyber"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 🛡️ Cyber Security
             </button>
-            <button onclick="filterCategory('dev')" data-cat="dev" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('dev')" data-cat="dev"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 💻 Developer
             </button>
-            <button onclick="filterCategory('pdf')" data-cat="pdf" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('pdf')" data-cat="pdf"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 📄 PDF Suite
             </button>
-            <button onclick="filterCategory('image')" data-cat="image" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('image')" data-cat="image"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 🖼️ Image & BG
             </button>
-            <button onclick="filterCategory('qr')" data-cat="qr" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('qr')" data-cat="qr"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 📱 QR & Barcode
             </button>
-            <button onclick="filterCategory('cs')" data-cat="cs" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('cs')" data-cat="cs"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 🔬 Computer Science
             </button>
-            <button onclick="filterCategory('text')" data-cat="text" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('text')" data-cat="text"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 📝 Text & Docs
             </button>
-            <button onclick="filterCategory('calc')" data-cat="calc" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('calc')" data-cat="calc"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 🧮 Calculators
             </button>
-            <button onclick="filterCategory('python')" data-cat="python" class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
+            <button onclick="filterCategory('python')" data-cat="python"
+                class="filter-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-slate-900 text-slate-300 hover:text-white transition">
                 🐍 Python & Turtle
             </button>
         </div>
@@ -184,7 +213,7 @@
 
     <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full space-y-10">
-        
+
         <!-- Favorites & Recently Used Bar (Auto-populated if present) -->
         <div id="recentsSection" class="hidden space-y-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-1.5">
@@ -195,60 +224,144 @@
 
         <!-- Master Tools Grid (Pre-rendered for SEO & crawlers, enhanced by JS) -->
         <div id="toolsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            <a href="/smart-remote" class="cyber-card rounded-3xl p-6 block"><h3>Universal Smart Remote Hub &amp; App Studio</h3><p>Turn your phone into a custom remote for Smart TV, AC, Set-top Box, &amp; Home Audio.</p></a>
-            <a href="/cyber-tools" class="cyber-card rounded-3xl p-6 block"><h3>Cybersecurity &amp; Cryptography Suite</h3><p>AES-256 encryption, Hash Identifier, JWT debugger, and password entropy auditing.</p></a>
-            <a href="/hash-generator" class="cyber-card rounded-3xl p-6 block"><h3>Cryptographic Hash Generator &amp; Checksum</h3><p>Generate SHA-256, MD5, SHA-512, and SHA-1 hashes; verify file tamper detection.</p></a>
-            <a href="/ip-tools" class="cyber-card rounded-3xl p-6 block"><h3>IPv4 &amp; IPv6 Subnet Calculator</h3><p>Calculate CIDR prefixes, subnet masks, usable host ranges, and broadcast addresses.</p></a>
-            <a href="/developer-tools" class="cyber-card rounded-3xl p-6 block"><h3>Developer Tools &amp; Code Studio</h3><p>JSON/SQL formatters, code minifiers, UUID generator, Cron builder, and Markdown previewer.</p></a>
-            <a href="/hex-tools" class="cyber-card rounded-3xl p-6 block"><h3>Hexadecimal Converter</h3><p>Convert text to hexadecimal and hex to plain text with custom delimiters.</p></a>
-            <a href="/base64-tools" class="cyber-card rounded-3xl p-6 block"><h3>Base64 Encoder &amp; Decoder</h3><p>Encode strings and files into Base64; decode Base64 back to text or files.</p></a>
-            <a href="/compress-pdf" class="cyber-card rounded-3xl p-6 block"><h3>Compress PDF</h3><p>Reduce PDF file size up to 80% with extreme, recommended, and low compression presets.</p></a>
-            <a href="/pdf-to-image" class="cyber-card rounded-3xl p-6 block"><h3>PDF to Images (JPG/PNG)</h3><p>Extract PDF pages into high-resolution JPG or PNG pictures with bulk ZIP download.</p></a>
-            <a href="/merge-pdf" class="cyber-card rounded-3xl p-6 block"><h3>Merge PDF</h3><p>Combine multiple PDF documents into one single organized file with thumbnail preview.</p></a>
-            <a href="/split-pdf" class="cyber-card rounded-3xl p-6 block"><h3>Split PDF</h3><p>Extract specific pages or page ranges from any PDF document.</p></a>
-            <a href="/image-to-pdf" class="cyber-card rounded-3xl p-6 block"><h3>Image to PDF Converter</h3><p>Convert multiple JPG, PNG, and WebP pictures into a clean PDF document.</p></a>
-            <a href="/bg-remover" class="cyber-card rounded-3xl p-6 block"><h3>Pro AI Background Remover</h3><p>Studio-quality background cutout in 5 seconds with edge smoothing and brush touch-up.</p></a>
-            <a href="/image-converter" class="cyber-card rounded-3xl p-6 block"><h3>Image Studio &amp; Compressor</h3><p>Convert JPG/PNG/WebP, resize dimensions, and strip EXIF metadata.</p></a>
-            <a href="/qr-tools" class="cyber-card rounded-3xl p-6 block"><h3>Unified QR Code Studio</h3><p>Generate custom QR with logos, colors &amp; eye patterns + Scan &amp; decode QR from images or live camera.</p></a>
-            <a href="/barcode-tools" class="cyber-card rounded-3xl p-6 block"><h3>Barcode Studio &amp; Scanner</h3><p>Generate CODE128, EAN-13, UPC-A, CODE39 barcodes and scan barcodes via camera or images.</p></a>
-            <a href="/video-downloader" class="cyber-card rounded-3xl p-6 block"><h3>Video &amp; Media Utilities</h3><p>Fast in-browser video compression, clipping, GIF extraction, and audio conversion.</p></a>
-            <a href="/cs-tools" class="cyber-card rounded-3xl p-6 block"><h3>Computer Science &amp; Logic Suite</h3><p>Logic gate simulator, searchable ASCII table, and bitwise calculators.</p></a>
-            <a href="/number-converter" class="cyber-card rounded-3xl p-6 block"><h3>Complete Number System Converter</h3><p>Convert Binary, Decimal, Hexadecimal, and Octal with live binary math.</p></a>
-            <a href="/text-tools" class="cyber-card rounded-3xl p-6 block"><h3>Document &amp; Text Tools Suite</h3><p>Word counter, Case converter, duplicate line cleaner, CSV to JSON, and diff checker.</p></a>
-            <a href="/cyrillic-tools" class="cyber-card rounded-3xl p-6 block"><h3>Cyrillic Tools Studio</h3><p>Latin to Cyrillic transliterator, phonetic keyboard, homoglyph spoof detector, and Unicode encoder.</p></a>
-            <a href="/calc-tools" class="cyber-card rounded-3xl p-6 block"><h3>Daily Utilities &amp; Calculators</h3><p>Exact age calculator, percentage, unit converter, GST tax, and world timezones.</p></a>
-            <a href="/rto-test" class="cyber-card rounded-3xl p-6 block"><h3>Kerala RTO Driving Mock Test (2026)</h3><p>2026 updated 498-question study bank &amp; 30-question timed learner's license mock test.</p></a>
-            <a href="/python-runner" class="cyber-card rounded-3xl p-6 block"><h3>Online Python 3 Code Runner</h3><p>Run Python 3 algorithms, loops, and scripts natively inside your browser.</p></a>
-            <a href="/turtle-runner" class="cyber-card rounded-3xl p-6 block"><h3>Python Turtle Graphics Studio</h3><p>Design procedural artwork, mandalas, and spirals with Python Turtle and export PNG.</p></a>
+            <a href="/smart-remote" class="cyber-card rounded-3xl p-6 block">
+                <h3>Universal Smart Remote Hub &amp; App Studio</h3>
+                <p>Turn your phone into a custom remote for Smart TV, AC, Set-top Box, &amp; Home Audio.</p>
+            </a>
+            <a href="/cyber-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Cybersecurity &amp; Cryptography Suite</h3>
+                <p>AES-256 encryption, Hash Identifier, JWT debugger, and password entropy auditing.</p>
+            </a>
+            <a href="/hash-generator" class="cyber-card rounded-3xl p-6 block">
+                <h3>Cryptographic Hash Generator &amp; Checksum</h3>
+                <p>Generate SHA-256, MD5, SHA-512, and SHA-1 hashes; verify file tamper detection.</p>
+            </a>
+            <a href="/ip-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>IPv4 &amp; IPv6 Subnet Calculator</h3>
+                <p>Calculate CIDR prefixes, subnet masks, usable host ranges, and broadcast addresses.</p>
+            </a>
+            <a href="/developer-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Developer Tools &amp; Code Studio</h3>
+                <p>JSON/SQL formatters, code minifiers, UUID generator, Cron builder, and Markdown previewer.</p>
+            </a>
+            <a href="/hex-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Hexadecimal Converter</h3>
+                <p>Convert text to hexadecimal and hex to plain text with custom delimiters.</p>
+            </a>
+            <a href="/base64-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Base64 Encoder &amp; Decoder</h3>
+                <p>Encode strings and files into Base64; decode Base64 back to text or files.</p>
+            </a>
+            <a href="/compress-pdf" class="cyber-card rounded-3xl p-6 block">
+                <h3>Compress PDF</h3>
+                <p>Reduce PDF file size up to 80% with extreme, recommended, and low compression presets.</p>
+            </a>
+            <a href="/pdf-to-image" class="cyber-card rounded-3xl p-6 block">
+                <h3>PDF to Images (JPG/PNG)</h3>
+                <p>Extract PDF pages into high-resolution JPG or PNG pictures with bulk ZIP download.</p>
+            </a>
+            <a href="/merge-pdf" class="cyber-card rounded-3xl p-6 block">
+                <h3>Merge PDF</h3>
+                <p>Combine multiple PDF documents into one single organized file with thumbnail preview.</p>
+            </a>
+            <a href="/split-pdf" class="cyber-card rounded-3xl p-6 block">
+                <h3>Split PDF</h3>
+                <p>Extract specific pages or page ranges from any PDF document.</p>
+            </a>
+            <a href="/image-to-pdf" class="cyber-card rounded-3xl p-6 block">
+                <h3>Image to PDF Converter</h3>
+                <p>Convert multiple JPG, PNG, and WebP pictures into a clean PDF document.</p>
+            </a>
+            <a href="/bg-remover" class="cyber-card rounded-3xl p-6 block">
+                <h3>Pro AI Background Remover</h3>
+                <p>Studio-quality background cutout in 5 seconds with edge smoothing and brush touch-up.</p>
+            </a>
+            <a href="/image-converter" class="cyber-card rounded-3xl p-6 block">
+                <h3>Image Studio &amp; Compressor</h3>
+                <p>Convert JPG/PNG/WebP, resize dimensions, and strip EXIF metadata.</p>
+            </a>
+            <a href="/qr-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Unified QR Code Studio</h3>
+                <p>Generate custom QR with logos, colors &amp; eye patterns + Scan &amp; decode QR from images or live
+                    camera.</p>
+            </a>
+            <a href="/barcode-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Barcode Studio &amp; Scanner</h3>
+                <p>Generate CODE128, EAN-13, UPC-A, CODE39 barcodes and scan barcodes via camera or images.</p>
+            </a>
+            <a href="/video-downloader" class="cyber-card rounded-3xl p-6 block">
+                <h3>Video &amp; Media Utilities</h3>
+                <p>Fast in-browser video compression, clipping, GIF extraction, and audio conversion.</p>
+            </a>
+            <a href="/cs-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Computer Science &amp; Logic Suite</h3>
+                <p>Logic gate simulator, searchable ASCII table, and bitwise calculators.</p>
+            </a>
+            <a href="/number-converter" class="cyber-card rounded-3xl p-6 block">
+                <h3>Complete Number System Converter</h3>
+                <p>Convert Binary, Decimal, Hexadecimal, and Octal with live binary math.</p>
+            </a>
+            <a href="/text-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Document &amp; Text Tools Suite</h3>
+                <p>Word counter, Case converter, duplicate line cleaner, CSV to JSON, and diff checker.</p>
+            </a>
+            <a href="/cyrillic-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Cyrillic Tools Studio</h3>
+                <p>Latin to Cyrillic transliterator, phonetic keyboard, homoglyph spoof detector, and Unicode encoder.
+                </p>
+            </a>
+            <a href="/calc-tools" class="cyber-card rounded-3xl p-6 block">
+                <h3>Daily Utilities &amp; Calculators</h3>
+                <p>Exact age calculator, percentage, unit converter, GST tax, and world timezones.</p>
+            </a>
+            <a href="/rto-test" class="cyber-card rounded-3xl p-6 block">
+                <h3>Kerala RTO Driving Mock Test (2026)</h3>
+                <p>2026 updated 498-question study bank &amp; 30-question timed learner's license mock test.</p>
+            </a>
+            <a href="/python-runner" class="cyber-card rounded-3xl p-6 block">
+                <h3>Online Python 3 Code Runner</h3>
+                <p>Run Python 3 algorithms, loops, and scripts natively inside your browser.</p>
+            </a>
+            <a href="/turtle-runner" class="cyber-card rounded-3xl p-6 block">
+                <h3>Python Turtle Graphics Studio</h3>
+                <p>Design procedural artwork, mandalas, and spirals with Python Turtle and export PNG.</p>
+            </a>
         </div>
 
         <!-- Fallback if No Results -->
         <div id="noResults" class="hidden text-center py-20">
             <div class="text-slate-600 mb-3 text-5xl">🔍</div>
             <h3 class="text-lg font-bold text-slate-300 mb-1" data-i18n="noResults">No matching tools found</h3>
-            <p class="text-xs text-slate-500">Try searching for keywords like "pdf", "hash", "json", "subnet", or "image".</p>
+            <p class="text-xs text-slate-500">Try searching for keywords like "pdf", "hash", "json", "subnet", or
+                "image".</p>
         </div>
 
         <!-- Feedback & Feature Requests Section -->
         <section class="mt-20 pt-12 border-t border-slate-800 max-w-3xl mx-auto">
             <div class="cyber-card rounded-3xl p-8 sm:p-10 text-center space-y-4">
                 <span class="text-3xl inline-block">💬</span>
-                <h2 class="text-2xl font-black text-white" data-i18n="feedbackTitle">Share Your Feedback & Suggestions</h2>
+                <h2 class="text-2xl font-black text-white" data-i18n="feedbackTitle">Share Your Feedback & Suggestions
+                </h2>
                 <p class="text-slate-400 text-xs sm:text-sm max-w-lg mx-auto">
-                    Help us improve AnyTool.io! Have an opinion, review, or want a new tool added? We read every submission.
+                    Help us improve AnyTool.io! Have an opinion, review, or want a new tool added? We read every
+                    submission.
                 </p>
 
                 <form id="fbForm" class="space-y-3 max-w-xl mx-auto text-left pt-2">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <select id="fbCat" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300">
+                        <select id="fbCat"
+                            class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300">
                             <option value="Suggestion">💡 Suggest a New Tool</option>
                             <option value="Review">⭐ General Review / Opinion</option>
                             <option value="Bug">🐛 Report an Issue</option>
                         </select>
-                        <input id="fbContact" type="text" placeholder="Name or email (optional)" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300">
+                        <input id="fbContact" type="text" placeholder="Name or email (optional)"
+                            class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300">
                     </div>
-                    <textarea id="fbMsg" rows="3" required placeholder="Write your thoughts or requested tool here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200"></textarea>
-                    <button type="submit" class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-black font-bold py-3 rounded-xl text-xs transition">
+                    <textarea id="fbMsg" rows="3" required placeholder="Write your thoughts or requested tool here..."
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200"></textarea>
+                    <button type="submit"
+                        class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-black font-bold py-3 rounded-xl text-xs transition">
                         Send Feedback ✉️
                     </button>
                 </form>
@@ -273,8 +386,10 @@
             <div>
                 <h4 class="font-bold text-white mb-2 uppercase tracking-wider text-[11px]">Core Suites</h4>
                 <ul class="space-y-1 text-slate-500">
-                    <li><a href="/cyber-tools" class="hover:text-cyan-400 transition">Cybersecurity & Cryptography</a></li>
-                    <li><a href="/developer-tools" class="hover:text-cyan-400 transition">Developer & Code Tools</a></li>
+                    <li><a href="/cyber-tools" class="hover:text-cyan-400 transition">Cybersecurity & Cryptography</a>
+                    </li>
+                    <li><a href="/developer-tools" class="hover:text-cyan-400 transition">Developer & Code Tools</a>
+                    </li>
                     <li><a href="/cs-tools" class="hover:text-cyan-400 transition">Computer Science & Logic</a></li>
                     <li><a href="/text-tools" class="hover:text-cyan-400 transition">Document & Text Tools</a></li>
                 </ul>
@@ -284,7 +399,8 @@
                 <h4 class="font-bold text-white mb-2 uppercase tracking-wider text-[11px]">Media & Art</h4>
                 <ul class="space-y-1 text-slate-500">
                     <li><a href="/bg-remover" class="hover:text-cyan-400 transition">AI Background Remover</a></li>
-                    <li><a href="/image-converter" class="hover:text-cyan-400 transition">Image Studio & Compressor</a></li>
+                    <li><a href="/image-converter" class="hover:text-cyan-400 transition">Image Studio & Compressor</a>
+                    </li>
                     <li><a href="/turtle-runner" class="hover:text-cyan-400 transition">Turtle Graphics Studio</a></li>
                     <li><a href="/python-runner" class="hover:text-cyan-400 transition">Python Code Runner</a></li>
                 </ul>
@@ -302,14 +418,17 @@
         </div>
 
         <!-- Active Users / Google Accounts Avatar Stack (Right-to-Left fill with +N overflow) -->
-        <div class="max-w-7xl mx-auto pb-6 mb-6 border-b border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div
+            class="max-w-7xl mx-auto pb-6 mb-6 border-b border-slate-900 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
                 <div class="text-xs font-bold text-white" id="userAvatarLabel">Google Signed-In Users</div>
                 <div class="text-[11px] text-slate-500" id="userAvatarSub">Sign in with Google to appear here</div>
             </div>
             <div class="flex items-center gap-3">
-                <div id="userAvatarStack" class="flex flex-row-reverse items-center -space-x-2.5 space-x-reverse min-h-[36px]"></div>
-                <span class="text-[11px] font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 px-3 py-1.5 rounded-full whitespace-nowrap">
+                <div id="userAvatarStack"
+                    class="flex flex-row-reverse items-center -space-x-2.5 space-x-reverse min-h-[36px]"></div>
+                <span
+                    class="text-[11px] font-mono text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 px-3 py-1.5 rounded-full whitespace-nowrap">
                     ● Live Users
                 </span>
             </div>
@@ -340,26 +459,15 @@
                 url: "/smart-remote"
             },
             {
-                id: "pc-controller",
-                title: "PC Mouse & Keyboard (Wireless)",
-                titleMl: "PC മൗസ് & കീബോർഡ് (വയർലെസ്)",
-                desc: "Use your phone as a fast Wi-Fi/USB touchpad mouse & full keyboard for your computer.",
-                descMl: "ഫോൺ വഴി കമ്പ്യൂട്ടറിന്റെ മൗസും കീബോർഡും വയർലെസ് ആയി നിയന്ത്രിക്കാം.",
-                category: "qr",
-                categoryLabel: "PC Controller",
-                icon: "🖱️",
-                url: "/pc-controller"
-            },
-            {
-                id: "joystick-gameboy",
-                title: "Game Boy & Wireless Joystick",
-                titleMl: "ഗെയിം ബോയ് & വയർലെസ് ജോയ്സ്റ്റിക്ക്",
-                desc: "Play PC games with a fast wireless Game Boy / Joystick controller over Wi-Fi or USB.",
-                descMl: "ഗെയിം കളിക്കാൻ ഫോൺ ഒരു വയർലെസ് ജോയ്സ്റ്റിക്ക് / ഗെയിം ബോയ് ആക്കി മാറ്റാം.",
-                category: "qr",
-                categoryLabel: "Joystick",
-                icon: "🎮",
-                url: "/joystick"
+                id: "student-attendance",
+                title: "Student Attendance App (Coming Soon)",
+                titleMl: "സ്റ്റുഡന്റ് അറ്റൻഡൻസ് ആപ്പ് (ഉടൻ വരുന്നു)",
+                desc: "Smart Student Attendance Management App for schools & colleges — Coming Soon!",
+                descMl: "സ്കൂളുകൾക്കും കോളേജുകൾക്കും വേണ്ടിയുള്ള സ്റ്റുഡന്റ് അറ്റൻഡൻസ് ആപ്പ് — ഉടൻ വരുന്നു!",
+                category: "calc",
+                categoryLabel: "Coming Soon",
+                icon: "🎓",
+                url: "/student-attendance"
             },
             // Cyber Security
             {
@@ -580,7 +688,7 @@
                 url: "/barcode-tools"
             },
 
-                        {
+            {
                 id: "video-tools",
                 title: "Video & Media Utilities",
                 titleMl: "വീഡിയോ & മീഡിയ ടൂളുകൾ",
@@ -872,9 +980,9 @@
                 await fetch('/api/feedback', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                        category, 
-                        message, 
+                    body: JSON.stringify({
+                        category,
+                        message,
                         contact,
                         userMode: user.mode || 'standard',
                         userId: user.id || user.sub
@@ -892,6 +1000,7 @@
             renderRecents();
             AnyTool.initCommandPalette(toolsCatalog);
             loadUserAvatarStack();
+            fetch('/api/track-visit', { method: 'POST' }).catch(() => {});
         });
 
         function renderAvatarStackUI(users, total) {
@@ -945,7 +1054,7 @@
                         const data = await res.json();
                         if (Array.isArray(data.users)) serverUsers = data.users;
                     }
-                } catch (_) {}
+                } catch (_) { }
 
                 let localKnown = [];
                 try {
@@ -976,8 +1085,9 @@
                 }
 
                 renderAvatarStackUI(realUsers, realUsers.length);
-            } catch (_) {}
+            } catch (_) { }
         }
     </script>
 </body>
+
 </html>
