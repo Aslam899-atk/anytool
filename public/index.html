@@ -348,16 +348,12 @@
                 </p>
 
                 <form id="fbForm" class="space-y-3 max-w-xl mx-auto text-left pt-2">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <select id="fbCat"
-                            class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300">
-                            <option value="Suggestion">💡 Suggest a New Tool</option>
-                            <option value="Review">⭐ General Review / Opinion</option>
-                            <option value="Bug">🐛 Report an Issue</option>
-                        </select>
-                        <input id="fbContact" type="text" placeholder="Name or email (optional)"
-                            class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300">
-                    </div>
+                    <select id="fbCat"
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300">
+                        <option value="Suggestion">💡 Suggest a New Tool</option>
+                        <option value="Review">⭐ General Review / Opinion</option>
+                        <option value="Bug">🐛 Report an Issue</option>
+                    </select>
                     <textarea id="fbMsg" rows="3" required placeholder="Write your thoughts or requested tool here..."
                         class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200"></textarea>
                     <button type="submit"
@@ -407,12 +403,12 @@
             </div>
 
             <div>
-                <h4 class="font-bold text-white mb-2 uppercase tracking-wider text-[11px]">Legal & Security</h4>
+                <h4 class="font-bold text-white mb-2 uppercase tracking-wider text-[11px]">Legal &amp; Info</h4>
                 <ul class="space-y-1 text-slate-500">
+                    <li><a href="/about" class="hover:text-cyan-400 transition">About Aslam</a></li>
+                    <li><a href="/contact" class="hover:text-cyan-400 transition">Contact &amp; Suggest</a></li>
                     <li><a href="/privacy" class="hover:text-cyan-400 transition">Privacy Policy</a></li>
                     <li><a href="/terms" class="hover:text-cyan-400 transition">Terms of Service</a></li>
-                    <li><span class="text-emerald-400">● 100% Client-Side Privacy</span></li>
-                    <li><span class="text-cyan-400">● Zero Tracking Cookies</span></li>
                 </ul>
             </div>
         </div>
@@ -1000,7 +996,7 @@
             renderRecents();
             AnyTool.initCommandPalette(toolsCatalog);
             loadUserAvatarStack();
-            fetch('/api/track-visit', { method: 'POST' }).catch(() => {});
+            fetch('/api/track-visit', { method: 'POST' }).catch(() => { });
         });
 
         function renderAvatarStackUI(users, total) {

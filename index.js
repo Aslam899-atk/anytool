@@ -548,7 +548,7 @@ app.get(['/photo-resizer', '/passport-photo'], (req, res) => {
 });
 
 // --- 5. ADMIN & APP MANAGER APIs ---
-const ADMIN_PASS = '746aslam313';
+const ADMIN_PASS = '786aslam313';
 const analyticsFilePath = path.join(__dirname, 'data', 'analytics.json');
 const appsConfigFilePath = path.join(__dirname, 'data', 'apps-config.json');
 const appUploadsDir = path.join(__dirname, 'public', 'uploads', 'apps');
@@ -666,6 +666,40 @@ app.get('/admin', (req, res) => {
 
 app.get(['/student-attendance', '/attendance-app'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'student-attendance.html'));
+});
+
+app.get('/about', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'about.html'));
+});
+
+app.get('/contact', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'contact.html'));
+});
+
+app.post('/api/contact', appUpload.array('media', 5), (req, res) => {
+    try {
+        const { name, contact, subject, message } = req.body;
+        if (!message || !message.trim()) return res.status(400).json({ error: 'Message is required' });
+        const contactFile = path.join(__dirname, 'data', 'contacts.json');
+        let list = [];
+        if (fs.existsSync(contactFile)) {
+            try { list = JSON.parse(fs.readFileSync(contactFile, 'utf8')); } catch (_) {}
+        }
+        const files = (req.files || []).map(f => `/uploads/apps/${f.filename}`);
+        list.unshift({
+            id: Date.now(),
+            date: new Date().toISOString(),
+            name: (name || 'Visitor').trim(),
+            contact: (contact || '').trim(),
+            subject: (subject || 'Suggestion').trim(),
+            message: message.trim(),
+            attachments: files
+        });
+        fs.writeFileSync(contactFile, JSON.stringify(list, null, 2), 'utf8');
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: 'Failed to submit' });
+    }
 });
 
 app.get(['/smart-remote', '/diy-remote'], (req, res) => {

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact &amp; Suggest a Tool (With Photo/Video) | AnyTool.io</title>
+    <meta name="description" content="Contact Aslam for custom App, Website, Software, or Poster Design, or suggest a new tool with photo/video attachments.">
+    <link rel="canonical" href="https://any-tools.onrender.com/contact">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col">
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 flex justify-between h-16 items-center">
+            <a href="/" class="flex items-center space-x-2.5">
+                <img src="/favicon-32x32.png" class="w-8 h-8 rounded-lg border border-slate-700">
+                <span class="text-2xl font-black bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">AnyTool.io</span>
+            </a>
+            <div class="flex items-center gap-3 text-xs font-bold">
+                <a href="/about" class="px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-cyan-300">👤 About</a>
+                <a href="/" class="px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">← All Tools</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-4 py-10 flex-grow w-full space-y-6">
+        <div class="text-center space-y-2">
+            <h1 class="text-3xl sm:text-4xl font-black text-white">Contact &amp; <span class="text-cyan-400">Suggest</span></h1>
+            <p class="text-xs sm:text-sm text-slate-400">Suggest a tool, report an issue with photos/videos, or contact for custom App / Website / Software / Poster Design.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1">
+                <div class="font-bold text-cyan-400">🌐 Website</div>
+                <div class="text-slate-300 font-mono">any-tools.onrender.com</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1">
+                <div class="font-bold text-emerald-400">🛠️ Services</div>
+                <div class="text-slate-300">Apps, Websites, Software, Posters</div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-1">
+                <div class="font-bold text-purple-400">⚡ GitHub</div>
+                <div class="text-slate-300 font-mono">github.com/Aslam899-atk</div>
+            </div>
+        </div>
+
+        <form id="contactForm" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Your Name</label>
+                    <input id="cName" type="text" required placeholder="Your name" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-300 mb-1">Subject</label>
+                    <select id="cSub" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-white">
+                        <option value="Tool Suggestion">💡 Suggest a New Tool</option>
+                        <option value="Custom App/Web/Poster">📱 Custom App / Website / Poster</option>
+                        <option value="Bug Report">🐞 Bug / Issue Report</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-300 mb-1">Message / Details</label>
+                <textarea id="cMsg" rows="4" required placeholder="Describe your suggestion or project..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 text-white"></textarea>
+            </div>
+            <div>
+                <label class="block font-bold text-slate-300 mb-1">Attach Photos or Videos (Optional, max 5)</label>
+                <input id="cMedia" type="file" accept="image/*,video/*" multiple class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-slate-300">
+            </div>
+            <button type="submit" id="cBtn" class="w-full py-3.5 bg-gradient-to-r from-cyan-400 to-teal-300 text-black font-black text-sm rounded-2xl shadow-lg">📨 Send Message / Suggestion</button>
+            <div id="cStatus" class="hidden text-center font-bold text-emerald-400"></div>
+        </form>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500">© 2026 AnyTool.io • Contact &amp; Suggestions</footer>
+    <script src="/js/core.js"></script>
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('cBtn');
+            const st = document.getElementById('cStatus');
+            btn.disabled = true; btn.textContent = 'Sending...';
+            const fd = new FormData();
+            fd.append('name', document.getElementById('cName').value);
+            fd.append('subject', document.getElementById('cSub').value);
+            fd.append('message', document.getElementById('cMsg').value);
+            for (const f of document.getElementById('cMedia').files) fd.append('media', f);
+            const res = await fetch('/api/contact', { method: 'POST', body: fd });
+            if (res.ok) {
+                st.textContent = '✅ Sent successfully! Thank you.';
+                st.classList.remove('hidden');
+                e.target.reset();
+            } else {
+                st.textContent = '❌ Failed to send. Please try again.';
+                st.classList.remove('hidden');
+            }
+            btn.disabled = false; btn.textContent = '📨 Send Message / Suggestion';
+        });
+    </script>
+</body>
+</html>
