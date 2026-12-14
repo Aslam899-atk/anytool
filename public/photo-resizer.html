@@ -10,6 +10,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -42,12 +43,12 @@
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
         <!-- Upload / Drop Zone -->
         <div id="dropZone" class="bg-slate-900/90 border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-3xl p-6 text-center cursor-pointer transition shadow-xl">
-            <input id="fileInput" type="file" accept="image/*" onchange="loadImg(this.files[0])" class="hidden">
+            <input id="fileInput" type="file" accept="image/*" multiple onchange="handleFiles(this.files)" class="hidden">
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <div class="text-3xl">📷</div>
                 <div class="text-left">
-                    <div class="text-sm font-bold text-white">Click to Upload, Drag &amp; Drop, or Press <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[11px] text-cyan-300">Ctrl+V</kbd></div>
-                    <div class="text-xs text-slate-400">Supports Student Photos &amp; Signatures (JPG, PNG, WebP) — 100% Client-Side</div>
+                    <div class="text-sm font-bold text-white">Click to Upload Single or <span class="text-emerald-400">Multiple (Bulk)</span> Photos, Drag &amp; Drop, or <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[11px] text-cyan-300">Ctrl+V</kbd></div>
+                    <div class="text-xs text-slate-400">Select 1 photo for studio edit, or select 10–100+ student photos at once for Bulk Auto-Crop &amp; ZIP download</div>
                 </div>
             </div>
         </div>
@@ -219,6 +220,22 @@
                 </div>
             </section>
         </div>
+
+        <!-- BULK QUEUE SECTION -->
+        <section id="bulkArea" class="hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                <div>
+                    <h2 class="text-sm sm:text-base font-black text-white">📦 Bulk Student Photos <span id="bulkCountBadge" class="text-emerald-400 font-mono text-xs ml-1">(0)</span></h2>
+                    <p id="bulkProgressText" class="text-xs text-slate-400">Ready</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="processBulkQueue()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-slate-700">🔄 Re-process All</button>
+                    <button id="bulkZipBtn" type="button" onclick="downloadBulkZip()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black shadow-lg disabled:opacity-40">⬇ Download All (ZIP)</button>
+                    <button type="button" onclick="clearBulkQueue()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-xs font-bold text-slate-300 hover:text-rose-300 border border-slate-700">Clear</button>
+                </div>
+            </div>
+            <div id="bulkGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+        </section>
     </main>
 
     <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
@@ -249,7 +266,7 @@
         dropZone.addEventListener('drop', (e) => {
             e.preventDefault();
             dropZone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) loadImg(e.dataTransfer.files[0]);
+            if (e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
         });
         window.addEventListener('paste', (e) => {
             const items = e.clipboardData && e.clipboardData.items;
@@ -708,6 +725,137 @@
             document.getElementById('outFillInfo').textContent = fillNote;
             document.getElementById('outDl').href = dataUrl;
             document.getElementById('outDl').download = `${lastPresetName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${w}x${h}.jpg`;
+        }
+
+        // --- Bulk Student Photo Queue ---
+        let bulkFiles = [];
+        let bulkResults = []; // { name, dataUrl, kb }
+
+        async function handleFiles(fileList) {
+            const files = [...(fileList || [])].filter(f => f && f.type.startsWith('image/'));
+            if (!files.length) return;
+            await loadImg(files[0]);
+            if (files.length > 1) {
+                bulkFiles = files;
+                document.getElementById('bulkArea').classList.remove('hidden');
+                await processBulkQueue();
+            } else {
+                document.getElementById('bulkArea').classList.add('hidden');
+            }
+        }
+
+        function loadImageFromFile(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => resolve({ img, url });
+                img.onerror = reject;
+                img.src = url;
+            });
+        }
+
+        async function processBulkQueue() {
+            if (!bulkFiles.length) return;
+            const grid = document.getElementById('bulkGrid');
+            const badge = document.getElementById('bulkCountBadge');
+            const prog = document.getElementById('bulkProgressText');
+            const zipBtn = document.getElementById('bulkZipBtn');
+
+            bulkResults = [];
+            grid.innerHTML = '';
+            badge.textContent = `(${bulkFiles.length})`;
+            zipBtn.disabled = true;
+
+            const w = Math.max(20, parseInt(document.getElementById('wIn').value, 10) || 150);
+            const h = Math.max(20, parseInt(document.getElementById('hIn').value, 10) || 200);
+            const targetBytes = (parseInt(document.getElementById('kbIn').value, 10) || 30) * 1024;
+            const bgMode = document.getElementById('bgFillMode').value;
+
+            for (let i = 0; i < bulkFiles.length; i++) {
+                const file = bulkFiles[i];
+                prog.textContent = `Processing ${i + 1} / ${bulkFiles.length}: ${file.name}...`;
+                try {
+                    const { img, url } = await loadImageFromFile(file);
+                    // Temporarily set globals for shared helpers, then restore
+                    const prevFace = detectedFace;
+                    const prevSeg = segmentedPersonCanvas;
+                    segmentedPersonCanvas = null;
+
+                    if (cropMode === 'face') {
+                        await detectFaceInImage(img);
+                        if (bgMode.startsWith('replace:')) {
+                            await ensureSegmentedPerson(img);
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+
+                    if (cropMode === 'face') {
+                        drawFramedStudentPhoto(ctx, img, w, h);
+                    } else {
+                        ctx.drawImage(img, 0, 0, w, h);
+                        if (document.getElementById('sigCleanToggle').checked) {
+                            cleanSignatureCanvas(ctx, w, h);
+                        }
+                    }
+
+                    let q = 0.95;
+                    let dataUrl = canvas.toDataURL('image/jpeg', q);
+                    while (Math.round((dataUrl.length - 23) * 0.75) > targetBytes && q > 0.1) {
+                        q -= 0.05;
+                        dataUrl = canvas.toDataURL('image/jpeg', q);
+                    }
+                    const kb = (Math.round((dataUrl.length - 23) * 0.75) / 1024).toFixed(1);
+                    const baseName = file.name.replace(/\.[^.]+$/, '') + `_${w}x${h}.jpg`;
+                    bulkResults.push({ name: baseName, dataUrl, kb });
+
+                    const card = document.createElement('div');
+                    card.className = 'bg-slate-950 border border-slate-800 rounded-2xl p-2.5 flex flex-col items-center gap-2';
+                    card.innerHTML = `
+                        <img src="${dataUrl}" alt="${baseName}" class="h-32 w-full object-contain rounded-xl bg-white border border-slate-800">
+                        <div class="w-full text-[10px] font-mono text-slate-300 truncate text-center" title="${baseName}">${baseName}</div>
+                        <div class="w-full flex items-center justify-between gap-1">
+                            <span class="text-[10px] font-mono font-bold text-emerald-400">${kb} KB</span>
+                            <a href="${dataUrl}" download="${baseName}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-black text-[10px] font-bold text-slate-200 transition">⬇ JPG</a>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+
+                    URL.revokeObjectURL(url);
+                    detectedFace = prevFace;
+                    segmentedPersonCanvas = prevSeg;
+                } catch (_) {}
+            }
+
+            prog.textContent = `✅ Completed ${bulkResults.length} / ${bulkFiles.length} photos (${w}×${h}px, ≤${Math.round(targetBytes / 1024)}KB)`;
+            zipBtn.disabled = bulkResults.length === 0;
+        }
+
+        async function downloadBulkZip() {
+            if (!bulkResults.length || !window.JSZip) return;
+            const zip = new JSZip();
+            bulkResults.forEach((item, idx) => {
+                const base64 = item.dataUrl.split(',')[1];
+                zip.file(`${String(idx + 1).padStart(2, '0')}_${item.name}`, base64, { base64: true });
+            });
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `bulk_student_photos_${bulkResults.length}.zip`;
+            a.click();
+        }
+
+        function clearBulkQueue() {
+            bulkFiles = [];
+            bulkResults = [];
+            document.getElementById('bulkGrid').innerHTML = '';
+            document.getElementById('bulkArea').classList.add('hidden');
+            fileInput.value = '';
         }
 
         function downloadPrintSheet() {
