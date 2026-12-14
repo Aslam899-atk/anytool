@@ -38,6 +38,19 @@ app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
+// Security headers & HTTPS enforcement (prevents Chrome "Not secure" / Mixed Content warnings)
+app.use((req, res, next) => {
+    const proto = req.headers['x-forwarded-proto'];
+    if (proto === 'http' && req.hostname && !/^(localhost|127\.0\.0\.1)$/i.test(req.hostname)) {
+        return res.redirect(301, `https://${req.headers.host}${req.originalUrl}`);
+    }
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    res.setHeader('Content-Security-Policy', 'upgrade-insecure-requests');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+});
+
 // SEO: Redirect /index.html to / and add canonical Link header for .html aliases
 app.use((req, res, next) => {
     if (req.path === '/index.html') {
