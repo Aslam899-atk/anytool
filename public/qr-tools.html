@@ -108,7 +108,7 @@
                 QR Code <span class="bg-gradient-to-r from-indigo-400 to-pink-400 bg-clip-text text-transparent">Studio</span>
             </h1>
             <p class="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mb-6">
-                Create custom QR codes with logos, scan &amp; decode from camera or image, or bulk-generate sequences (1–100, A–Z, or custom lists) in one place.
+                Create custom QR codes with logos, scan &amp; decode from camera or image, or bulk-generate unlimited sequences (numbers, A–Z, or custom lists) in one place.
             </p>
 
             <!-- Mode Switcher Tabs (Generator vs Scanner vs Bulk) -->
@@ -571,7 +571,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
                         <div>
                             <h2 class="text-lg font-extrabold text-slate-900">📦 1. Bulk Data &amp; Naming</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Up to 100 QR codes with pattern or custom list.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Unlimited QR codes with pattern or custom list.</p>
                         </div>
                         <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
                             <button type="button" id="bulkModePatternBtn" onclick="setBulkInputMode('pattern')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition">Pattern (1–10 / A–Z)</button>
@@ -600,7 +600,7 @@
                                 <input id="bulkNumStart" type="number" value="1" min="0" max="99999" oninput="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono">
                             </div>
                             <div id="bulkNumEndWrap">
-                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">End (Max 100)</label>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">End (Unlimited)</label>
                                 <input id="bulkNumEnd" type="number" value="10" min="1" max="99999" oninput="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono">
                             </div>
                             <div id="bulkPadWrap">
@@ -625,7 +625,7 @@
 
                     <!-- Custom List Mode Controls -->
                     <div id="bulkListPanel" class="hidden space-y-2">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Enter Links or Texts (One per line, max 100)</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Enter Links or Texts (One per line, Unlimited)</label>
                         <textarea id="bulkCustomList" rows="5" oninput="updateBulkLivePreview()" placeholder="https://anytool.io/1&#10;https://anytool.io/2&#10;Table-A1&#10;Table-A2" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
                     </div>
 
@@ -1664,8 +1664,7 @@
                 const lines = document.getElementById('bulkCustomList').value
                     .split(/\r?\n/)
                     .map(s => s.trim())
-                    .filter(Boolean)
-                    .slice(0, 100);
+                    .filter(Boolean);
                 const tokens = extractChangingTokens(lines);
                 return lines.map((text, idx) => ({ label: tokens[idx], text }));
             }
@@ -1681,8 +1680,7 @@
                 if (isNaN(end)) end = 10;
                 if (end < start) [start, end] = [end, start];
                 const pad = parseInt(document.getElementById('bulkZeroPad').value, 10) || 0;
-                const limit = Math.min(end, start + 99);
-                for (let n = start; n <= limit; n++) {
+                for (let n = start; n <= end; n++) {
                     const token = pad > 0 ? String(n).padStart(pad, '0') : String(n);
                     const text = tpl.includes('{i}') ? tpl.split('{i}').join(token) : `${tpl}${token}`;
                     items.push({ label: token, text });
@@ -1811,6 +1809,7 @@
                 const size = parseInt(document.getElementById('bulkSize').value, 10) || 500;
 
                 for (let i = 0; i < bulkGeneratedItems.length; i++) {
+                    if (i % 10 === 0) zipBtn.textContent = `⏳ ZIP ${i + 1}/${bulkGeneratedItems.length}...`;
                     const item = bulkGeneratedItems[i];
                     const qr = new QRCodeStyling({
                         width: size,
