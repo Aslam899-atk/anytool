@@ -53,6 +53,14 @@
                     <div class="text-xs font-bold uppercase text-slate-400">Feedbacks Received</div>
                     <div id="statFeedbacks" class="text-3xl font-mono font-black text-amber-400 mt-1">0</div>
                 </div>
+                <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-5">
+                    <div class="text-xs font-bold uppercase text-emerald-300">🌐 Public Fests</div>
+                    <div id="statPublicFests" class="text-3xl font-mono font-black text-emerald-400 mt-1">0</div>
+                </div>
+                <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-5">
+                    <div class="text-xs font-bold uppercase text-amber-300">🔒 Private Fests</div>
+                    <div id="statPrivateFests" class="text-3xl font-mono font-black text-amber-400 mt-1">0</div>
+                </div>
             </section>
 
             <!-- App Manager (Phone Remote & Student Attendance) -->
@@ -142,6 +150,11 @@
             document.getElementById('statVisits').textContent = (data.totalVisits || 0).toLocaleString();
             document.getElementById('statUsers').textContent = (data.totalUsers || 0).toLocaleString();
             document.getElementById('statFeedbacks').textContent = (data.totalFeedbacks || 0).toLocaleString();
+            const fs = data.festStats || {};
+            const pubEl = document.getElementById('statPublicFests');
+            const privEl = document.getElementById('statPrivateFests');
+            if (pubEl) pubEl.textContent = (fs.publicCount || 0).toLocaleString();
+            if (privEl) privEl.textContent = (fs.privateCount || 0).toLocaleString();
             appsData = data.apps || {};
             populateAppForm();
 

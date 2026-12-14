@@ -760,19 +760,21 @@ app.get(['/qr-code-generator', '/qr-generator', '/qr-tools', '/qr-scanner', '/qr
     res.sendFile(path.join(__dirname, 'public', 'qr-tools.html'));
 });
 
-app.get('/code-128', (req, res) => res.sendFile(path.join(__dirname, 'public', 'code-128.html')));
-app.get('/ean-13', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ean-13.html')));
-app.get('/upc-barcode', (req, res) => res.sendFile(path.join(__dirname, 'public', 'upc-barcode.html')));
-app.get('/code-39', (req, res) => res.sendFile(path.join(__dirname, 'public', 'code-39.html')));
-app.get('/code-93', (req, res) => res.sendFile(path.join(__dirname, 'public', 'code-93.html')));
-app.get('/itf-barcode', (req, res) => res.sendFile(path.join(__dirname, 'public', 'itf-barcode.html')));
-app.get('/codabar', (req, res) => res.sendFile(path.join(__dirname, 'public', 'codabar.html')));
-app.get('/msi-plessey', (req, res) => res.sendFile(path.join(__dirname, 'public', 'msi-plessey.html')));
-app.get('/databar', (req, res) => res.sendFile(path.join(__dirname, 'public', 'databar.html')));
-app.get('/qr-code', (req, res) => res.sendFile(path.join(__dirname, 'public', 'qr-code.html')));
-app.get('/data-matrix', (req, res) => res.sendFile(path.join(__dirname, 'public', 'data-matrix.html')));
-app.get('/pdf417', (req, res) => res.sendFile(path.join(__dirname, 'public', 'pdf417.html')));
-app.get('/aztec-code', (req, res) => res.sendFile(path.join(__dirname, 'public', 'aztec-code.html')));
+// Redirect legacy individual barcode URLs to the unified Barcode Studio with the format pre-selected
+app.get('/code-128', (req, res) => res.redirect(301, '/barcode-tools?format=CODE128'));
+app.get('/ean-13', (req, res) => res.redirect(301, '/barcode-tools?format=EAN13'));
+app.get('/upc-barcode', (req, res) => res.redirect(301, '/barcode-tools?format=UPC'));
+app.get('/code-39', (req, res) => res.redirect(301, '/barcode-tools?format=CODE39'));
+app.get('/code-93', (req, res) => res.redirect(301, '/barcode-tools?format=CODE93'));
+app.get('/itf-barcode', (req, res) => res.redirect(301, '/barcode-tools?format=ITF14'));
+app.get('/codabar', (req, res) => res.redirect(301, '/barcode-tools?format=CODABAR'));
+app.get('/msi-plessey', (req, res) => res.redirect(301, '/barcode-tools?format=MSI'));
+app.get('/databar', (req, res) => res.redirect(301, '/barcode-tools?format=DATABAR'));
+app.get('/qr-code', (req, res) => res.redirect(301, '/qr-tools'));
+app.get('/data-matrix', (req, res) => res.redirect(301, '/barcode-tools?format=DATAMATRIX'));
+app.get('/pdf417', (req, res) => res.redirect(301, '/barcode-tools?format=PDF417'));
+app.get('/aztec-code', (req, res) => res.redirect(301, '/barcode-tools?format=AZTEC'));
+app.get('/video-tools', (req, res) => res.redirect(301, '/video-downloader'));
 
 app.get(['/barcode-tools', '/barcode-generator', '/barcode-scanner'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'barcode-tools.html'));
@@ -1026,6 +1028,20 @@ app.get('/api/admin/overview', async (req, res) => {
         const cPath = path.join(__dirname, 'data', 'contacts.json');
         if (fs.existsSync(cPath)) contacts = JSON.parse(fs.readFileSync(cPath, 'utf8'));
     } catch (_) { }
+    let allFests = [];
+    if (mongoDb) {
+        try { allFests = await mongoDb.collection('fests').find({}, { projection: { _id: 0, visibility: 1, expiresAt: 1 } }).toArray(); } catch (_) { }
+    }
+    if (!allFests.length) {
+        try {
+            const fPath = path.join(__dirname, 'data', 'fests.json');
+            if (fs.existsSync(fPath)) allFests = JSON.parse(fs.readFileSync(fPath, 'utf8'));
+        } catch (_) { }
+    }
+    const activeFests = (Array.isArray(allFests) ? allFests : []).filter(f => !f.expiresAt || new Date(f.expiresAt).getTime() > Date.now());
+    const publicFestsCount = activeFests.filter(f => f.visibility !== 'private').length;
+    const privateFestsCount = activeFests.filter(f => f.visibility === 'private').length;
+
     res.json({
         success: true,
         totalVisits: a.totalVisits || 0,
@@ -1036,6 +1052,11 @@ app.get('/api/admin/overview', async (req, res) => {
         totalFeedbacks: feedbacks.length,
         feedbacks,
         contacts,
+        festStats: {
+            total: activeFests.length,
+            publicCount: publicFestsCount,
+            privateCount: privateFestsCount
+        },
         apps: getAppsConfig()
     });
 });

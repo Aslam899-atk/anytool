@@ -434,6 +434,21 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         res.json({ ok: true });
     });
 
+    // Permanently delete a fest (Owner Google login or Fest Admin PIN)
+    router.delete('/:slug', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+
+        const db = getMongoDb();
+        if (db) {
+            try { await db.collection('fests').deleteOne({ slug: fest.slug }); } catch (_) {}
+        }
+        const local = readLocalFests().filter(f => f.slug !== fest.slug);
+        writeLocalFests(local);
+        res.json({ ok: true });
+    });
+
     // Teams CRUD
     router.post('/:slug/teams', async (req, res) => {
         const fest = await getFestAsync(req.params.slug);

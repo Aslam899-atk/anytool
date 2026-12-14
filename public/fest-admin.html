@@ -294,7 +294,7 @@
                 <div><label class="text-slate-400">School / College / Dars Name</label><input id="setOrgName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Fest Name</label><input id="setName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Visibility</label><select id="setVisibility" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-cyan-300 font-bold"><option value="public">🌐 Public</option><option value="private">🔒 Private</option></select></div>
-                <div><label class="text-slate-400">Auto-Delete Duration</label><select id="setDuration" class="w-full mt-1 bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-amber-300 font-bold"><option value="6">6 Months (Max)</option><option value="3">3 Months</option><option value="2">2 Months</option><option value="1">1 Month</option></select><div id="setExpiresInfo" class="text-[10px] text-slate-500 mt-1"></div></div>
+                <div><label class="text-slate-400">Remaining Time</label><div id="setDaysLeftBox" class="w-full mt-1 bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-amber-300 font-mono font-bold text-xs">⏳ Loading...</div></div>
                 <div><label class="text-slate-400">Motto / Tagline</label><input id="setMotto" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Categories (comma-separated)</label><input id="setCats" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Admin PIN (Optional)</label><input id="setPin" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
@@ -327,7 +327,10 @@
                 <div id="scoringMatrixPreview" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
             </div>
 
-            <button onclick="saveFestSettings()" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-black text-xs">💾 Save Settings &amp; Marks</button>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
+                <button onclick="saveFestSettings()" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-black text-xs">💾 Save Settings &amp; Marks</button>
+                <button type="button" onclick="confirmDeleteFest()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-black text-xs">🗑️ Delete Fest</button>
+            </div>
         </section>
     </main>
 
@@ -1026,18 +1029,52 @@
         }
 
         let logoTempUrl = null;
-        function uploadFestLogo(e) {
+        async function uploadFestLogo(e) {
             const f = e.target.files[0]; if (!f) return;
             const r = new FileReader();
-            r.onload = () => {
+            r.onload = async () => {
                 logoTempUrl = r.result;
                 document.getElementById('setLogoPreview').src = logoTempUrl;
+                const res = await fetch(`/api/fest/${slug}/settings`, {
+                    method: 'PUT', headers: getHeaders(),
+                    body: JSON.stringify({ logoUrl: logoTempUrl })
+                });
+                if (res.ok) {
+                    festData.logoUrl = logoTempUrl;
+                    logoTempUrl = null;
+                    AnyTool.showToast('School / Fest Logo saved!', 'success');
+                }
             };
             r.readAsDataURL(f);
         }
-        function clearFestLogo() {
+        async function clearFestLogo() {
             logoTempUrl = '';
             document.getElementById('setLogoPreview').src = '/favicon-32x32.png';
+            const res = await fetch(`/api/fest/${slug}/settings`, {
+                method: 'PUT', headers: getHeaders(),
+                body: JSON.stringify({ logoUrl: '' })
+            });
+            if (res.ok) {
+                festData.logoUrl = '';
+                logoTempUrl = null;
+                AnyTool.showToast('Logo removed.', 'info');
+            }
+        }
+        async function confirmDeleteFest() {
+            const typed = prompt(`To permanently delete "${festData.name}", type the exact slug:\n${slug}`);
+            if (typed === null) return;
+            if (typed.trim() !== slug) {
+                AnyTool.showToast('Slug did not match. Delete cancelled.', 'error');
+                return;
+            }
+            const res = await fetch(`/api/fest/${slug}`, { method: 'DELETE', headers: getHeaders() });
+            if (res.ok) {
+                AnyTool.showToast('Fest deleted permanently.', 'success');
+                window.location.href = '/fest';
+            } else {
+                const d = await res.json().catch(() => ({}));
+                AnyTool.showToast(d.error || 'Failed to delete fest', 'error');
+            }
         }
         function renderScoringMatrix() {
             const n = (id) => Number(document.getElementById(id)?.value) || 0;
@@ -1064,10 +1101,16 @@
             document.getElementById('setOrgName').value = festData.orgName || '';
             document.getElementById('setName').value = festData.name || '';
             document.getElementById('setVisibility').value = festData.visibility === 'private' ? 'private' : 'public';
-            const durEl = document.getElementById('setDuration');
-            if (durEl) durEl.value = String(festData.durationMonths || 6);
-            const expEl = document.getElementById('setExpiresInfo');
-            if (expEl) expEl.textContent = festData.expiresAt ? `Auto-deletes on: ${new Date(festData.expiresAt).toLocaleDateString()}` : '';
+            const daysBox = document.getElementById('setDaysLeftBox');
+            if (daysBox) {
+                if (festData.expiresAt) {
+                    const diffMs = new Date(festData.expiresAt).getTime() - Date.now();
+                    const daysLeft = Math.max(0, Math.ceil(diffMs / (24 * 60 * 60 * 1000)));
+                    daysBox.textContent = `⏳ ${daysLeft} days left (${new Date(festData.expiresAt).toLocaleDateString()})`;
+                } else {
+                    daysBox.textContent = '⏳ Active (no expiry date set)';
+                }
+            }
             document.getElementById('setMotto').value = festData.motto || '';
             document.getElementById('setCats').value = (festData.categories || []).join(', ');
             document.getElementById('setOrg').value = festData.contacts?.organizer || '';
@@ -1095,7 +1138,6 @@
                     orgName: document.getElementById('setOrgName').value,
                     name: document.getElementById('setName').value,
                     visibility: document.getElementById('setVisibility').value,
-                    durationMonths: Number(document.getElementById('setDuration')?.value) || 6,
                     logoUrl: logoTempUrl !== null ? logoTempUrl : undefined,
                     motto: document.getElementById('setMotto').value,
                     categories: document.getElementById('setCats').value.split(',').map(s => s.trim()).filter(Boolean),
