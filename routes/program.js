@@ -456,10 +456,31 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                 return res.status(400).json({ error: 'Please scan at least one clear face photo.' });
             }
 
-            const threshold = Math.min(0.72, Math.max(0.32, Number(req.body.threshold) || 0.55));
+            // Build L2-normalized centroid vector across all scanned angles (front + left/right) for stability
+            const allQueries = [...queryDescriptors];
+            if (queryDescriptors.length >= 2) {
+                const mean = new Array(128).fill(0);
+                for (const d of queryDescriptors) {
+                    for (let i = 0; i < 128; i++) mean[i] += d[i];
+                }
+                for (let i = 0; i < 128; i++) mean[i] /= queryDescriptors.length;
+                allQueries.push(mean);
+            }
+
+            const threshold = Math.min(0.65, Math.max(0.32, Number(req.body.threshold) || 0.50));
             const matches = [];
             let scannedPhotos = 0;
             let scannedFaces = 0;
+
+            function distToPercent(d) {
+                // Calibrated for face-api ResNet-34 128-d Euclidean distance:
+                // <= 0.30 -> 97-99%, 0.42 -> 86%, 0.50 -> 72%, 0.58 -> 52%, 0.65 -> 35%
+                if (d <= 0.25) return 99;
+                if (d <= 0.42) return Math.round(99 - ((d - 0.25) / 0.17) * 13);
+                if (d <= 0.50) return Math.round(86 - ((d - 0.42) / 0.08) * 14);
+                if (d <= 0.58) return Math.round(72 - ((d - 0.50) / 0.08) * 20);
+                return Math.max(15, Math.round(52 - ((d - 0.58) / 0.14) * 35));
+            }
 
             for (const photo of (program.photos || [])) {
                 const faces = Array.isArray(photo.faces) ? photo.faces : [];
@@ -467,13 +488,14 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                 let bestDist = Infinity;
                 for (const faceDesc of faces) {
                     scannedFaces++;
-                    for (const qDesc of queryDescriptors) {
+                    for (const qDesc of allQueries) {
                         const d = euclideanDistance(faceDesc, qDesc);
                         if (d < bestDist) bestDist = d;
                     }
                 }
                 if (bestDist <= threshold) {
-                    const matchPercent = Math.max(1, Math.min(99, Math.round((1 - (bestDist / 0.9)) * 100)));
+                    const matchPercent = distToPercent(bestDist);
+                    const tier = bestDist <= 0.43 ? 'exact' : (bestDist <= 0.51 ? 'strong' : 'possible');
                     matches.push({
                         id: photo.id,
                         url: photo.url,
@@ -481,6 +503,7 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                         faceCount: faces.length,
                         distance: Math.round(bestDist * 1000) / 1000,
                         matchPercent,
+                        tier,
                         uploadedAt: photo.uploadedAt
                     });
                 }

@@ -161,13 +161,13 @@
                     <div class="space-y-1 flex-1 max-w-md">
                         <label class="flex justify-between text-xs font-bold text-slate-300">
                             <span>Match Sensitivity</span>
-                            <span id="sensitivityLabel" class="font-mono text-pink-300">Balanced (0.55)</span>
+                            <span id="sensitivityLabel" class="font-mono text-pink-300">Balanced (0.50)</span>
                         </label>
-                        <input id="sensitivitySlider" type="range" min="0.42" max="0.66" step="0.01" value="0.55" oninput="updateSensitivityLabel()" class="w-full accent-pink-500">
+                        <input id="sensitivitySlider" type="range" min="0.38" max="0.58" step="0.01" value="0.50" oninput="updateSensitivityLabel()" class="w-full accent-pink-500">
                         <div class="flex justify-between text-[10px] text-slate-500">
-                            <span>Strict (Exact Front)</span>
-                            <span>Balanced</span>
-                            <span>Wide (Side Profile)</span>
+                            <span>Strict (0.38)</span>
+                            <span>Balanced (0.50)</span>
+                            <span>Wide / Side (0.58)</span>
                         </div>
                     </div>
                     <button id="findPhotosBtn" type="button" onclick="findMyPhotos()" class="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-black text-sm shadow-lg shadow-pink-500/25 transition flex items-center justify-center gap-2">
@@ -247,7 +247,8 @@
                             <div class="flex flex-wrap gap-2 pt-1">
                                 <button type="button" onclick="toggleAdminVisibility()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-white">Toggle Public / Private</button>
                                 <button type="button" onclick="copyShareLink()" class="px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 font-bold text-cyan-300">🔗 Copy Share Link</button>
-                                <button type="button" onclick="reindexUnscannedPhotos()" class="px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 font-bold text-purple-300">🤖 Re-Index Unscanned</button>
+                                <button type="button" onclick="reindexAllPhotos(false)" class="px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 font-bold text-purple-300">🤖 Re-Index Unscanned</button>
+                                <button type="button" onclick="reindexAllPhotos(true)" class="px-3 py-1.5 rounded-xl bg-pink-600/20 hover:bg-pink-600/30 border border-pink-500/40 font-bold text-pink-300">🔄 Re-Index ALL (High Accuracy)</button>
                                 <button type="button" onclick="deleteActiveAdminProgram()" class="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-700/60 font-bold text-rose-300">🗑️ Delete Program</button>
                             </div>
                         </div>
@@ -282,17 +283,21 @@
         </section>
     </main>
 
-    <!-- Camera Capture Modal -->
-    <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 text-center shadow-2xl">
+    <!-- Camera Capture Modal with Live Face Detection Box -->
+    <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-3.5 text-center shadow-2xl">
             <h3 id="camModalTitle" class="text-base font-black text-white">Capture Selfie</h3>
             <p id="camModalHint" class="text-xs text-slate-400"></p>
-            <div class="rounded-2xl overflow-hidden bg-black aspect-[4/3] relative">
+            <div class="rounded-2xl overflow-hidden bg-black aspect-[4/3] relative border-2 border-slate-700" id="camFrameWrap">
                 <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+                <canvas id="camOverlayCanvas" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
+                <div id="camStatusPill" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-bold bg-black/80 text-slate-200 border border-slate-600 whitespace-nowrap">
+                    🔍 Initializing face detector...
+                </div>
             </div>
             <div class="flex gap-2">
                 <button type="button" onclick="closeCameraModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancel</button>
-                <button type="button" onclick="captureCameraFrame()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-extrabold text-xs">📸 Capture</button>
+                <button id="camCaptureBtn" type="button" onclick="captureCameraFrame()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-extrabold text-xs transition">📸 Capture</button>
             </div>
         </div>
     </div>
@@ -392,7 +397,7 @@
             }
         });
 
-        // === FACE-API LOADER ===
+        // === FACE-API LOADER (High-Accuracy SSD MobileNet + TinyFaceDetector for Live Camera) ===
         async function ensureModelsLoaded() {
             if (modelsLoaded) return;
             if (modelsLoadingPromise) return modelsLoadingPromise;
@@ -403,6 +408,7 @@
             modelsLoadingPromise = (async () => {
                 await Promise.all([
                     faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+                    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
                     faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
                     faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
                 ]);
@@ -416,11 +422,156 @@
             return modelsLoadingPromise;
         }
 
-        async function detectAllFacesInImage(imgEl, minConfidence = 0.35) {
+        function boxIoU(a, b) {
+            const x1 = Math.max(a.x, b.x);
+            const y1 = Math.max(a.y, b.y);
+            const x2 = Math.min(a.x + a.width, b.x + b.width);
+            const y2 = Math.min(a.y + a.height, b.y + b.height);
+            const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+            if (inter <= 0) return 0;
+            return inter / (a.width * a.height + b.width * b.height - inter);
+        }
+
+        function deduplicateFaceDetections(items) {
+            // Sort highest confidence first
+            const sorted = [...items].sort((a, b) => (b.score || 0) - (a.score || 0));
+            const kept = [];
+            for (const cand of sorted) {
+                const dup = kept.some(k => {
+                    if (boxIoU(k.box, cand.box) > 0.35) return true;
+                    const cx1 = k.box.x + k.box.width / 2, cy1 = k.box.y + k.box.height / 2;
+                    const cx2 = cand.box.x + cand.box.width / 2, cy2 = cand.box.y + cand.box.height / 2;
+                    const dist = Math.hypot(cx1 - cx2, cy1 - cy2);
+                    return dist < Math.min(k.box.width, cand.box.width) * 0.45;
+                });
+                if (!dup) kept.push(cand);
+            }
+            return kept;
+        }
+
+        // Multi-pass tiled face indexing: full image + 2x2 overlapping tiles for small stage/crowd/side faces
+        async function detectAllFacesInImage(imgEl, minConfidence = 0.32) {
             await ensureModelsLoaded();
-            const opts = new faceapi.SsdMobilenetv1Options({ minConfidence });
-            const dets = await faceapi.detectAllFaces(imgEl, opts).withFaceLandmarks().withFaceDescriptors();
-            return dets.map(d => Array.from(d.descriptor));
+            const w = imgEl.naturalWidth || imgEl.width;
+            const h = imgEl.naturalHeight || imgEl.height;
+            const allDets = [];
+
+            // Pass 1: full image (downscale extremely huge 12MP+ photos to max 1600px for crisp SSD detection)
+            const maxDim = 1600;
+            const scale1 = Math.max(w, h) > maxDim ? maxDim / Math.max(w, h) : 1;
+            const c1 = document.createElement('canvas');
+            c1.width = Math.round(w * scale1);
+            c1.height = Math.round(h * scale1);
+            c1.getContext('2d').drawImage(imgEl, 0, 0, c1.width, c1.height);
+
+            const ssdOpts = new faceapi.SsdMobilenetv1Options({ minConfidence });
+            const detsFull = await faceapi.detectAllFaces(c1, ssdOpts).withFaceLandmarks().withFaceDescriptors();
+            for (const d of detsFull) {
+                allDets.push({
+                    score: d.detection.score,
+                    box: { x: d.detection.box.x / scale1, y: d.detection.box.y / scale1, width: d.detection.box.width / scale1, height: d.detection.box.height / scale1 },
+                    descriptor: Array.from(d.descriptor)
+                });
+            }
+
+            // Pass 2: 2x2 overlapping tiles on large event/stage photos to catch small & side-profile faces
+            if (w >= 900 || h >= 700) {
+                const overlap = 0.22;
+                const tw = w / 2;
+                const th = h / 2;
+                for (let row = 0; row < 2; row++) {
+                    for (let col = 0; col < 2; col++) {
+                        const sx = Math.max(0, Math.floor(col * tw - tw * overlap));
+                        const sy = Math.max(0, Math.floor(row * th - th * overlap));
+                        const sw = Math.min(w - sx, Math.ceil(tw * (1 + overlap * 2)));
+                        const sh = Math.min(h - sy, Math.ceil(th * (1 + overlap * 2)));
+                        const tileCanvas = document.createElement('canvas');
+                        const tileScale = Math.max(sw, sh) > 1100 ? 1100 / Math.max(sw, sh) : 1;
+                        tileCanvas.width = Math.round(sw * tileScale);
+                        tileCanvas.height = Math.round(sh * tileScale);
+                        tileCanvas.getContext('2d').drawImage(imgEl, sx, sy, sw, sh, 0, 0, tileCanvas.width, tileCanvas.height);
+
+                        const tileDets = await faceapi.detectAllFaces(tileCanvas, ssdOpts).withFaceLandmarks().withFaceDescriptors();
+                        for (const d of tileDets) {
+                            allDets.push({
+                                score: d.detection.score,
+                                box: {
+                                    x: sx + d.detection.box.x / tileScale,
+                                    y: sy + d.detection.box.y / tileScale,
+                                    width: d.detection.box.width / tileScale,
+                                    height: d.detection.box.height / tileScale
+                                },
+                                descriptor: Array.from(d.descriptor)
+                            });
+                        }
+                    }
+                }
+            }
+
+            return deduplicateFaceDetections(allDets).map(d => d.descriptor);
+        }
+
+        // For selfie slots: pick the LARGEST/clearest face + compute cropped preview + flipped mirror descriptor for side angles
+        async function extractBestSelfieFace(imgEl) {
+            await ensureModelsLoaded();
+            const w = imgEl.naturalWidth || imgEl.width;
+            const h = imgEl.naturalHeight || imgEl.height;
+            const maxDim = 960;
+            const scale = Math.max(w, h) > maxDim ? maxDim / Math.max(w, h) : 1;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(w * scale);
+            canvas.height = Math.round(h * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(imgEl, 0, 0, canvas.width, canvas.height);
+
+            const ssdOpts = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
+            let dets = await faceapi.detectAllFaces(canvas, ssdOpts).withFaceLandmarks().withFaceDescriptors();
+            if (!dets.length) {
+                // Fallback with TinyFaceDetector for tough angles/lighting
+                const tinyOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.35 });
+                dets = await faceapi.detectAllFaces(canvas, tinyOpts).withFaceLandmarks().withFaceDescriptors();
+            }
+            if (!dets.length) return null;
+
+            // Choose largest face by area (weighted by score)
+            dets.sort((a, b) => {
+                const scoreA = a.detection.box.width * a.detection.box.height * a.detection.score;
+                const scoreB = b.detection.box.width * b.detection.box.height * b.detection.score;
+                return scoreB - scoreA;
+            });
+            const best = dets[0];
+            const b = best.detection.box;
+
+            // Generate crisp cropped face preview thumbnail
+            const pad = Math.max(b.width, b.height) * 0.35;
+            const cx = Math.max(0, b.x - pad);
+            const cy = Math.max(0, b.y - pad);
+            const cw = Math.min(canvas.width - cx, b.width + pad * 2);
+            const ch = Math.min(canvas.height - cy, b.height + pad * 2);
+            const crop = document.createElement('canvas');
+            crop.width = 220;
+            crop.height = 220;
+            crop.getContext('2d').drawImage(canvas, cx, cy, cw, ch, 0, 0, 220, 220);
+            const previewUrl = crop.toDataURL('image/jpeg', 0.92);
+
+            // Also compute horizontally flipped descriptor (boosts left/right side profile recall!)
+            const descriptors = [Array.from(best.descriptor)];
+            try {
+                const flipCanvas = document.createElement('canvas');
+                flipCanvas.width = canvas.width;
+                flipCanvas.height = canvas.height;
+                const fctx = flipCanvas.getContext('2d');
+                fctx.translate(flipCanvas.width, 0);
+                fctx.scale(-1, 1);
+                fctx.drawImage(canvas, 0, 0);
+                const flipDet = await faceapi.detectSingleFace(flipCanvas, ssdOpts).withFaceLandmarks().withFaceDescriptor();
+                if (flipDet && flipDet.descriptor) {
+                    descriptors.push(Array.from(flipDet.descriptor));
+                }
+            } catch (_) {}
+
+            return { previewUrl, descriptors, totalFacesInPhoto: dets.length, confidence: Math.round(best.detection.score * 100) };
         }
 
         function loadImageElement(srcOrFile) {
@@ -608,35 +759,95 @@
             input.value = '';
             try {
                 const img = await loadImageElement(file);
-                const descs = await detectAllFacesInImage(img, 0.35);
-                if (!descs.length) {
-                    alert('No face detected in this photo. Please use a clearer photo showing your face.');
+                const result = await extractBestSelfieFace(img);
+                if (!result) {
+                    alert('No clear face detected in this photo. Please use a brighter, clearer photo showing your face.');
                     return;
                 }
-                const previewUrl = URL.createObjectURL(file);
-                angleState[slot] = { previewUrl, descriptor: descs[0] };
+                angleState[slot] = result;
                 renderAngleSlots();
+                if (result.totalFacesInPhoto > 1 && window.AnyTool && AnyTool.showToast) {
+                    AnyTool.showToast(`Multiple faces found — selected the largest clear face (${result.confidence}% confidence).`, 'info');
+                }
             } catch (err) {
                 alert('Face detection failed: ' + err.message);
             }
         };
 
+        let camDetectTimer = null;
+        let camLastFaceOk = false;
+
         window.openCameraModal = async function(slot) {
             camActiveSlot = slot;
+            camLastFaceOk = false;
             const meta = ANGLE_SLOTS.find(s => s.key === slot);
             document.getElementById('camModalTitle').textContent = `Capture ${meta.label}`;
             document.getElementById('camModalHint').textContent = meta.hint;
+            const statusPill = document.getElementById('camStatusPill');
+            statusPill.textContent = '🔍 Loading live face detector...';
             document.getElementById('cameraModal').classList.remove('hidden');
             try {
                 camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
-                document.getElementById('camVideo').srcObject = camStream;
+                const video = document.getElementById('camVideo');
+                video.srcObject = camStream;
+                await ensureModelsLoaded();
+                startLiveFaceTracking(video);
             } catch (err) {
                 alert('Camera access denied or unavailable.');
                 closeCameraModal();
             }
         };
 
+        function startLiveFaceTracking(video) {
+            stopLiveFaceTracking();
+            const overlay = document.getElementById('camOverlayCanvas');
+            const pill = document.getElementById('camStatusPill');
+            const wrap = document.getElementById('camFrameWrap');
+            const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.40 });
+
+            camDetectTimer = setInterval(async () => {
+                if (!camStream || video.readyState < 2) return;
+                const vw = video.videoWidth;
+                const vh = video.videoHeight;
+                if (!vw || !vh) return;
+                overlay.width = vw;
+                overlay.height = vh;
+                const ctx = overlay.getContext('2d');
+                ctx.clearRect(0, 0, vw, vh);
+                try {
+                    const det = await faceapi.detectSingleFace(video, opts);
+                    if (det) {
+                        const b = det.box;
+                        // Mirror X to match CSS scale-x-[-1] video preview
+                        const mx = vw - b.x - b.width;
+                        const tooSmall = b.width < vw * 0.20;
+                        ctx.strokeStyle = tooSmall ? '#f59e0b' : '#10b981';
+                        ctx.lineWidth = 4;
+                        ctx.strokeRect(mx, b.y, b.width, b.height);
+                        if (tooSmall) {
+                            camLastFaceOk = false;
+                            wrap.className = 'rounded-2xl overflow-hidden bg-black aspect-[4/3] relative border-2 border-amber-500';
+                            pill.textContent = '⚠️ Move closer to camera';
+                        } else {
+                            camLastFaceOk = true;
+                            wrap.className = 'rounded-2xl overflow-hidden bg-black aspect-[4/3] relative border-2 border-emerald-500';
+                            pill.textContent = `✅ Face Locked (${Math.round(det.score * 100)}%) — Ready!`;
+                        }
+                    } else {
+                        camLastFaceOk = false;
+                        wrap.className = 'rounded-2xl overflow-hidden bg-black aspect-[4/3] relative border-2 border-rose-500/70';
+                        pill.textContent = '🔍 Align your face in good light';
+                    }
+                } catch (_) {}
+            }, 220);
+        }
+
+        function stopLiveFaceTracking() {
+            if (camDetectTimer) { clearInterval(camDetectTimer); camDetectTimer = null; }
+        }
+
         window.closeCameraModal = function() {
+            stopLiveFaceTracking();
             if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
             document.getElementById('cameraModal').classList.add('hidden');
         };
@@ -648,16 +859,16 @@
             c.width = video.videoWidth;
             c.height = video.videoHeight;
             c.getContext('2d').drawImage(video, 0, 0);
-            const dataUrl = c.toDataURL('image/jpeg', 0.9);
+            const dataUrl = c.toDataURL('image/jpeg', 0.94);
             closeCameraModal();
             try {
                 const img = await loadImageElement(dataUrl);
-                const descs = await detectAllFacesInImage(img, 0.35);
-                if (!descs.length) {
-                    alert('No face detected. Try facing the camera with good lighting.');
+                const result = await extractBestSelfieFace(img);
+                if (!result) {
+                    alert('No clear face detected in captured frame. Please wait for the green "✅ Face Locked" box and try again.');
                     return;
                 }
-                angleState[camActiveSlot] = { previewUrl: dataUrl, descriptor: descs[0] };
+                angleState[camActiveSlot] = result;
                 renderAngleSlots();
             } catch (err) {
                 alert('Face capture error: ' + err.message);
@@ -666,7 +877,7 @@
 
         window.updateSensitivityLabel = function() {
             const v = Number(document.getElementById('sensitivitySlider').value);
-            const tag = v <= 0.48 ? 'Strict' : (v >= 0.60 ? 'Wide / Side-Angle' : 'Balanced');
+            const tag = v <= 0.44 ? 'Strict' : (v >= 0.54 ? 'Wide / Side-Angle' : 'Balanced');
             document.getElementById('sensitivityLabel').textContent = `${tag} (${v.toFixed(2)})`;
         };
 
@@ -674,7 +885,12 @@
         window.findMyPhotos = async function() {
             const slug = activeScanSlug || document.getElementById('scanProgramSelect').value || document.getElementById('scanSlugInput').value.trim();
             if (!slug) return alert('Please select a program or enter a private event ID + code first.');
-            const descriptors = Object.values(angleState).filter(Boolean).map(a => a.descriptor);
+            // Flatten all angle descriptors + flipped mirror descriptors for maximum side-angle accuracy
+            const descriptors = [];
+            Object.values(angleState).filter(Boolean).forEach(a => {
+                if (Array.isArray(a.descriptors)) descriptors.push(...a.descriptors);
+                else if (a.descriptor) descriptors.push(a.descriptor);
+            });
             if (!descriptors.length) return alert('Please scan or upload at least your Front Face photo.');
 
             const btn = document.getElementById('findPhotosBtn');
@@ -714,11 +930,15 @@
             }
             grid.innerHTML = data.matches.map(m => {
                 const checked = selectedMatchIds.has(m.id);
+                const badgeCls = m.tier === 'exact'
+                    ? 'bg-emerald-950/90 text-emerald-300 border-emerald-500/60'
+                    : (m.tier === 'strong' ? 'bg-cyan-950/90 text-cyan-300 border-cyan-500/60' : 'bg-amber-950/90 text-amber-300 border-amber-500/60');
+                const badgeIcon = m.tier === 'exact' ? '🎯' : (m.tier === 'strong' ? '✅' : '🟡');
                 return `
                 <div class="group relative bg-slate-950 border ${checked ? 'border-emerald-400/70' : 'border-slate-800'} rounded-2xl overflow-hidden shadow-lg">
                     <img src="${esc(m.url)}" onclick="openLightbox('${esc(m.url)}', '${esc(m.filename)}')" class="w-full h-44 object-cover cursor-pointer group-hover:scale-105 transition duration-300">
                     <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMatchSelect('${esc(m.id)}', this.checked)" class="absolute top-2.5 left-2.5 w-4 h-4 accent-emerald-500 cursor-pointer">
-                    <span class="absolute top-2.5 right-2.5 text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/50">${m.matchPercent}%</span>
+                    <span class="absolute top-2.5 right-2.5 text-[10px] font-mono font-black px-2 py-0.5 rounded-full border ${badgeCls}">${badgeIcon} ${m.matchPercent}%</span>
                     <div class="p-2.5 flex items-center justify-between gap-2 text-[11px]">
                         <span class="text-slate-400 truncate">${esc(m.filename)}</span>
                         <a href="${esc(m.url)}" download="${esc(m.filename)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold">⬇️</a>
@@ -946,16 +1166,31 @@
             }
         }
 
-        window.reindexUnscannedPhotos = async function() {
+        window.reindexAllPhotos = async function(forceAll = false) {
             if (!activeAdminSlug) return;
-            const unscanned = activeAdminPhotos.filter(p => p.faceCount === 0);
-            if (!unscanned.length) return alert('All photos already have faces indexed!');
+            const targets = forceAll ? activeAdminPhotos : activeAdminPhotos.filter(p => p.faceCount === 0);
+            if (!targets.length) return alert('All photos already have faces indexed!');
+            if (forceAll && !confirm(`Re-index all ${targets.length} photos with high-accuracy multi-pass tiled detection?`)) return;
+
+            const box = document.getElementById('uploadProgressBox');
+            const text = document.getElementById('uploadProgressText');
+            const pct = document.getElementById('uploadProgressPct');
+            const bar = document.getElementById('uploadProgressBar');
+            box.classList.remove('hidden');
+
             await ensureModelsLoaded();
             let done = 0;
-            for (const ph of unscanned) {
+            let totalFacesFound = 0;
+            for (let i = 0; i < targets.length; i++) {
+                const ph = targets[i];
+                const p = Math.round((i / targets.length) * 100);
+                text.textContent = `Multi-pass scanning ${i + 1} / ${targets.length}: ${ph.filename}`;
+                pct.textContent = p + '%';
+                bar.style.width = p + '%';
                 try {
                     const img = await loadImageElement(ph.url);
                     const faces = await detectAllFacesInImage(img, 0.30);
+                    totalFacesFound += faces.length;
                     await fetch(`/api/program/${encodeURIComponent(activeAdminSlug)}/photos/${encodeURIComponent(ph.id)}/faces`, {
                         method: 'POST',
                         headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -964,7 +1199,9 @@
                     done++;
                 } catch (_) {}
             }
-            alert(`Re-indexed ${done}/${unscanned.length} photos.`);
+            pct.textContent = '100%';
+            bar.style.width = '100%';
+            text.textContent = `Done! Re-indexed ${done}/${targets.length} photos (${totalFacesFound} faces detected).`;
             loadAdminProgram();
         };
 
