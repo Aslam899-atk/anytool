@@ -173,21 +173,37 @@
             </div>
         </section>
 
-        <!-- TAB 5: SETTINGS & CONTACT -->
-        <section id="tab-settings" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 max-w-3xl">
-            <h3 class="text-base font-black text-white">Fest Settings, Visibility &amp; Contact Info</h3>
+        <!-- TAB 5: SETTINGS, SCORING MARKS & CONTACT -->
+        <section id="tab-settings" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5 max-w-4xl">
+            <h3 class="text-base font-black text-white">Fest Settings, Scoring Marks (1st/2nd/3rd &amp; A/B/C) &amp; Contact</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div><label class="text-slate-400">School / College / Dars Name</label><input id="setOrgName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Fest Name</label><input id="setName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Visibility</label><select id="setVisibility" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-cyan-300 font-bold"><option value="public">🌐 Public</option><option value="private">🔒 Private</option></select></div>
-                <div><label class="text-slate-400">Motto</label><input id="setMotto" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Motto / Tagline</label><input id="setMotto" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Categories (comma-separated)</label><input id="setCats" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Admin PIN (Optional)</label><input id="setPin" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Organizer Name</label><input id="setOrg" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Phone / WhatsApp</label><input id="setPhone" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div class="sm:col-span-2"><label class="text-slate-400">Venue / Address</label><input id="setVenue" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
             </div>
-            <button onclick="saveFestSettings()" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-black text-xs">💾 Save Settings</button>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="text-xs font-black uppercase text-cyan-400">🏅 Scoring Rules (Marks for 1st, 2nd, 3rd &amp; Grades A, B, C)</div>
+                <div class="grid grid-cols-3 sm:grid-cols-9 gap-2 text-xs">
+                    <div><label class="text-[10px] text-slate-400">Ind 1st</label><input id="setInd1" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Ind 2nd</label><input id="setInd2" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Ind 3rd</label><input id="setInd3" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Grp 1st</label><input id="setGrp1" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Grp 2nd</label><input id="setGrp2" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Grp 3rd</label><input id="setGrp3" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-emerald-400 font-bold">Grade A</label><input id="setGrdA" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-amber-400 font-bold">Grade B</label><input id="setGrdB" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-300 font-bold">Grade C</label><input id="setGrdC" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                </div>
+            </div>
+
+            <button onclick="saveFestSettings()" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-black text-xs">💾 Save Settings &amp; Marks</button>
         </section>
     </main>
 
@@ -518,6 +534,16 @@
             document.getElementById('setOrg').value = festData.contacts?.organizer || '';
             document.getElementById('setPhone').value = festData.contacts?.phone || '';
             document.getElementById('setVenue').value = festData.contacts?.venue || '';
+            const r = festData.scoringRules || {};
+            document.getElementById('setInd1').value = r.ind1 ?? 5;
+            document.getElementById('setInd2').value = r.ind2 ?? 3;
+            document.getElementById('setInd3').value = r.ind3 ?? 1;
+            document.getElementById('setGrp1').value = r.grp1 ?? 10;
+            document.getElementById('setGrp2').value = r.grp2 ?? 6;
+            document.getElementById('setGrp3').value = r.grp3 ?? 3;
+            document.getElementById('setGrdA').value = r.gradeA ?? 5;
+            document.getElementById('setGrdB').value = r.gradeB ?? 3;
+            document.getElementById('setGrdC').value = r.gradeC ?? 1;
         }
 
         async function saveFestSettings() {
@@ -530,6 +556,17 @@
                     motto: document.getElementById('setMotto').value,
                     categories: document.getElementById('setCats').value.split(',').map(s => s.trim()).filter(Boolean),
                     adminPin: document.getElementById('setPin').value || undefined,
+                    scoringRules: {
+                        ind1: Number(document.getElementById('setInd1').value) || 0,
+                        ind2: Number(document.getElementById('setInd2').value) || 0,
+                        ind3: Number(document.getElementById('setInd3').value) || 0,
+                        grp1: Number(document.getElementById('setGrp1').value) || 0,
+                        grp2: Number(document.getElementById('setGrp2').value) || 0,
+                        grp3: Number(document.getElementById('setGrp3').value) || 0,
+                        gradeA: Number(document.getElementById('setGrdA').value) || 0,
+                        gradeB: Number(document.getElementById('setGrdB').value) || 0,
+                        gradeC: Number(document.getElementById('setGrdC').value) || 0
+                    },
                     contacts: {
                         organizer: document.getElementById('setOrg').value,
                         phone: document.getElementById('setPhone').value,
@@ -537,7 +574,7 @@
                     }
                 })
             });
-            AnyTool.showToast('Settings saved!', 'success');
+            AnyTool.showToast('Settings & Marks saved!', 'success');
             loadAdminFest();
         }
 
