@@ -492,19 +492,23 @@
                 </button>
             </div>
 
-            <!-- Upload File Section with Drag & Drop -->
+            <!-- Upload File Section with Drag & Drop + Paste -->
             <div id="scanFileContainer" class="space-y-4">
-                <div id="scanDropzone" class="border-2 border-dashed border-slate-300 rounded-2xl p-10 text-center hover:border-indigo-500 hover:bg-indigo-50/20 transition cursor-pointer bg-slate-50" onclick="document.getElementById('scanFileInput').click()">
-                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 shadow-sm">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <div id="scanDropzone" class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-indigo-500 hover:bg-indigo-50/20 transition cursor-pointer bg-slate-50" onclick="document.getElementById('scanFileInput').click()">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 shadow-sm">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                     </div>
-                    <p class="text-sm font-bold text-slate-800">Click to upload QR image or drag & drop</p>
-                    <p class="text-xs text-slate-500 mt-1">Supports PNG, JPG, JPEG, WEBP, SVG</p>
+                    <p class="text-sm font-bold text-slate-800">Click to upload QR image, Drag &amp; Drop, or Press <kbd class="px-1.5 py-0.5 bg-slate-200 rounded text-[11px] text-slate-700">Ctrl+V</kbd></p>
+                    <p class="text-xs text-slate-500 mt-1">Supports Single or Multiple QR codes in one image (PNG, JPG, WEBP, SVG)</p>
+                    <div class="flex flex-wrap items-center justify-center gap-2 mt-4" onclick="event.stopPropagation()">
+                        <button type="button" onclick="document.getElementById('scanFileInput').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">📁 Upload Image</button>
+                        <button type="button" id="scanPasteBtn" onclick="pasteScanImage()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">📋 Paste Image</button>
+                    </div>
                     <input type="file" id="scanFileInput" accept="image/*" class="hidden">
                 </div>
                 <!-- Image Preview Area -->
                 <div id="scanImagePreviewArea" class="hidden flex items-center justify-center p-3 bg-slate-100 rounded-2xl border border-slate-200">
-                    <img id="scanImagePreview" src="" alt="Uploaded QR" class="max-h-48 max-w-full rounded-xl object-contain shadow-sm">
+                    <img id="scanImagePreview" src="" alt="Uploaded QR" class="max-h-56 max-w-full rounded-xl object-contain shadow-sm">
                 </div>
             </div>
 
@@ -523,17 +527,19 @@
 
             <!-- Decoded Result Box -->
             <div id="scanResultBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-6 space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center space-x-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Decoded QR Content</span>
+                        <span id="scanResultHeading" class="text-xs font-bold uppercase tracking-wider text-emerald-900">Decoded QR Content</span>
                     </div>
                     <button id="scanCopyBtn" class="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg shadow-sm transition">
                         Copy Text
                     </button>
                 </div>
-                <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-inner">
-                    <p id="scanResultText" class="text-sm font-mono text-slate-800 break-all select-all"></p>
+                <div id="scanMultiList" class="space-y-2.5">
+                    <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-inner">
+                        <p id="scanResultText" class="text-sm font-mono text-slate-800 break-all select-all"></p>
+                    </div>
                 </div>
                 <div id="scanLinkAction" class="hidden pt-1">
                     <a id="scanResultUrl" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow transition">
@@ -556,129 +562,209 @@
         </div>
     </main>
 
-    <!-- SECTION 3: BULK QR CODE GENERATOR VIEW -->
+    <!-- SECTION 3: BULK QR CODE GENERATOR VIEW (Same Studio Interface + Live Preview) -->
     <main id="bulkSection" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-grow w-full space-y-6">
-        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                <div>
-                    <h2 class="text-xl font-extrabold text-slate-900">📦 Bulk QR Code Generator</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Generate up to 100 QR codes at once using a pattern (prefix/center/suffix with numbers or A–Z) or a custom line-by-line list.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- LEFT: Bulk Inputs + Same Style Controls -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900">📦 1. Bulk Data &amp; Naming</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Up to 100 QR codes with pattern or custom list.</p>
+                        </div>
+                        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                            <button type="button" id="bulkModePatternBtn" onclick="setBulkInputMode('pattern')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition">Pattern (1–10 / A–Z)</button>
+                            <button type="button" id="bulkModeListBtn" onclick="setBulkInputMode('list')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Custom List</button>
+                        </div>
+                    </div>
+
+                    <!-- Pattern Mode Controls -->
+                    <div id="bulkPatternPanel" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Text / URL Template (use <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-mono">{i}</code>)</label>
+                            <input id="bulkTemplate" type="text" value="https://anytool.io/item/{i}" oninput="updateBulkLivePreview()" placeholder="e.g. https://site.com/{i}/info or TABLE-{i}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Sequence</label>
+                                <select id="bulkSeqType" onchange="updateBulkSeqUI(); updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 font-semibold">
+                                    <option value="numbers">Numbers (1, 2...)</option>
+                                    <option value="upper">Letters A – Z</option>
+                                    <option value="lower">Letters a – z</option>
+                                </select>
+                            </div>
+                            <div id="bulkNumStartWrap">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Start</label>
+                                <input id="bulkNumStart" type="number" value="1" min="0" max="99999" oninput="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono">
+                            </div>
+                            <div id="bulkNumEndWrap">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">End (Max 100)</label>
+                                <input id="bulkNumEnd" type="number" value="10" min="1" max="99999" oninput="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono">
+                            </div>
+                            <div id="bulkPadWrap">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Zero Pad</label>
+                                <select id="bulkZeroPad" onchange="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-xs text-slate-900 font-semibold">
+                                    <option value="0">None (1, 2)</option>
+                                    <option value="2">2 Digits (01)</option>
+                                    <option value="3">3 Digits (001)</option>
+                                    <option value="4">4 Digits (0001)</option>
+                                </select>
+                            </div>
+                            <div id="bulkAlphaStartWrap" class="hidden">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">From</label>
+                                <input id="bulkAlphaStart" type="text" value="A" maxlength="1" oninput="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono uppercase">
+                            </div>
+                            <div id="bulkAlphaEndWrap" class="hidden">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">To</label>
+                                <input id="bulkAlphaEnd" type="text" value="J" maxlength="1" oninput="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono uppercase">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Custom List Mode Controls -->
+                    <div id="bulkListPanel" class="hidden space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Enter Links or Texts (One per line, max 100)</label>
+                        <textarea id="bulkCustomList" rows="5" oninput="updateBulkLivePreview()" placeholder="https://anytool.io/1&#10;https://anytool.io/2&#10;Table-A1&#10;Table-A2" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- Image Save Filename Option -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Save Image Filename As</label>
+                            <select id="bulkSaveNameMode" onchange="toggleBulkPrefixInput(); updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">
+                                <option value="full">📝 Full QR Text (e.g. https_site_item_1.png)</option>
+                                <option value="token">🔢 Changing Text / Number Only (e.g. 1.png, A.png)</option>
+                                <option value="custom">🏷️ Custom Prefix + Changing Text</option>
+                            </select>
+                        </div>
+                        <div id="bulkCustomPrefixWrap" class="hidden">
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Custom Filename Prefix</label>
+                            <input id="bulkCustomPrefix" type="text" value="QR_" oninput="updateBulkLivePreview()" placeholder="e.g. Student_" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono text-slate-900">
+                        </div>
+                    </div>
                 </div>
-                <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
-                    <button type="button" id="bulkModePatternBtn" onclick="setBulkInputMode('pattern')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white transition">Pattern (1–10 / A–Z)</button>
-                    <button type="button" id="bulkModeListBtn" onclick="setBulkInputMode('list')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">Custom List</button>
+
+                <!-- 2. Same Design & Logo Interface as Single Generator -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-extrabold text-slate-900">🎨 2. Customize Design &amp; Logo</h3>
+                        <button type="button" onclick="syncBulkFromGenerator()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition">✨ Copy Style from Single QR</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Body Pattern</label>
+                            <select id="bulkPattern" onchange="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
+                                <option value="rounded">● Rounded</option>
+                                <option value="dots">⦿ Dots</option>
+                                <option value="classy-rounded">◆ Classy</option>
+                                <option value="extra-rounded">◉ Smooth</option>
+                                <option value="square">■ Square</option>
+                                <option value="classy">❖ Diamond</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Corner Frame</label>
+                            <select id="bulkCorner" onchange="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
+                                <option value="extra-rounded">Rounded</option>
+                                <option value="square">Square</option>
+                                <option value="dot">Circle</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Corner Dot</label>
+                            <select id="bulkCornerDot" onchange="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
+                                <option value="dot">Circle</option>
+                                <option value="square">Square</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-700">QR Code Color</span>
+                            <input id="bulkFgColor" type="color" value="#1e1b4b" oninput="updateBulkLivePreview()" class="w-10 h-8 rounded cursor-pointer border-0 bg-transparent">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-700">Background Color</span>
+                            <input id="bulkBgColor" type="color" value="#ffffff" oninput="updateBulkLivePreview()" class="w-10 h-8 rounded cursor-pointer border-0 bg-transparent">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block font-bold text-slate-600 mb-1">Error Correction</label>
+                            <select id="bulkEc" onchange="updateBulkLivePreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
+                                <option value="H" selected>High (30% - Best with Logo)</option>
+                                <option value="Q">Quartile (25%)</option>
+                                <option value="M">Medium (15%)</option>
+                                <option value="L">Low (7%)</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end gap-2">
+                            <label class="flex-1 cursor-pointer px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-xs font-bold text-indigo-700 text-center">
+                                <input id="bulkLogoInput" type="file" accept="image/*" onchange="loadBulkLogo(this.files[0])" class="hidden">
+                                <span id="bulkLogoLabel">🖼️ Add Center Logo</span>
+                            </label>
+                            <button type="button" onclick="clearBulkLogo()" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-xs font-bold text-slate-600">✕</button>
+                        </div>
+                    </div>
+
+                    <label class="flex items-center space-x-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                        <input id="bulkShowLabel" type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded">
+                        <span>Show QR text label on cards &amp; print sheet</span>
+                    </label>
                 </div>
             </div>
 
-            <!-- Pattern Mode Controls -->
-            <div id="bulkPatternPanel" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Text / URL Template (use <code class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-mono">{i}</code> where the number or letter goes)</label>
-                    <input id="bulkTemplate" type="text" value="https://anytool.io/item/{i}" placeholder="e.g. https://site.com/{i}/info or TABLE-{i}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    <p class="text-[11px] text-slate-500 mt-1">Tip: Place <code class="font-mono font-bold text-indigo-600">{i}</code> at the end, in the middle, or at the start (e.g. <span class="font-mono">https://shop.com/p/{i}/view</span>). If omitted, it will be appended at the end.</p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Sequence Type</label>
-                        <select id="bulkSeqType" onchange="updateBulkSeqUI()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            <option value="numbers">Numbers (1, 2, 3...)</option>
-                            <option value="upper">Letters A – Z (Uppercase)</option>
-                            <option value="lower">Letters a – z (Lowercase)</option>
-                        </select>
-                    </div>
-                    <div id="bulkNumStartWrap">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Start</label>
-                        <input id="bulkNumStart" type="number" value="1" min="0" max="99999" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    </div>
-                    <div id="bulkNumEndWrap">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">End (Max 100)</label>
-                        <input id="bulkNumEnd" type="number" value="10" min="1" max="99999" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    </div>
-                    <div id="bulkPadWrap">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">Zero Padding</label>
-                        <select id="bulkZeroPad" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                            <option value="0">None (1, 2, 10)</option>
-                            <option value="2">2 Digits (01, 02, 10)</option>
-                            <option value="3">3 Digits (001, 002, 010)</option>
-                            <option value="4">4 Digits (0001, 0002)</option>
-                        </select>
-                    </div>
-                    <div id="bulkAlphaStartWrap" class="hidden">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">From Letter</label>
-                        <input id="bulkAlphaStart" type="text" value="A" maxlength="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono uppercase focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    </div>
-                    <div id="bulkAlphaEndWrap" class="hidden">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">To Letter</label>
-                        <input id="bulkAlphaEnd" type="text" value="J" maxlength="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm text-slate-900 font-mono uppercase focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Custom List Mode Controls -->
-            <div id="bulkListPanel" class="hidden space-y-2">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Enter Links or Texts (One per line, max 100)</label>
-                <textarea id="bulkCustomList" rows="5" placeholder="https://anytool.io/1&#10;https://anytool.io/2&#10;Table-A1&#10;Table-A2" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-sm text-slate-900 font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
-            </div>
-
-            <!-- Style & Action Bar -->
-            <div class="space-y-4 pt-4 border-t border-slate-100">
-                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5 text-xs">
-                    <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-                        <span class="font-bold text-slate-600">FG:</span>
-                        <input id="bulkFgColor" type="color" value="#1e1b4b" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-                        <span class="font-bold text-slate-600">BG:</span>
-                        <input id="bulkBgColor" type="color" value="#ffffff" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent">
-                    </div>
-                    <select id="bulkPattern" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
-                        <option value="rounded">Dots: Rounded</option>
-                        <option value="square">Dots: Square</option>
-                        <option value="dots">Dots: Circle</option>
-                        <option value="classy">Dots: Classy</option>
-                        <option value="extra-rounded">Dots: Extra Round</option>
-                    </select>
-                    <select id="bulkCorner" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
-                        <option value="extra-rounded">Eye: Rounded</option>
-                        <option value="square">Eye: Square</option>
-                        <option value="dot">Eye: Dot</option>
-                    </select>
-                    <select id="bulkEc" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
-                        <option value="M">EC: Medium (M)</option>
-                        <option value="H" selected>EC: High (H - Logo)</option>
-                        <option value="Q">EC: Quartile (Q)</option>
-                        <option value="L">EC: Low (L)</option>
-                    </select>
-                    <select id="bulkSize" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
-                        <option value="300">300 × 300 px</option>
-                        <option value="500" selected>500 × 500 px</option>
-                        <option value="800">800 × 800 px (Print)</option>
-                    </select>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <label class="cursor-pointer px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-700">
-                            <input id="bulkLogoInput" type="file" accept="image/*" onchange="loadBulkLogo(this.files[0])" class="hidden">
-                            <span id="bulkLogoLabel">🖼️ Add Center Logo</span>
-                        </label>
-                        <label class="flex items-center space-x-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
-                            <input id="bulkShowLabel" type="checkbox" checked class="w-4 h-4 text-indigo-600 rounded">
-                            <span>Show text label</span>
-                        </label>
+            <!-- RIGHT: Step 3 (Live Bulk Preview & Download Card - Same as Single!) -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-lg flex flex-col items-center space-y-5">
+                    <div class="w-full flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-slate-900">👁️ 3. Live Bulk Preview</span>
+                        <span id="bulkPreviewCountBadge" class="inline-flex items-center text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-200">10 items</span>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="generateBulkQRCodes()" class="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-xs sm:text-sm rounded-xl shadow-md transition">
-                            ⚡ Generate Bulk QR Codes
+                    <div class="p-4 bg-white rounded-2xl shadow-inner border border-slate-100 flex flex-col items-center justify-center min-h-[220px] w-full">
+                        <div id="bulkLivePreviewCanvas" class="flex items-center justify-center"></div>
+                        <div id="bulkLivePreviewText" class="text-[11px] font-mono text-slate-600 mt-2 break-all text-center px-2">https://anytool.io/item/1</div>
+                        <div id="bulkLivePreviewFile" class="text-[10px] font-mono text-emerald-600 mt-1 text-center">File: https_anytool_io_item_1.png</div>
+                    </div>
+
+                    <div class="w-full grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Image Format</label>
+                            <select id="bulkFormat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700">
+                                <option value="png" selected>PNG (Sharp)</option>
+                                <option value="jpeg">JPG</option>
+                                <option value="webp">WebP</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Resolution Size</label>
+                            <select id="bulkSize" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold text-slate-700">
+                                <option value="300">300 × 300 px</option>
+                                <option value="500" selected>500 × 500 px</option>
+                                <option value="800">800 × 800 px</option>
+                                <option value="1000">1000 × 1000 px</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="w-full space-y-2.5">
+                        <button type="button" onclick="generateBulkQRCodes()" class="w-full py-3.5 px-5 bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700 hover:from-indigo-700 hover:to-violet-800 text-white font-extrabold text-sm rounded-2xl shadow-lg transition">
+                            ⚡ Generate All Bulk QR Codes
                         </button>
-                        <button type="button" id="bulkZipBtn" onclick="downloadBulkZip()" class="hidden px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition">
-                            📦 Download All ZIP
-                        </button>
-                        <button type="button" id="bulkPrintBtn" onclick="window.print()" class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition">
-                            🖨️ Print Sheet
-                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="bulkZipBtn" onclick="downloadBulkZip()" class="hidden py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition">
+                                📦 Download ZIP
+                            </button>
+                            <button type="button" id="bulkPrintBtn" onclick="window.print()" class="hidden py-2.5 px-3 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl shadow transition">
+                                🖨️ Print Sheet
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -716,6 +802,7 @@
             scannerSection.classList.toggle('hidden', mode !== 'scan');
             bulkSection.classList.toggle('hidden', mode !== 'bulk');
             if (mode !== 'scan') stopCamera();
+            if (mode === 'bulk' && typeof updateBulkLivePreview === 'function') updateBulkLivePreview();
         }
 
         modeGenBtn.addEventListener('click', () => setMode('generate'));
@@ -1030,6 +1117,133 @@
             scanResultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
+        function displayScanResult(text) {
+            displayMultiScanResults([text]);
+        }
+
+        function displayMultiScanResults(texts) {
+            const uniqueTexts = [...new Set((texts || []).map(t => String(t)).filter(Boolean))];
+            if (!uniqueTexts.length) return;
+
+            scanResultBox.classList.remove('hidden');
+            const heading = document.getElementById('scanResultHeading');
+            const multiList = document.getElementById('scanMultiList');
+
+            if (uniqueTexts.length === 1) {
+                const text = uniqueTexts[0];
+                heading.textContent = 'Decoded QR Content';
+                scanCopyBtn.textContent = 'Copy Text';
+                scanCopyBtn.onclick = () => {
+                    navigator.clipboard.writeText(text);
+                    scanCopyBtn.innerText = 'Copied! ✓';
+                    setTimeout(() => scanCopyBtn.innerText = 'Copy Text', 2000);
+                };
+                multiList.innerHTML = `<div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-inner"><p id="scanResultText" class="text-sm font-mono text-slate-800 break-all select-all"></p></div>`;
+                document.getElementById('scanResultText').textContent = text;
+
+                if (text.startsWith('http://') || text.startsWith('https://')) {
+                    scanLinkAction.classList.remove('hidden');
+                    scanResultUrl.href = text;
+                } else {
+                    scanLinkAction.classList.add('hidden');
+                }
+            } else {
+                heading.textContent = `✅ Found ${uniqueTexts.length} QR Codes in Image`;
+                scanCopyBtn.textContent = `Copy All (${uniqueTexts.length})`;
+                scanCopyBtn.onclick = () => {
+                    navigator.clipboard.writeText(uniqueTexts.join('\n'));
+                    scanCopyBtn.innerText = 'Copied All! ✓';
+                    setTimeout(() => scanCopyBtn.innerText = `Copy All (${uniqueTexts.length})`, 2000);
+                };
+                scanLinkAction.classList.add('hidden');
+                multiList.innerHTML = '';
+                uniqueTexts.forEach((txt, idx) => {
+                    const isUrl = txt.startsWith('http://') || txt.startsWith('https://');
+                    const card = document.createElement('div');
+                    card.className = 'bg-white p-3.5 rounded-xl border border-emerald-100 shadow-inner flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+                    const left = document.createElement('div');
+                    left.className = 'flex items-start gap-2 min-w-0';
+                    const num = document.createElement('span');
+                    num.className = 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-bold flex-shrink-0';
+                    num.textContent = `#${idx + 1}`;
+                    const p = document.createElement('p');
+                    p.className = 'text-xs sm:text-sm font-mono text-slate-800 break-all select-all';
+                    p.textContent = txt;
+                    left.appendChild(num);
+                    left.appendChild(p);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'flex items-center gap-1.5 flex-shrink-0';
+                    const cBtn = document.createElement('button');
+                    cBtn.type = 'button';
+                    cBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold';
+                    cBtn.textContent = 'Copy';
+                    cBtn.onclick = () => {
+                        navigator.clipboard.writeText(txt);
+                        cBtn.textContent = '✓';
+                        setTimeout(() => cBtn.textContent = 'Copy', 1200);
+                    };
+                    actions.appendChild(cBtn);
+                    if (isUrl) {
+                        const a = document.createElement('a');
+                        a.href = txt; a.target = '_blank'; a.rel = 'noopener noreferrer';
+                        a.className = 'px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold';
+                        a.textContent = 'Open ↗';
+                        actions.appendChild(a);
+                    }
+                    card.appendChild(left);
+                    card.appendChild(actions);
+                    multiList.appendChild(card);
+                });
+            }
+
+            uniqueTexts.forEach(t => saveToHistory(t));
+            scanResultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        window.pasteScanImage = async function() {
+            if (!navigator.clipboard || !navigator.clipboard.read) {
+                if (window.AnyTool) AnyTool.showToast('Press Ctrl+V to paste a copied QR image');
+                return;
+            }
+            try {
+                const items = await navigator.clipboard.read();
+                for (const item of items) {
+                    const imgType = item.types.find(t => t.startsWith('image/'));
+                    if (imgType) {
+                        const blob = await item.getType(imgType);
+                        processScanImageFile(new File([blob], 'pasted_qr.png', { type: imgType }));
+                        return;
+                    }
+                }
+                if (window.AnyTool) AnyTool.showToast('No image found in clipboard');
+            } catch (_) {
+                if (window.AnyTool) AnyTool.showToast('Press Ctrl+V to paste a copied QR image');
+            }
+        };
+
+        window.addEventListener('paste', (e) => {
+            if (scannerSection.classList.contains('hidden')) return;
+            const cd = e.clipboardData;
+            if (!cd) return;
+            const files = [];
+            if (cd.files && cd.files.length) {
+                for (const f of cd.files) if (f.type.startsWith('image/')) files.push(f);
+            }
+            if (!files.length && cd.items) {
+                for (const it of cd.items) {
+                    if (it.type && it.type.startsWith('image/')) {
+                        const f = it.getAsFile();
+                        if (f) files.push(f);
+                    }
+                }
+            }
+            if (files.length) {
+                e.preventDefault();
+                processScanImageFile(files[0]);
+            }
+        });
+
         // Drag & Drop on scanner dropzone
         ['dragenter', 'dragover'].forEach(name => {
             scanDropzone.addEventListener(name, (e) => {
@@ -1055,6 +1269,92 @@
             scanFileInput.value = '';
         });
 
+        function maskDetectedQR(ctx, loc) {
+            if (!loc) return;
+            const pts = [loc.topLeftCorner, loc.topRightCorner, loc.bottomRightCorner, loc.bottomLeftCorner];
+            const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+            const minX = Math.max(0, Math.min(...xs) - 8);
+            const minY = Math.max(0, Math.min(...ys) - 8);
+            const maxX = Math.max(...xs) + 8;
+            const maxY = Math.max(...ys) + 8;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(minX, minY, maxX - minX, maxY - minY);
+        }
+
+        async function scanAllQRCodesInImage(img, file) {
+            const found = [];
+
+            // 1. Native BarcodeDetector (natively finds multiple QRs in one pass)
+            if ('BarcodeDetector' in window) {
+                try {
+                    const bd = new BarcodeDetector({ formats: ['qr_code'] });
+                    const codes = await bd.detect(img);
+                    if (codes && codes.length) {
+                        codes.forEach(c => { if (c.rawValue) found.push(c.rawValue); });
+                    }
+                } catch (_) {}
+            }
+
+            // 2. Iterative jsQR mask-and-rescan on padded full image
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const pad = Math.max(24, Math.round(img.width * 0.06));
+            canvas.width = img.width + pad * 2;
+            canvas.height = img.height + pad * 2;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, pad, pad, img.width, img.height);
+
+            for (let pass = 0; pass < 30; pass++) {
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'attemptBoth' });
+                if (!code || !code.data) break;
+                found.push(code.data);
+                maskDetectedQR(ctx, code.location);
+            }
+
+            // 3. Overlapping tile scan (2x2 and 3x3) for dense multi-QR sheets
+            const grids = [2, 3];
+            for (const g of grids) {
+                const tileW = Math.ceil(img.width / g);
+                const tileH = Math.ceil(img.height / g);
+                const overlap = Math.round(Math.min(tileW, tileH) * 0.2);
+                if (tileW < 60 || tileH < 60) continue;
+                for (let r = 0; r < g; r++) {
+                    for (let c = 0; c < g; c++) {
+                        const sx = Math.max(0, c * tileW - overlap);
+                        const sy = Math.max(0, r * tileH - overlap);
+                        const sw = Math.min(img.width - sx, tileW + overlap * 2);
+                        const sh = Math.min(img.height - sy, tileH + overlap * 2);
+                        const tc = document.createElement('canvas');
+                        tc.width = sw + 32; tc.height = sh + 32;
+                        const tctx = tc.getContext('2d', { willReadFrequently: true });
+                        tctx.fillStyle = '#ffffff';
+                        tctx.fillRect(0, 0, tc.width, tc.height);
+                        tctx.drawImage(img, sx, sy, sw, sh, 16, 16, sw, sh);
+                        for (let k = 0; k < 6; k++) {
+                            const td = tctx.getImageData(0, 0, tc.width, tc.height);
+                            const q = jsQR(td.data, td.width, td.height, { inversionAttempts: 'attemptBoth' });
+                            if (!q || !q.data) break;
+                            found.push(q.data);
+                            maskDetectedQR(tctx, q.location);
+                        }
+                    }
+                }
+            }
+
+            if (found.length) return [...new Set(found)];
+
+            // 4. Html5Qrcode fallback
+            if (file) {
+                try {
+                    const decodedText = await html5QrCode.scanFile(file, false);
+                    if (decodedText) return [decodedText];
+                } catch (_) {}
+            }
+            return [];
+        }
+
         function processScanImageFile(file) {
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -1062,48 +1362,13 @@
                 scanImagePreviewArea.classList.remove('hidden');
 
                 const img = new Image();
-                img.onload = () => {
-                    // Method 1: Scan using jsQR with quiet-zone padding
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    const pad = Math.max(24, Math.round(img.width * 0.08));
-                    canvas.width = img.width + (pad * 2);
-                    canvas.height = img.height + (pad * 2);
-
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img, pad, pad, img.width, img.height);
-
-                    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    let code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "attemptBoth" });
-
-                    if (code && code.data) {
-                        displayScanResult(code.data);
-                        return;
+                img.onload = async () => {
+                    const results = await scanAllQRCodesInImage(img, file);
+                    if (results.length) {
+                        displayMultiScanResults(results);
+                    } else {
+                        alert("Could not detect a QR code in this image. Please make sure the code is clear and in focus.");
                     }
-
-                    // Method 2: Raw jsQR
-                    const rawCanvas = document.createElement('canvas');
-                    rawCanvas.width = img.width;
-                    rawCanvas.height = img.height;
-                    const rawCtx = rawCanvas.getContext('2d');
-                    rawCtx.drawImage(img, 0, 0);
-                    const rawData = rawCtx.getImageData(0, 0, img.width, img.height);
-                    code = jsQR(rawData.data, rawData.width, rawData.height, { inversionAttempts: "attemptBoth" });
-
-                    if (code && code.data) {
-                        displayScanResult(code.data);
-                        return;
-                    }
-
-                    // Method 3: Html5Qrcode fallback
-                    html5QrCode.scanFile(file, false)
-                        .then(decodedText => {
-                            displayScanResult(decodedText);
-                        })
-                        .catch(() => {
-                            alert("Could not detect a QR code in this image. Please make sure the code is clear and in focus.");
-                        });
                 };
                 img.src = e.target.result;
             };
@@ -1204,8 +1469,100 @@
 
         // === SECTION 4: BULK QR GENERATOR LOGIC ===
         let bulkInputMode = 'pattern'; // 'pattern' | 'list'
-        let bulkGeneratedItems = []; // { label, text, fgColor, bgColor, pattern, corner, ec, logo }
+        let bulkGeneratedItems = []; // { label, text, fgColor, bgColor, pattern, corner, cornerDot, ec, logo }
         let bulkLogoDataUrl = '';
+        let bulkLiveQR = null;
+
+        window.toggleBulkPrefixInput = function() {
+            const mode = document.getElementById('bulkSaveNameMode').value;
+            document.getElementById('bulkCustomPrefixWrap').classList.toggle('hidden', mode !== 'custom');
+        };
+
+        function sanitizeFilename(s) {
+            return String(s || 'qr')
+                .replace(/^https?:\/\//i, '')
+                .replace(/[^a-zA-Z0-9._-]+/g, '_')
+                .replace(/^_+|_+$/g, '')
+                .slice(0, 80) || 'qr';
+        }
+
+        function getBulkFileName(item, idx) {
+            const mode = document.getElementById('bulkSaveNameMode').value;
+            if (mode === 'full') return sanitizeFilename(item.text);
+            if (mode === 'custom') {
+                const prefix = sanitizeFilename(document.getElementById('bulkCustomPrefix').value || 'QR_');
+                return `${prefix}${sanitizeFilename(item.label || idx + 1)}`;
+            }
+            return sanitizeFilename(item.label || String(idx + 1));
+        }
+
+        window.syncBulkFromGenerator = function() {
+            document.getElementById('bulkFgColor').value = currentFgColor || '#1e1b4b';
+            document.getElementById('bulkBgColor').value = currentBgColor || '#ffffff';
+            document.getElementById('bulkPattern').value = currentPattern || 'rounded';
+            document.getElementById('bulkCorner').value = currentCornerSquare || 'extra-rounded';
+            document.getElementById('bulkCornerDot').value = currentCornerDot || 'dot';
+            document.getElementById('bulkEc').value = currentEC || 'H';
+            if (currentLogo) {
+                bulkLogoDataUrl = currentLogo;
+                document.getElementById('bulkLogoLabel').textContent = '✅ Synced Logo';
+            }
+            updateBulkLivePreview();
+            if (window.AnyTool) AnyTool.showToast('Synced style from Single QR Generator!');
+        };
+
+        window.clearBulkLogo = function() {
+            bulkLogoDataUrl = '';
+            document.getElementById('bulkLogoInput').value = '';
+            document.getElementById('bulkLogoLabel').textContent = '🖼️ Add Center Logo';
+            updateBulkLivePreview();
+        };
+
+        window.updateBulkLivePreview = function() {
+            const values = buildBulkValues();
+            const countBadge = document.getElementById('bulkPreviewCountBadge');
+            const previewWrap = document.getElementById('bulkLivePreviewCanvas');
+            const previewText = document.getElementById('bulkLivePreviewText');
+            const previewFile = document.getElementById('bulkLivePreviewFile');
+
+            countBadge.textContent = `${values.length} item${values.length === 1 ? '' : 's'}`;
+            const first = values[0] || { label: '1', text: 'https://anytool.io/item/1' };
+            const ext = (document.getElementById('bulkFormat')?.value || 'png');
+
+            previewText.textContent = first.text;
+            previewFile.textContent = `File: ${getBulkFileName(first, 0)}.${ext}`;
+
+            const fgColor = document.getElementById('bulkFgColor').value || '#1e1b4b';
+            const bgColor = document.getElementById('bulkBgColor').value || '#ffffff';
+            const pattern = document.getElementById('bulkPattern').value || 'rounded';
+            const corner = document.getElementById('bulkCorner').value || 'extra-rounded';
+            const cornerDot = document.getElementById('bulkCornerDot').value || 'dot';
+            const ec = document.getElementById('bulkEc').value || 'H';
+            const logo = bulkLogoDataUrl || undefined;
+
+            const opts = {
+                width: 190,
+                height: 190,
+                type: 'canvas',
+                data: first.text,
+                image: logo,
+                margin: 8,
+                dotsOptions: { color: fgColor, type: pattern },
+                backgroundOptions: { color: bgColor },
+                cornersSquareOptions: { type: corner, color: fgColor },
+                cornersDotOptions: { type: cornerDot, color: fgColor },
+                imageOptions: { crossOrigin: 'anonymous', margin: 3, imageSize: 0.32, hideBackgroundDots: true },
+                qrOptions: { errorCorrectionLevel: ec }
+            };
+
+            if (!bulkLiveQR) {
+                previewWrap.innerHTML = '';
+                bulkLiveQR = new QRCodeStyling(opts);
+                bulkLiveQR.append(previewWrap);
+            } else {
+                bulkLiveQR.update(opts);
+            }
+        };
 
         window.loadBulkLogo = function(file) {
             if (!file) return;
@@ -1213,6 +1570,7 @@
             r.onload = () => {
                 bulkLogoDataUrl = r.result;
                 document.getElementById('bulkLogoLabel').textContent = '✅ Logo Added';
+                updateBulkLivePreview();
             };
             r.readAsDataURL(file);
         };
@@ -1322,11 +1680,14 @@
             const bgColor = document.getElementById('bulkBgColor').value || '#ffffff';
             const pattern = document.getElementById('bulkPattern').value || 'rounded';
             const corner = document.getElementById('bulkCorner').value || 'extra-rounded';
+            const cornerDot = document.getElementById('bulkCornerDot').value || 'dot';
             const ec = document.getElementById('bulkEc').value || 'H';
+            const fmt = document.getElementById('bulkFormat').value || 'png';
             const logo = bulkLogoDataUrl || '';
             const showLabel = document.getElementById('bulkShowLabel').checked;
 
             values.forEach((item, idx) => {
+                const fileName = getBulkFileName(item, idx);
                 const card = document.createElement('div');
                 card.className = 'bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex flex-col items-center text-center justify-between';
 
@@ -1343,8 +1704,8 @@
 
                 const dlBtn = document.createElement('button');
                 dlBtn.type = 'button';
-                dlBtn.className = 'w-full py-1.5 px-2 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 font-bold text-[11px] rounded-xl transition';
-                dlBtn.textContent = `⬇ Save #${item.label}`;
+                dlBtn.className = 'w-full py-1.5 px-2 bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 font-bold text-[11px] rounded-xl transition truncate';
+                dlBtn.textContent = `⬇ ${fileName}.${fmt}`;
                 card.appendChild(dlBtn);
 
                 grid.appendChild(card);
@@ -1359,6 +1720,7 @@
                     dotsOptions: { color: fgColor, type: pattern },
                     backgroundOptions: { color: bgColor },
                     cornersSquareOptions: { type: corner, color: fgColor },
+                    cornersDotOptions: { type: cornerDot, color: fgColor },
                     imageOptions: { crossOrigin: 'anonymous', margin: 3, imageSize: 0.32, hideBackgroundDots: true },
                     qrOptions: { errorCorrectionLevel: ec }
                 });
@@ -1376,13 +1738,14 @@
                         dotsOptions: { color: fgColor, type: pattern },
                         backgroundOptions: { color: bgColor },
                         cornersSquareOptions: { type: corner, color: fgColor },
+                        cornersDotOptions: { type: cornerDot, color: fgColor },
                         imageOptions: { crossOrigin: 'anonymous', margin: 4, imageSize: 0.32, hideBackgroundDots: true },
                         qrOptions: { errorCorrectionLevel: ec }
                     });
-                    hiRes.download({ name: `qr-${item.label}`, extension: 'png' });
+                    hiRes.download({ name: fileName, extension: fmt });
                 });
 
-                bulkGeneratedItems.push({ label: item.label, text: item.text, fgColor, bgColor, pattern, corner, ec, logo });
+                bulkGeneratedItems.push({ label: item.label, text: item.text, fileName, fgColor, bgColor, pattern, corner, cornerDot, ec, fmt, logo });
             });
 
             status.textContent = `✅ Generated ${values.length} QR codes successfully.`;
@@ -1414,12 +1777,13 @@
                         dotsOptions: { color: item.fgColor, type: item.pattern },
                         backgroundOptions: { color: item.bgColor },
                         cornersSquareOptions: { type: item.corner, color: item.fgColor },
+                        cornersDotOptions: { type: item.cornerDot || 'dot', color: item.fgColor },
                         imageOptions: { crossOrigin: 'anonymous', margin: 4, imageSize: 0.32, hideBackgroundDots: true },
                         qrOptions: { errorCorrectionLevel: item.ec }
                     });
-                    const blob = await qr.getRawData('png');
-                    const safeName = String(item.label).replace(/[^a-zA-Z0-9_-]/g, '_');
-                    zip.file(`qr_${i + 1}_${safeName}.png`, blob);
+                    const ext = item.fmt || 'png';
+                    const blob = await qr.getRawData(ext);
+                    zip.file(`${item.fileName}.${ext}`, blob);
                 }
 
                 const content = await zip.generateAsync({ type: 'blob' });
@@ -1440,6 +1804,7 @@
                 zipBtn.disabled = false;
             }
         };
+        updateBulkLivePreview();
     </script>
     <script src="/js/core.js"></script>
 </body>
