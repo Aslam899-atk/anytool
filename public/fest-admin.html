@@ -241,6 +241,7 @@
                     <button type="button" onclick="setIdPassType('judge')" data-ptype="judge" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-slate-950 text-fuchsia-300 border border-slate-700">⚖️ Judge</button>
                     <button type="button" onclick="setIdPassType('media')" data-ptype="media" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-slate-950 text-rose-300 border border-slate-700">📸 Media</button>
                     <button type="button" onclick="setIdPassType('volunteer')" data-ptype="volunteer" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-slate-950 text-emerald-300 border border-slate-700">🤝 Volunteer</button>
+                    <button type="button" onclick="setIdPassType('official')" data-ptype="official" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-slate-950 text-sky-300 border border-slate-700">🪪 Official</button>
                 </div>
 
                 <!-- Non-Participant Pass Creator (Guest / Judge / Media / Volunteer) -->
@@ -476,16 +477,16 @@
         let idCustomFrontBg = '';
         let idCustomBackBg = '';
         const ID_TEMPLATES = {
-            '1s-1': { two: false, bg: 'linear-gradient(145deg,#0f172a,#0e7490,#1e1b4b)', text: '#ffffff', sub: '#67e8f9', accent: '#06b6d4', badgeBg: 'rgba(6,182,212,0.2)' },
-            '1s-2': { two: false, bg: 'linear-gradient(160deg,#ffffff,#e0e7ff)', text: '#0f172a', sub: '#4338ca', accent: '#4f46e5', badgeBg: '#e0e7ff' },
-            '1s-3': { two: false, bg: 'linear-gradient(155deg,#09090b,#292524,#78350f)', text: '#fef3c7', sub: '#fbbf24', accent: '#f59e0b', badgeBg: 'rgba(245,158,11,0.2)' },
-            '1s-4': { two: false, bg: 'linear-gradient(150deg,#022c22,#065f46,#0f766e)', text: '#ecfdf5', sub: '#6ee7b7', accent: '#10b981', badgeBg: 'rgba(16,185,129,0.2)' },
-            '1s-5': { two: false, bg: 'linear-gradient(150deg,#2e1065,#831843,#9a3412)', text: '#fff7ed', sub: '#f9a8d4', accent: '#ec4899', badgeBg: 'rgba(236,72,153,0.25)' },
-            '2s-1': { two: true, bg: 'linear-gradient(155deg,#0b1120,#1e3a8a)', text: '#ffffff', sub: '#93c5fd', accent: '#3b82f6', badgeBg: 'rgba(59,130,246,0.25)' },
-            '2s-2': { two: true, bg: 'linear-gradient(160deg,#f8fafc,#dbeafe)', text: '#0f172a', sub: '#1d4ed8', accent: '#2563eb', badgeBg: '#dbeafe' },
-            '2s-3': { two: true, bg: 'linear-gradient(155deg,#111827,#451a03)', text: '#fef3c7', sub: '#fcd34d', accent: '#f59e0b', badgeBg: 'rgba(245,158,11,0.2)' },
-            '2s-4': { two: true, bg: 'linear-gradient(155deg,#042f2e,#115e59)', text: '#f0fdfa', sub: '#5eead4', accent: '#14b8a6', badgeBg: 'rgba(20,184,166,0.2)' },
-            '2s-5': { two: true, bg: 'linear-gradient(155deg,#1f1014,#7f1d1d)', text: '#fef2f2', sub: '#fca5a5', accent: '#ef4444', badgeBg: 'rgba(239,68,68,0.25)' }
+            '1s-1': { two: false, bg: 'radial-gradient(circle at 85% 15%, rgba(34,211,238,0.35), transparent 45%), linear-gradient(155deg,#070d1f 0%,#0e3a5c 52%,#1e1b4b 100%)', text: '#ffffff', sub: '#67e8f9', accent: '#06b6d4', badgeBg: 'rgba(6,182,212,0.22)' },
+            '1s-2': { two: false, bg: 'radial-gradient(circle at 15% 10%, rgba(99,102,241,0.18), transparent 45%), linear-gradient(165deg,#ffffff 0%,#eef2ff 55%,#e0e7ff 100%)', text: '#0f172a', sub: '#4338ca', accent: '#4f46e5', badgeBg: '#e0e7ff' },
+            '1s-3': { two: false, bg: 'radial-gradient(circle at 80% 10%, rgba(251,191,36,0.28), transparent 45%), linear-gradient(160deg,#09090b 0%,#27211b 55%,#713f12 100%)', text: '#fef3c7', sub: '#fbbf24', accent: '#f59e0b', badgeBg: 'rgba(245,158,11,0.22)' },
+            '1s-4': { two: false, bg: 'radial-gradient(circle at 20% 85%, rgba(52,211,153,0.26), transparent 45%), linear-gradient(155deg,#022c22 0%,#065f46 55%,#0f766e 100%)', text: '#ecfdf5', sub: '#6ee7b7', accent: '#10b981', badgeBg: 'rgba(16,185,129,0.22)' },
+            '1s-5': { two: false, bg: 'radial-gradient(circle at 85% 20%, rgba(251,146,60,0.35), transparent 45%), linear-gradient(150deg,#2e1065 0%,#831843 52%,#9a3412 100%)', text: '#fff7ed', sub: '#f9a8d4', accent: '#ec4899', badgeBg: 'rgba(236,72,153,0.28)' },
+            '2s-1': { two: true, bg: 'radial-gradient(circle at 80% 10%, rgba(59,130,246,0.35), transparent 45%), linear-gradient(160deg,#070d1c 0%,#172554 55%,#1e3a8a 100%)', text: '#ffffff', sub: '#93c5fd', accent: '#3b82f6', badgeBg: 'rgba(59,130,246,0.26)' },
+            '2s-2': { two: true, bg: 'radial-gradient(circle at 10% 15%, rgba(37,99,235,0.16), transparent 45%), linear-gradient(165deg,#f8fafc 0%,#eff6ff 55%,#dbeafe 100%)', text: '#0f172a', sub: '#1d4ed8', accent: '#2563eb', badgeBg: '#dbeafe' },
+            '2s-3': { two: true, bg: 'radial-gradient(circle at 85% 15%, rgba(245,158,11,0.32), transparent 48%), linear-gradient(155deg,#0c0a09 0%,#292524 52%,#451a03 100%)', text: '#fef3c7', sub: '#fcd34d', accent: '#f59e0b', badgeBg: 'rgba(245,158,11,0.22)' },
+            '2s-4': { two: true, bg: 'radial-gradient(circle at 20% 80%, rgba(45,212,191,0.28), transparent 45%), linear-gradient(155deg,#042f2e 0%,#134e4a 52%,#0f766e 100%)', text: '#f0fdfa', sub: '#5eead4', accent: '#14b8a6', badgeBg: 'rgba(20,184,166,0.22)' },
+            '2s-5': { two: true, bg: 'radial-gradient(circle at 80% 15%, rgba(248,113,113,0.32), transparent 45%), linear-gradient(155deg,#18090d 0%,#450a0a 52%,#7f1d1d 100%)', text: '#fef2f2', sub: '#fca5a5', accent: '#ef4444', badgeBg: 'rgba(239,68,68,0.26)' }
         };
         function uploadIdBg(e, side) {
             const f = e.target.files[0]; if (!f) return;
@@ -563,12 +564,13 @@
 
         let activeIdPassType = 'student';
         let specialPhotoTemp = '';
-        let specialPasses = { guest: [], judge: [], media: [], volunteer: [] };
+        let specialPasses = { guest: [], judge: [], media: [], volunteer: [], official: [] };
         const ROLE_META = {
             guest: { label: 'GUEST', color: '#f59e0b', title: 'Guest' },
             judge: { label: 'JUDGE', color: '#a855f7', title: 'Judge' },
             media: { label: 'MEDIA', color: '#ef4444', title: 'Media / Press' },
-            volunteer: { label: 'VOLUNTEER', color: '#10b981', title: 'Volunteer' }
+            volunteer: { label: 'VOLUNTEER', color: '#10b981', title: 'Volunteer' },
+            official: { label: 'OFFICIAL', color: '#0ea5e9', title: 'Official' }
         };
         function setIdPassType(type) {
             activeIdPassType = type;
@@ -633,30 +635,26 @@
             if (activeIdPassType !== 'student') {
                 const rm = ROLE_META[activeIdPassType];
                 const list = specialPasses[activeIdPassType] || [];
-                document.getElementById('idCardCountInfo').textContent = `${list.length} ${rm.title} Pass(es) • ${tpl.two ? '2-Sided' : '1-Sided'}`;
+                document.getElementById('idCardCountInfo').textContent = `${list.length} ${rm.title} Pass(es) • 1-Sided (No QR)`;
                 if (!list.length) { wrap.innerHTML = `<div class="text-xs text-slate-500 py-8">No ${rm.title} passes added yet. Use the form above to add one!</div>`; return; }
-                const festUrl = `${window.location.origin}/fest/${slug}`;
                 wrap.innerHTML = list.map(p => {
-                    const front = `<div class="id-card-box flex" style="${frontStyle}color:${tpl.text};">
-                        <div style="width:24px;background:${rm.color};display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:900;letter-spacing:0.18em;color:#fff;">${rm.label}</div>
-                        <div class="flex-1 p-3 flex flex-col justify-between text-center min-w-0">
-                            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${logoHtml}${headerTxt}</div>
-                            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-                                ${photoBox(p.photoUrl, p.name, rm.color, 78)}
-                                <div style="font-size:14px;font-weight:900;line-height:1.15;">${esc(p.name)}</div>
-                                <div style="display:inline-block;padding:2px 10px;border-radius:99px;background:${rm.color};color:#fff;font-size:9px;font-weight:900;letter-spacing:0.08em;">${esc(p.roleNote)}</div>
-                            </div>
-                            ${tpl.two ? `<div style="font-size:9px;font-weight:800;color:${tpl.sub};">${esc(festData.year || '2026')} • OFFICIAL</div>` : `<div class="id-qr-wrap" data-url="${esc(festUrl)}" data-size="56" style="background:#fff;padding:4px;border-radius:8px;display:inline-flex;margin:0 auto;"></div>`}
+                    const front = `<div class="id-card-box flex flex-col justify-between text-center" style="${frontStyle}color:${tpl.text};box-shadow:0 12px 30px rgba(0,0,0,0.45);">
+                        <div class="px-4 pt-4 flex flex-col items-center gap-1.5">
+                            <div style="width:38px;height:5px;border-radius:99px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.2);margin-bottom:4px;"></div>
+                            ${logoHtml}${headerTxt}
+                        </div>
+                        <div class="px-4 flex flex-col items-center gap-2">
+                            ${photoBox(p.photoUrl, p.name, rm.color, 86)}
+                            <div style="font-size:16px;font-weight:900;line-height:1.15;letter-spacing:-0.01em;">${esc(p.name)}</div>
+                            <div style="font-size:10px;font-weight:700;color:${tpl.sub};letter-spacing:0.04em;">${esc(p.roleNote)}</div>
+                        </div>
+                        <div style="background:${rm.color};color:#fff;padding:12px 10px 14px;border-radius:26px 26px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,0.25);">
+                            <div style="font-size:14px;font-weight:900;letter-spacing:0.22em;">${rm.label}</div>
+                            <div style="font-size:8px;opacity:0.9;letter-spacing:0.12em;margin-top:1px;">${esc(festData.year || '2026')}</div>
                         </div>
                     </div>`;
-                    const back = tpl.two ? `<div class="id-card-box p-4 flex flex-col justify-between text-center" style="${backStyle}color:${tpl.text};">
-                        <div style="font-size:11px;font-weight:900;color:${tpl.sub};">${rm.label} PASS</div>
-                        <div class="id-qr-wrap" data-url="${esc(festUrl)}" data-size="112" style="background:#fff;padding:8px;border-radius:14px;display:inline-flex;margin:0 auto;"></div>
-                        <div style="font-size:9px;line-height:1.4;opacity:0.9;"><div><b>Scan QR</b> for Live Fest Portal</div>${festData.contacts?.phone ? `<div>Helpline: <b>${esc(festData.contacts.phone)}</b></div>` : ''}</div>
-                    </div>` : '';
-                    return `<div class="id-card-pair flex gap-2 p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${front}${back}</div>`;
+                    return `<div class="id-card-pair flex p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${front}</div>`;
                 }).join('');
-                wrap.querySelectorAll('.id-qr-wrap').forEach(el => renderQrInto(el, el.dataset.url, Number(el.dataset.size) || 64));
                 return;
             }
 
