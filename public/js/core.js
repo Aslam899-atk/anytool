@@ -547,7 +547,7 @@ AnyTool.Auth = {
   },
 
   setupGoogleOneTap() {
-    if (window.google && this.googleClientId && !this.currentUser) {
+    if (window.google && this.googleClientId && (!this.currentUser || !this.currentUser.token)) {
       try {
         window.google.accounts.id.initialize({
           client_id: this.googleClientId,
@@ -556,6 +556,7 @@ AnyTool.Auth = {
           cancel_on_tap_outside: true,
           use_fedcm_for_prompt: false
         });
+        this._gsiInitialized = true;
       } catch (err) {
         console.warn('Google One Tap init:', err);
       }
@@ -588,20 +589,34 @@ AnyTool.Auth = {
   },
 
   async loginWithProfile(profile) {
+    const hasGoogleProof = !!(profile && (profile.credential || profile.accessToken));
+    const endpoint = hasGoogleProof ? '/api/auth/google-verify' : '/api/auth/google';
     try {
-      const res = await fetch('/api/auth/google', {
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(profile)
       });
-      const data = await res.json();
-      if ((data.ok || data.success) && data.user) {
-        this.currentUser = { ...profile, ...data.user, token: data.token || profile.token };
-      } else {
-        this.currentUser = profile;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !(data.ok || data.success) || !data.user) {
+        AnyTool.showToast(data.error || 'Google sign-in verification failed. Please try again.', 'error');
+        return;
       }
+      if (hasGoogleProof && !data.token) {
+        AnyTool.showToast('Session token missing from server. Please try again.', 'error');
+        return;
+      }
+      const { credential, accessToken, ...safeProfile } = profile;
+      this.currentUser = {
+        ...safeProfile,
+        ...data.user,
+        mode: data.user.mode || safeProfile.mode || 'standard',
+        token: data.token || safeProfile.token || ''
+      };
     } catch (err) {
-      this.currentUser = profile;
+      console.error('Google login request failed:', err);
+      AnyTool.showToast('Unable to reach server to verify Google login.', 'error');
+      return;
     }
 
     localStorage.setItem('anytool_user', JSON.stringify(this.currentUser));
@@ -830,6 +845,16 @@ AnyTool.Auth = {
   renderGoogleGisButton() {
     if (window.google && window.google.accounts && window.google.accounts.id && this.googleClientId) {
       try {
+        if (!this._gsiInitialized) {
+          window.google.accounts.id.initialize({
+            client_id: this.googleClientId,
+            callback: (response) => this.handleGoogleCredentialResponse(response),
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            use_fedcm_for_prompt: false
+          });
+          this._gsiInitialized = true;
+        }
         const wrapper = document.getElementById('googleBtnWrapper');
         if (wrapper) {
           wrapper.innerHTML = '';
