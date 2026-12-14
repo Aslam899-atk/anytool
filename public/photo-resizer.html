@@ -9,6 +9,7 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -67,13 +68,13 @@
                 <div class="space-y-2">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Official Presets (Auto Rule)</div>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="applyPreset(150,200,30,'face',100,24,'auto','Kerala PSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC (150×200, 30KB)</button>
-                        <button type="button" onclick="applyPreset(413,531,50,'face',112,19,'auto','Indian Passport')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport 35×45mm (413×531, 50KB)</button>
-                        <button type="button" onclick="applyPreset(300,385,50,'face',105,22,'auto','SSC / UPSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">SSC / UPSC (300×385, 50KB)</button>
-                        <button type="button" onclick="applyPreset(350,450,100,'face',115,18,'#ffffff','NEET / JEE')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">NEET / JEE (350×450, 100KB)</button>
-                        <button type="button" onclick="applyPreset(600,600,200,'face',105,20,'#ffffff','US Visa / OCI')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">US Visa 2×2" (600×600, 200KB)</button>
-                        <button type="button" onclick="applyPreset(213,213,50,'face',105,20,'#ffffff','PAN Card')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">PAN Card (213×213, 50KB)</button>
-                        <button type="button" onclick="applyPreset(150,100,20,'full',100,24,'#ffffff','Signature')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-900/50 border border-cyan-500/40 text-xs font-bold text-cyan-200">✍️ Signature (150×100, 20KB)</button>
+                        <button type="button" onclick="applyPreset(150,200,30,'face',100,25,'auto','Kerala PSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC (150×200, 30KB)</button>
+                        <button type="button" onclick="applyPreset(413,531,50,'face',102,25,'replace:#ffffff','Indian Passport')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport 35×45mm (413×531, 50KB)</button>
+                        <button type="button" onclick="applyPreset(300,385,50,'face',100,25,'auto','SSC / UPSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">SSC / UPSC (300×385, 50KB)</button>
+                        <button type="button" onclick="applyPreset(350,450,100,'face',104,24,'replace:#ffffff','NEET / JEE')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">NEET / JEE (350×450, 100KB)</button>
+                        <button type="button" onclick="applyPreset(600,600,200,'face',100,24,'replace:#ffffff','US Visa / OCI')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">US Visa 2×2" (600×600, 200KB)</button>
+                        <button type="button" onclick="applyPreset(213,213,50,'face',100,24,'replace:#ffffff','PAN Card')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">PAN Card (213×213, 50KB)</button>
+                        <button type="button" onclick="applyPreset(150,100,20,'full',100,24,'auto','Signature')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-900/50 border border-cyan-500/40 text-xs font-bold text-cyan-200">✍️ Signature (150×100, 20KB)</button>
                     </div>
                 </div>
 
@@ -101,12 +102,13 @@
                             <input id="xShiftRange" type="range" min="-25" max="25" value="0" oninput="onFramingChange()" class="w-full accent-cyan-400">
                         </div>
                         <div>
-                            <label class="block font-bold text-slate-400 mb-1">Cut-Off Background Fill</label>
-                            <select id="bgFillMode" onchange="onFramingChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white">
-                                <option value="auto">✨ Auto Generate / Seamless Fill</option>
-                                <option value="#ffffff">⬜ Studio White (#FFFFFF)</option>
-                                <option value="#e0f2fe">🟦 Light Sky Blue</option>
-                                <option value="#f1f5f9">🩶 Soft Studio Grey</option>
+                            <label class="block font-bold text-slate-400 mb-1">Background Mode</label>
+                            <select id="bgFillMode" onchange="onBgModeChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white">
+                                <option value="auto">✨ Auto Extend Cut-Off (Original BG)</option>
+                                <option value="replace:#ffffff">🪄 AI Studio White (Replace BG)</option>
+                                <option value="replace:#e0f2fe">🪄 AI Studio Sky Blue (Replace BG)</option>
+                                <option value="replace:#f1f5f9">🪄 AI Studio Light Grey (Replace BG)</option>
+                                <option value="#ffffff">⬜ White Fill (Cut-Off Edges Only)</option>
                             </select>
                         </div>
                     </div>
@@ -226,6 +228,8 @@
     <script src="/js/core.js"></script>
     <script>
         let loadedImg = null;
+        let segmentedPersonCanvas = null;
+        let selfieSegInstance = null;
         let cropMode = 'face'; // 'face' | 'full'
         let detectedFace = null;
         let faceModelLoaded = false;
@@ -316,16 +320,66 @@
             onFramingChange();
         }
 
+        async function ensureSegmentedPerson(img) {
+            if (segmentedPersonCanvas) return segmentedPersonCanvas;
+            if (!window.SelfieSegmentation) return null;
+            try {
+                setFaceStatus('🪄 Removing background...', 'cyan');
+                if (!selfieSegInstance) {
+                    selfieSegInstance = new SelfieSegmentation({
+                        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+                    });
+                    selfieSegInstance.setOptions({ modelSelection: 1 });
+                }
+                const resultCanvas = await new Promise((resolve, reject) => {
+                    const timer = setTimeout(() => reject(new Error('timeout')), 12000);
+                    selfieSegInstance.onResults((results) => {
+                        clearTimeout(timer);
+                        const c = document.createElement('canvas');
+                        c.width = img.width;
+                        c.height = img.height;
+                        const ctx = c.getContext('2d');
+                        ctx.drawImage(results.segmentationMask, 0, 0, c.width, c.height);
+                        ctx.globalCompositeOperation = 'source-in';
+                        ctx.drawImage(results.image, 0, 0, c.width, c.height);
+                        resolve(c);
+                    });
+                    selfieSegInstance.send({ image: img }).catch((err) => {
+                        clearTimeout(timer);
+                        reject(err);
+                    });
+                });
+                segmentedPersonCanvas = resultCanvas;
+                setFaceStatus('✅ Face + Studio BG Ready', 'emerald');
+                return segmentedPersonCanvas;
+            } catch (_) {
+                setFaceStatus(detectedFace ? '✅ Face Detected' : '⚠️ Ready', 'amber');
+                return null;
+            }
+        }
+
+        async function onBgModeChange() {
+            const bgMode = document.getElementById('bgFillMode').value;
+            if (loadedImg && bgMode.startsWith('replace:') && !segmentedPersonCanvas) {
+                await ensureSegmentedPerson(loadedImg);
+            }
+            processResize();
+        }
+
         async function loadImg(file) {
             if (!file) return;
             const url = URL.createObjectURL(file);
             const img = new Image();
             img.onload = async () => {
                 loadedImg = img;
+                segmentedPersonCanvas = null;
                 document.getElementById('origThumb').src = url;
                 document.getElementById('workArea').classList.remove('hidden');
                 if (cropMode === 'face') {
                     await detectFaceInImage(img);
+                    if (document.getElementById('bgFillMode').value.startsWith('replace:')) {
+                        await ensureSegmentedPerson(img);
+                    }
                 }
                 processResize();
             };
@@ -439,7 +493,7 @@
             processResize();
         }
 
-        function applyPreset(w, h, kb, mode, zoom = 100, headroom = 24, bg = 'auto', label = 'Custom') {
+        async function applyPreset(w, h, kb, mode, zoom = 100, headroom = 25, bg = 'auto', label = 'Custom') {
             lastPresetName = label;
             document.getElementById('presetLabel').textContent = label;
             document.getElementById('wIn').value = w;
@@ -452,6 +506,9 @@
             document.getElementById('zoomVal').textContent = zoom + '%';
             document.getElementById('headroomVal').textContent = headroom + '%';
             document.getElementById('xShiftVal').textContent = '0%';
+            if (loadedImg && bg.startsWith('replace:') && !segmentedPersonCanvas) {
+                await ensureSegmentedPerson(loadedImg);
+            }
             if (mode && mode !== cropMode) {
                 setCropMode(mode);
             } else {
@@ -513,6 +570,10 @@
             const needsSideExtend = destX > 0.5 || (destX + destW) < (outW - 0.5);
             const needsBottomExtend = (destY + destH) < (outH - 0.5);
 
+            const isReplaceBg = bgMode.startsWith('replace:');
+            const solidBgColor = isReplaceBg ? bgMode.slice(8) : bgMode;
+            const srcDrawable = (isReplaceBg && segmentedPersonCanvas) ? segmentedPersonCanvas : img;
+
             const edges = sampleEdgeColors(img);
             if (bgMode === 'auto') {
                 const grad = ctx.createLinearGradient(0, 0, outW, 0);
@@ -522,7 +583,7 @@
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, outW, outH);
             } else {
-                ctx.fillStyle = bgMode;
+                ctx.fillStyle = solidBgColor;
                 ctx.fillRect(0, 0, outW, outH);
             }
 
@@ -546,7 +607,7 @@
                 }
             }
 
-            ctx.drawImage(img, 0, 0, img.width, img.height, destX, destY, destW, destH);
+            ctx.drawImage(srcDrawable, 0, 0, img.width, img.height, destX, destY, destW, destH);
 
             if (needsTopExtend && bgMode === 'auto') {
                 const seamH = Math.max(6, Math.min(18, outH * 0.06));
