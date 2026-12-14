@@ -42,14 +42,20 @@
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
         <!-- Upload / Drop Zone -->
-        <div id="dropZone" class="bg-slate-900/90 border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-3xl p-6 text-center cursor-pointer transition shadow-xl">
-            <input id="fileInput" type="file" accept="image/*" multiple onchange="handleFiles(this.files)" class="hidden">
+        <div id="dropZone" class="bg-slate-900/90 border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-3xl p-6 text-center cursor-pointer transition shadow-xl space-y-3">
+            <input id="fileInput" type="file" accept="image/*" multiple onchange="handleFiles(this.files, false)" class="hidden">
+            <input id="folderInput" type="file" accept="image/*" webkitdirectory directory multiple onchange="handleFiles(this.files, false)" class="hidden">
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <div class="text-3xl">📷</div>
                 <div class="text-left">
-                    <div class="text-sm font-bold text-white">Click to Upload Single or <span class="text-emerald-400">Multiple (Bulk)</span> Photos, Drag &amp; Drop, or <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[11px] text-cyan-300">Ctrl+V</kbd></div>
-                    <div class="text-xs text-slate-400">Select 1 photo for studio edit, or select 10–100+ student photos at once for Bulk Auto-Crop &amp; ZIP download</div>
+                    <div class="text-sm font-bold text-white">Upload Single, <span class="text-emerald-400">Multiple (Bulk)</span>, Entire Folder, or Copy &amp; Paste (<kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[11px] text-cyan-300">Ctrl+V</kbd>)</div>
+                    <div class="text-xs text-slate-400">Select files from Windows Explorer (`Ctrl+A` → `Ctrl+C` → `Ctrl+V`), drag &amp; drop, or pick a whole student folder</div>
                 </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1" onclick="event.stopPropagation()">
+                <button type="button" onclick="fileInput.click()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black transition">🖼️ Select Photo(s)</button>
+                <button type="button" onclick="folderInput.click()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 text-xs font-bold transition">📂 Select Entire Folder</button>
+                <button type="button" onclick="pasteFromClipboardBtn()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">📋 Paste from Clipboard</button>
             </div>
         </div>
 
@@ -211,9 +217,14 @@
 
                 <!-- Downloads -->
                 <div class="space-y-2.5">
-                    <a id="outDl" href="#" download="student_photo.jpg" class="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-2xl shadow-lg transition">
-                        ⬇ Download Resized JPG
-                    </a>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <a id="outDl" href="#" download="student_photo.jpg" class="block text-center py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-2xl shadow-lg transition">
+                            ⬇ Download JPG
+                        </a>
+                        <button type="button" onclick="copyCurrentOutput()" class="py-3 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs rounded-2xl border border-slate-700 transition">
+                            📋 Copy Photo
+                        </button>
+                    </div>
                     <button id="printSheetBtn" type="button" onclick="downloadPrintSheet()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-2xl border border-slate-700 transition">
                         🖨️ Download 4×6" Print Sheet (8 Photos)
                     </button>
@@ -229,7 +240,10 @@
                     <p id="bulkProgressText" class="text-xs text-slate-400">Ready</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                    <input id="addMoreInput" type="file" accept="image/*" multiple onchange="handleFiles(this.files, true)" class="hidden">
+                    <button type="button" onclick="document.getElementById('addMoreInput').click()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 border border-emerald-500/40">➕ Add More</button>
                     <button type="button" onclick="processBulkQueue()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-slate-700">🔄 Re-process All</button>
+                    <button id="bulkSheetBtn" type="button" onclick="downloadBulkPrintSheetsZip()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 disabled:opacity-40">🖨️ 4×6 Sheets (ZIP)</button>
                     <button id="bulkZipBtn" type="button" onclick="downloadBulkZip()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-black shadow-lg disabled:opacity-40">⬇ Download All (ZIP)</button>
                     <button type="button" onclick="clearBulkQueue()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-xs font-bold text-slate-300 hover:text-rose-300 border border-slate-700">Clear</button>
                 </div>
@@ -255,6 +269,7 @@
 
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
+        const folderInput = document.getElementById('folderInput');
         dropZone.addEventListener('click', () => fileInput.click());
         dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
@@ -266,18 +281,70 @@
         dropZone.addEventListener('drop', (e) => {
             e.preventDefault();
             dropZone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
-            if (e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+            if (e.dataTransfer.files && e.dataTransfer.files.length) handleFiles(e.dataTransfer.files, bulkFiles.length > 0);
         });
         window.addEventListener('paste', (e) => {
-            const items = e.clipboardData && e.clipboardData.items;
-            if (!items) return;
-            for (const item of items) {
-                if (item.type.startsWith('image/')) {
-                    loadImg(item.getAsFile());
-                    break;
+            const cd = e.clipboardData;
+            if (!cd) return;
+            const pasted = [];
+            if (cd.files && cd.files.length) {
+                for (const f of cd.files) {
+                    if (f.type.startsWith('image/')) pasted.push(f);
                 }
             }
+            if (!pasted.length && cd.items) {
+                for (const item of cd.items) {
+                    if (item.type && item.type.startsWith('image/')) {
+                        const f = item.getAsFile();
+                        if (f) pasted.push(f);
+                    }
+                }
+            }
+            if (pasted.length) {
+                e.preventDefault();
+                handleFiles(pasted, bulkFiles.length > 0);
+            }
         });
+
+        async function pasteFromClipboardBtn() {
+            if (!navigator.clipboard || !navigator.clipboard.read) {
+                if (window.AnyTool && AnyTool.showToast) AnyTool.showToast('Press Ctrl+V to paste image(s)');
+                return;
+            }
+            try {
+                const items = await navigator.clipboard.read();
+                const files = [];
+                for (const item of items) {
+                    const imgType = item.types.find(t => t.startsWith('image/'));
+                    if (imgType) {
+                        const blob = await item.getType(imgType);
+                        files.push(new File([blob], `pasted_${Date.now()}_${files.length + 1}.png`, { type: imgType }));
+                    }
+                }
+                if (files.length) handleFiles(files, bulkFiles.length > 0);
+                else if (window.AnyTool && AnyTool.showToast) AnyTool.showToast('No image found in clipboard');
+            } catch (_) {
+                if (window.AnyTool && AnyTool.showToast) AnyTool.showToast('Press Ctrl+V to paste image(s)');
+            }
+        }
+
+        async function copyCurrentOutput() {
+            if (!lastOutputDataUrl || !navigator.clipboard || !window.ClipboardItem) return;
+            try {
+                const img = new Image();
+                img.onload = async () => {
+                    const c = document.createElement('canvas');
+                    c.width = img.width; c.height = img.height;
+                    c.getContext('2d').drawImage(img, 0, 0);
+                    c.toBlob(async (blob) => {
+                        if (!blob) return;
+                        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                        if (window.AnyTool && AnyTool.showToast) AnyTool.showToast('Copied photo to clipboard!');
+                    }, 'image/png');
+                };
+                img.src = lastOutputDataUrl;
+            } catch (_) {}
+        }
 
         async function ensureFaceModel() {
             if (faceModelLoaded || !window.faceapi) return faceModelLoaded;
@@ -731,16 +798,24 @@
         let bulkFiles = [];
         let bulkResults = []; // { name, dataUrl, kb }
 
-        async function handleFiles(fileList) {
+        async function handleFiles(fileList, append = false) {
             const files = [...(fileList || [])].filter(f => f && f.type.startsWith('image/'));
             if (!files.length) return;
-            await loadImg(files[0]);
-            if (files.length > 1) {
-                bulkFiles = files;
+            if (!append) {
+                await loadImg(files[0]);
+                if (files.length > 1) {
+                    bulkFiles = files;
+                    document.getElementById('bulkArea').classList.remove('hidden');
+                    await processBulkQueue();
+                } else {
+                    bulkFiles = [];
+                    document.getElementById('bulkArea').classList.add('hidden');
+                }
+            } else {
+                bulkFiles = [...bulkFiles, ...files];
+                if (!loadedImg) await loadImg(bulkFiles[0]);
                 document.getElementById('bulkArea').classList.remove('hidden');
                 await processBulkQueue();
-            } else {
-                document.getElementById('bulkArea').classList.add('hidden');
             }
         }
 
@@ -760,11 +835,13 @@
             const badge = document.getElementById('bulkCountBadge');
             const prog = document.getElementById('bulkProgressText');
             const zipBtn = document.getElementById('bulkZipBtn');
+            const sheetBtn = document.getElementById('bulkSheetBtn');
 
             bulkResults = [];
             grid.innerHTML = '';
             badge.textContent = `(${bulkFiles.length})`;
             zipBtn.disabled = true;
+            sheetBtn.disabled = true;
 
             const w = Math.max(20, parseInt(document.getElementById('wIn').value, 10) || 150);
             const h = Math.max(20, parseInt(document.getElementById('hIn').value, 10) || 200);
@@ -834,6 +911,43 @@
 
             prog.textContent = `✅ Completed ${bulkResults.length} / ${bulkFiles.length} photos (${w}×${h}px, ≤${Math.round(targetBytes / 1024)}KB)`;
             zipBtn.disabled = bulkResults.length === 0;
+            sheetBtn.disabled = bulkResults.length === 0;
+        }
+
+        async function downloadBulkPrintSheetsZip() {
+            if (!bulkResults.length || !window.JSZip) return;
+            const zip = new JSZip();
+            const perSheet = 8;
+            const totalSheets = Math.ceil(bulkResults.length / perSheet);
+            for (let s = 0; s < totalSheets; s++) {
+                const slice = bulkResults.slice(s * perSheet, (s + 1) * perSheet);
+                const sheet = document.createElement('canvas');
+                sheet.width = 1800; sheet.height = 1200;
+                const ctx = sheet.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, 1800, 1200);
+                const cols = 4, rows = 2, padX = 60, padY = 60, gapX = 36, gapY = 48;
+                const cellW = (1800 - padX * 2 - gapX * (cols - 1)) / cols;
+                const cellH = (1200 - padY * 2 - gapY * (rows - 1)) / rows;
+
+                for (let idx = 0; idx < slice.length; idx++) {
+                    const r = Math.floor(idx / cols), c = idx % cols;
+                    const x = padX + c * (cellW + gapX), y = padY + r * (cellH + gapY);
+                    const im = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = slice[idx].dataUrl; });
+                    const scale = Math.min(cellW / im.width, cellH / im.height);
+                    const dw = im.width * scale, dh = im.height * scale;
+                    const dx = x + (cellW - dw) / 2, dy = y + (cellH - dh) / 2;
+                    ctx.drawImage(im, dx, dy, dw, dh);
+                    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.strokeRect(dx, dy, dw, dh);
+                }
+                const sheetBase64 = sheet.toDataURL('image/jpeg', 0.95).split(',')[1];
+                zip.file(`print_sheet_4x6_page_${s + 1}.jpg`, sheetBase64, { base64: true });
+            }
+            const blob = await zip.generateAsync({ type: 'blob' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `bulk_print_sheets_4x6_${totalSheets}pages.zip`;
+            a.click();
         }
 
         async function downloadBulkZip() {
