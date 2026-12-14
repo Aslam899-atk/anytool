@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Fest Portal | AnyTool.io</title>
+    <title>Live Fest Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <style>
         body { font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif; }
         @keyframes slideFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -21,11 +20,12 @@
     <nav id="mainNav" class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between h-16 items-center">
             <div class="flex items-center gap-3 min-w-0">
-                <img id="navLogo" src="/favicon-32x32.png" class="w-9 h-9 rounded-xl object-cover border border-slate-700">
+                <img id="navLogo" src="" alt="Logo" class="hidden w-9 h-9 rounded-xl object-cover border border-slate-700 flex-shrink-0">
                 <div class="min-w-0">
-                    <div id="navTitle" class="text-sm sm:text-base font-black text-white truncate">Loading Fest...</div>
-                    <div class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-bold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <div id="navSubHost" class="text-[9px] font-mono text-slate-400 leading-none truncate">any-tools.onrender.com</div>
+                    <div id="navTitle" class="text-sm sm:text-base font-black text-white leading-tight truncate">Loading Fest...</div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-bold leading-none mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>LIVE SYNC</span>
                     </div>
                 </div>
@@ -77,7 +77,7 @@
         </section>
 
         <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/40 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-4">
-            <img id="heroLogo" src="/favicon-32x32.png" class="w-16 h-16 rounded-2xl mx-auto object-cover border border-slate-700 shadow-lg">
+            <img id="heroLogo" src="" alt="Fest Logo" class="hidden w-16 h-16 rounded-2xl mx-auto object-cover border border-slate-700 shadow-lg">
             <div id="heroOrgName" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-300"></div>
             <h1 id="heroName" class="text-3xl sm:text-5xl font-black text-white"></h1>
             <p id="heroMotto" class="text-sm text-cyan-300 font-medium"></p>
@@ -278,11 +278,20 @@
 
         function updateNavLinks() {
             const base = `/fest/${slug}`;
-            document.title = `${fest.name} | AnyTool.io`;
+            document.title = fest.name;
             document.getElementById('navTitle').textContent = fest.name;
+            const hostEl = document.getElementById('navSubHost');
+            if (hostEl) hostEl.textContent = 'any-tools.onrender.com';
+            const navLogo = document.getElementById('navLogo');
+            const heroLogo = document.getElementById('heroLogo');
             if (fest.logoUrl) {
-                document.getElementById('navLogo').src = fest.logoUrl;
-                document.getElementById('heroLogo').src = fest.logoUrl;
+                navLogo.src = fest.logoUrl;
+                navLogo.classList.remove('hidden');
+                heroLogo.src = fest.logoUrl;
+                heroLogo.classList.remove('hidden');
+            } else {
+                navLogo.classList.add('hidden');
+                heroLogo.classList.add('hidden');
             }
             ['n','m'].forEach(p => {
                 document.getElementById(p+'Home').href = base;
@@ -303,7 +312,7 @@
                 document.getElementById('mainNav').classList.add('hidden');
                 document.getElementById('view-slide').classList.remove('hidden');
                 renderSlide();
-                if (!slideTimer) slideTimer = setInterval(() => { if (!slidePaused) nextSlide(); }, 6000);
+                if (!slideTimer) slideTimer = setInterval(() => { if (!slidePaused) nextSlide(); }, 5000);
             } else if (subView === 'register') {
                 document.getElementById('view-register').classList.remove('hidden');
                 loadRegisterView();
@@ -342,6 +351,34 @@
                 : `<div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-lg flex items-center justify-center flex-shrink-0">${esc((s.name || '?').charAt(0).toUpperCase())}</div>`;
         }
 
+        function podiumHtml(teams) {
+            const list = teams || [];
+            if (!list.length) return '<div class="text-xs text-slate-500 text-center py-4">No teams yet.</div>';
+            const t1 = list[0], t2 = list[1], t3 = list[2];
+            const rest = list.slice(3);
+            const block = (t, rank, hClass, badgeCls, medal) => {
+                if (!t) return '';
+                return `<div class="flex flex-col items-center justify-end flex-1 max-w-[220px]">
+                    <div class="text-center mb-2 px-1">
+                        <div class="text-xl sm:text-2xl leading-none">${medal}</div>
+                        <div class="text-xs sm:text-sm font-black text-white truncate max-w-[140px] sm:max-w-[190px] mt-1">${esc(t.name)}</div>
+                        <div class="text-sm sm:text-lg font-black font-mono text-cyan-300">${t.totalScore} <span class="text-[9px] text-slate-400">PTS</span></div>
+                    </div>
+                    <div class="w-full ${hClass} rounded-t-3xl border border-b-0 flex flex-col items-center justify-center shadow-2xl relative overflow-hidden ${badgeCls}" style="border-top:5px solid ${t.color || '#06b6d4'}">
+                        <span class="text-4xl sm:text-5xl font-black opacity-90">${rank}</span>
+                        <span class="text-[10px] font-bold opacity-75 mt-1">1st:${t.firsts} • A:${t.gradeA}</span>
+                    </div>
+                </div>`;
+            };
+            const podium = `<div class="flex items-end justify-center gap-2 sm:gap-4 pt-2 pb-1">
+                ${block(t2, 2, 'h-32 sm:h-36', 'bg-slate-800/90 border-slate-600 text-slate-200', '🥈')}
+                ${block(t1, 1, 'h-44 sm:h-52', 'bg-gradient-to-b from-amber-500/30 to-slate-900 border-amber-400/60 text-amber-300', '🥇')}
+                ${block(t3, 3, 'h-24 sm:h-28', 'bg-orange-950/60 border-orange-500/40 text-orange-300', '🥉')}
+            </div>`;
+            const restHtml = rest.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">${standingsCardsHtml(rest)}</div>` : '';
+            return podium + restHtml;
+        }
+
         function renderHomeView() {
             document.getElementById('heroOrgName').textContent = fest.orgName || '';
             document.getElementById('heroName').textContent = fest.name;
@@ -349,7 +386,9 @@
             document.getElementById('stTeams').textContent = (fest.teams || []).length;
             document.getElementById('stStudents').textContent = fest.studentCount || 0;
             document.getElementById('stPub').textContent = fest.publishedCount || 0;
-            document.getElementById('homeStandings').innerHTML = standingsCardsHtml(fest.teams) || '<div class="text-xs text-slate-500 col-span-full">No teams yet.</div>';
+            const hs = document.getElementById('homeStandings');
+            hs.className = 'w-full';
+            hs.innerHTML = podiumHtml(fest.teams);
 
             const oc = fest.overallChampion;
             const ocSec = document.getElementById('overallChampSection');
@@ -727,10 +766,22 @@
             document.getElementById('qrScanModal').classList.add('hidden');
         }
 
-        // Real-time SSE listener
+        // Real-time SSE listener (do not auto-refresh or interrupt Projector Slide playback)
         function connectSSE() {
             const es = new EventSource(`/api/fest/${slug}/stream`);
-            es.addEventListener('update', () => loadFest());
+            es.addEventListener('update', async () => {
+                if (subView === 'slide') {
+                    try {
+                        const res = await fetch(`/api/fest/${slug}/public`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            fest = data.fest;
+                        }
+                    } catch (_) {}
+                    return;
+                }
+                loadFest();
+            });
         }
 
         function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
