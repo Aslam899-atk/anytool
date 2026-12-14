@@ -71,18 +71,13 @@
                     <span id="faceStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">Ready</span>
                 </div>
 
-                <!-- Exam & Passport Presets -->
+                <!-- Presets (Standard Passport, HD Full Res, Custom) -->
                 <div class="space-y-2">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Official Presets (Auto Rule)</div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Select Size Mode</div>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="applyPreset(0,0,500,'face',100,30,'auto','HD Crop (Original)')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-xs font-black text-emerald-300">💎 HD Crop (Full Res)</button>
-                        <button type="button" onclick="applyPreset(150,200,30,'face',100,30,'auto','Kerala PSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC (150×200, 30KB)</button>
-                        <button type="button" onclick="applyPreset(413,531,50,'face',100,30,'replace:#ffffff','Indian Passport')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport 35×45mm (413×531, 50KB)</button>
-                        <button type="button" onclick="applyPreset(300,385,50,'face',100,30,'auto','SSC / UPSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">SSC / UPSC (300×385, 50KB)</button>
-                        <button type="button" onclick="applyPreset(350,450,100,'face',100,30,'replace:#ffffff','NEET / JEE')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">NEET / JEE (350×450, 100KB)</button>
-                        <button type="button" onclick="applyPreset(600,600,200,'face',100,30,'replace:#ffffff','US Visa / OCI')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">US Visa 2×2" (600×600, 200KB)</button>
-                        <button type="button" onclick="applyPreset(213,213,50,'face',100,30,'replace:#ffffff','PAN Card')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">PAN Card (213×213, 50KB)</button>
-                        <button type="button" onclick="applyPreset(150,100,20,'full',100,30,'auto','Signature')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-900/50 border border-cyan-500/40 text-xs font-bold text-cyan-200">✍️ Signature (150×100, 20KB)</button>
+                        <button type="button" onclick="applyPreset(413,531,50,'face',100,34,'auto','Passport 35×45mm (413×531)')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-xs font-black text-emerald-300">🪪 Passport 35×45mm (413×531)</button>
+                        <button type="button" onclick="applyPreset(0,0,500,'face',100,34,'auto','HD Full Res (Original)')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold text-slate-200">💎 HD Full Res (Crop Only)</button>
+                        <button type="button" onclick="focusCustomSize()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-cyan-900/50 border border-cyan-500/40 text-xs font-bold text-cyan-300">⚙️ Custom Size</button>
                     </div>
                 </div>
 
@@ -102,8 +97,8 @@
                             <input id="zoomRange" type="range" min="70" max="140" value="100" oninput="onFramingChange()" class="w-full accent-emerald-400">
                         </div>
                         <div>
-                            <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Top Headroom (Cap/Topi Safe)</span><span id="headroomVal" class="font-mono text-cyan-300">30%</span></label>
-                            <input id="headroomRange" type="range" min="10" max="45" value="30" oninput="onFramingChange()" class="w-full accent-emerald-400">
+                            <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Top Headroom (Cap/Topi Safe)</span><span id="headroomVal" class="font-mono text-cyan-300">34%</span></label>
+                            <input id="headroomRange" type="range" min="15" max="50" value="34" oninput="onFramingChange()" class="w-full accent-emerald-400">
                         </div>
                         <div>
                             <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Horizontal Shift (L/R)</span><span id="xShiftVal" class="font-mono text-cyan-300">0%</span></label>
@@ -407,9 +402,17 @@
 
         function resetFramingSliders() {
             document.getElementById('zoomRange').value = 100;
-            document.getElementById('headroomRange').value = 30;
+            document.getElementById('headroomRange').value = 34;
             document.getElementById('xShiftRange').value = 0;
             onFramingChange();
+        }
+
+        function focusCustomSize() {
+            lastPresetName = 'Custom';
+            document.getElementById('presetLabel').textContent = 'Custom';
+            const wEl = document.getElementById('wIn');
+            wEl.focus();
+            wEl.select();
         }
 
         async function ensureSegmentedPerson(img) {
@@ -585,13 +588,13 @@
             processResize();
         }
 
-        async function applyPreset(w, h, kb, mode, zoom = 100, headroom = 30, bg = 'auto', label = 'Custom') {
+        async function applyPreset(w, h, kb, mode, zoom = 100, headroom = 34, bg = 'auto', label = 'Custom') {
             lastPresetName = label;
             document.getElementById('presetLabel').textContent = label;
             if (w === 0 && h === 0 && loadedImg) {
                 // HD Crop (Original Resolution): compute 3:4 passport crop at full native pixels
                 const face = detectedFace || heuristicPortraitFace(loadedImg);
-                const nativeH = Math.min(loadedImg.height, Math.max(531, Math.round(face.height / (0.44 * (zoom / 100)))));
+                const nativeH = Math.min(loadedImg.height, Math.max(531, Math.round(face.height / (0.31 * (zoom / 100)))));
                 w = Math.round(nativeH * 0.75);
                 h = nativeH;
             } else if (w === 0 && h === 0) {
@@ -678,12 +681,12 @@
         function drawFramedStudentPhoto(ctx, img, outW, outH) {
             const face = detectedFace || heuristicPortraitFace(img);
             const zoom = (parseInt(document.getElementById('zoomRange').value, 10) || 100) / 100;
-            const headroomPct = (parseInt(document.getElementById('headroomRange').value, 10) || 30) / 100;
+            const headroomPct = (parseInt(document.getElementById('headroomRange').value, 10) || 34) / 100;
             const xShiftPct = (parseInt(document.getElementById('xShiftRange').value, 10) || 0) / 100;
             const bgMode = document.getElementById('bgFillMode').value;
 
             const aspect = outW / outH;
-            const cropH = (face.height / (0.44 * zoom));
+            const cropH = (face.height / (0.31 * zoom));
             const cropW = cropH * aspect;
             const faceCx = face.x + face.width / 2;
             const cropX = faceCx - cropW / 2 - (xShiftPct * cropW);
