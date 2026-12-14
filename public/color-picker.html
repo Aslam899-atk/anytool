@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Picker &amp; Image Eyedropper - HEX, RGB, HSL, Palette | AnyTool.io</title>
+    <meta name="description" content="Pick colors visually, use the screen eyedropper, or upload any image to extract exact pixel colors in HEX, RGB, HSL, and CMYK with WCAG contrast check.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://any-tools.onrender.com/color-picker" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white">
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">AnyTool<span class="text-pink-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2">
+                    <a href="/color-converter" class="text-xs font-bold text-pink-300 hover:text-white bg-pink-950/60 px-3 py-1.5 rounded-xl border border-pink-800/80 transition">🎨 Color Converter</a>
+                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-8 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-pink-950/60 text-pink-300 rounded-full text-xs font-bold border border-pink-800/80">
+            <span>🎨 Visual Color Picker • Screen Eyedropper • Image Pixel Picker</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Color Picker <span class="bg-gradient-to-r from-pink-400 to-cyan-400 bg-clip-text text-transparent">Studio</span></h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">Pick any color visually, sample from your screen with the Eyedropper, or upload an image to grab exact pixel colors and generate palettes.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Picker & Sliders -->
+            <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-5">
+                <div class="flex items-center gap-4">
+                    <input id="nativePicker" type="color" value="#06b6d4" class="w-20 h-20 rounded-2xl border-2 border-slate-700 bg-transparent cursor-pointer">
+                    <div class="flex-1 space-y-2">
+                        <div id="swatchPreview" class="h-12 rounded-2xl border border-slate-700 shadow-inner flex items-center justify-center text-xs font-mono font-bold" style="background-color:#06b6d4;color:#000000;">#06B6D4</div>
+                        <div class="flex gap-2">
+                            <button id="eyeDropperBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-2 px-3 rounded-xl transition">💧 Screen Eyedropper</button>
+                            <button id="saveSwatchBtn" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2 px-3 rounded-xl border border-slate-700 transition">＋ Save</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HSL + Alpha Sliders -->
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <div class="flex justify-between font-mono text-slate-300 mb-1"><span>Hue</span><span id="hueVal">189°</span></div>
+                        <input id="hueSlider" type="range" min="0" max="360" value="189" class="w-full accent-cyan-400">
+                    </div>
+                    <div>
+                        <div class="flex justify-between font-mono text-slate-300 mb-1"><span>Saturation</span><span id="satVal">94%</span></div>
+                        <input id="satSlider" type="range" min="0" max="100" value="94" class="w-full accent-cyan-400">
+                    </div>
+                    <div>
+                        <div class="flex justify-between font-mono text-slate-300 mb-1"><span>Lightness</span><span id="litVal">43%</span></div>
+                        <input id="litSlider" type="range" min="0" max="100" value="43" class="w-full accent-cyan-400">
+                    </div>
+                    <div>
+                        <div class="flex justify-between font-mono text-slate-300 mb-1"><span>Alpha (Opacity)</span><span id="alphaVal">100%</span></div>
+                        <input id="alphaSlider" type="range" min="0" max="100" value="100" class="w-full accent-pink-400">
+                    </div>
+                </div>
+
+                <!-- Copyable Formats -->
+                <div class="space-y-2 text-xs font-mono">
+                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                        <span class="text-slate-400">HEX</span>
+                        <button onclick="copyFmt('outHex')" id="outHex" class="text-cyan-300 font-bold hover:underline">#06B6D4</button>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                        <span class="text-slate-400">RGB / RGBA</span>
+                        <button onclick="copyFmt('outRgb')" id="outRgb" class="text-emerald-300 font-bold hover:underline">rgb(6, 182, 212)</button>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                        <span class="text-slate-400">HSL</span>
+                        <button onclick="copyFmt('outHsl')" id="outHsl" class="text-indigo-300 font-bold hover:underline">hsl(189, 94%, 43%)</button>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+                        <span class="text-slate-400">CMYK</span>
+                        <button onclick="copyFmt('outCmyk')" id="outCmyk" class="text-amber-300 font-bold hover:underline">97%, 14%, 0%, 17%</button>
+                    </div>
+                </div>
+
+                <!-- Contrast Check -->
+                <div class="grid grid-cols-2 gap-2 text-center text-xs">
+                    <div id="contrastWhite" class="p-2.5 rounded-xl border border-slate-700 font-bold">White Text: --</div>
+                    <div id="contrastBlack" class="p-2.5 rounded-xl border border-slate-700 font-bold">Black Text: --</div>
+                </div>
+            </div>
+
+            <!-- Right: Image Color Picker -->
+            <div class="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-bold text-white">🖼️ Pick Color From Image</h2>
+                        <p class="text-[11px] text-slate-400">Upload any image and click anywhere on it to sample the exact pixel color.</p>
+                    </div>
+                    <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700 transition">
+                        Upload Image
+                        <input id="imgInput" type="file" accept="image/*" class="hidden">
+                    </label>
+                </div>
+
+                <div id="imgDropBox" class="flex-1 min-h-[280px] bg-slate-950 border-2 border-dashed border-slate-800 rounded-2xl flex items-center justify-center overflow-hidden relative p-2">
+                    <span id="imgPlaceholder" class="text-xs text-slate-500">Upload an image to sample colors</span>
+                    <canvas id="imgCanvas" class="hidden max-w-full max-h-[340px] cursor-crosshair rounded-xl"></canvas>
+                </div>
+
+                <!-- Saved Palette -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-300">Saved Swatches (Click to Select)</span>
+                        <button id="clearSwatchesBtn" class="text-[11px] text-slate-400 hover:text-rose-400">Clear</button>
+                    </div>
+                    <div id="savedSwatches" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentRgb = [6, 182, 212];
+        let currentAlpha = 1;
+        const swatches = JSON.parse(localStorage.getItem('anytool_swatches') || '["#06B6D4","#6366F1","#EC4899","#10B981","#F59E0B","#EF4444"]');
+
+        function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h = 0, s = 0, l = (max + min) / 2;
+            if (max !== min) {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+                else if (max === g) h = (b - r) / d + 2;
+                else h = (r - g) / d + 4;
+                h /= 6;
+            }
+            return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+        }
+
+        function hslToRgb(h, s, l) {
+            h /= 360; s /= 100; l /= 100;
+            if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+            const hue2rgb = (p, q, t) => {
+                if (t < 0) t += 1; if (t > 1) t -= 1;
+                if (t < 1 / 6) return p + (q - p) * 6 * t;
+                if (t < 1 / 2) return q;
+                if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+                return p;
+            };
+            const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+            const p = 2 * l - q;
+            return [
+                Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+                Math.round(hue2rgb(p, q, h) * 255),
+                Math.round(hue2rgb(p, q, h - 1 / 3) * 255)
+            ];
+        }
+
+        function relLum(r, g, b) {
+            const a = [r, g, b].map(v => {
+                v /= 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+        }
+
+        function updateUI(fromHsl = false) {
+            const [r, g, b] = currentRgb;
+            const hex = rgbToHex(r, g, b);
+            const [h, s, l] = fromHsl
+                ? [Number(document.getElementById('hueSlider').value), Number(document.getElementById('satSlider').value), Number(document.getElementById('litSlider').value)]
+                : rgbToHsl(r, g, b);
+
+            document.getElementById('nativePicker').value = hex;
+            document.getElementById('hueSlider').value = h;
+            document.getElementById('satSlider').value = s;
+            document.getElementById('litSlider').value = l;
+            document.getElementById('hueVal').textContent = `${h}°`;
+            document.getElementById('satVal').textContent = `${s}%`;
+            document.getElementById('litVal').textContent = `${l}%`;
+            document.getElementById('alphaVal').textContent = `${Math.round(currentAlpha * 100)}%`;
+
+            const rgbaStr = currentAlpha < 1 ? `rgba(${r}, ${g}, ${b}, ${currentAlpha.toFixed(2)})` : `rgb(${r}, ${g}, ${b})`;
+            const swatch = document.getElementById('swatchPreview');
+            swatch.style.backgroundColor = rgbaStr;
+            const lum = relLum(r, g, b);
+            swatch.style.color = lum > 0.35 ? '#000000' : '#ffffff';
+            swatch.textContent = hex;
+
+            document.getElementById('outHex').textContent = hex;
+            document.getElementById('outRgb').textContent = rgbaStr;
+            document.getElementById('outHsl').textContent = `hsl(${h}, ${s}%, ${l}%)`;
+
+            const rn = r / 255, gn = g / 255, bn = b / 255;
+            const k = 1 - Math.max(rn, gn, bn);
+            const c = k < 1 ? (1 - rn - k) / (1 - k) : 0;
+            const m = k < 1 ? (1 - gn - k) / (1 - k) : 0;
+            const y = k < 1 ? (1 - bn - k) / (1 - k) : 0;
+            document.getElementById('outCmyk').textContent = `${Math.round(c * 100)}%, ${Math.round(m * 100)}%, ${Math.round(y * 100)}%, ${Math.round(k * 100)}%`;
+
+            const cWhite = ((1 + 0.05) / (lum + 0.05)).toFixed(2);
+            const cBlack = ((lum + 0.05) / 0.05).toFixed(2);
+            const cw = document.getElementById('contrastWhite');
+            cw.style.backgroundColor = hex; cw.style.color = '#ffffff';
+            cw.textContent = `White: ${cWhite}:1 ${cWhite >= 4.5 ? '✓ AA' : ''}`;
+            const cb = document.getElementById('contrastBlack');
+            cb.style.backgroundColor = hex; cb.style.color = '#000000';
+            cb.textContent = `Black: ${cBlack}:1 ${cBlack >= 4.5 ? '✓ AA' : ''}`;
+        }
+
+        function setHexColor(hex) {
+            const c = hex.replace('#', '');
+            if (c.length !== 6) return;
+            currentRgb = [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
+            updateUI(false);
+        }
+
+        document.getElementById('nativePicker').addEventListener('input', (e) => setHexColor(e.target.value));
+        ['hueSlider', 'satSlider', 'litSlider'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                currentRgb = hslToRgb(
+                    Number(document.getElementById('hueSlider').value),
+                    Number(document.getElementById('satSlider').value),
+                    Number(document.getElementById('litSlider').value)
+                );
+                updateUI(true);
+            });
+        });
+        document.getElementById('alphaSlider').addEventListener('input', (e) => {
+            currentAlpha = Number(e.target.value) / 100;
+            updateUI(true);
+        });
+
+        document.getElementById('eyeDropperBtn').addEventListener('click', async () => {
+            if (!window.EyeDropper) {
+                alert('Screen Eyedropper is supported in Chrome / Edge desktop browsers. Try the Image Color Picker on the right!');
+                return;
+            }
+            try {
+                const eyeDropper = new EyeDropper();
+                const result = await eyeDropper.open();
+                setHexColor(result.sRGBHex);
+            } catch (_) {}
+        });
+
+        function renderSwatches() {
+            const box = document.getElementById('savedSwatches');
+            box.innerHTML = '';
+            swatches.forEach(hex => {
+                const b = document.createElement('button');
+                b.className = 'w-9 h-9 rounded-xl border border-slate-700 hover:scale-110 transition shadow';
+                b.style.backgroundColor = hex;
+                b.title = hex;
+                b.addEventListener('click', () => setHexColor(hex));
+                box.appendChild(b);
+            });
+        }
+
+        document.getElementById('saveSwatchBtn').addEventListener('click', () => {
+            const hex = rgbToHex(...currentRgb);
+            if (!swatches.includes(hex)) {
+                swatches.unshift(hex);
+                if (swatches.length > 24) swatches.pop();
+                localStorage.setItem('anytool_swatches', JSON.stringify(swatches));
+                renderSwatches();
+            }
+        });
+        document.getElementById('clearSwatchesBtn').addEventListener('click', () => {
+            swatches.length = 0;
+            localStorage.setItem('anytool_swatches', '[]');
+            renderSwatches();
+        });
+
+        function copyFmt(id) {
+            const txt = document.getElementById(id).textContent;
+            navigator.clipboard.writeText(txt);
+            if (window.AnyTool && AnyTool.showToast) AnyTool.showToast('Copied ' + txt);
+        }
+
+        const imgCanvas = document.getElementById('imgCanvas');
+        const imgCtx = imgCanvas.getContext('2d', { willReadFrequently: true });
+        document.getElementById('imgInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const img = new Image();
+            img.onload = () => {
+                imgCanvas.width = img.naturalWidth;
+                imgCanvas.height = img.naturalHeight;
+                imgCtx.drawImage(img, 0, 0);
+                imgCanvas.classList.remove('hidden');
+                document.getElementById('imgPlaceholder').classList.add('hidden');
+            };
+            img.src = URL.createObjectURL(file);
+        });
+
+        imgCanvas.addEventListener('click', (e) => {
+            const rect = imgCanvas.getBoundingClientRect();
+            const x = Math.floor((e.clientX - rect.left) * (imgCanvas.width / rect.width));
+            const y = Math.floor((e.clientY - rect.top) * (imgCanvas.height / rect.height));
+            const px = imgCtx.getImageData(x, y, 1, 1).data;
+            currentRgb = [px[0], px[1], px[2]];
+            currentAlpha = +(px[3] / 255).toFixed(2);
+            document.getElementById('alphaSlider').value = Math.round(currentAlpha * 100);
+            updateUI(false);
+        });
+
+        updateUI(false);
+        renderSwatches();
+    </script>
+    <script src="/js/core.js"></script>
+</body>
+</html>
