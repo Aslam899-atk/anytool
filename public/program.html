@@ -283,21 +283,33 @@
         </section>
     </main>
 
-    <!-- Camera Capture Modal with Live Face Detection Box -->
+    <!-- Camera Capture Modal (FlashShare-style Circular Single-Face Viewfinder) -->
     <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-3.5 text-center shadow-2xl">
-            <h3 id="camModalTitle" class="text-base font-black text-white">Capture Selfie</h3>
-            <p id="camModalHint" class="text-xs text-slate-400"></p>
-            <div class="rounded-2xl overflow-hidden bg-black aspect-[4/3] relative border-2 border-slate-700" id="camFrameWrap">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-5 space-y-3.5 text-center shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 id="camModalTitle" class="text-base font-black text-white">Capture Selfie</h3>
+                <button type="button" onclick="closeCameraModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-bold">✕</button>
+            </div>
+            <p id="camModalHint" class="text-xs text-slate-400">Center your face in good lighting</p>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-950/60 border border-pink-700/50 text-pink-300 text-[11px] font-bold">
+                <span class="w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span>
+                <span>Single person only (no group selfies)</span>
+            </div>
+            <!-- Circular Viewfinder -->
+            <div class="mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-rose-500/70 shadow-xl transition-colors duration-200" id="camFrameWrap">
                 <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
                 <canvas id="camOverlayCanvas" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
-                <div id="camStatusPill" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] font-bold bg-black/80 text-slate-200 border border-slate-600 whitespace-nowrap">
-                    🔍 Initializing face detector...
-                </div>
             </div>
-            <div class="flex gap-2">
-                <button type="button" onclick="closeCameraModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancel</button>
-                <button id="camCaptureBtn" type="button" onclick="captureCameraFrame()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-extrabold text-xs transition">📸 Capture</button>
+            <div id="camStatusPill" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-bold bg-slate-950 text-slate-200 border border-slate-700">
+                🔍 Initializing face detector...
+            </div>
+            <div class="flex flex-col gap-2">
+                <button id="camCaptureBtn" type="button" onclick="captureCameraFrame()" class="w-full py-3 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-xs transition">
+                    Capture (Wait for Green)
+                </button>
+                <button type="button" onclick="flipCamera()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs transition">
+                    🔄 Flip Camera
+                </button>
             </div>
         </div>
     </div>
@@ -341,10 +353,10 @@
         let camStream = null;
         let camActiveSlot = null;
 
-        // === AUTH HELPERS ===
+        // === AUTH HELPERS (Auto-detects main website login via AnyTool.Auth — capital A!) ===
         function getUser() {
             try {
-                if (window.AnyTool && AnyTool.auth && AnyTool.auth.currentUser) return AnyTool.auth.currentUser;
+                if (window.AnyTool && AnyTool.Auth && AnyTool.Auth.currentUser) return AnyTool.Auth.currentUser;
                 const raw = localStorage.getItem('anytool_user');
                 return raw ? JSON.parse(raw) : null;
             } catch (_) { return null; }
@@ -359,10 +371,11 @@
         }
 
         function triggerLogin() {
-            if (window.AnyTool && AnyTool.auth && typeof AnyTool.auth.openAuthModal === 'function') {
-                AnyTool.auth.openAuthModal();
-            } else if (window.AnyTool && AnyTool.auth && typeof AnyTool.auth.promptSignIn === 'function') {
-                AnyTool.auth.promptSignIn();
+            const auth = window.AnyTool && AnyTool.Auth;
+            if (auth && typeof auth.openAuthModal === 'function') {
+                auth.openAuthModal();
+            } else if (auth && typeof auth.promptSignIn === 'function') {
+                auth.promptSignIn();
             } else {
                 const btn = document.querySelector('#anytoolAuthContainer button');
                 if (btn) btn.click();
@@ -370,14 +383,19 @@
             }
         }
 
+        let authInitialized = false;
         function syncAuthUI() {
             const u = getUser();
-            const loggedIn = !!(u && u.email && u.token);
+            // Auto-unlock if already signed in on the main AnyTool website (email or name stored)
+            const loggedIn = !!(u && (u.email || u.name));
             document.getElementById('authGate').classList.toggle('hidden', loggedIn);
             document.getElementById('programApp').classList.toggle('hidden', !loggedIn);
             if (loggedIn) {
-                document.getElementById('signedInEmail').textContent = u.email;
-                if (!allPrograms.length) loadPrograms();
+                document.getElementById('signedInEmail').textContent = u.email || u.name;
+                if (!authInitialized) {
+                    authInitialized = true;
+                    loadPrograms();
+                }
             }
         }
 
@@ -776,6 +794,24 @@
 
         let camDetectTimer = null;
         let camLastFaceOk = false;
+        let camFacingMode = 'user';
+
+        async function startCamStream() {
+            if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+            camStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: camFacingMode, width: { ideal: 640 }, height: { ideal: 480 } }
+            });
+            const video = document.getElementById('camVideo');
+            video.srcObject = camStream;
+            video.classList.toggle('scale-x-[-1]', camFacingMode === 'user');
+            await ensureModelsLoaded();
+            startLiveFaceTracking(video);
+        }
+
+        window.flipCamera = async function() {
+            camFacingMode = camFacingMode === 'user' ? 'environment' : 'user';
+            try { await startCamStream(); } catch (err) { alert('Could not switch camera.'); }
+        };
 
         window.openCameraModal = async function(slot) {
             camActiveSlot = slot;
@@ -787,11 +823,7 @@
             statusPill.textContent = '🔍 Loading live face detector...';
             document.getElementById('cameraModal').classList.remove('hidden');
             try {
-                camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
-                const video = document.getElementById('camVideo');
-                video.srcObject = camStream;
-                await ensureModelsLoaded();
-                startLiveFaceTracking(video);
+                await startCamStream();
             } catch (err) {
                 alert('Camera access denied or unavailable.');
                 closeCameraModal();
@@ -803,6 +835,7 @@
             const overlay = document.getElementById('camOverlayCanvas');
             const pill = document.getElementById('camStatusPill');
             const wrap = document.getElementById('camFrameWrap');
+            const capBtn = document.getElementById('camCaptureBtn');
             const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.40 });
 
             camDetectTimer = setInterval(async () => {
@@ -815,28 +848,39 @@
                 const ctx = overlay.getContext('2d');
                 ctx.clearRect(0, 0, vw, vh);
                 try {
-                    const det = await faceapi.detectSingleFace(video, opts);
-                    if (det) {
-                        const b = det.box;
-                        // Mirror X to match CSS scale-x-[-1] video preview
-                        const mx = vw - b.x - b.width;
-                        const tooSmall = b.width < vw * 0.20;
+                    const dets = await faceapi.detectAllFaces(video, opts);
+                    if (dets.length > 1) {
+                        camLastFaceOk = false;
+                        wrap.className = 'mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-amber-500 shadow-xl transition-colors duration-200';
+                        pill.textContent = `⚠️ ${dets.length} faces detected — single person only!`;
+                        capBtn.textContent = 'Single Person Only';
+                        capBtn.className = 'w-full py-3 rounded-2xl bg-amber-900/60 text-amber-200 font-extrabold text-xs transition';
+                    } else if (dets.length === 1) {
+                        const b = dets[0].box;
+                        const mx = camFacingMode === 'user' ? (vw - b.x - b.width) : b.x;
+                        const tooSmall = b.width < vw * 0.22;
                         ctx.strokeStyle = tooSmall ? '#f59e0b' : '#10b981';
                         ctx.lineWidth = 4;
                         ctx.strokeRect(mx, b.y, b.width, b.height);
                         if (tooSmall) {
                             camLastFaceOk = false;
-                            wrap.className = 'rounded-2xl overflow-hidden bg-black aspect-[4/3] relative border-2 border-amber-500';
+                            wrap.className = 'mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-amber-500 shadow-xl transition-colors duration-200';
                             pill.textContent = '⚠️ Move closer to camera';
+                            capBtn.textContent = 'Capture (Move Closer)';
+                            capBtn.className = 'w-full py-3 rounded-2xl bg-slate-700 text-slate-200 font-extrabold text-xs transition';
                         } else {
                             camLastFaceOk = true;
-                            wrap.className = 'rounded-2xl overflow-hidden bg-black aspect-[4/3] relative border-2 border-emerald-500';
-                            pill.textContent = `✅ Face Locked (${Math.round(det.score * 100)}%) — Ready!`;
+                            wrap.className = 'mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-emerald-400 shadow-lg shadow-emerald-500/30 transition-colors duration-200';
+                            pill.textContent = `✅ Face Locked (${Math.round(dets[0].score * 100)}%) — Ready!`;
+                            capBtn.textContent = '📸 Capture Now';
+                            capBtn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/30 transition';
                         }
                     } else {
                         camLastFaceOk = false;
-                        wrap.className = 'rounded-2xl overflow-hidden bg-black aspect-[4/3] relative border-2 border-rose-500/70';
-                        pill.textContent = '🔍 Align your face in good light';
+                        wrap.className = 'mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-rose-500/70 shadow-xl transition-colors duration-200';
+                        pill.textContent = '🔍 Center your face in good light';
+                        capBtn.textContent = 'Capture (Wait for Green)';
+                        capBtn.className = 'w-full py-3 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-xs transition';
                     }
                 } catch (_) {}
             }, 220);
