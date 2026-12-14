@@ -578,6 +578,7 @@ AnyTool.Auth = {
         given_name: payload.given_name || payload.name?.split(' ')[0],
         email: payload.email,
         picture: payload.picture,
+        credential: response.credential,
         mode: 'standard'
       });
     } catch (e) {
@@ -594,8 +595,8 @@ AnyTool.Auth = {
         body: JSON.stringify(profile)
       });
       const data = await res.json();
-      if (data.success && data.user) {
-        this.currentUser = data.user;
+      if ((data.ok || data.success) && data.user) {
+        this.currentUser = { ...profile, ...data.user, token: data.token || profile.token };
       } else {
         this.currentUser = profile;
       }
@@ -873,6 +874,7 @@ AnyTool.Auth = {
                   given_name: u.given_name || (u.name ? u.name.split(' ')[0] : 'User'),
                   email: u.email,
                   picture: u.picture,
+                  accessToken: tokenResponse.access_token,
                   mode: 'standard'
                 });
                 return;

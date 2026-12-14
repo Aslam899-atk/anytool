@@ -66,8 +66,8 @@
                         <div>
                             <label class="block text-[11px] font-bold text-slate-300 mb-1">Visibility (Public / Private)</label>
                             <select id="fVisibility" class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-2.5 text-cyan-300 font-bold outline-none">
-                                <option value="public">🌐 Public (Show in Directory)</option>
-                                <option value="private">🔒 Private (Hidden on Refresh / Owner Only)</option>
+                                <option value="public">🌐 Public</option>
+                                <option value="private">🔒 Private (Owner Only)</option>
                             </select>
                         </div>
                     </div>
@@ -198,7 +198,12 @@
         async function handleCreateFest(e) {
             e.preventDefault();
             if (!AnyTool.Auth.currentUser || !AnyTool.Auth.currentUser.token) {
-                AnyTool.Auth.requireLogin(() => handleCreateFest(e), 'Sign in with Google to launch and manage your Fest.');
+                AnyTool.Auth.openLoginModal({
+                    title: 'Verify Google Session 🔐',
+                    subtitle: 'Please click Continue with Google once to verify your Organizer session before launching a Fest.',
+                    showGuestSkip: false
+                });
+                AnyTool.Auth.pendingAction = () => handleCreateFest(e);
                 return;
             }
             const payload = {
@@ -251,17 +256,25 @@
 
         async function loadMyFests() {
             const u = AnyTool.Auth.currentUser;
-            if (!u || !u.token) return;
+            if (!u) return;
+            const box = document.getElementById('myFestsBox');
+            const list = document.getElementById('myFestsList');
+            document.getElementById('myOwnerEmail').textContent = u.email || '';
+            box.classList.remove('hidden');
+
+            if (!u.token) {
+                list.innerHTML = `<div class="bg-amber-950/40 border border-amber-600/40 rounded-2xl p-3 flex items-center justify-between gap-3 text-xs">
+                    <span class="text-amber-200">Session refresh needed to load your Private &amp; Public fests.</span>
+                    <button onclick="AnyTool.Auth.openLoginModal({title:'Refresh Google Session', subtitle:'Click Continue with Google to sync your fests.', showGuestSkip:false})" class="px-3 py-1.5 rounded-xl bg-amber-400 text-black font-black flex-shrink-0">Verify Google</button>
+                </div>`;
+                return;
+            }
             try {
                 const res = await fetch('/api/fest/my', {
                     headers: { 'Authorization': 'Bearer ' + u.token }
                 });
                 const data = await res.json();
                 if (!res.ok) return;
-                const box = document.getElementById('myFestsBox');
-                const list = document.getElementById('myFestsList');
-                document.getElementById('myOwnerEmail').textContent = u.email || '';
-                box.classList.remove('hidden');
 
                 if (!data.fests || !data.fests.length) {
                     list.innerHTML = '<div class="text-xs text-slate-400">You have not created a fest yet. Use the form on the left!</div>';
