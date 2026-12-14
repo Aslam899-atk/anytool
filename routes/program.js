@@ -4,6 +4,8 @@ const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
 
+const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+
 function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBaseDir }) {
     const router = express.Router();
     const programsFile = path.join(dataDir, 'programs.json');
@@ -47,6 +49,19 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         return String(raw || '').toLowerCase().replace(/[^a-z0-9-]/g, '').trim();
     }
 
+    function computeExpiresAt(createdAtIso) {
+        const base = createdAtIso ? new Date(createdAtIso).getTime() : Date.now();
+        const ts = Number.isFinite(base) ? base : Date.now();
+        return new Date(ts + ONE_MONTH_MS).toISOString();
+    }
+
+    function isProgramExpired(p) {
+        if (!p) return false;
+        const exp = p.expiresAt || computeExpiresAt(p.createdAt);
+        const ts = new Date(exp).getTime();
+        return Number.isFinite(ts) && ts <= Date.now();
+    }
+
     function readLocalPrograms() {
         try {
             if (!fs.existsSync(programsFile)) return [];
@@ -62,7 +77,70 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         fs.writeFileSync(programsFile, JSON.stringify(list, null, 2), 'utf8');
     }
 
+    function removeDiskDir(slug) {
+        const cleanSlug = sanitizeSlug(slug);
+        if (!cleanSlug) return;
+        const dir = path.join(programUploadsRoot, cleanSlug);
+        if (fs.existsSync(dir)) {
+            try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
+        }
+    }
+
+    // Full backend auto-delete for any program older than 30 days (1 month)
+    async function purgeExpiredProgramsAsync() {
+        const nowIso = new Date().toISOString();
+        const db = getMongoDb();
+
+        if (db) {
+            try {
+                // Ensure legacy programs without expiresAt get a 30-day expiry from createdAt
+                const allDocs = await db.collection('programs').find({}, { projection: { _id: 0, slug: 1, createdAt: 1, expiresAt: 1 } }).toArray();
+                const expiredSlugs = [];
+                for (const doc of allDocs) {
+                    const exp = doc.expiresAt || computeExpiresAt(doc.createdAt);
+                    if (!doc.expiresAt) {
+                        await db.collection('programs').updateOne({ slug: doc.slug }, { $set: { expiresAt: exp } });
+                    }
+                    if (new Date(exp).getTime() <= Date.now()) {
+                        expiredSlugs.push(doc.slug);
+                    }
+                }
+                if (expiredSlugs.length > 0) {
+                    await db.collection('programs').deleteMany({ slug: { $in: expiredSlugs } });
+                    await db.collection('program_photos').deleteMany({ programSlug: { $in: expiredSlugs } });
+                    for (const s of expiredSlugs) removeDiskDir(s);
+                    console.log(`[Program Auto-Delete] Purged ${expiredSlugs.length} expired program(s):`, expiredSlugs.join(', '));
+                }
+            } catch (err) {
+                console.error('[Program Auto-Delete] Mongo purge error:', err.message);
+            }
+        }
+
+        // Also purge local JSON + disk folders
+        const local = readLocalPrograms();
+        const kept = [];
+        let changed = false;
+        for (const p of local) {
+            if (!p.expiresAt) {
+                p.expiresAt = computeExpiresAt(p.createdAt);
+                changed = true;
+            }
+            if (isProgramExpired(p)) {
+                removeDiskDir(p.slug);
+                changed = true;
+            } else {
+                kept.push(p);
+            }
+        }
+        if (changed) writeLocalPrograms(kept);
+    }
+
+    // Run cleanup on startup (delayed slightly for Mongo connect) and every hour
+    setTimeout(() => { purgeExpiredProgramsAsync().catch(() => {}); }, 8000).unref?.();
+    setInterval(() => { purgeExpiredProgramsAsync().catch(() => {}); }, 60 * 60 * 1000).unref?.();
+
     async function listProgramsAsync() {
+        await purgeExpiredProgramsAsync();
         const db = getMongoDb();
         if (db) {
             try {
@@ -76,16 +154,23 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         const cleanSlug = sanitizeSlug(slug);
         if (!cleanSlug) return null;
         const db = getMongoDb();
+        let found = null;
         if (db) {
             try {
                 const doc = await db.collection('programs').findOne({ slug: cleanSlug }, { projection: { _id: 0 } });
-                if (doc) return doc;
+                if (doc) found = doc;
             } catch (_) {}
         }
-        return readLocalPrograms().find(p => p.slug === cleanSlug) || null;
+        if (!found) found = readLocalPrograms().find(p => p.slug === cleanSlug) || null;
+        if (found && isProgramExpired(found)) {
+            await purgeExpiredProgramsAsync();
+            return null;
+        }
+        return found;
     }
 
     async function saveProgramAsync(program) {
+        if (!program.expiresAt) program.expiresAt = computeExpiresAt(program.createdAt);
         program.updatedAt = new Date().toISOString();
         const db = getMongoDb();
         if (db) {
@@ -107,15 +192,12 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         if (db) {
             try {
                 await db.collection('programs').deleteOne({ slug: cleanSlug });
+                await db.collection('program_photos').deleteMany({ programSlug: cleanSlug });
             } catch (_) {}
         }
         const local = readLocalPrograms();
-        const next = local.filter(p => p.slug !== cleanSlug);
-        writeLocalPrograms(next);
-        const dir = path.join(programUploadsRoot, cleanSlug);
-        if (fs.existsSync(dir)) {
-            try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {}
-        }
+        writeLocalPrograms(local.filter(p => p.slug !== cleanSlug));
+        removeDiskDir(cleanSlug);
     }
 
     function isOwner(req, program) {
@@ -132,7 +214,6 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
     function hasAccess(req, program) {
         if (isOwner(req, program)) return true;
         if (program.visibility === 'public') return true;
-        // Private program checks
         const allowed = Array.isArray(program.allowedEmails) ? program.allowedEmails : [];
         if (req.userEmail && allowed.includes(req.userEmail.toLowerCase())) return true;
         const code = String(req.headers['x-access-code'] || req.query.code || '').trim();
@@ -147,6 +228,9 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         const totalFaces = photos.reduce((sum, p) => sum + (Array.isArray(p.faces) ? p.faces.length : 0), 0);
         const owner = isOwner(req, program);
         const access = hasAccess(req, program);
+        const expiresAt = program.expiresAt || computeExpiresAt(program.createdAt);
+        const msLeft = new Date(expiresAt).getTime() - Date.now();
+        const daysRemaining = Math.max(0, Math.ceil(msLeft / (24 * 60 * 60 * 1000)));
         return {
             slug: program.slug,
             name: program.name,
@@ -162,6 +246,9 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
             coverUrl: (access && photos.length > 0) ? photos[0].url : null,
             isOwner: owner,
             hasAccess: access,
+            expiresAt,
+            daysRemaining,
+            storageMode: getMongoDb() ? 'mongodb' : 'disk',
             createdAt: program.createdAt,
             updatedAt: program.updatedAt
         };
@@ -188,34 +275,57 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         return out;
     }
 
-    // Multer storage per program slug
-    const storage = multer.diskStorage({
-        destination: (req, file, cb) => {
-            const cleanSlug = sanitizeSlug(req.params.slug);
-            const dir = path.join(programUploadsRoot, cleanSlug);
-            if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-            cb(null, dir);
-        },
-        filename: (req, file, cb) => {
-            const ext = (path.extname(file.originalname) || '.jpg').toLowerCase().replace(/[^.a-z0-9]/g, '');
-            const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
-            cb(null, `${Date.now()}_${crypto.randomBytes(5).toString('hex')}${safeExt}`);
-        }
-    });
-
+    // Memory storage so uploaded photos are persisted in MongoDB (survives Render restarts/redeploys!)
     const photoUpload = multer({
-        storage,
-        limits: { fileSize: 12 * 1024 * 1024, files: 40 },
+        storage: multer.memoryStorage(),
+        limits: { fileSize: 10 * 1024 * 1024, files: 40 },
         fileFilter: (req, file, cb) => {
             if (/^image\/(jpeg|jpg|png|webp)$/i.test(file.mimetype)) cb(null, true);
             else cb(new Error('Only JPG, PNG, and WebP images are allowed.'));
         }
     });
 
-    // --- ROUTES (All require Google/email login) ---
+    // --- PUBLIC IMAGE ENDPOINT (NO Bearer needed so <img> tags render cleanly) ---
+    router.get('/photo/:photoId', async (req, res) => {
+        try {
+            const photoId = String(req.params.photoId || '').replace(/[^a-zA-Z0-9_-]/g, '');
+            if (!photoId) return res.status(400).end();
+
+            const db = getMongoDb();
+            if (db) {
+                const doc = await db.collection('program_photos').findOne({ id: photoId });
+                if (doc && doc.data) {
+                    const buf = Buffer.isBuffer(doc.data)
+                        ? doc.data
+                        : (doc.data.buffer ? Buffer.from(doc.data.buffer) : Buffer.from(doc.data, 'base64'));
+                    res.setHeader('Content-Type', doc.mimeType || 'image/jpeg');
+                    res.setHeader('Cache-Control', 'public, max-age=86400');
+                    return res.send(buf);
+                }
+            }
+
+            // Fallback: check local disk file if MongoDB wasn't used
+            const local = readLocalPrograms();
+            for (const p of local) {
+                const ph = (p.photos || []).find(x => x.id === photoId);
+                if (ph && ph.storedName) {
+                    const fp = path.join(programUploadsRoot, p.slug, ph.storedName);
+                    if (fs.existsSync(fp)) {
+                        res.setHeader('Cache-Control', 'public, max-age=86400');
+                        return res.sendFile(fp);
+                    }
+                }
+            }
+
+            return res.status(404).send('Photo not found or expired.');
+        } catch (err) {
+            return res.status(500).send('Error loading photo.');
+        }
+    });
+
+    // --- AUTHENTICATED API ROUTES ---
     router.use(requireAuth);
 
-    // List programs visible to this user
     router.get('/list', async (req, res) => {
         try {
             const all = await listProgramsAsync();
@@ -231,7 +341,6 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         }
     });
 
-    // Create a new program
     router.post('/create', async (req, res) => {
         try {
             const name = String(req.body.name || '').trim();
@@ -248,6 +357,7 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                     .map(e => e.toLowerCase().trim())
                     .filter(Boolean);
 
+            const now = new Date().toISOString();
             const program = {
                 slug: slugify(name),
                 name,
@@ -260,8 +370,9 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                 allowedEmails: [...new Set(allowedEmails)],
                 ownerEmail: req.userEmail,
                 photos: [],
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString()
+                createdAt: now,
+                updatedAt: now,
+                expiresAt: computeExpiresAt(now) // Auto-delete after 30 days (1 month)
             };
 
             await saveProgramAsync(program);
@@ -271,22 +382,20 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         }
     });
 
-    // Get program details
     router.get('/:slug', async (req, res) => {
         try {
             const program = await getProgramAsync(req.params.slug);
-            if (!program) return res.status(404).json({ error: 'Program not found.' });
+            if (!program) return res.status(404).json({ error: 'Program not found or expired (auto-deleted after 30 days).' });
             res.json({ program: publicSummary(program, req) });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
     });
 
-    // Update program settings (owner/admin only)
     router.put('/:slug', async (req, res) => {
         try {
             const program = await getProgramAsync(req.params.slug);
-            if (!program) return res.status(404).json({ error: 'Program not found.' });
+            if (!program) return res.status(404).json({ error: 'Program not found or expired.' });
             if (!isOwner(req, program)) return res.status(403).json({ error: 'Only the program admin can update settings.' });
 
             if (req.body.name !== undefined) program.name = String(req.body.name).trim() || program.name;
@@ -316,11 +425,10 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         }
     });
 
-    // Delete entire program (owner/admin only)
     router.delete('/:slug', async (req, res) => {
         try {
             const program = await getProgramAsync(req.params.slug);
-            if (!program) return res.status(404).json({ error: 'Program not found.' });
+            if (!program) return res.status(404).json({ error: 'Program not found or expired.' });
             if (!isOwner(req, program)) return res.status(403).json({ error: 'Only the program admin can delete this program.' });
             await deleteProgramAsync(program.slug);
             res.json({ ok: true });
@@ -329,11 +437,10 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         }
     });
 
-    // List photos for a program (requires access)
     router.get('/:slug/photos', async (req, res) => {
         try {
             const program = await getProgramAsync(req.params.slug);
-            if (!program) return res.status(404).json({ error: 'Program not found.' });
+            if (!program) return res.status(404).json({ error: 'Program not found or expired.' });
             if (!hasAccess(req, program)) return res.status(403).json({ error: 'Access code required for this private program.' });
             const photos = (program.photos || []).map(p => ({
                 id: p.id,
@@ -348,11 +455,11 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         }
     });
 
-    // Bulk upload photos + pre-indexed face descriptors (owner/admin only)
+    // Bulk upload photos -> Persist binary data directly in MongoDB (never lost on Render restart!)
     router.post('/:slug/photos', async (req, res, next) => {
         try {
             const program = await getProgramAsync(req.params.slug);
-            if (!program) return res.status(404).json({ error: 'Program not found.' });
+            if (!program) return res.status(404).json({ error: 'Program not found or expired.' });
             if (!isOwner(req, program)) return res.status(403).json({ error: 'Only the program admin can upload photos.' });
             req.programObj = program;
             next();
@@ -374,16 +481,46 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
             }
 
             if (!Array.isArray(program.photos)) program.photos = [];
+            const db = getMongoDb();
             const added = [];
 
-            files.forEach((f, idx) => {
+            for (let idx = 0; idx < files.length; idx++) {
+                const f = files[idx];
+                const photoId = crypto.randomBytes(8).toString('hex');
+                const mimeType = f.mimetype || 'image/jpeg';
                 const rawFaces = Array.isArray(facesMeta[idx]) ? facesMeta[idx] : [];
                 const faces = rawFaces.map(sanitizeDescriptor).filter(Boolean);
+
+                let photoUrl;
+                let storedName = null;
+
+                if (db) {
+                    // Persistent MongoDB storage (survives Render restarts/redeploys!)
+                    await db.collection('program_photos').insertOne({
+                        id: photoId,
+                        programSlug: program.slug,
+                        mimeType,
+                        size: f.buffer.length,
+                        data: f.buffer,
+                        createdAt: new Date().toISOString()
+                    });
+                    photoUrl = `/api/program/photo/${photoId}`;
+                } else {
+                    // Local dev disk fallback when MONGODB_URI is not set
+                    const ext = (path.extname(f.originalname) || '.jpg').toLowerCase().replace(/[^.a-z0-9]/g, '');
+                    const safeExt = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
+                    storedName = `${Date.now()}_${photoId}${safeExt}`;
+                    const dir = path.join(programUploadsRoot, program.slug);
+                    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+                    fs.writeFileSync(path.join(dir, storedName), f.buffer);
+                    photoUrl = `/api/program/photo/${photoId}`;
+                }
+
                 const photo = {
-                    id: crypto.randomBytes(6).toString('hex'),
-                    url: `/uploads/programs/${program.slug}/${f.filename}`,
-                    filename: f.originalname || f.filename,
-                    storedName: f.filename,
+                    id: photoId,
+                    url: photoUrl,
+                    filename: f.originalname || `${photoId}.jpg`,
+                    storedName,
                     faces,
                     uploadedAt: new Date().toISOString()
                 };
@@ -395,7 +532,7 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                     faceCount: faces.length,
                     uploadedAt: photo.uploadedAt
                 });
-            });
+            }
 
             await saveProgramAsync(program);
             res.json({ added, program: publicSummary(program, req) });
@@ -404,11 +541,10 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         }
     });
 
-    // Update face descriptors for an existing photo (re-index)
     router.post('/:slug/photos/:photoId/faces', async (req, res) => {
         try {
             const program = await getProgramAsync(req.params.slug);
-            if (!program) return res.status(404).json({ error: 'Program not found.' });
+            if (!program) return res.status(404).json({ error: 'Program not found or expired.' });
             if (!isOwner(req, program)) return res.status(403).json({ error: 'Only the program admin can index photos.' });
             const photo = (program.photos || []).find(p => p.id === req.params.photoId);
             if (!photo) return res.status(404).json({ error: 'Photo not found.' });
@@ -421,15 +557,18 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         }
     });
 
-    // Delete single photo (owner/admin only)
     router.delete('/:slug/photos/:photoId', async (req, res) => {
         try {
             const program = await getProgramAsync(req.params.slug);
-            if (!program) return res.status(404).json({ error: 'Program not found.' });
+            if (!program) return res.status(404).json({ error: 'Program not found or expired.' });
             if (!isOwner(req, program)) return res.status(403).json({ error: 'Only the program admin can delete photos.' });
             const idx = (program.photos || []).findIndex(p => p.id === req.params.photoId);
             if (idx < 0) return res.status(404).json({ error: 'Photo not found.' });
             const [removed] = program.photos.splice(idx, 1);
+            const db = getMongoDb();
+            if (db && removed) {
+                try { await db.collection('program_photos').deleteOne({ id: removed.id }); } catch (_) {}
+            }
             if (removed && removed.storedName) {
                 const filePath = path.join(programUploadsRoot, program.slug, removed.storedName);
                 if (fs.existsSync(filePath)) {
@@ -443,11 +582,10 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
         }
     });
 
-    // Match user's face descriptor(s) (front + optional left/right profile angles) against all event photos
     router.post('/:slug/match', async (req, res) => {
         try {
             const program = await getProgramAsync(req.params.slug);
-            if (!program) return res.status(404).json({ error: 'Program not found.' });
+            if (!program) return res.status(404).json({ error: 'Program not found or expired (auto-deleted after 30 days).' });
             if (!hasAccess(req, program)) return res.status(403).json({ error: 'Invalid or missing access code for this private program.' });
 
             const rawList = Array.isArray(req.body.descriptors) ? req.body.descriptors : [];
@@ -456,7 +594,6 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                 return res.status(400).json({ error: 'Please scan at least one clear face photo.' });
             }
 
-            // Build L2-normalized centroid vector across all scanned angles (front + left/right) for stability
             const allQueries = [...queryDescriptors];
             if (queryDescriptors.length >= 2) {
                 const mean = new Array(128).fill(0);
@@ -473,8 +610,6 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
             let scannedFaces = 0;
 
             function distToPercent(d) {
-                // Calibrated for face-api ResNet-34 128-d Euclidean distance:
-                // <= 0.30 -> 97-99%, 0.42 -> 86%, 0.50 -> 72%, 0.58 -> 52%, 0.65 -> 35%
                 if (d <= 0.25) return 99;
                 if (d <= 0.42) return Math.round(99 - ((d - 0.25) / 0.17) * 13);
                 if (d <= 0.50) return Math.round(86 - ((d - 0.42) / 0.08) * 14);
@@ -511,7 +646,7 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
 
             matches.sort((a, b) => a.distance - b.distance);
             res.json({
-                program: { slug: program.slug, name: program.name, visibility: program.visibility },
+                program: { slug: program.slug, name: program.name, visibility: program.visibility, expiresAt: program.expiresAt },
                 totalPhotos: (program.photos || []).length,
                 scannedPhotos,
                 scannedFaces,
