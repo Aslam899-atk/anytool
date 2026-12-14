@@ -270,7 +270,14 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             overallChampion,
             categoryChampions,
             categoryTop3,
-            gallery: (fest.gallery || []).map(g => ({ id: g.id, url: g.url, caption: g.caption || '', createdAt: g.createdAt })),
+            gallery: (fest.gallery || []).map(g => ({
+                id: g.id,
+                url: g.url,
+                caption: g.caption || '',
+                faceCount: Array.isArray(g.descriptors) ? g.descriptors.length : null,
+                indexed: Array.isArray(g.descriptors),
+                createdAt: g.createdAt
+            })),
             studentCount: (fest.students || []).length,
             totalProgrammes: (fest.programmes || []).length,
             programmesList: (fest.programmes || []).map(p => ({ id: p.id, name: p.name, category: p.category, type: p.type })),
@@ -795,6 +802,69 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         res.json({ ok: true });
     });
 
+    // --- PRE-INDEXED FACE EMBEDDINGS (Admin Index + Public Instant Search) ---
+    router.post('/:slug/gallery/descriptors', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        const { items } = req.body || {}; // [{ id, descriptors: number[][] }]
+        if (!Array.isArray(items)) return res.status(400).json({ error: 'items array required' });
+        let updated = 0;
+        for (const it of items) {
+            const g = (fest.gallery || []).find(x => x.id === it.id);
+            if (!g || !Array.isArray(it.descriptors)) continue;
+            g.descriptors = it.descriptors
+                .filter(d => Array.isArray(d) && d.length === 128)
+                .map(d => d.map(v => Math.round(Number(v) * 10000) / 10000));
+            updated++;
+        }
+        await saveFestAsync(fest);
+        res.json({ ok: true, updated });
+    });
+
+    router.post('/:slug/gallery/search-face', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        const { queryDescriptors, threshold } = req.body || {};
+        if (!Array.isArray(queryDescriptors) || !queryDescriptors.length) {
+            return res.status(400).json({ error: 'queryDescriptors required' });
+        }
+        const queries = queryDescriptors.filter(q => Array.isArray(q) && q.length === 128);
+        if (!queries.length) return res.status(400).json({ error: 'Invalid 128-D descriptors' });
+        const maxDist = Math.min(0.65, Math.max(0.30, Number(threshold) || 0.48));
+
+        const l2 = (a, b) => {
+            let sum = 0;
+            for (let i = 0; i < 128; i++) {
+                const diff = a[i] - b[i];
+                sum += diff * diff;
+            }
+            return Math.sqrt(sum);
+        };
+        const toPct = (dist) => Math.round(Math.max(0, Math.min(99, (1 - Math.max(0, dist - 0.18) / 0.72) * 100)));
+
+        const matches = [];
+        const unindexedIds = [];
+        for (const g of (fest.gallery || [])) {
+            if (!Array.isArray(g.descriptors)) {
+                unindexedIds.push(g.id);
+                continue;
+            }
+            let bestDist = Infinity;
+            for (const desc of g.descriptors) {
+                for (const q of queries) {
+                    const d = l2(q, desc);
+                    if (d < bestDist) bestDist = d;
+                }
+            }
+            if (bestDist <= maxDist) {
+                matches.push({ id: g.id, url: g.url, caption: g.caption || '', dist: Math.round(bestDist * 1000) / 1000, matchPct: toPct(bestDist) });
+            }
+        }
+        matches.sort((a, b) => a.dist - b.dist);
+        res.json({ ok: true, matches, unindexedIds, indexedCount: (fest.gallery || []).length - unindexedIds.length, total: (fest.gallery || []).length });
+    });
+
     router.delete('/:slug/messages/:id', async (req, res) => {
         const fest = await getFestAsync(req.params.slug);
         if (!fest) return res.status(404).json({ error: 'Fest not found' });
@@ -1036,6 +1106,69 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         fest.gallery = (fest.gallery || []).filter(g => g.id !== req.params.id);
         await saveFestAsync(fest);
         res.json({ ok: true });
+    });
+
+    // --- PRE-INDEXED FACE EMBEDDINGS (Admin Index + Public Instant Search) ---
+    router.post('/:slug/gallery/descriptors', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        const { items } = req.body || {}; // [{ id, descriptors: number[][] }]
+        if (!Array.isArray(items)) return res.status(400).json({ error: 'items array required' });
+        let updated = 0;
+        for (const it of items) {
+            const g = (fest.gallery || []).find(x => x.id === it.id);
+            if (!g || !Array.isArray(it.descriptors)) continue;
+            g.descriptors = it.descriptors
+                .filter(d => Array.isArray(d) && d.length === 128)
+                .map(d => d.map(v => Math.round(Number(v) * 10000) / 10000));
+            updated++;
+        }
+        await saveFestAsync(fest);
+        res.json({ ok: true, updated });
+    });
+
+    router.post('/:slug/gallery/search-face', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        const { queryDescriptors, threshold } = req.body || {};
+        if (!Array.isArray(queryDescriptors) || !queryDescriptors.length) {
+            return res.status(400).json({ error: 'queryDescriptors required' });
+        }
+        const queries = queryDescriptors.filter(q => Array.isArray(q) && q.length === 128);
+        if (!queries.length) return res.status(400).json({ error: 'Invalid 128-D descriptors' });
+        const maxDist = Math.min(0.65, Math.max(0.30, Number(threshold) || 0.48));
+
+        const l2 = (a, b) => {
+            let sum = 0;
+            for (let i = 0; i < 128; i++) {
+                const diff = a[i] - b[i];
+                sum += diff * diff;
+            }
+            return Math.sqrt(sum);
+        };
+        const toPct = (dist) => Math.round(Math.max(0, Math.min(99, (1 - Math.max(0, dist - 0.18) / 0.72) * 100)));
+
+        const matches = [];
+        const unindexedIds = [];
+        for (const g of (fest.gallery || [])) {
+            if (!Array.isArray(g.descriptors)) {
+                unindexedIds.push(g.id);
+                continue;
+            }
+            let bestDist = Infinity;
+            for (const desc of g.descriptors) {
+                for (const q of queries) {
+                    const d = l2(q, desc);
+                    if (d < bestDist) bestDist = d;
+                }
+            }
+            if (bestDist <= maxDist) {
+                matches.push({ id: g.id, url: g.url, caption: g.caption || '', dist: Math.round(bestDist * 1000) / 1000, matchPct: toPct(bestDist) });
+            }
+        }
+        matches.sort((a, b) => a.dist - b.dist);
+        res.json({ ok: true, matches, unindexedIds, indexedCount: (fest.gallery || []).length - unindexedIds.length, total: (fest.gallery || []).length });
     });
 
     router.delete('/:slug/messages/:id', async (req, res) => {

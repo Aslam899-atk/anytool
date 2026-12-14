@@ -327,10 +327,13 @@
                     <h3 class="text-base font-black text-white">🖼️ Event Gallery (<span id="galCount">0</span>)</h3>
                     <p class="text-[11px] text-slate-400">Upload photos in bulk. Visitors can find themselves with Face Scan &amp; Advanced Multi-Angle Scan!</p>
                 </div>
-                <label class="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs cursor-pointer">
-                    📤 Bulk Upload Photos
-                    <input type="file" accept="image/*" multiple onchange="uploadGalleryPhotos(event)" class="hidden">
-                </label>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="indexGalleryFaces()" class="px-4 py-2.5 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-black font-black text-xs" title="Pre-index faces for instant (<1s) visitor search">🧠 Index Faces</button>
+                    <label class="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs cursor-pointer">
+                        📤 Bulk Upload
+                        <input type="file" accept="image/*" multiple onchange="uploadGalleryPhotos(event)" class="hidden">
+                    </label>
+                </div>
             </div>
             <div id="galUploadStatus" class="hidden text-xs text-amber-300 font-bold"></div>
             <div id="adminGalleryGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
@@ -547,11 +550,70 @@
             if (cnt) cnt.textContent = list.length;
             const grid = document.getElementById('adminGalleryGrid');
             if (!grid) return;
-            grid.innerHTML = list.length ? list.map(g => `
-                <div class="relative group rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 aspect-square">
+            grid.innerHTML = list.length ? list.map(g => {
+                const isIdx = Array.isArray(g.descriptors);
+                const fBadge = isIdx
+                    ? `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-emerald-500/90 text-black text-[9px] font-black">✓ ${g.descriptors.length} face${g.descriptors.length===1?'':'s'}</span>`
+                    : `<span class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-amber-500/90 text-black text-[9px] font-black">Not indexed</span>`;
+                return `<div class="relative group rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 aspect-square">
                     <img src="${esc(g.url)}" class="w-full h-full object-cover" loading="lazy">
+                    ${fBadge}
                     <button type="button" onclick="deleteGalleryPhoto('${g.id}')" title="Delete Photo" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/75 hover:bg-rose-600 text-white text-xs flex items-center justify-center opacity-90">🗑️</button>
-                </div>`).join('') : '<div class="col-span-full text-xs text-slate-500 text-center py-8">No gallery photos yet. Click Bulk Upload Photos!</div>';
+                </div>`;
+            }).join('') : '<div class="col-span-full text-xs text-slate-500 text-center py-8">No gallery photos yet. Click Bulk Upload!</div>';
+        }
+        async function indexGalleryFaces() {
+            const list = (festData?.gallery || []).filter(g => !Array.isArray(g.descriptors));
+            const st = document.getElementById('galUploadStatus');
+            if (!list.length) { AnyTool.showToast('All gallery photos are already indexed!', 'success'); return; }
+            st.classList.remove('hidden');
+            try {
+                if (!window.faceapi) {
+                    st.textContent = '⏳ Loading AI Face Indexer...';
+                    await new Promise((res, rej) => {
+                        const s = document.createElement('script');
+                        s.src = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js';
+                        s.onload = res; s.onerror = rej; document.head.appendChild(s);
+                    });
+                }
+                const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+                if (!window.__festFaceModels) {
+                    st.textContent = '⏳ Loading SSD Mobilenet + ResNet-34 models (first time only)...';
+                    await window.faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+                    await window.faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+                    await window.faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+                    window.__festFaceModels = true;
+                }
+                const opts = new window.faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
+                const items = [];
+                for (let i = 0; i < list.length; i++) {
+                    st.textContent = `🧠 Indexing photo ${i + 1} / ${list.length}...`;
+                    try {
+                        const img = await new Promise((res, rej) => {
+                            const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = list[i].url;
+                        });
+                        const scale = Math.min(1, 1280 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+                        const c = document.createElement('canvas');
+                        c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                        c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                        const dets = await window.faceapi.detectAllFaces(c, opts).withFaceLandmarks().withFaceDescriptors();
+                        items.push({ id: list[i].id, descriptors: dets.map(d => Array.from(d.descriptor)) });
+                    } catch (_) {}
+                }
+                if (items.length) {
+                    st.textContent = '💾 Saving face index to server...';
+                    await fetch(`/api/fest/${slug}/gallery/descriptors`, {
+                        method: 'POST', headers: getHeaders(),
+                        body: JSON.stringify({ items })
+                    });
+                }
+                st.classList.add('hidden');
+                AnyTool.showToast(`Indexed ${items.length} photo(s) for instant visitor search!`, 'success');
+                loadAdminFest();
+            } catch (e) {
+                st.textContent = '❌ Indexing failed: ' + (e?.message || 'error');
+            }
         }
         async function deleteGalleryPhoto(id) {
             await fetch(`/api/fest/${slug}/gallery/${id}`, { method: 'DELETE', headers: getHeaders() });

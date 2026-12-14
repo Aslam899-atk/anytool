@@ -171,22 +171,43 @@
                     <p class="text-xs text-slate-400">Find your photos instantly in the browser using AI Face Scan (Normal or Advanced Multi-Angle).</p>
                 </div>
                 <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <button type="button" onclick="openSelfieCam()" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black">🤳 Live Selfie Scan</button>
                     <label class="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black cursor-pointer font-black">
-                        📸 Scan with Your Face
+                        📸 Upload Selfie
                         <input type="file" accept="image/*" onchange="runGalleryFaceScan(event, false)" class="hidden">
                     </label>
                     <label class="px-4 py-2.5 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-black cursor-pointer font-black">
-                        🔬 Advanced Scan (Multi-Angle)
+                        🔬 Advanced (Multi-Angle)
                         <input type="file" accept="image/*" multiple onchange="runGalleryFaceScan(event, true)" class="hidden">
                     </label>
                     <button type="button" onclick="resetGalleryFilter()" id="galResetBtn" class="hidden px-3 py-2.5 rounded-2xl bg-slate-800 text-slate-200 border border-slate-700">↺ Show All</button>
                 </div>
             </div>
             <div id="galScanStatus" class="hidden text-xs font-bold text-amber-300 bg-slate-950 border border-amber-500/30 rounded-2xl px-4 py-2.5"></div>
-            <p class="text-[10px] text-slate-500">💡 <b>Normal Scan:</b> upload/take 1 front selfie. <b>Advanced Scan:</b> upload 1–3 photos (front + left/right side angles) for side-profile &amp; stage matching!</p>
+            <p class="text-[10px] text-slate-500">⚡ Instant match when Admin clicks <b>Index Faces</b>. <b>Live Selfie / Upload:</b> high-precision front match. <b>Advanced:</b> upload 1–3 angles (front + left/right side) with mirror augmentation!</p>
         </div>
         <div id="publicGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
     </main>
+
+    <!-- LIVE CAMERA OVAL SELFIE MODAL (events.uwais.cloud-style UX) -->
+    <div id="selfieCamModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl max-w-sm w-full p-5 space-y-4 text-center shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-sm font-black text-white">🤳 Position Face Inside Oval</h3>
+                <button type="button" onclick="closeSelfieCam()" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden bg-black aspect-[3/4] mx-auto">
+                <video id="selfieVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+                <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+                    <div class="w-[62%] h-[68%] rounded-full border-4 border-emerald-400/90 shadow-[0_0_0_999px_rgba(0,0,0,0.45)]"></div>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="captureOvalSelfie()" class="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-sm">📸 Capture &amp; Find Photos</button>
+                <button type="button" onclick="closeSelfieCam()" class="px-4 py-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-xs">Cancel</button>
+            </div>
+        </div>
+    </div>
 
     <!-- VIEW: APPEAL -->
     <main id="view-appeal" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-grow w-full space-y-6">
@@ -649,14 +670,40 @@
                     return;
                 }
 
-                // Calibrated ResNet-34 L2 thresholds: strict enough to block strangers, accurate for same person
+                // 1) Try INSTANT server-side search against pre-indexed embeddings (<100ms!)
                 const threshold = advanced ? 0.52 : 0.46;
                 const modeKey = advanced ? 'adv' : 'std';
-                const hits = [];
+                const queryArrays = refDescriptors.map(d => Array.from(d));
+                let hits = [];
+                let toScanLocally = gallery;
 
-                for (let i = 0; i < gallery.length; i++) {
-                    const g = gallery[i];
-                    st.textContent = `🔎 Scanning photo ${i + 1} / ${gallery.length} (${advanced ? 'Advanced Multi-Angle' : 'High-Precision'})...`;
+                try {
+                    const sRes = await fetch(`/api/fest/${slug}/gallery/search-face`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ queryDescriptors: queryArrays, threshold })
+                    });
+                    if (sRes.ok) {
+                        const sData = await sRes.json();
+                        hits = Array.isArray(sData.matches) ? sData.matches : [];
+                        const unidxSet = new Set(sData.unindexedIds || []);
+                        toScanLocally = gallery.filter(g => unidxSet.has(g.id));
+                        if (!toScanLocally.length) {
+                            st.textContent = hits.length
+                                ? `⚡ Instant match! Found ${hits.length} photo(s) sorted by accuracy.`
+                                : 'No confident matches found. Try Advanced Scan with front + side selfies.';
+                            document.getElementById('galResetBtn').classList.remove('hidden');
+                            renderPublicGallery(hits);
+                            e.target.value = '';
+                            return;
+                        }
+                    }
+                } catch (_) {}
+
+                // 2) Fallback: scan any remaining unindexed photos directly in browser
+                for (let i = 0; i < toScanLocally.length; i++) {
+                    const g = toScanLocally[i];
+                    st.textContent = `🔎 Scanning unindexed photo ${i + 1} / ${toScanLocally.length}...`;
                     try {
                         let cached = galleryDescriptorCache.get(g.url);
                         if (!cached || (advanced && cached.modeKey !== 'adv')) {
@@ -690,6 +737,35 @@
                 st.textContent = `❌ Face scan error: ${err?.message || 'Unable to run scan. Check internet connection.'}`;
             }
             e.target.value = '';
+        }
+
+        let selfieStream = null;
+        async function openSelfieCam() {
+            document.getElementById('selfieCamModal').classList.remove('hidden');
+            try {
+                selfieStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } }, audio: false });
+                document.getElementById('selfieVideo').srcObject = selfieStream;
+            } catch (err) {
+                AnyTool.showToast('Camera unavailable. Use Upload Selfie instead.', 'error');
+                closeSelfieCam();
+            }
+        }
+        function closeSelfieCam() {
+            if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
+            document.getElementById('selfieCamModal').classList.add('hidden');
+        }
+        async function captureOvalSelfie() {
+            const v = document.getElementById('selfieVideo');
+            if (!v || !v.videoWidth) return;
+            const c = document.createElement('canvas');
+            c.width = v.videoWidth; c.height = v.videoHeight;
+            c.getContext('2d').drawImage(v, 0, 0);
+            closeSelfieCam();
+            c.toBlob(async (blob) => {
+                if (!blob) return;
+                const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
+                await runGalleryFaceScan({ target: { files: [file], value: '' } }, false);
+            }, 'image/jpeg', 0.9);
         }
 
         function populateCatFilter() {
