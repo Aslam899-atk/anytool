@@ -7,12 +7,13 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <style>
         body { font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif; }
-        .id-card-box { width: 220px; height: 340px; border-radius: 16px; overflow: hidden; position: relative; box-sizing: border-box; flex-shrink: 0; }
+        .id-card-box { width: 228px; height: 356px; border-radius: 16px; overflow: hidden; position: relative; box-sizing: border-box; flex-shrink: 0; }
+        .id-qr-wrap img, .id-qr-wrap canvas { display: block; margin: 0 auto; }
         @media print {
             body { background: #fff !important; color: #000 !important; }
             nav, #authGateBox, .no-print, #adminMain > div:first-child, #adminMain > div:nth-child(2), .tab-panel:not(#tab-idcards), #idCardControls { display: none !important; }
@@ -239,6 +240,16 @@
                         </select>
                     </div>
                     <div>
+                        <label class="text-slate-400 font-bold">Layout Alignment (5 Models)</label>
+                        <select id="idCardLayout" onchange="renderIdCards()" class="w-full mt-1 bg-slate-950 border border-fuchsia-500/40 rounded-xl px-3 py-2 text-fuchsia-300 font-bold">
+                            <option value="L1">L1: Classic Centered</option>
+                            <option value="L2">L2: Modern Split</option>
+                            <option value="L3">L3: VIP Event Pass</option>
+                            <option value="L4">L4: Minimal Editorial</option>
+                            <option value="L5">L5: Badge Ribbon</option>
+                        </select>
+                    </div>
+                    <div>
                         <label class="text-slate-400 font-bold">Filter Team</label>
                         <select id="idCardTeamFilter" onchange="renderIdCards()" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
                     </div>
@@ -290,21 +301,30 @@
                 <div><label class="text-slate-400">Organizer Name</label><input id="setOrg" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Phone / WhatsApp</label><input id="setPhone" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div class="sm:col-span-2"><label class="text-slate-400">Venue / Address</label><input id="setVenue" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div class="sm:col-span-2 bg-slate-950 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center gap-3">
+                    <img id="setLogoPreview" src="/favicon-32x32.png" class="w-12 h-12 rounded-xl object-cover border border-slate-700">
+                    <div class="flex-1 min-w-[180px]">
+                        <label class="text-slate-300 font-bold block">School / Fest Logo</label>
+                        <input type="file" accept="image/*" onchange="uploadFestLogo(event)" class="w-full mt-1 text-[11px] text-slate-400">
+                    </div>
+                    <button type="button" onclick="clearFestLogo()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 font-bold text-[11px]">Remove</button>
+                </div>
             </div>
 
             <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
                 <div class="text-xs font-black uppercase text-cyan-400">🏅 Scoring Rules (Marks for 1st, 2nd, 3rd &amp; Grades A, B, C)</div>
                 <div class="grid grid-cols-3 sm:grid-cols-9 gap-2 text-xs">
-                    <div><label class="text-[10px] text-slate-400">Ind 1st</label><input id="setInd1" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-slate-400">Ind 2nd</label><input id="setInd2" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-slate-400">Ind 3rd</label><input id="setInd3" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-slate-400">Grp 1st</label><input id="setGrp1" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-slate-400">Grp 2nd</label><input id="setGrp2" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-slate-400">Grp 3rd</label><input id="setGrp3" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-emerald-400 font-bold">Grade A</label><input id="setGrdA" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-amber-400 font-bold">Grade B</label><input id="setGrdB" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
-                    <div><label class="text-[10px] text-slate-300 font-bold">Grade C</label><input id="setGrdC" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Ind 1st</label><input id="setInd1" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Ind 2nd</label><input id="setInd2" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Ind 3rd</label><input id="setInd3" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Grp 1st</label><input id="setGrp1" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Grp 2nd</label><input id="setGrp2" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-400">Grp 3rd</label><input id="setGrp3" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-emerald-400 font-bold">Grade A</label><input id="setGrdA" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-amber-400 font-bold">Grade B</label><input id="setGrdB" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
+                    <div><label class="text-[10px] text-slate-300 font-bold">Grade C</label><input id="setGrdC" oninput="renderScoringMatrix()" type="number" class="w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white"></div>
                 </div>
+                <div id="scoringMatrixPreview" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2"></div>
             </div>
 
             <button onclick="saveFestSettings()" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-black text-xs">💾 Save Settings &amp; Marks</button>
@@ -315,7 +335,7 @@
     <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-xs w-full text-center space-y-3">
             <h4 id="qrStuName" class="text-sm font-black text-white"></h4>
-            <canvas id="qrModalCanvas" class="mx-auto rounded-xl bg-white p-2"></canvas>
+            <div id="qrModalBox" class="mx-auto rounded-xl bg-white p-2 inline-flex items-center justify-center min-w-[208px] min-h-[208px] id-qr-wrap"></div>
             <p class="text-[11px] text-slate-400">Scan to open Student Overview &amp; Live Results</p>
             <div class="flex gap-2 justify-center">
                 <button onclick="downloadStudentQr()" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-black text-xs font-black">⬇ Download QR</button>
@@ -449,6 +469,69 @@
             r.readAsDataURL(f);
         }
         function clearIdBgs() { idCustomFrontBg = ''; idCustomBackBg = ''; renderIdCards(); }
+        function buildIdFrontHtml(s, tm, tpl, layout, frontStyle, logoHtml) {
+            const color = tm?.color || tpl.accent;
+            const photo = (sz, rad, extra = '') => s.photoUrl
+                ? `<img src="${esc(s.photoUrl)}" style="width:${sz}px;height:${sz}px;border-radius:${rad};object-fit:cover;border:3px solid ${color};flex-shrink:0;${extra}">`
+                : `<div style="width:${sz}px;height:${sz}px;border-radius:${rad};background:${tpl.badgeBg};border:2px solid ${color};color:${tpl.text};display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz*0.38)}px;font-weight:900;flex-shrink:0;${extra}">${esc((s.name || '?').charAt(0).toUpperCase())}</div>`;
+            const qrSmall = tpl.two ? '' : `<div class="id-qr-wrap" data-chest="${esc(s.chestNo)}" data-size="54" style="background:#fff;padding:4px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;"></div>`;
+            const headerTxt = `<div style="font-size:8px;font-weight:800;letter-spacing:0.08em;color:${tpl.sub};text-transform:uppercase;line-height:1.2;">${esc(festData.orgName || '')}</div><div style="font-size:12px;font-weight:900;line-height:1.15;">${esc(festData.name)}</div>`;
+            const chestPill = `<div style="display:inline-block;padding:2px 9px;border-radius:99px;background:${tpl.badgeBg};color:${tpl.sub};font-size:10px;font-weight:800;font-family:monospace;">#${esc(s.chestNo)}</div>`;
+
+            if (layout === 'L2') {
+                return `<div class="id-card-box p-3 flex flex-col justify-between" style="${frontStyle}color:${tpl.text};">
+                    <div style="display:flex;align-items:center;gap:8px;border-bottom:2px solid ${color};padding-bottom:8px;">${logoHtml}<div style="min-width:0;">${headerTxt}</div></div>
+                    <div style="display:flex;align-items:center;gap:10px;">${photo(68, '14px')}<div style="min-width:0;text-align:left;"><div style="font-size:13px;font-weight:900;line-height:1.2;word-break:break-word;">${esc(s.name)}</div><div style="margin-top:4px;">${chestPill}</div><div style="font-size:9px;margin-top:4px;opacity:0.9;">${esc(s.category)}</div><div style="font-size:9px;font-weight:800;color:${tpl.sub};">${esc(tm?.name || 'No Team')}</div></div></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.15);padding-top:8px;"><div style="font-size:9px;font-weight:800;color:${tpl.sub};">${tpl.two ? 'OFFICIAL PASS' : 'SCAN FOR RESULTS'}</div>${qrSmall}</div>
+                </div>`;
+            }
+            if (layout === 'L3') {
+                return `<div class="id-card-box p-3 flex flex-col justify-between text-center" style="${frontStyle}color:${tpl.text};">
+                    <div><div style="width:42px;height:6px;border-radius:99px;background:rgba(0,0,0,0.45);border:1px solid rgba(255,255,255,0.25);margin:0 auto 8px;"></div>${logoHtml ? `<div style="margin-bottom:4px;display:flex;justify-content:center;">${logoHtml}</div>` : ''}${headerTxt}</div>
+                    <div style="background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.15);border-radius:14px;padding:10px;space-y:4px;">
+                        <div style="font-size:20px;font-weight:900;font-family:monospace;color:${tpl.sub};letter-spacing:0.05em;">#${esc(s.chestNo)}</div>
+                        <div style="font-size:13px;font-weight:900;margin-top:2px;">${esc(s.name)}</div>
+                        <div style="font-size:9px;opacity:0.85;margin-top:2px;">${esc(s.category)} • <b>${esc(tm?.name || 'No Team')}</b></div>
+                    </div>
+                    <div style="display:flex;justify-content:space-around;align-items:center;">${photo(60, '50%')}${qrSmall || `<div style="font-size:9px;font-weight:900;color:${tpl.sub};border:1px solid ${color};padding:6px 10px;border-radius:10px;">VIP<br>PASS</div>`}</div>
+                </div>`;
+            }
+            if (layout === 'L4') {
+                return `<div class="id-card-box p-4 flex flex-col justify-between text-left" style="${frontStyle}color:${tpl.text};">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;"><div style="min-width:0;">${headerTxt}</div>${logoHtml}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px;">
+                        <div style="min-width:0;"><div style="font-size:9px;font-weight:800;color:${tpl.sub};text-transform:uppercase;">${esc(tm?.name || 'Participant')}</div><div style="font-size:15px;font-weight:900;line-height:1.15;margin-top:2px;word-break:break-word;">${esc(s.name)}</div><div style="margin-top:6px;">${chestPill}</div><div style="font-size:9px;margin-top:4px;opacity:0.85;">${esc(s.category)}</div></div>
+                        ${photo(64, '12px')}
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid ${color};padding-top:8px;"><div style="font-size:8px;letter-spacing:0.12em;font-weight:800;opacity:0.85;">${esc(festData.year || '2026')}</div>${qrSmall}</div>
+                </div>`;
+            }
+            if (layout === 'L5') {
+                return `<div class="id-card-box flex" style="${frontStyle}color:${tpl.text};">
+                    <div style="width:20px;background:${color};display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;font-weight:900;letter-spacing:0.15em;color:#fff;text-transform:uppercase;">${esc(tm?.name || festData.year || 'FEST')}</div>
+                    <div class="flex-1 p-3 flex flex-col justify-between text-center min-w-0">
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${logoHtml}${headerTxt}</div>
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">${photo(74, '18px')}<div style="font-size:13px;font-weight:900;line-height:1.15;">${esc(s.name)}</div>${chestPill}<div style="font-size:9px;opacity:0.9;">${esc(s.category)}</div></div>
+                        <div>${qrSmall || `<div style="font-size:9px;font-weight:800;color:${tpl.sub};">PARTICIPANT</div>`}</div>
+                    </div>
+                </div>`;
+            }
+            // Default L1: Classic Centered
+            return `<div class="id-card-box p-3 flex flex-col justify-between text-center" style="${frontStyle}color:${tpl.text};">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div style="height:5px;width:100%;background:${color};border-radius:99px;margin-bottom:2px;"></div>
+                    ${logoHtml}${headerTxt}
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+                    ${photo(76, '50%')}
+                    <div style="font-size:14px;font-weight:900;line-height:1.15;">${esc(s.name)}</div>
+                    ${chestPill}
+                    <div style="font-size:10px;font-weight:700;">${esc(s.category)} • ${esc(tm?.name || 'No Team')}</div>
+                </div>
+                <div>${qrSmall || `<div style="font-size:9px;color:${tpl.sub};opacity:0.9;font-weight:800;">PARTICIPANT PASS</div>`}</div>
+            </div>`;
+        }
+
         async function renderIdCards() {
             if (!festData) return;
             const tmSel = document.getElementById('idCardTeamFilter');
@@ -456,38 +539,24 @@
                 tmSel.innerHTML = `<option value="all">All Teams</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
             }
             const modelKey = document.getElementById('idCardModel')?.value || '1s-1';
+            const layout = document.getElementById('idCardLayout')?.value || 'L1';
             const tpl = ID_TEMPLATES[modelKey] || ID_TEMPLATES['1s-1'];
             const filterTeam = tmSel?.value || 'all';
             const students = (festData.students || []).filter(s => filterTeam === 'all' || s.teamId === filterTeam);
-            document.getElementById('idCardCountInfo').textContent = `${students.length} Student(s) • ${tpl.two ? '2-Sided (Front+Back)' : '1-Sided'}`;
+            document.getElementById('idCardCountInfo').textContent = `${students.length} Student(s) • ${tpl.two ? '2-Sided (Front+Back)' : '1-Sided'} • Layout ${layout}`;
             const wrap = document.getElementById('idCardsPreview');
             if (!students.length) { wrap.innerHTML = '<div class="text-xs text-slate-500 py-8">No students added yet.</div>'; return; }
 
             const frontStyle = idCustomFrontBg ? `background-image:url('${idCustomFrontBg}');background-size:cover;background-position:center;` : `background:${tpl.bg};`;
             const backStyle = idCustomBackBg ? `background-image:url('${idCustomBackBg}');background-size:cover;background-position:center;` : `background:${tpl.bg};`;
+            const logoHtml = festData.logoUrl ? `<img src="${esc(festData.logoUrl)}" style="width:26px;height:26px;border-radius:7px;object-fit:cover;border:1px solid rgba(255,255,255,0.3);flex-shrink:0;">` : '';
 
             wrap.innerHTML = students.map(s => {
                 const tm = (festData.teams || []).find(t => t.id === s.teamId);
-                const photoHtml = s.photoUrl
-                    ? `<img src="${esc(s.photoUrl)}" style="width:74px;height:74px;border-radius:16px;object-fit:cover;border:3px solid ${tm?.color || tpl.accent};margin:0 auto;">`
-                    : `<div style="width:74px;height:74px;border-radius:16px;background:${tpl.badgeBg};border:2px solid ${tm?.color || tpl.accent};color:${tpl.text};display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:0 auto;">${esc((s.name || '?').charAt(0).toUpperCase())}</div>`;
-                const front = `<div class="id-card-box p-3 flex flex-col justify-between text-center" style="${frontStyle}color:${tpl.text};">
-                    <div>
-                        <div style="height:5px;background:${tm?.color || tpl.accent};border-radius:99px;margin-bottom:8px;"></div>
-                        <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;color:${tpl.sub};text-transform:uppercase;">${esc(festData.orgName || '')}</div>
-                        <div style="font-size:13px;font-weight:900;line-height:1.15;">${esc(festData.name)}</div>
-                    </div>
-                    <div class="space-y-1.5">
-                        ${photoHtml}
-                        <div style="font-size:14px;font-weight:900;line-height:1.15;">${esc(s.name)}</div>
-                        <div style="display:inline-block;padding:2px 10px;border-radius:99px;background:${tpl.badgeBg};color:${tpl.sub};font-size:11px;font-weight:800;font-family:monospace;">CHEST #${esc(s.chestNo)}</div>
-                        <div style="font-size:10px;font-weight:700;">${esc(s.category)} • ${esc(tm?.name || 'No Team')}</div>
-                    </div>
-                    ${tpl.two ? `<div style="font-size:9px;color:${tpl.sub};opacity:0.85;">PARTICIPANT PASS</div>` : `<div style="background:#fff;padding:4px;border-radius:8px;display:inline-block;margin:0 auto;"><canvas class="id-qr" data-chest="${esc(s.chestNo)}" data-size="56"></canvas></div>`}
-                </div>`;
+                const front = buildIdFrontHtml(s, tm, tpl, layout, frontStyle, logoHtml);
                 const back = tpl.two ? `<div class="id-card-box p-4 flex flex-col justify-between text-center" style="${backStyle}color:${tpl.text};">
                     <div style="font-size:11px;font-weight:900;color:${tpl.sub};text-transform:uppercase;">${esc(festData.name)}</div>
-                    <div style="background:#fff;padding:8px;border-radius:14px;display:inline-block;margin:0 auto;"><canvas class="id-qr" data-chest="${esc(s.chestNo)}" data-size="112"></canvas></div>
+                    <div class="id-qr-wrap" data-chest="${esc(s.chestNo)}" data-size="112" style="background:#fff;padding:8px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin:0 auto;"></div>
                     <div style="font-size:9px;line-height:1.4;opacity:0.9;">
                         <div><b>Scan QR</b> for live results &amp; profile</div>
                         ${festData.contacts?.phone ? `<div>Helpline: <b>${esc(festData.contacts.phone)}</b></div>` : ''}
@@ -495,15 +564,13 @@
                         <div style="margin-top:6px;opacity:0.7;">Keep this ID card during all programmes.</div>
                     </div>
                 </div>` : '';
-                return `<div class="id-card-pair flex gap-2 p-1 rounded-2xl border border-slate-800 bg-slate-950/60">${front}${back}</div>`;
+                return `<div class="id-card-pair flex gap-2 p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${front}${back}</div>`;
             }).join('');
 
-            if (window.QRCode) {
-                for (const c of wrap.querySelectorAll('canvas.id-qr')) {
-                    const url = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(c.dataset.chest)}`;
-                    await QRCode.toCanvas(c, url, { width: Number(c.dataset.size) || 64, margin: 0 });
-                }
-            }
+            wrap.querySelectorAll('.id-qr-wrap').forEach(el => {
+                const url = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(el.dataset.chest)}`;
+                renderQrInto(el, url, Number(el.dataset.size) || 64);
+            });
         }
 
         function renderAppeals() {
@@ -819,19 +886,38 @@
         }
         async function deleteStudent(id) { await fetch(`/api/fest/${slug}/students/${id}`, { method: 'DELETE', headers: getHeaders() }); loadAdminFest(); }
 
+        function renderQrInto(el, text, size) {
+            if (!el) return;
+            el.innerHTML = '';
+            const s = Number(size) || 120;
+            if (window.QRCode) {
+                try {
+                    new QRCode(el, { text, width: s, height: s, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+                    return;
+                } catch (_) {}
+            }
+            const img = document.createElement('img');
+            img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${s}x${s}&margin=1&data=${encodeURIComponent(text)}`;
+            img.width = s; img.height = s; img.alt = 'QR';
+            el.appendChild(img);
+        }
+
         async function showStudentQrById(id) {
             const s = (festData.students || []).find(x => x.id === id);
             if (!s) return;
             document.getElementById('qrStuName').textContent = `${s.name} (#${s.chestNo})`;
             const url = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(s.chestNo)}`;
-            await QRCode.toCanvas(document.getElementById('qrModalCanvas'), url, { width: 200, margin: 1 });
+            renderQrInto(document.getElementById('qrModalBox'), url, 196);
             document.getElementById('qrModal').classList.remove('hidden');
         }
         function downloadStudentQr() {
+            const box = document.getElementById('qrModalBox');
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
             const a = document.createElement('a');
             a.download = 'student_qr.png';
-            a.href = document.getElementById('qrModalCanvas').toDataURL('image/png');
-            a.click();
+            if (canvas) { a.href = canvas.toDataURL('image/png'); a.click(); }
+            else if (img && img.src) { window.open(img.src, '_blank'); }
         }
 
         async function saveProgramme(e) {
@@ -939,6 +1025,41 @@
             loadAdminFest();
         }
 
+        let logoTempUrl = null;
+        function uploadFestLogo(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                logoTempUrl = r.result;
+                document.getElementById('setLogoPreview').src = logoTempUrl;
+            };
+            r.readAsDataURL(f);
+        }
+        function clearFestLogo() {
+            logoTempUrl = '';
+            document.getElementById('setLogoPreview').src = '/favicon-32x32.png';
+        }
+        function renderScoringMatrix() {
+            const n = (id) => Number(document.getElementById(id)?.value) || 0;
+            const gA = n('setGrdA'), gB = n('setGrdB'), gC = n('setGrdC');
+            const makeBox = (title, color, r1, r2, r3) => {
+                const rows = [
+                    ['1st', r1], ['2nd', r2], ['3rd', r3]
+                ];
+                return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2 text-[11px]">
+                    <div class="font-black ${color}">${title}</div>
+                    <table class="w-full text-center border-collapse">
+                        <thead><tr class="text-slate-400 border-b border-slate-800"><th class="py-1 text-left">Rank</th><th>No Grade</th><th class="text-emerald-400">+A</th><th class="text-amber-400">+B</th><th class="text-slate-300">+C</th></tr></thead>
+                        <tbody class="font-mono font-bold text-white">
+                            ${rows.map(([lbl, base]) => `<tr class="border-b border-slate-800/60"><td class="py-1 text-left text-slate-300 font-sans">${lbl}</td><td>${base}</td><td class="text-emerald-300">${base + gA}</td><td class="text-amber-300">${base + gB}</td><td class="text-slate-200">${base + gC}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
+            };
+            const el = document.getElementById('scoringMatrixPreview');
+            if (el) el.innerHTML = makeBox('👤 Individual Points Matrix', 'text-cyan-300', n('setInd1'), n('setInd2'), n('setInd3')) + makeBox('👥 Group Points Matrix', 'text-fuchsia-300', n('setGrp1'), n('setGrp2'), n('setGrp3'));
+        }
+
         function populateSettings() {
             document.getElementById('setOrgName').value = festData.orgName || '';
             document.getElementById('setName').value = festData.name || '';
@@ -952,6 +1073,8 @@
             document.getElementById('setOrg').value = festData.contacts?.organizer || '';
             document.getElementById('setPhone').value = festData.contacts?.phone || '';
             document.getElementById('setVenue').value = festData.contacts?.venue || '';
+            logoTempUrl = null;
+            document.getElementById('setLogoPreview').src = festData.logoUrl || '/favicon-32x32.png';
             const r = festData.scoringRules || {};
             document.getElementById('setInd1').value = r.ind1 ?? 5;
             document.getElementById('setInd2').value = r.ind2 ?? 3;
@@ -962,6 +1085,7 @@
             document.getElementById('setGrdA').value = r.gradeA ?? 5;
             document.getElementById('setGrdB').value = r.gradeB ?? 3;
             document.getElementById('setGrdC').value = r.gradeC ?? 1;
+            renderScoringMatrix();
         }
 
         async function saveFestSettings() {
@@ -972,6 +1096,7 @@
                     name: document.getElementById('setName').value,
                     visibility: document.getElementById('setVisibility').value,
                     durationMonths: Number(document.getElementById('setDuration')?.value) || 6,
+                    logoUrl: logoTempUrl !== null ? logoTempUrl : undefined,
                     motto: document.getElementById('setMotto').value,
                     categories: document.getElementById('setCats').value.split(',').map(s => s.trim()).filter(Boolean),
                     adminPin: document.getElementById('setPin').value || undefined,

@@ -6,7 +6,7 @@
     <title>Fest &amp; Cultural Competition Platform | AnyTool.io</title>
     <meta name="description" content="Public multi-tenant Arts, Cultural & School Fest management platform. Create your fest with custom categories, scoring rules, live results, projector slides, and student ID QR lookup.">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -127,9 +127,7 @@
                 <h3 id="shareModalTitle" class="text-sm font-black text-white truncate">Share Fest</h3>
                 <button onclick="document.getElementById('shareFestModal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
             </div>
-            <div class="bg-white rounded-2xl p-3 inline-block mx-auto">
-                <canvas id="shareQrCanvas"></canvas>
-            </div>
+            <div id="shareQrBox" class="bg-white rounded-2xl p-3 inline-flex items-center justify-center mx-auto min-w-[206px] min-h-[206px]"></div>
             <div id="shareUrlText" class="text-[11px] font-mono text-cyan-300 break-all bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"></div>
             <div class="grid grid-cols-2 gap-2 text-xs font-bold">
                 <button onclick="copyShareModalUrl()" class="py-2.5 rounded-xl bg-cyan-500 text-black">📋 Copy Link</button>
@@ -301,19 +299,29 @@
             document.getElementById('shareModalTitle').textContent = `Share: ${currentShareName}`;
             document.getElementById('shareUrlText').textContent = currentShareUrl;
             document.getElementById('shareFestModal').classList.remove('hidden');
+            const box = document.getElementById('shareQrBox');
+            box.innerHTML = '';
+            const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=190x190&margin=2&data=${encodeURIComponent(currentShareUrl)}`;
             if (window.QRCode) {
-                await QRCode.toCanvas(document.getElementById('shareQrCanvas'), currentShareUrl, { width: 190, margin: 1 });
+                try {
+                    new QRCode(box, { text: currentShareUrl, width: 190, height: 190, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+                    return;
+                } catch (_) {}
             }
+            box.innerHTML = `<img src="${qrImgUrl}" alt="QR Code" width="190" height="190" crossorigin="anonymous" class="rounded-lg">`;
         }
         async function copyShareModalUrl() {
             try { await navigator.clipboard.writeText(currentShareUrl); AnyTool.showToast('Fest link copied!', 'success'); }
             catch (_) { prompt('Copy link:', currentShareUrl); }
         }
         function downloadShareQr() {
+            const box = document.getElementById('shareQrBox');
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
             const a = document.createElement('a');
             a.download = `${currentShareName.replace(/[^a-z0-9]+/gi, '_')}_QR.png`;
-            a.href = document.getElementById('shareQrCanvas').toDataURL('image/png');
-            a.click();
+            if (canvas) { a.href = canvas.toDataURL('image/png'); a.click(); }
+            else if (img && img.src) { window.open(img.src, '_blank'); }
         }
         async function nativeShareFest() {
             if (navigator.share) {
