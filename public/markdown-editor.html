@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Live Editor & HTML Previewer | AnyTool.io</title>
+    <meta name="description" content="Write Markdown with real-time HTML preview and instant copy.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://any-tools.onrender.com/markdown-editor" />
+    <script src="https://cdn.tailwindcss.com" integrity="sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-900">
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2">
+                    <a href="/developer-tools" class="text-xs font-bold text-cyan-300 hover:text-white bg-cyan-950/60 px-3 py-1.5 rounded-xl border border-cyan-800/80 transition">Developer Suite</a>
+                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-10 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-slate-900 text-cyan-300 rounded-full text-xs font-bold border border-slate-800">
+            <span>📝 100% Client-Side • Zero Uploads</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Markdown Live Editor & HTML Previewer</h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">Write Markdown with real-time HTML preview and instant copy.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full">
+        <div id="tab-markdown" class="dev-pane  space-y-6">
+            <div class="cyber-card p-6 rounded-3xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div class="flex items-center space-x-2.5">
+                        <span class="text-xl">📝</span>
+                        <div>
+                            <h3 class="text-base font-bold text-white">Markdown Live Editor & HTML Previewer</h3>
+                            <p class="text-[11px] text-slate-400">Real-time GitHub-flavored Markdown rendering with export</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="AnyTool.copyToClipboard(document.getElementById('mdPreview').innerHTML)" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold rounded-xl border border-slate-700">Copy HTML</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Markdown Source</label>
+                        <textarea id="mdInput" rows="14" oninput="renderMarkdown()" class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"># Welcome to AnyTool Markdown Editor
+
+This is **bold text**, *italic text*, and `inline code`.
+
+### Features Checklist:
+- [x] In-browser rendering
+- [x] Zero network latency
+- [x] Clean typography
+
+```javascript
+function greet() {
+  console.log("Hello from AnyTool!");
+}
+```
+
+> "One Website – All Digital Tools."
+</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Live Rendered Preview</label>
+                        <div id="mdPreview" class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-6 text-sm text-slate-200 h-[300px] overflow-y-auto prose prose-invert prose-sm"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+
+        function switchDevTab(tabId) {
+            document.querySelectorAll('.dev-pane').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.dev-tab-btn').forEach(btn => btn.classList.remove('active'));
+            const target = document.getElementById(tabId);
+            if (target) target.classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+
+        // --- JSON Formatter ---
+        function formatJson(spaces = 2) {
+            try {
+                const input = document.getElementById('jsonInput').value;
+                const parsed = JSON.parse(input);
+                document.getElementById('jsonOutput').value = JSON.stringify(parsed, null, spaces);
+                document.getElementById('jsonStatus').innerText = "Valid JSON ✓";
+                document.getElementById('jsonStatus').className = "text-[11px] font-mono text-emerald-400";
+            } catch (e) {
+                document.getElementById('jsonStatus').innerText = "Syntax Error: " + e.message;
+                document.getElementById('jsonStatus').className = "text-[11px] font-mono text-rose-400";
+            }
+        }
+
+        function minifyJson() {
+            try {
+                const input = document.getElementById('jsonInput').value;
+                const parsed = JSON.parse(input);
+                document.getElementById('jsonOutput').value = JSON.stringify(parsed);
+                document.getElementById('jsonStatus').innerText = "Minified ✓";
+                document.getElementById('jsonStatus').className = "text-[11px] font-mono text-emerald-400";
+            } catch (e) {
+                document.getElementById('jsonStatus').innerText = "Invalid JSON";
+                document.getElementById('jsonStatus').className = "text-[11px] font-mono text-rose-400";
+            }
+        }
+
+        function loadSampleJson() {
+            const sample = {
+                "platform": "AnyTool.io",
+                "version": "2.0",
+                "categories": ["Cybersecurity", "Developer", "PDF", "Images", "Computer Science"],
+                "features": {
+                    "clientSide": true,
+                    "zeroLogs": true,
+                    "pricing": "100% Free Forever"
+                }
+            };
+            document.getElementById('jsonInput').value = JSON.stringify(sample);
+            formatJson(2);
+        }
+
+        // --- SQL Formatter ---
+        function formatSql() {
+            const raw = document.getElementById('sqlInput').value.trim();
+            const keywords = ["SELECT", "FROM", "WHERE", "INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "ON", "ORDER BY", "GROUP BY", "HAVING", "LIMIT", "INSERT INTO", "VALUES", "UPDATE", "SET", "DELETE FROM"];
+            let formatted = raw;
+
+            keywords.forEach(kw => {
+                const regex = new RegExp(`\\b${kw}\\b`, 'gi');
+                formatted = formatted.replace(regex, `\n${kw}`);
+            });
+
+            document.getElementById('sqlOutput').value = formatted.trim();
+        }
+
+        // --- Code Minifier ---
+        function runMinify() {
+            const type = document.getElementById('minifyType').value;
+            let code = document.getElementById('minifyInput').value;
+            const origLen = code.length;
+
+            if (type === 'html') {
+                while (/<!--[\s\S]*?-->/.test(code)) {
+                    code = code.replace(/<!--[\s\S]*?-->/g, '');
+                }
+                code = code.replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').trim();
+            } else if (type === 'css') {
+                code = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*([\{\}:;,])\s*/g, '$1').replace(/;\}/g, '}').replace(/\s{2,}/g, ' ').trim();
+            } else if (type === 'js') {
+                code = code.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '').replace(/\s*([=+\-*\/{}();,:])\s*/g, '$1').replace(/\s{2,}/g, ' ').trim();
+            }
+
+            document.getElementById('minifyOutput').value = code;
+            const newLen = code.length;
+            const saved = Math.round(((origLen - newLen) / origLen) * 100) || 0;
+            document.getElementById('compressionRatio').innerText = `Reduced by ${saved}% (${origLen}B -> ${newLen}B)`;
+        }
+
+        // --- UUID Generator ---
+        function generateUuids() {
+            const count = Math.min(50, Math.max(1, parseInt(document.getElementById('uuidCount').value) || 1));
+            const upper = document.getElementById('uuidUpper').checked;
+            const list = [];
+
+            for (let i = 0; i < count; i++) {
+                let uuid = crypto.randomUUID();
+                if (upper) uuid = uuid.toUpperCase();
+                list.push(uuid);
+            }
+            document.getElementById('uuidOutput').value = list.join('\n');
+        }
+
+        // --- Cron Presets ---
+        function applyCronPreset() {
+            const val = document.getElementById('cronPresets').value;
+            document.getElementById('cronResult').innerText = val;
+            const map = {
+                "* * * * *": "Runs every single minute.",
+                "*/5 * * * *": "Runs every 5 minutes.",
+                "0 * * * *": "Runs at the start of every hour.",
+                "0 0 * * *": "Runs once a day at midnight (00:00).",
+                "0 9 * * 1-5": "Runs at 9:00 AM every Monday through Friday.",
+                "0 0 1 * *": "Runs at midnight on the first day of each month."
+            };
+            document.getElementById('cronHuman').innerText = map[val] || "Custom schedule";
+        }
+
+        // --- Timestamp ---
+        function setEpochNow() {
+            document.getElementById('epochInput').value = Math.floor(Date.now() / 1000);
+            convertEpoch();
+        }
+
+        function convertEpoch() {
+            const sec = parseInt(document.getElementById('epochInput').value);
+            if (!sec) return;
+            const d = new Date(sec * 1000);
+            document.getElementById('epochUtc').innerText = d.toUTCString();
+            document.getElementById('epochLocal').innerText = d.toLocaleString();
+
+            const diff = Math.floor((Date.now() - d.getTime()) / 1000);
+            if (diff >= 0) {
+                document.getElementById('epochRel').innerText = `${diff} seconds ago`;
+            } else {
+                document.getElementById('epochRel').innerText = `in ${Math.abs(diff)} seconds`;
+            }
+        }
+
+        // --- Markdown Live Preview ---
+        function renderMarkdown() {
+            const md = document.getElementById('mdInput').value;
+            // Simple robust markdown parser
+            let html = md
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/^# (.*$)/gim, '<h1 class="text-2xl font-black text-cyan-400 mb-3">$1</h1>')
+                .replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold text-white mb-2">$1</h2>')
+                .replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-indigo-400 mb-2">$1</h3>')
+                .replace(/\*\*(.*?)\*\*/gim, '<strong class="text-cyan-300 font-bold">$1</strong>')
+                .replace(/\*(.*?)\*/gim, '<em class="text-slate-300">$1</em>')
+                .replace(/`([^`]+)`/gim, '<code class="bg-slate-900 text-pink-400 px-1 py-0.5 rounded font-mono text-xs">$1</code>')
+                .replace(/^\> (.*$)/gim, '<blockquote class="border-l-4 border-indigo-500 pl-3 italic text-slate-400 my-2">$1</blockquote>')
+                .replace(/^- \[x\] (.*$)/gim, '<div class="text-emerald-400">✓ $1</div>')
+                .replace(/^- \[ \] (.*$)/gim, '<div class="text-slate-500">○ $1</div>')
+                .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc text-slate-300">$1</li>')
+                .replace(/\n\n/gim, '<p class="my-2"></p>');
+
+            document.getElementById('mdPreview').innerHTML = html;
+        }
+
+        // --- Color Converter ---
+        function hexToRgb(hex) {
+            let c = hex.replace('#', '');
+            if (c.length === 3) c = c.split('').map(x => x + x).join('');
+            const num = parseInt(c, 16);
+            return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+        }
+
+        function updateColorFromPicker(hex) {
+            document.getElementById('colorHex').value = hex;
+            updateColors(hex);
+        }
+
+        function updateColorFromHex(hex) {
+            if (/^#[0-9A-F]{6}$/i.test(hex)) {
+                document.getElementById('colorPickerNative').value = hex;
+                updateColors(hex);
+            }
+        }
+
+        function updateColors(hex) {
+            const [r, g, b] = hexToRgb(hex);
+            document.getElementById('colorRgb').innerText = `rgb(${r}, ${g}, ${b})`;
+
+            // HSL
+            const rN = r / 255, gN = g / 255, bN = b / 255;
+            const max = Math.max(rN, gN, bN), min = Math.min(rN, gN, bN);
+            let h, s, l = (max + min) / 2;
+            if (max === min) { h = s = 0; } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case rN: h = (gN - bN) / d + (gN < bN ? 6 : 0); break;
+                    case gN: h = (bN - rN) / d + 2; break;
+                    case bN: h = (rN - gN) / d + 4; break;
+                }
+                h /= 6;
+            }
+            document.getElementById('colorHsl').innerText = `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+
+            // CMYK
+            const k = 1 - Math.max(rN, gN, bN);
+            const c = (1 - rN - k) / (1 - k) || 0;
+            const m = (1 - gN - k) / (1 - k) || 0;
+            const y = (1 - bN - k) / (1 - k) || 0;
+            document.getElementById('colorCmyk').innerText = `${Math.round(c*100)}%, ${Math.round(m*100)}%, ${Math.round(y*100)}%, ${Math.round(k*100)}%`;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try { loadSampleJson(); } catch (_) {}
+            try { formatSql(); } catch (_) {}
+            try { generateUuids(); } catch (_) {}
+            try { setEpochNow(); } catch (_) {}
+            try { renderMarkdown(); } catch (_) {}
+            try { updateColors("#06b6d4"); } catch (_) {}
+        });
+    
+    </script>
+    <script src="/js/core.js"></script>
+</body>
+</html>

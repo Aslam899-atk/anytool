@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Metric & Imperial Unit Converter | AnyTool.io</title>
+    <meta name="description" content="Convert length, weight, temperature, area, volume, and speed units instantly.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://any-tools.onrender.com/unit-converter" />
+    <script src="https://cdn.tailwindcss.com" integrity="sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-900">
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2">
+                    <a href="/calc-tools" class="text-xs font-bold text-cyan-300 hover:text-white bg-cyan-950/60 px-3 py-1.5 rounded-xl border border-cyan-800/80 transition">Calculators Suite</a>
+                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-10 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-slate-900 text-cyan-300 rounded-full text-xs font-bold border border-slate-800">
+            <span>📏 100% Client-Side • Zero Uploads</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Universal Metric & Imperial Unit Converter</h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">Convert length, weight, temperature, area, volume, and speed units instantly.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full">
+        <div id="tab-units" class="calc-pane  space-y-6">
+            <div class="cyber-card p-6 rounded-3xl space-y-6 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl">📏</span>
+                        <h3 class="text-base font-bold text-white">Universal Metric & Imperial Unit Converter</h3>
+                    </div>
+                    <select id="unitCategory" onchange="updateUnitOptions()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-amber-400 rounded-xl px-2.5 py-1">
+                        <option value="length">Length</option>
+                        <option value="weight">Weight / Mass</option>
+                        <option value="temp">Temperature</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">From Value & Unit</label>
+                        <div class="space-y-2">
+                            <input id="unitFromVal" type="number" value="10" oninput="convertUnits()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-cyan-400 font-mono text-sm">
+                            <select id="unitFromSelect" onchange="convertUnits()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200"></select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">To Value & Unit</label>
+                        <div class="space-y-2">
+                            <input id="unitToVal" type="text" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-amber-400 font-mono text-sm font-bold focus:outline-none">
+                            <select id="unitToSelect" onchange="convertUnits()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200"></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+
+        function switchCalcTab(tabId) {
+            document.querySelectorAll('.calc-pane').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.calc-tab-btn').forEach(btn => btn.classList.remove('active'));
+            const target = document.getElementById(tabId);
+            if (target) target.classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+
+        // --- Age Calculator ---
+        function calcAge() {
+            const birthInput = document.getElementById('birthDate').value;
+            if (!birthInput) return;
+            const bDate = new Date(birthInput);
+            const targetInput = document.getElementById('targetDate').value;
+            const tDate = targetInput ? new Date(targetInput) : new Date();
+
+            let years = tDate.getFullYear() - bDate.getFullYear();
+            let months = tDate.getMonth() - bDate.getMonth();
+            let days = tDate.getDate() - bDate.getDate();
+
+            if (days < 0) {
+                months -= 1;
+                const prevMonth = new Date(tDate.getFullYear(), tDate.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years -= 1;
+                months += 12;
+            }
+
+            document.getElementById('ageMainResult').innerText = `${years} Years, ${months} Months, ${days} Days`;
+
+            // Total statistics
+            const diffTime = tDate.getTime() - bDate.getTime();
+            const totalD = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            document.getElementById('totalDays').innerText = totalD.toLocaleString();
+            document.getElementById('totalWeeks').innerText = Math.floor(totalD / 7).toLocaleString();
+            document.getElementById('totalMonths').innerText = (years * 12 + months).toLocaleString();
+            document.getElementById('totalHours').innerText = (totalD * 24).toLocaleString();
+
+            // Next birthday countdown
+            const nextBirthday = new Date(tDate.getFullYear(), bDate.getMonth(), bDate.getDate());
+            if (nextBirthday < tDate) nextBirthday.setFullYear(nextBirthday.getFullYear() + 1);
+            const daysToBday = Math.ceil((nextBirthday - tDate) / (1000 * 60 * 60 * 24));
+            document.getElementById('ageSubResult').innerText = `Next birthday in: ${daysToBday} days 🎈`;
+        }
+
+        // --- Percentage & GST ---
+        function calcPct() {
+            const rate = parseFloat(document.getElementById('pctRate').value) || 0;
+            const val = parseFloat(document.getElementById('pctVal').value) || 0;
+            document.getElementById('pctResult1').innerText = `Result: ${(val * rate / 100).toFixed(2)}`;
+
+            const part = parseFloat(document.getElementById('pctPart').value) || 0;
+            const total = parseFloat(document.getElementById('pctTotal').value) || 1;
+            document.getElementById('pctResult2').innerText = `Result: ${((part / total) * 100).toFixed(2)}%`;
+        }
+
+        function calcGst() {
+            const base = parseFloat(document.getElementById('gstBase').value) || 0;
+            const rate = parseFloat(document.getElementById('gstRate').value) || 18;
+            const totalTax = base * (rate / 100);
+            const halfTax = totalTax / 2;
+
+            document.getElementById('outCgst').innerText = `₹${halfTax.toFixed(2)}`;
+            document.getElementById('outSgst').innerText = `₹${halfTax.toFixed(2)}`;
+            document.getElementById('outTotalTax').innerText = `₹${totalTax.toFixed(2)}`;
+            document.getElementById('outNetGst').innerText = `₹${(base + totalTax).toFixed(2)}`;
+        }
+
+        // --- Unit Converter ---
+        const unitsConfig = {
+            length: {
+                meter: 1, kilometer: 1000, centimeter: 0.01, millimeter: 0.001,
+                mile: 1609.34, yard: 0.9144, foot: 0.3048, inch: 0.0254
+            },
+            weight: {
+                kilogram: 1, gram: 0.001, milligram: 0.000001, pound: 0.453592, ounce: 0.0283495, ton: 1000
+            },
+            temp: { celsius: "C", fahrenheit: "F", kelvin: "K" }
+        };
+
+        function updateUnitOptions() {
+            const cat = document.getElementById('unitCategory').value;
+            const fromSelect = document.getElementById('unitFromSelect');
+            const toSelect = document.getElementById('unitToSelect');
+            const keys = Object.keys(unitsConfig[cat]);
+
+            fromSelect.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
+            toSelect.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join('');
+            if (keys.length > 1) toSelect.selectedIndex = 1;
+            convertUnits();
+        }
+
+        function convertUnits() {
+            const cat = document.getElementById('unitCategory').value;
+            const val = parseFloat(document.getElementById('unitFromVal').value) || 0;
+            const from = document.getElementById('unitFromSelect').value;
+            const to = document.getElementById('unitToSelect').value;
+
+            if (cat === 'temp') {
+                let c = val;
+                if (from === 'fahrenheit') c = (val - 32) * 5/9;
+                else if (from === 'kelvin') c = val - 273.15;
+
+                let res = c;
+                if (to === 'fahrenheit') res = (c * 9/5) + 32;
+                else if (to === 'kelvin') res = c + 273.15;
+                document.getElementById('unitToVal').value = res.toFixed(2);
+            } else {
+                const baseVal = val * unitsConfig[cat][from];
+                const finalVal = baseVal / unitsConfig[cat][to];
+                document.getElementById('unitToVal').value = finalVal.toFixed(4);
+            }
+        }
+
+        // --- Scientific Calculator ---
+        let calcExpr = "";
+
+        function pressDigit(d) {
+            calcExpr += d;
+            document.getElementById('calcDisplay').innerText = calcExpr;
+        }
+
+        function pressSci(op) {
+            if (op === 'sin') calcExpr += "Math.sin(";
+            else if (op === 'cos') calcExpr += "Math.cos(";
+            else if (op === 'tan') calcExpr += "Math.tan(";
+            else if (op === 'sqrt') calcExpr += "Math.sqrt(";
+            else if (op === 'pi') calcExpr += "Math.PI";
+            else if (op === '^') calcExpr += "**";
+            else calcExpr += op;
+            document.getElementById('calcDisplay').innerText = calcExpr;
+        }
+
+        function clearSci() {
+            calcExpr = "";
+            document.getElementById('calcDisplay').innerText = "0";
+            document.getElementById('calcHistory').innerText = "";
+        }
+
+        function evaluateSci() {
+            try {
+                document.getElementById('calcHistory').innerText = calcExpr;
+                const res = Function(`'use strict'; return (${calcExpr})`)();
+                document.getElementById('calcDisplay').innerText = res;
+                calcExpr = res.toString();
+            } catch (e) {
+                document.getElementById('calcDisplay').innerText = "Error";
+                calcExpr = "";
+            }
+        }
+
+        // --- Timezones ---
+        const cities = [
+            { city: "New York", zone: "America/New_York", flag: "🇺🇸" },
+            { city: "London", zone: "Europe/London", flag: "🇬🇧" },
+            { city: "Dubai", zone: "Asia/Dubai", flag: "🇦🇪" },
+            { city: "India (IST)", zone: "Asia/Kolkata", flag: "🇮🇳" },
+            { city: "Tokyo", zone: "Asia/Tokyo", flag: "🇯🇵" },
+            { city: "Sydney", zone: "Australia/Sydney", flag: "🇦🇺" }
+        ];
+
+        function renderTimezones() {
+            const grid = document.getElementById('timezoneGrid');
+            const now = new Date();
+            grid.innerHTML = cities.map(c => {
+                const timeStr = now.toLocaleTimeString('en-US', { timeZone: c.zone, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const dateStr = now.toLocaleDateString('en-US', { timeZone: c.zone, weekday: 'short', month: 'short', day: 'numeric' });
+                return `
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 flex justify-between items-center">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-2xl">${c.flag}</span>
+                            <div>
+                                <div class="text-xs font-bold text-slate-200">${c.city}</div>
+                                <div class="text-[10px] text-slate-500 font-mono">${dateStr}</div>
+                            </div>
+                        </div>
+                        <div class="text-sm font-bold text-amber-400 font-mono">${timeStr}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try { calcAge(); } catch (_) {}
+            try { calcPct(); } catch (_) {}
+            try { calcGst(); } catch (_) {}
+            try { updateUnitOptions(); } catch (_) {}
+            try { renderTimezones(); } catch (_) {}
+            try { setInterval(renderTimezones, 1000); } catch (_) {}
+        });
+    
+    </script>
+    <script src="/js/core.js"></script>
+</body>
+</html>

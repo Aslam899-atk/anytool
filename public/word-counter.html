@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word, Character & Reading Time Counter | AnyTool.io</title>
+    <meta name="description" content="Count words, characters, sentences, paragraphs, and estimated reading time.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://any-tools.onrender.com/word-counter" />
+    <script src="https://cdn.tailwindcss.com" integrity="sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-900">
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2">
+                    <a href="/text-tools" class="text-xs font-bold text-cyan-300 hover:text-white bg-cyan-950/60 px-3 py-1.5 rounded-xl border border-cyan-800/80 transition">Text & Document Suite</a>
+                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-10 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-slate-900 text-cyan-300 rounded-full text-xs font-bold border border-slate-800">
+            <span>📝 100% Client-Side • Zero Uploads</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Word, Character & Reading Time Counter</h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">Count words, characters, sentences, paragraphs, and estimated reading time.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full">
+        <div id="tab-counter" class="text-pane space-y-6">
+            <div class="cyber-card p-6 rounded-3xl space-y-6">
+                <!-- Live Metric Statistics Bar -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+                    <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+                        <div class="text-[10px] text-slate-500 uppercase font-mono">Words</div>
+                        <div id="statWords" class="text-xl font-black text-rose-400 font-mono">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+                        <div class="text-[10px] text-slate-500 uppercase font-mono">Characters</div>
+                        <div id="statChars" class="text-xl font-black text-cyan-400 font-mono">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+                        <div class="text-[10px] text-slate-500 uppercase font-mono">No Spaces</div>
+                        <div id="statCharsNoSpace" class="text-xl font-black text-emerald-400 font-mono">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+                        <div class="text-[10px] text-slate-500 uppercase font-mono">Sentences</div>
+                        <div id="statSentences" class="text-xl font-black text-purple-400 font-mono">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+                        <div class="text-[10px] text-slate-500 uppercase font-mono">Paragraphs</div>
+                        <div id="statParas" class="text-xl font-black text-amber-400 font-mono">0</div>
+                    </div>
+                    <div class="bg-slate-950 p-3 rounded-2xl border border-slate-800">
+                        <div class="text-[10px] text-slate-500 uppercase font-mono">Read Time</div>
+                        <div id="statReadTime" class="text-xl font-black text-indigo-400 font-mono">0s</div>
+                    </div>
+                </div>
+
+                <div>
+                    <textarea id="wordCounterInput" rows="10" oninput="analyzeTextStats()" placeholder="Type or paste your essay, article, or document here to see live word and character metrics..." class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-4 text-sm font-sans text-slate-200 focus:outline-none focus:border-rose-500"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-2">
+                    <button onclick="document.getElementById('wordCounterInput').value=''; analyzeTextStats();" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-xl border border-slate-700 text-slate-300">Clear Text</button>
+                    <button onclick="AnyTool.copyToClipboard(document.getElementById('wordCounterInput').value)" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold rounded-xl transition">Copy Text</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+
+        function switchTextTab(tabId) {
+            document.querySelectorAll('.text-pane').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.text-tab-btn').forEach(btn => btn.classList.remove('active'));
+            const target = document.getElementById(tabId);
+            if (target) target.classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+
+        // --- Word Counter ---
+        function analyzeTextStats() {
+            const text = document.getElementById('wordCounterInput').value;
+            const words = text.trim() === '' ? 0 : (text.trim().match(/\S+/g) || []).length;
+            const chars = text.length;
+            const charsNoSpace = text.replace(/\s+/g, '').length;
+            const sentences = text.trim() === '' ? 0 : (text.match(/[\w|\)][.?!]+(\s|$)/g) || []).length;
+            const paras = text.trim() === '' ? 0 : text.split(/\n+/).filter(p => p.trim() !== '').length;
+            const readMinutes = Math.ceil(words / 200);
+
+            document.getElementById('statWords').innerText = words.toLocaleString();
+            document.getElementById('statChars').innerText = chars.toLocaleString();
+            document.getElementById('statCharsNoSpace').innerText = charsNoSpace.toLocaleString();
+            document.getElementById('statSentences').innerText = sentences.toLocaleString();
+            document.getElementById('statParas').innerText = paras.toLocaleString();
+            document.getElementById('statReadTime').innerText = readMinutes < 1 ? '< 1m' : `${readMinutes}m`;
+        }
+
+        // --- Case Converter ---
+        function convertCase(mode) {
+            const text = document.getElementById('caseInput').value;
+            let out = text;
+
+            if (mode === 'upper') out = text.toUpperCase();
+            else if (mode === 'lower') out = text.toLowerCase();
+            else if (mode === 'title') {
+                out = text.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+            } else if (mode === 'sentence') {
+                out = text.toLowerCase().replace(/(^\s*\w|[\.\!\?]\s*\w)/g, c => c.toUpperCase());
+            } else if (mode === 'camel') {
+                out = text.toLowerCase().replace(/[^a-zA-Z0-9]+(.)/g, (m, chr) => chr.toUpperCase());
+            } else if (mode === 'snake') {
+                out = text.match(/[A-Z]{2,}(?=[A-Z][a-z]+[0-9]*|\b)|[A-Z]?[a-z]+[0-9]*|[A-Z]|[0-9]+/g)?.map(x => x.toLowerCase()).join('_') || text;
+            } else if (mode === 'kebab') {
+                out = text.match(/[A-Z]{2,}(?=[A-Z][a-z]+[0-9]*|\b)|[A-Z]?[a-z]+[0-9]*|[A-Z]|[0-9]+/g)?.map(x => x.toLowerCase()).join('-') || text;
+            } else if (mode === 'constant') {
+                out = text.match(/[A-Z]{2,}(?=[A-Z][a-z]+[0-9]*|\b)|[A-Z]?[a-z]+[0-9]*|[A-Z]|[0-9]+/g)?.map(x => x.toUpperCase()).join('_') || text;
+            }
+
+            document.getElementById('caseOutput').value = out;
+        }
+
+        // --- Cleaner & Sorter ---
+        function deduplicateLines() {
+            const raw = document.getElementById('cleanerInput').value;
+            const lines = raw.split('\n');
+            const unique = [...new Set(lines)];
+            document.getElementById('cleanerOutput').value = unique.join('\n');
+            document.getElementById('cleanerStats').innerText = `Removed ${lines.length - unique.length} duplicates (${unique.length} remaining)`;
+        }
+
+        function sortLines(asc = true) {
+            const raw = document.getElementById('cleanerInput').value;
+            const lines = raw.split('\n');
+            lines.sort((a, b) => asc ? a.localeCompare(b) : b.localeCompare(a));
+            document.getElementById('cleanerOutput').value = lines.join('\n');
+            document.getElementById('cleanerStats').innerText = `Sorted ${lines.length} lines`;
+        }
+
+        function reverseLines() {
+            const raw = document.getElementById('cleanerInput').value;
+            const lines = raw.split('\n').reverse();
+            document.getElementById('cleanerOutput').value = lines.join('\n');
+        }
+
+        // --- CSV to JSON ---
+        function convertCsvToJson() {
+            const csv = document.getElementById('csvInput').value.trim();
+            const lines = csv.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+            if (lines.length < 2) return;
+
+            const headers = lines[0].split(',').map(h => h.trim());
+            const list = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const parts = lines[i].split(',').map(p => p.trim());
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    obj[h] = parts[idx] !== undefined ? parts[idx] : null;
+                });
+                list.push(obj);
+            }
+            document.getElementById('csvJsonOutput').value = JSON.stringify(list, null, 2);
+        }
+
+        function convertJsonToCsv() {
+            try {
+                const jsonStr = document.getElementById('csvJsonOutput').value;
+                const arr = JSON.parse(jsonStr);
+                if (!Array.isArray(arr) || arr.length === 0) return;
+
+                const headers = Object.keys(arr[0]);
+                let csv = headers.join(',') + '\n';
+
+                arr.forEach(row => {
+                    csv += headers.map(h => JSON.stringify(row[h] || '')).join(',') + '\n';
+                });
+                document.getElementById('csvInput').value = csv.trim();
+            } catch (e) {
+                AnyTool.showToast("Invalid JSON array to convert to CSV", "error");
+            }
+        }
+
+        // --- Text Diff ---
+        function runTextDiff() {
+            const linesA = document.getElementById('diffTextA').value.split('\n');
+            const linesB = document.getElementById('diffTextB').value.split('\n');
+            const max = Math.max(linesA.length, linesB.length);
+            const container = document.getElementById('diffOutputContainer');
+            let html = "";
+
+            for (let i = 0; i < max; i++) {
+                const a = linesA[i];
+                const b = linesB[i];
+
+                const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                if (a === b) {
+                    html += `<div class="p-1 text-slate-400">  ${esc(a)}</div>`;
+                } else {
+                    if (a !== undefined) html += `<div class="p-1 bg-rose-950/60 text-rose-300 border-l-2 border-rose-500">- ${esc(a)}</div>`;
+                    if (b !== undefined) html += `<div class="p-1 bg-emerald-950/60 text-emerald-300 border-l-2 border-emerald-500">+ ${esc(b)}</div>`;
+                }
+            }
+            container.innerHTML = html || '<span class="text-slate-500">No differences detected.</span>';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try { analyzeTextStats(); } catch (_) {}
+            try { convertCase('upper'); } catch (_) {}
+            try { deduplicateLines(); } catch (_) {}
+            try { convertCsvToJson(); } catch (_) {}
+            try { runTextDiff(); } catch (_) {}
+        });
+    
+    </script>
+    <script src="/js/core.js"></script>
+</body>
+</html>

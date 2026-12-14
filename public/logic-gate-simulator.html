@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Logic Gate Simulator | AnyTool.io</title>
+    <meta name="description" content="Simulate AND, OR, XOR, NAND, NOR, and XNOR digital logic gates with truth tables.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://any-tools.onrender.com/logic-gate-simulator" />
+    <script src="https://cdn.tailwindcss.com" integrity="sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-900">
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2">
+                    <a href="/cs-tools" class="text-xs font-bold text-cyan-300 hover:text-white bg-cyan-950/60 px-3 py-1.5 rounded-xl border border-cyan-800/80 transition">CS & Logic Suite</a>
+                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-10 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-slate-900 text-cyan-300 rounded-full text-xs font-bold border border-slate-800">
+            <span>⚡ 100% Client-Side • Zero Uploads</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Interactive Logic Gate Simulator</h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">Simulate AND, OR, XOR, NAND, NOR, and XNOR digital logic gates with truth tables.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full">
+        <div id="tab-logic" class="cs-pane  space-y-6">
+            <div class="cyber-card p-6 rounded-3xl space-y-6 max-w-4xl mx-auto">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div class="flex items-center space-x-2.5">
+                        <span class="text-xl">💡</span>
+                        <div>
+                            <h3 class="text-base font-bold text-white">Interactive Logic Gate Simulator</h3>
+                            <p class="text-[11px] text-slate-400">Toggle inputs A and B to view digital outputs & truth tables</p>
+                        </div>
+                    </div>
+                    <select id="gateType" onchange="calcGate()" class="bg-slate-950 border border-slate-700 text-xs font-bold text-emerald-400 rounded-xl px-3 py-1.5">
+                        <option value="AND">AND Gate</option>
+                        <option value="OR">OR Gate</option>
+                        <option value="XOR">XOR Gate</option>
+                        <option value="NAND">NAND Gate</option>
+                        <option value="NOR">NOR Gate</option>
+                        <option value="XNOR">XNOR Gate</option>
+                        <option value="NOT">NOT Gate (Input A)</option>
+                    </select>
+                </div>
+
+                <!-- Visual Circuit Diagram Representation -->
+                <div class="bg-slate-950 p-6 rounded-3xl border border-slate-800 flex flex-col sm:flex-row items-center justify-center gap-6">
+                    <!-- Inputs -->
+                    <div class="flex flex-col space-y-4">
+                        <button id="btnInputA" onclick="toggleGateInput('A')" class="w-16 h-16 rounded-2xl border-2 border-slate-700 bg-slate-900 text-xl font-bold font-mono transition flex flex-col items-center justify-center">
+                            <span class="text-[10px] text-slate-500 uppercase">Input A</span>
+                            <span id="valInputA" class="text-rose-400">0</span>
+                        </button>
+                        <button id="btnInputB" onclick="toggleGateInput('B')" class="w-16 h-16 rounded-2xl border-2 border-slate-700 bg-slate-900 text-xl font-bold font-mono transition flex flex-col items-center justify-center">
+                            <span class="text-[10px] text-slate-500 uppercase">Input B</span>
+                            <span id="valInputB" class="text-rose-400">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Gate Icon -->
+                    <div class="p-6 rounded-3xl bg-slate-900 border border-slate-800 text-center space-y-1">
+                        <div id="gateDisplayIcon" class="text-4xl text-cyan-400 font-bold">⊼</div>
+                        <div id="gateDisplayName" class="text-sm font-bold text-slate-200">AND GATE</div>
+                    </div>
+
+                    <!-- Output Lamp -->
+                    <div class="flex flex-col items-center space-y-2">
+                        <div id="outputLamp" class="w-20 h-20 rounded-full border-4 border-slate-700 bg-slate-900 flex items-center justify-center transition-all duration-300">
+                            <span id="outputLampVal" class="text-2xl font-black font-mono text-slate-500">0</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400">OUTPUT Q</span>
+                    </div>
+                </div>
+
+                <!-- Truth Table -->
+                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-xs">
+                    <h4 class="font-bold text-slate-300 mb-2">Gate Truth Table:</h4>
+                    <div id="truthTableContainer" class="overflow-x-auto"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+
+        function switchCsTab(tabId) {
+            document.querySelectorAll('.cs-pane').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.cs-tab-btn').forEach(btn => btn.classList.remove('active'));
+            const target = document.getElementById(tabId);
+            if (target) target.classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+
+        // --- Number Base Converter ---
+        function convertFromDec(val) {
+            const num = parseInt(val, 10);
+            if (!isNaN(num)) {
+                document.getElementById('baseBin').value = (num >>> 0).toString(2);
+                document.getElementById('baseHex').value = (num >>> 0).toString(16).toUpperCase();
+                document.getElementById('baseOct').value = (num >>> 0).toString(8);
+                updateNibbles((num >>> 0).toString(2));
+            }
+        }
+
+        function convertFromBin(val) {
+            const clean = val.replace(/[^01]/g, '');
+            const num = parseInt(clean, 2);
+            if (!isNaN(num)) {
+                document.getElementById('baseDec').value = num;
+                document.getElementById('baseHex').value = num.toString(16).toUpperCase();
+                document.getElementById('baseOct').value = num.toString(8);
+                updateNibbles(clean);
+            }
+        }
+
+        function convertFromHex(val) {
+            const clean = val.replace(/[^0-9a-fA-F]/g, '');
+            const num = parseInt(clean, 16);
+            if (!isNaN(num)) {
+                document.getElementById('baseDec').value = num;
+                document.getElementById('baseBin').value = num.toString(2);
+                document.getElementById('baseOct').value = num.toString(8);
+                updateNibbles(num.toString(2));
+            }
+        }
+
+        function convertFromOct(val) {
+            const clean = val.replace(/[^0-7]/g, '');
+            const num = parseInt(clean, 8);
+            if (!isNaN(num)) {
+                document.getElementById('baseDec').value = num;
+                document.getElementById('baseBin').value = num.toString(2);
+                document.getElementById('baseHex').value = num.toString(16).toUpperCase();
+                updateNibbles(num.toString(2));
+            }
+        }
+
+        function updateNibbles(binStr) {
+            const padded = binStr.padStart(16, '0');
+            document.getElementById('nibbleView').innerText = `${padded.slice(0, 8)} ${padded.slice(8)}`;
+        }
+
+        // --- Logic Gate Simulator ---
+        let inputA = 0;
+        let inputB = 0;
+
+        function toggleGateInput(which) {
+            if (which === 'A') {
+                inputA = inputA === 0 ? 1 : 0;
+                document.getElementById('valInputA').innerText = inputA;
+                document.getElementById('valInputA').className = inputA === 1 ? 'text-emerald-400' : 'text-rose-400';
+            } else {
+                inputB = inputB === 0 ? 1 : 0;
+                document.getElementById('valInputB').innerText = inputB;
+                document.getElementById('valInputB').className = inputB === 1 ? 'text-emerald-400' : 'text-rose-400';
+            }
+            calcGate();
+        }
+
+        function calcGate() {
+            const gate = document.getElementById('gateType').value;
+            let out = 0;
+
+            if (gate === 'AND') out = (inputA && inputB) ? 1 : 0;
+            else if (gate === 'OR') out = (inputA || inputB) ? 1 : 0;
+            else if (gate === 'XOR') out = (inputA ^ inputB) ? 1 : 0;
+            else if (gate === 'NAND') out = !(inputA && inputB) ? 1 : 0;
+            else if (gate === 'NOR') out = !(inputA || inputB) ? 1 : 0;
+            else if (gate === 'XNOR') out = (inputA === inputB) ? 1 : 0;
+            else if (gate === 'NOT') out = !inputA ? 1 : 0;
+
+            const lamp = document.getElementById('outputLamp');
+            const lampVal = document.getElementById('outputLampVal');
+            lampVal.innerText = out;
+
+            if (out === 1) {
+                lamp.className = "w-20 h-20 rounded-full border-4 border-emerald-500 bg-emerald-500/20 shadow-lg shadow-emerald-500/50 flex items-center justify-center transition-all";
+                lampVal.className = "text-2xl font-black font-mono text-emerald-400";
+            } else {
+                lamp.className = "w-20 h-20 rounded-full border-4 border-slate-700 bg-slate-900 flex items-center justify-center transition-all";
+                lampVal.className = "text-2xl font-black font-mono text-slate-500";
+            }
+
+            document.getElementById('gateDisplayName').innerText = gate + " GATE";
+            renderTruthTable(gate);
+        }
+
+        function renderTruthTable(gate) {
+            const table = document.getElementById('truthTableContainer');
+            const rows = gate === 'NOT' ? [
+                { a: 0, b: '-', q: 1 },
+                { a: 1, b: '-', q: 0 }
+            ] : [
+                { a: 0, b: 0, q: evaluateGate(gate, 0, 0) },
+                { a: 0, b: 1, q: evaluateGate(gate, 0, 1) },
+                { a: 1, b: 0, q: evaluateGate(gate, 1, 0) },
+                { a: 1, b: 1, q: evaluateGate(gate, 1, 1) }
+            ];
+
+            table.innerHTML = `
+                <table class="w-full font-mono text-center border-collapse">
+                    <thead><tr class="text-slate-400 border-b border-slate-800"><th class="p-1">A</th><th class="p-1">B</th><th class="p-1 text-emerald-400">Output Q</th></tr></thead>
+                    <tbody>${rows.map(r => `<tr class="border-b border-slate-900"><td class="p-1">${r.a}</td><td class="p-1">${r.b}</td><td class="p-1 font-bold ${r.q === 1 ? 'text-emerald-400' : 'text-slate-500'}">${r.q}</td></tr>`).join('')}</tbody>
+                </table>
+            `;
+        }
+
+        function evaluateGate(g, a, b) {
+            if (g === 'AND') return (a && b) ? 1 : 0;
+            if (g === 'OR') return (a || b) ? 1 : 0;
+            if (g === 'XOR') return (a ^ b) ? 1 : 0;
+            if (g === 'NAND') return !(a && b) ? 1 : 0;
+            if (g === 'NOR') return !(a || b) ? 1 : 0;
+            if (g === 'XNOR') return (a === b) ? 1 : 0;
+            return 0;
+        }
+
+        // --- Bitwise & Two's Complement ---
+        function calcBitwise() {
+            const a = parseInt(document.getElementById('bitA').value) || 0;
+            const b = parseInt(document.getElementById('bitB').value) || 0;
+
+            const toBin = n => (n >>> 0).toString(2).padStart(8, '0').slice(-8);
+
+            document.getElementById('bitAnd').innerText = `${a & b} (${toBin(a & b)})`;
+            document.getElementById('bitOr').innerText = `${a | b} (${toBin(a | b)})`;
+            document.getElementById('bitXor').innerText = `${a ^ b} (${toBin(a ^ b)})`;
+            document.getElementById('bitNot').innerText = `${(~a)} (${toBin(~a)})`;
+            document.getElementById('bitShl').innerText = `${a << 1}`;
+            document.getElementById('bitShr').innerText = `${a >> 1}`;
+        }
+
+        function calcTwosComplement() {
+            const val = parseInt(document.getElementById('signedDecInput').value) || 0;
+            const uint8 = (val & 0xFF).toString(2).padStart(8, '0');
+            const uint16 = (val & 0xFFFF).toString(2).padStart(16, '0');
+            const hex = "0x" + (val & 0xFF).toString(16).toUpperCase();
+
+            document.getElementById('twos8').innerText = uint8;
+            document.getElementById('twos16').innerText = `${uint16.slice(0, 8)} ${uint16.slice(8)}`;
+            document.getElementById('twosHex').innerText = hex;
+        }
+
+        // --- ASCII Table Generator ---
+        const asciiDescriptions = {
+            0: "Null char", 9: "Horizontal Tab", 10: "Line feed", 13: "Carriage return", 32: "Space",
+            48: "Digit Zero", 65: "Uppercase A", 97: "Lowercase a"
+        };
+
+        function renderAsciiTable() {
+            const q = document.getElementById('asciiSearch').value.toLowerCase().trim();
+            const tbody = document.getElementById('asciiTableBody');
+            const rows = [];
+
+            for (let i = 0; i < 128; i++) {
+                const hex = i.toString(16).toUpperCase().padStart(2, '0');
+                const bin = i.toString(2).padStart(8, '0');
+                let char = i >= 32 && i <= 126 ? String.fromCharCode(i) : '·';
+                let desc = asciiDescriptions[i] || (i < 32 ? "Control Code" : "Printable ASCII");
+
+                if (q === "" || i.toString().includes(q) || hex.toLowerCase().includes(q) || char.toLowerCase().includes(q) || desc.toLowerCase().includes(q)) {
+                    rows.push(`
+                        <tr class="hover:bg-slate-900/60 transition">
+                            <td class="p-2 text-cyan-400 font-bold">${i}</td>
+                            <td class="p-2 text-amber-400">0x${hex}</td>
+                            <td class="p-2 text-slate-400 text-[10px]">${bin}</td>
+                            <td class="p-2 text-emerald-300 font-bold text-sm bg-slate-900/40">${char}</td>
+                            <td class="p-2 text-slate-400">${desc}</td>
+                        </tr>
+                    `);
+                }
+            }
+            tbody.innerHTML = rows.slice(0, 64).join('');
+        }
+
+        // --- Storage Units ---
+        function calcStorage() {
+            const val = parseFloat(document.getElementById('storageVal').value) || 0;
+            const unit = document.getElementById('storageUnit').value;
+
+            // Convert everything to Bytes first
+            const bytesMap = {
+                'B': 1,
+                'KB': 1000,
+                'KiB': 1024,
+                'MB': 1000000,
+                'MiB': 1048576,
+                'GB': 1000000000,
+                'GiB': 1073741824,
+                'TB': 1000000000000
+            };
+
+            const bytes = val * (bytesMap[unit] || 1);
+            const container = document.getElementById('storageResults');
+
+            container.innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-400">Bytes (B):</span><span class="text-emerald-400 font-bold">${bytes.toLocaleString()} B</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Kilobytes (KB - 1000):</span><span class="text-cyan-400">${(bytes / 1000).toLocaleString()} KB</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Kibibytes (KiB - 1024):</span><span class="text-cyan-300">${(bytes / 1024).toFixed(3)} KiB</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Megabytes (MB - 1000²):</span><span class="text-purple-400">${(bytes / 1e6).toFixed(4)} MB</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Mebibytes (MiB - 1024²):</span><span class="text-purple-300">${(bytes / (1024**2)).toFixed(4)} MiB</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Gigabytes (GB - 1000³):</span><span class="text-amber-400">${(bytes / 1e9).toFixed(6)} GB</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Gibibytes (GiB - 1024³):</span><span class="text-amber-300">${(bytes / (1024**3)).toFixed(6)} GiB</span></div>
+            `;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try { calcGate(); } catch (_) {}
+            try { calcBitwise(); } catch (_) {}
+            try { calcTwosComplement(); } catch (_) {}
+            try { renderAsciiTable(); } catch (_) {}
+            try { calcStorage(); } catch (_) {}
+        });
+    
+    </script>
+    <script src="/js/core.js"></script>
+</body>
+</html>

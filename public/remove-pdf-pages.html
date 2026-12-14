@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remove PDF Pages - Delete Unwanted Pages Online Free | AnyTool.io</title>
+    <meta name="description" content="Delete unwanted pages from any PDF file visually inside your browser. Preview every page, click to mark pages for removal, or enter page ranges. 100% private.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://any-tools.onrender.com/remove-pdf-pages" />
+    <script src="https://cdn.tailwindcss.com" integrity="sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-rose-400 via-pink-500 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-rose-500">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2">
+                    <a href="/pdf-tools" class="text-xs font-bold text-rose-300 hover:text-white bg-rose-950/60 px-3 py-1.5 rounded-xl border border-rose-800/80 transition">PDF Suite</a>
+                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-10 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-rose-950/60 text-rose-300 rounded-full text-xs font-bold border border-rose-800/80">
+            <span>✂️ 100% Client-Side • Zero Uploads</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">Remove <span class="bg-gradient-to-r from-rose-400 to-pink-500 bg-clip-text text-transparent">PDF Pages</span></h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto">Upload a PDF, click the pages you want to delete (or type page ranges like <span class="font-mono text-rose-300">2, 4-6</span>), and download your cleaned PDF.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
+        <div id="dropZone" class="border-2 border-dashed border-slate-700 hover:border-rose-500 bg-slate-900/50 rounded-3xl p-8 text-center cursor-pointer transition">
+            <input type="file" id="pdfInput" accept="application/pdf" class="hidden">
+            <div class="text-4xl mb-2">📄</div>
+            <p class="text-sm font-bold text-white">Click to upload PDF or drag & drop here</p>
+            <p id="fileMeta" class="text-xs text-slate-400 mt-1">No file selected yet</p>
+        </div>
+
+        <div id="controlsBar" class="hidden bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <input id="rangeInput" type="text" placeholder="Pages to remove e.g. 1, 3-5" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:border-rose-500 outline-none w-56 font-mono">
+                <button id="applyRangeBtn" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3 py-2 rounded-xl border border-slate-700 transition">Mark Range</button>
+                <button id="clearMarksBtn" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3 py-2 rounded-xl border border-slate-700 transition">Clear Marks</button>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="statusText" class="text-xs font-mono text-slate-300">0 pages marked</span>
+                <button id="downloadBtn" class="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-400 hover:to-pink-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-lg transition">Download Cleaned PDF</button>
+            </div>
+        </div>
+
+        <div id="pagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
+    </main>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let rawPdfBytes = null;
+        let baseFileName = 'document';
+        let totalPages = 0;
+        const markedDelete = new Set();
+
+        const dropZone = document.getElementById('dropZone');
+        const pdfInput = document.getElementById('pdfInput');
+        const pagesGrid = document.getElementById('pagesGrid');
+        const controlsBar = document.getElementById('controlsBar');
+        const statusText = document.getElementById('statusText');
+        const fileMeta = document.getElementById('fileMeta');
+
+        dropZone.addEventListener('click', () => pdfInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-rose-500'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-rose-500'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-rose-500');
+            if (e.dataTransfer.files[0]) loadPdfFile(e.dataTransfer.files[0]);
+        });
+        pdfInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) loadPdfFile(e.target.files[0]);
+        });
+
+        function updateStatus() {
+            const remaining = totalPages - markedDelete.size;
+            statusText.textContent = `${markedDelete.size} marked to delete • ${remaining} remaining`;
+        }
+
+        function refreshCardStyles() {
+            pagesGrid.querySelectorAll('[data-page]').forEach(card => {
+                const p = Number(card.dataset.page);
+                const badge = card.querySelector('.del-badge');
+                if (markedDelete.has(p)) {
+                    card.classList.add('border-rose-500', 'opacity-60');
+                    card.classList.remove('border-slate-800');
+                    badge.classList.remove('hidden');
+                } else {
+                    card.classList.remove('border-rose-500', 'opacity-60');
+                    card.classList.add('border-slate-800');
+                    badge.classList.add('hidden');
+                }
+            });
+            updateStatus();
+        }
+
+        async function loadPdfFile(file) {
+            if (file.type !== 'application/pdf') return alert('Please select a valid PDF file.');
+            baseFileName = file.name.replace(/\.pdf$/i, '');
+            rawPdfBytes = await file.arrayBuffer();
+            markedDelete.clear();
+            pagesGrid.innerHTML = '';
+            fileMeta.textContent = `Loading ${file.name}...`;
+
+            const pdf = await pdfjsLib.getDocument({ data: rawPdfBytes.slice(0) }).promise;
+            totalPages = pdf.numPages;
+            fileMeta.textContent = `${file.name} • ${totalPages} pages`;
+            controlsBar.classList.remove('hidden');
+            updateStatus();
+
+            for (let i = 1; i <= totalPages; i++) {
+                const page = await pdf.getPage(i);
+                const viewport = page.getViewport({ scale: 0.45 });
+                const canvas = document.createElement('canvas');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+
+                const card = document.createElement('div');
+                card.dataset.page = String(i);
+                card.className = 'relative bg-slate-900 border border-slate-800 rounded-2xl p-2 cursor-pointer hover:border-rose-400 transition select-none';
+
+                const img = document.createElement('img');
+                img.src = canvas.toDataURL('image/jpeg', 0.8);
+                img.alt = `Page ${i}`;
+                img.className = 'w-full rounded-xl bg-white';
+
+                const label = document.createElement('div');
+                label.className = 'mt-2 text-center text-xs font-mono text-slate-300';
+                label.textContent = `Page ${i}`;
+
+                const badge = document.createElement('span');
+                badge.className = 'del-badge hidden absolute top-3 right-3 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow';
+                badge.textContent = 'DELETE';
+
+                card.appendChild(img);
+                card.appendChild(label);
+                card.appendChild(badge);
+                card.addEventListener('click', () => {
+                    if (markedDelete.has(i)) markedDelete.delete(i);
+                    else markedDelete.add(i);
+                    refreshCardStyles();
+                });
+                pagesGrid.appendChild(card);
+            }
+        }
+
+        document.getElementById('applyRangeBtn').addEventListener('click', () => {
+            const raw = document.getElementById('rangeInput').value.trim();
+            if (!raw) return;
+            raw.split(',').forEach(part => {
+                const seg = part.trim();
+                if (seg.includes('-')) {
+                    const [a, b] = seg.split('-').map(n => parseInt(n.trim(), 10));
+                    if (a >= 1 && b >= a) {
+                        for (let p = a; p <= Math.min(b, totalPages); p++) markedDelete.add(p);
+                    }
+                } else {
+                    const p = parseInt(seg, 10);
+                    if (p >= 1 && p <= totalPages) markedDelete.add(p);
+                }
+            });
+            refreshCardStyles();
+        });
+
+        document.getElementById('clearMarksBtn').addEventListener('click', () => {
+            markedDelete.clear();
+            refreshCardStyles();
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', async () => {
+            if (!rawPdfBytes) return;
+            if (markedDelete.size === 0) return alert('Click on at least one page to remove.');
+            if (markedDelete.size >= totalPages) return alert('You cannot remove all pages from the PDF.');
+
+            const srcDoc = await PDFLib.PDFDocument.load(rawPdfBytes);
+            const newDoc = await PDFLib.PDFDocument.create();
+            const keepIndices = [];
+            for (let i = 0; i < totalPages; i++) {
+                if (!markedDelete.has(i + 1)) keepIndices.push(i);
+            }
+            const copied = await newDoc.copyPages(srcDoc, keepIndices);
+            copied.forEach(p => newDoc.addPage(p));
+            const outBytes = await newDoc.save();
+
+            const blob = new Blob([outBytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${baseFileName}_cleaned.pdf`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        });
+    </script>
+    <script src="/js/core.js"></script>
+</body>
+</html>
