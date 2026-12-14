@@ -148,7 +148,11 @@
             <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3">
                 <div class="flex flex-wrap gap-2 justify-between items-center">
                     <h3 class="text-sm font-black text-white">Participants (<span id="stuCount">0</span>)</h3>
-                    <input id="stuSearch" oninput="renderStudents()" placeholder="Search Chest No, Name..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-56">
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                        <input id="stuSearch" oninput="renderStudents()" placeholder="Search Chest, Name..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white w-44">
+                        <select id="stuCatFilter" onchange="renderStudents()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-200"><option value="all">All Categories</option></select>
+                        <select id="stuTeamFilter" onchange="renderStudents()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-200"><option value="all">All Teams</option></select>
+                    </div>
                 </div>
                 <div class="overflow-x-auto max-h-[500px]">
                     <table class="w-full text-left text-xs">
@@ -179,7 +183,13 @@
                 <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 text-black font-black">Save Programme</button>
             </form>
             <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3">
-                <h3 class="text-sm font-black text-white">Programmes List</h3>
+                <div class="flex flex-wrap gap-2 justify-between items-center">
+                    <h3 class="text-sm font-black text-white">Programmes List (<span id="prgCount">0</span>)</h3>
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                        <input id="prgSearch" oninput="renderProgrammes()" placeholder="Search programme..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-white w-40">
+                        <select id="prgCatFilter" onchange="renderProgrammes()" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-slate-200"><option value="all">All Categories</option></select>
+                    </div>
+                </div>
                 <div id="programmesList" class="space-y-2 max-h-[500px] overflow-y-auto"></div>
             </div>
         </section>
@@ -188,7 +198,11 @@
         <section id="tab-results" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3">
                 <h3 class="text-sm font-black text-white">Select Programme</h3>
-                <div id="resProgList" class="space-y-1.5 max-h-[460px] overflow-y-auto"></div>
+                <div class="flex gap-1.5 text-xs">
+                    <input id="resProgSearch" oninput="renderResultsSelector()" placeholder="Search..." class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-white">
+                    <select id="resProgCatFilter" onchange="renderResultsSelector()" class="bg-slate-950 border border-slate-700 rounded-xl px-2 py-1.5 text-slate-200"><option value="all">All</option></select>
+                </div>
+                <div id="resProgList" class="space-y-1.5 max-h-[420px] overflow-y-auto"></div>
             </div>
             <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
@@ -787,11 +801,27 @@
         }
 
         function populateSelects() {
-            const cats = (festData.categories || ['Senior', 'Junior', 'Sub Junior']).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            const catList = festData.categories || ['Senior', 'Junior', 'Sub Junior'];
+            const cats = catList.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
             document.getElementById('stuCat').innerHTML = cats;
             document.getElementById('prgCat').innerHTML = cats;
-            const teams = `<option value="">-- Select Team --</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
-            document.getElementById('stuTeam').innerHTML = teams;
+            const filterCats = `<option value="all">All Categories</option>` + cats;
+            ['stuCatFilter', 'prgCatFilter', 'resProgCatFilter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const prev = el.value || 'all';
+                    el.innerHTML = filterCats;
+                    el.value = prev;
+                }
+            });
+            const teamOpts = (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            document.getElementById('stuTeam').innerHTML = `<option value="">-- Select Team --</option>` + teamOpts;
+            const stf = document.getElementById('stuTeamFilter');
+            if (stf) {
+                const prev = stf.value || 'all';
+                stf.innerHTML = `<option value="all">All Teams</option>` + teamOpts;
+                stf.value = prev;
+            }
         }
 
         function renderTeams() {
@@ -996,7 +1026,14 @@
 
         function renderStudents() {
             const q = (document.getElementById('stuSearch').value || '').toLowerCase();
-            const list = (festData.students || []).filter(s => !q || s.chestNo.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
+            const catF = document.getElementById('stuCatFilter')?.value || 'all';
+            const tmF = document.getElementById('stuTeamFilter')?.value || 'all';
+            const list = (festData.students || []).filter(s => {
+                if (catF !== 'all' && (s.category || '') !== catF) return false;
+                if (tmF !== 'all' && (s.teamId || '') !== tmF) return false;
+                if (q && !s.chestNo.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
+                return true;
+            });
             document.getElementById('stuCount').textContent = list.length;
             document.getElementById('studentsTable').innerHTML = list.map(s => {
                 const tm = (festData.teams || []).find(t => t.id === s.teamId);
@@ -1081,7 +1118,15 @@
         }
 
         function renderProgrammes() {
-            const progs = festData.programmes || [];
+            const q = (document.getElementById('prgSearch')?.value || '').toLowerCase();
+            const catF = document.getElementById('prgCatFilter')?.value || 'all';
+            const progs = (festData.programmes || []).filter(p => {
+                if (catF !== 'all' && (p.category || '') !== catF) return false;
+                if (q && !String(p.name || '').toLowerCase().includes(q)) return false;
+                return true;
+            });
+            const cntEl = document.getElementById('prgCount');
+            if (cntEl) cntEl.textContent = progs.length;
             document.getElementById('programmesList').innerHTML = progs.length ? progs.map(p => `
                 <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
                     <div>
@@ -1108,13 +1153,20 @@
         async function deleteProgramme(id) { await fetch(`/api/fest/${slug}/programmes/${id}`, { method: 'DELETE', headers: getHeaders() }); loadAdminFest(); }
 
         function renderResultsSelector() {
-            const progs = festData.programmes || [];
-            document.getElementById('resProgList').innerHTML = progs.map(p => `
+            const q = (document.getElementById('resProgSearch')?.value || '').toLowerCase();
+            const catF = document.getElementById('resProgCatFilter')?.value || 'all';
+            const allProgs = festData.programmes || [];
+            const progs = allProgs.filter(p => {
+                if (catF !== 'all' && (p.category || '') !== catF) return false;
+                if (q && !String(p.name || '').toLowerCase().includes(q)) return false;
+                return true;
+            });
+            document.getElementById('resProgList').innerHTML = progs.length ? progs.map(p => `
                 <button onclick="selectResultProg('${p.id}')" class="w-full text-left p-2.5 rounded-xl border text-xs ${p.id === activeResProgId ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-300'}">
                     <div class="font-bold truncate">${esc(p.name)}</div>
                     <div class="text-[10px] text-slate-400">${esc(p.category)} • ${p.resultsPublished ? '✓ Published' : 'Pending'}</div>
-                </button>`).join('');
-            if (!activeResProgId && progs.length) selectResultProg(progs[0].id);
+                </button>`).join('') : '<div class="text-xs text-slate-500 text-center py-4">No matching programmes.</div>';
+            if (!activeResProgId && allProgs.length) selectResultProg(allProgs[0].id);
         }
 
         function selectResultProg(id) {
@@ -1125,35 +1177,97 @@
             document.getElementById('resProgMeta').textContent = `${p.category} • ${p.type} • ${p.stageType}`;
             document.getElementById('resPublishChk').checked = !!p.resultsPublished;
             winnerDrafts = (p.winners && p.winners.length) ? JSON.parse(JSON.stringify(p.winners)) : [
-                { rank: 1, grade: 'A', chestNo: '', teamId: '' },
-                { rank: 2, grade: 'A', chestNo: '', teamId: '' },
-                { rank: 3, grade: 'B', chestNo: '', teamId: '' }
+                { rank: 1, grade: 'A', chestNo: '', studentName: '', teamId: '' },
+                { rank: 2, grade: 'A', chestNo: '', studentName: '', teamId: '' },
+                { rank: 3, grade: 'B', chestNo: '', studentName: '', teamId: '' }
             ];
             renderWinnersEditor();
             renderResultsSelector();
         }
 
-        function addWinnerRow() { winnerDrafts.push({ rank: 0, grade: 'A', chestNo: '', teamId: '' }); renderWinnersEditor(); }
+        function getActiveProgStudents() {
+            const p = (festData.programmes || []).find(x => x.id === activeResProgId);
+            const all = festData.students || [];
+            if (!p || !p.category) return all;
+            const target = String(p.category).trim().toLowerCase();
+            return all.filter(s => String(s.category || '').trim().toLowerCase() === target);
+        }
+        function onWinnerChestInput(i, val) {
+            winnerDrafts[i].chestNo = val;
+            const q = String(val || '').trim().toLowerCase();
+            const allowed = getActiveProgStudents();
+            const match = allowed.find(s => String(s.chestNo).trim().toLowerCase() === q);
+            const warnEl = document.getElementById(`winWarn_${i}`);
+            if (match) {
+                winnerDrafts[i].studentName = match.name;
+                winnerDrafts[i].teamId = match.teamId || '';
+                const nameEl = document.getElementById(`winName_${i}`);
+                const teamEl = document.getElementById(`winTeam_${i}`);
+                if (nameEl) nameEl.value = match.name;
+                if (teamEl) teamEl.value = match.teamId || '';
+                if (warnEl) warnEl.textContent = '';
+            } else if (q) {
+                const other = (festData.students || []).find(s => String(s.chestNo).trim().toLowerCase() === q);
+                const p = (festData.programmes || []).find(x => x.id === activeResProgId);
+                if (warnEl) warnEl.textContent = other ? `⚠️ #${other.chestNo} (${other.name}) is in ${other.category}, not ${p?.category || ''}!` : '';
+            } else if (warnEl) {
+                warnEl.textContent = '';
+            }
+        }
+        function onWinnerNameInput(i, val) {
+            winnerDrafts[i].studentName = val;
+            const q = String(val || '').trim().toLowerCase();
+            const allowed = getActiveProgStudents();
+            const match = allowed.find(s => String(s.name).trim().toLowerCase() === q);
+            const warnEl = document.getElementById(`winWarn_${i}`);
+            if (match) {
+                winnerDrafts[i].chestNo = match.chestNo;
+                winnerDrafts[i].teamId = match.teamId || '';
+                const chestEl = document.getElementById(`winChest_${i}`);
+                const teamEl = document.getElementById(`winTeam_${i}`);
+                if (chestEl) chestEl.value = match.chestNo;
+                if (teamEl) teamEl.value = match.teamId || '';
+                if (warnEl) warnEl.textContent = '';
+            } else if (warnEl) {
+                warnEl.textContent = '';
+            }
+        }
+
+        function addWinnerRow() { winnerDrafts.push({ rank: 0, grade: 'A', chestNo: '', studentName: '', teamId: '' }); renderWinnersEditor(); }
 
         function renderWinnersEditor() {
-            const teamOpts = `<option value="">Auto from Chest No / Select Team</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
-            document.getElementById('winnersEditor').innerHTML = winnerDrafts.map((w, i) => `
-                <div class="grid grid-cols-12 gap-2 items-center bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs">
-                    <select onchange="winnerDrafts[${i}].rank=Number(this.value)" class="col-span-3 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
-                        <option value="1" ${w.rank===1?'selected':''}>1st</option>
-                        <option value="2" ${w.rank===2?'selected':''}>2nd</option>
-                        <option value="3" ${w.rank===3?'selected':''}>3rd</option>
-                        <option value="0" ${!w.rank?'selected':''}>Grade Only</option>
-                    </select>
-                    <select onchange="winnerDrafts[${i}].grade=this.value" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-amber-300 font-bold">
-                        <option value="A" ${w.grade==='A'?'selected':''}>A</option>
-                        <option value="B" ${w.grade==='B'?'selected':''}>B</option>
-                        <option value="C" ${w.grade==='C'?'selected':''}>C</option>
-                        <option value="" ${!w.grade?'selected':''}>-</option>
-                    </select>
-                    <input value="${esc(w.chestNo || '')}" oninput="winnerDrafts[${i}].chestNo=this.value" placeholder="Chest No" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-cyan-300">
-                    <select onchange="winnerDrafts[${i}].teamId=this.value" class="col-span-3 sm:col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">${teamOpts.replace(`value="${w.teamId}"`, `value="${w.teamId}" selected`)}</select>
-                    <button onclick="winnerDrafts.splice(${i},1); renderWinnersEditor();" class="col-span-1 text-rose-400 font-bold">✕</button>
+            const p = (festData.programmes || []).find(x => x.id === activeResProgId);
+            const allowed = getActiveProgStudents();
+            const teamName = (tid) => ((festData.teams || []).find(t => t.id === tid)?.name) || '';
+            const chestOpts = allowed.map(s => `<option value="${esc(s.chestNo)}">${esc(s.name)}${teamName(s.teamId) ? ' (' + esc(teamName(s.teamId)) + ')' : ''}</option>`).join('');
+            const nameOpts = allowed.map(s => `<option value="${esc(s.name)}">#${esc(s.chestNo)}${teamName(s.teamId) ? ' (' + esc(teamName(s.teamId)) + ')' : ''}</option>`).join('');
+            const teamOpts = `<option value="">Auto / Select Team</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            const catHint = p ? `<div class="text-[11px] text-cyan-300 bg-cyan-950/30 border border-cyan-500/20 rounded-xl px-3 py-1.5">🎯 Showing <b>${allowed.length}</b> ${esc(p.category)} student(s) only — type Chest No <b>or</b> Name to auto-fill!</div>` : '';
+            document.getElementById('winnersEditor').innerHTML = `
+                <datalist id="winChestList">${chestOpts}</datalist>
+                <datalist id="winNameList">${nameOpts}</datalist>
+                ${catHint}
+                ` + winnerDrafts.map((w, i) => `
+                <div class="bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs space-y-1">
+                    <div class="grid grid-cols-12 gap-2 items-center">
+                        <select onchange="winnerDrafts[${i}].rank=Number(this.value)" class="col-span-3 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                            <option value="1" ${w.rank===1?'selected':''}>1st</option>
+                            <option value="2" ${w.rank===2?'selected':''}>2nd</option>
+                            <option value="3" ${w.rank===3?'selected':''}>3rd</option>
+                            <option value="0" ${!w.rank?'selected':''}>Grade Only</option>
+                        </select>
+                        <select onchange="winnerDrafts[${i}].grade=this.value" class="col-span-2 sm:col-span-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-amber-300 font-bold">
+                            <option value="A" ${w.grade==='A'?'selected':''}>A</option>
+                            <option value="B" ${w.grade==='B'?'selected':''}>B</option>
+                            <option value="C" ${w.grade==='C'?'selected':''}>C</option>
+                            <option value="" ${!w.grade?'selected':''}>-</option>
+                        </select>
+                        <input id="winChest_${i}" list="winChestList" value="${esc(w.chestNo || '')}" oninput="onWinnerChestInput(${i}, this.value)" placeholder="Chest No" class="col-span-3 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-cyan-300">
+                        <input id="winName_${i}" list="winNameList" value="${esc(w.studentName || '')}" oninput="onWinnerNameInput(${i}, this.value)" placeholder="Student Name" class="col-span-4 sm:col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                        <select id="winTeam_${i}" onchange="winnerDrafts[${i}].teamId=this.value" class="col-span-10 sm:col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">${teamOpts.replace(`value="${w.teamId}"`, `value="${w.teamId}" selected`)}</select>
+                        <button onclick="winnerDrafts.splice(${i},1); renderWinnersEditor();" class="col-span-2 sm:col-span-1 text-rose-400 font-bold">✕</button>
+                    </div>
+                    <div id="winWarn_${i}" class="text-[10px] text-rose-400 font-bold"></div>
                 </div>`).join('');
         }
 
