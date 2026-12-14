@@ -209,47 +209,59 @@
             </div>
         </section>
 
-        <!-- TAB: BULK STUDENT ID CARDS (10 DEFAULT MODELS: 5 ONE-SIDE + 5 TWO-SIDE + CUSTOM BG) -->
+        <!-- TAB: BULK ID CARDS (PARTICIPANTS, GUESTS, JUDGES, MEDIA, VOLUNTEERS) -->
         <section id="tab-idcards" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-5">
             <div id="idCardControls" class="space-y-4 no-print">
                 <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
                     <div>
-                        <h3 class="text-base font-black text-white">🪪 Bulk Student ID Cards (Print All)</h3>
-                        <p class="text-[11px] text-slate-400">10 default models (5 One-Side + 5 Two-Side Front &amp; Back) + Custom Background upload</p>
+                        <h3 class="text-base font-black text-white">🪪 Bulk ID Cards Generator</h3>
+                        <p class="text-[11px] text-slate-400">2-Sided: Front (Team sidebar + Photo + Name/Chest + Programmes) &amp; Back (QR) • 1-Sided: Photo + Name + Chest + QR (No programmes)</p>
                     </div>
                     <button onclick="window.print()" class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs">🖨️ Print All ID Cards</button>
                 </div>
+
+                <!-- Pass Type Tabs -->
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <button type="button" onclick="setIdPassType('student')" data-ptype="student" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-cyan-500 text-black">🎓 Participants</button>
+                    <button type="button" onclick="setIdPassType('guest')" data-ptype="guest" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-slate-950 text-amber-300 border border-slate-700">⭐ Guest</button>
+                    <button type="button" onclick="setIdPassType('judge')" data-ptype="judge" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-slate-950 text-fuchsia-300 border border-slate-700">⚖️ Judge</button>
+                    <button type="button" onclick="setIdPassType('media')" data-ptype="media" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-slate-950 text-rose-300 border border-slate-700">📸 Media</button>
+                    <button type="button" onclick="setIdPassType('volunteer')" data-ptype="volunteer" class="id-ptype-btn px-3.5 py-2 rounded-xl bg-slate-950 text-emerald-300 border border-slate-700">🤝 Volunteer</button>
+                </div>
+
+                <!-- Non-Participant Pass Creator (Guest / Judge / Media / Volunteer) -->
+                <div id="specialPassBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs">
+                    <div class="font-bold text-slate-300">➕ Add <span id="specialPassLabel">Guest</span> ID Card</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <input id="spName" placeholder="Full Name *" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                        <input id="spRole" placeholder="Designation / Org (e.g. Chief Guest)" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                        <input type="file" accept="image/*" onchange="readSpecialPhoto(event)" class="text-[10px] text-slate-400 self-center">
+                        <button type="button" onclick="addSpecialPass()" class="py-2 rounded-xl bg-cyan-500 text-black font-black">+ Add Pass</button>
+                    </div>
+                    <div id="specialPassList" class="flex flex-wrap gap-2"></div>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                     <div>
-                        <label class="text-slate-400 font-bold">Card Model (10 Defaults)</label>
+                        <label class="text-slate-400 font-bold">Card Theme (5 One-Side + 5 Two-Side)</label>
                         <select id="idCardModel" onchange="renderIdCards()" class="w-full mt-1 bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-2 text-cyan-300 font-bold">
-                            <optgroup label="One-Side Only (5 Models)">
+                            <optgroup label="Two-Sided (Front: Sidebar+Photo+Progs | Back: QR)">
+                                <option value="2s-1" selected>2S-1: Executive Navy (Front+Back)</option>
+                                <option value="2s-2">2S-2: Academic Classic (Front+Back)</option>
+                                <option value="2s-3">2S-3: Royal Gold (Front+Back)</option>
+                                <option value="2s-4">2S-4: Vibrant Teal (Front+Back)</option>
+                                <option value="2s-5">2S-5: Crimson Stage (Front+Back)</option>
+                            </optgroup>
+                            <optgroup label="One-Side Only (Photo+Name+Chest+QR, No Progs)">
                                 <option value="1s-1">1S-1: Royal Gradient</option>
                                 <option value="1s-2">1S-2: Minimal White</option>
                                 <option value="1s-3">1S-3: Gold Festive</option>
                                 <option value="1s-4">1S-4: Emerald Wave</option>
                                 <option value="1s-5">1S-5: Sunset Neon</option>
                             </optgroup>
-                            <optgroup label="Two-Sided Front + Back (5 Models)">
-                                <option value="2s-1">2S-1: Executive Navy (Front+Back)</option>
-                                <option value="2s-2">2S-2: Academic Classic (Front+Back)</option>
-                                <option value="2s-3">2S-3: Royal Gold (Front+Back)</option>
-                                <option value="2s-4">2S-4: Vibrant Teal (Front+Back)</option>
-                                <option value="2s-5">2S-5: Crimson Stage (Front+Back)</option>
-                            </optgroup>
                         </select>
                     </div>
-                    <div>
-                        <label class="text-slate-400 font-bold">Layout Alignment (5 Models)</label>
-                        <select id="idCardLayout" onchange="renderIdCards()" class="w-full mt-1 bg-slate-950 border border-fuchsia-500/40 rounded-xl px-3 py-2 text-fuchsia-300 font-bold">
-                            <option value="L1">L1: Classic Centered</option>
-                            <option value="L2">L2: Modern Split</option>
-                            <option value="L3">L3: VIP Event Pass</option>
-                            <option value="L4">L4: Minimal Editorial</option>
-                            <option value="L5">L5: Badge Ribbon</option>
-                        </select>
-                    </div>
-                    <div>
+                    <div id="idTeamFilterWrap">
                         <label class="text-slate-400 font-bold">Filter Team</label>
                         <select id="idCardTeamFilter" onchange="renderIdCards()" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
                     </div>
@@ -535,45 +547,172 @@
             </div>`;
         }
 
+        let activeIdPassType = 'student';
+        let specialPhotoTemp = '';
+        let specialPasses = { guest: [], judge: [], media: [], volunteer: [] };
+        const ROLE_META = {
+            guest: { label: 'GUEST', color: '#f59e0b', title: 'Guest' },
+            judge: { label: 'JUDGE', color: '#a855f7', title: 'Judge' },
+            media: { label: 'MEDIA', color: '#ef4444', title: 'Media / Press' },
+            volunteer: { label: 'VOLUNTEER', color: '#10b981', title: 'Volunteer' }
+        };
+        function setIdPassType(type) {
+            activeIdPassType = type;
+            document.querySelectorAll('.id-ptype-btn').forEach(b => {
+                const active = b.dataset.ptype === type;
+                b.className = `id-ptype-btn px-3.5 py-2 rounded-xl font-bold ${active ? 'bg-cyan-500 text-black' : 'bg-slate-950 text-slate-300 border border-slate-700'}`;
+            });
+            const isStu = type === 'student';
+            document.getElementById('specialPassBox')?.classList.toggle('hidden', isStu);
+            document.getElementById('idTeamFilterWrap')?.classList.toggle('hidden', !isStu);
+            if (!isStu) {
+                document.getElementById('specialPassLabel').textContent = ROLE_META[type].title;
+                renderSpecialPassChips();
+            }
+            renderIdCards();
+        }
+        function readSpecialPhoto(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader(); r.onload = () => { specialPhotoTemp = r.result; }; r.readAsDataURL(f);
+        }
+        function addSpecialPass() {
+            const name = document.getElementById('spName').value.trim();
+            if (!name) return;
+            const roleNote = document.getElementById('spRole').value.trim() || ROLE_META[activeIdPassType].title;
+            specialPasses[activeIdPassType].push({ id: 'sp_' + Date.now(), name, roleNote, photoUrl: specialPhotoTemp });
+            specialPhotoTemp = '';
+            document.getElementById('spName').value = '';
+            document.getElementById('spRole').value = '';
+            renderSpecialPassChips();
+            renderIdCards();
+        }
+        function removeSpecialPass(type, id) {
+            specialPasses[type] = (specialPasses[type] || []).filter(p => p.id !== id);
+            renderSpecialPassChips();
+            renderIdCards();
+        }
+        function renderSpecialPassChips() {
+            const el = document.getElementById('specialPassList');
+            if (!el || activeIdPassType === 'student') return;
+            const list = specialPasses[activeIdPassType] || [];
+            el.innerHTML = list.map(p => `<span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-200 text-[11px] flex items-center gap-1.5">${esc(p.name)} <button type="button" onclick="removeSpecialPass('${activeIdPassType}','${p.id}')" class="text-rose-400 font-bold">✕</button></span>`).join('');
+        }
+
         async function renderIdCards() {
             if (!festData) return;
             const tmSel = document.getElementById('idCardTeamFilter');
             if (tmSel && tmSel.options.length <= 1) {
                 tmSel.innerHTML = `<option value="all">All Teams</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
             }
-            const modelKey = document.getElementById('idCardModel')?.value || '1s-1';
-            const layout = document.getElementById('idCardLayout')?.value || 'L1';
-            const tpl = ID_TEMPLATES[modelKey] || ID_TEMPLATES['1s-1'];
-            const filterTeam = tmSel?.value || 'all';
-            const students = (festData.students || []).filter(s => filterTeam === 'all' || s.teamId === filterTeam);
-            document.getElementById('idCardCountInfo').textContent = `${students.length} Student(s) • ${tpl.two ? '2-Sided (Front+Back)' : '1-Sided'} • Layout ${layout}`;
+            const modelKey = document.getElementById('idCardModel')?.value || '2s-1';
+            const tpl = ID_TEMPLATES[modelKey] || ID_TEMPLATES['2s-1'];
             const wrap = document.getElementById('idCardsPreview');
-            if (!students.length) { wrap.innerHTML = '<div class="text-xs text-slate-500 py-8">No students added yet.</div>'; return; }
-
             const frontStyle = idCustomFrontBg ? `background-image:url('${idCustomFrontBg}');background-size:cover;background-position:center;` : `background:${tpl.bg};`;
             const backStyle = idCustomBackBg ? `background-image:url('${idCustomBackBg}');background-size:cover;background-position:center;` : `background:${tpl.bg};`;
             const logoHtml = festData.logoUrl ? `<img src="${esc(festData.logoUrl)}" style="width:26px;height:26px;border-radius:7px;object-fit:cover;border:1px solid rgba(255,255,255,0.3);flex-shrink:0;">` : '';
+            const headerTxt = `<div style="font-size:8px;font-weight:800;letter-spacing:0.06em;color:${tpl.sub};text-transform:uppercase;line-height:1.15;">${esc(festData.orgName || '')}</div><div style="font-size:12px;font-weight:900;line-height:1.15;">${esc(festData.name)}</div>`;
+
+            const photoBox = (url, name, borderCol, sz) => url
+                ? `<img src="${esc(url)}" style="width:${sz}px;height:${sz}px;border-radius:16px;object-fit:cover;border:3px solid ${borderCol};flex-shrink:0;">`
+                : `<div style="width:${sz}px;height:${sz}px;border-radius:16px;background:${tpl.badgeBg};border:2px solid ${borderCol};color:${tpl.text};display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz*0.4)}px;font-weight:900;flex-shrink:0;">${esc((name || '?').charAt(0).toUpperCase())}</div>`;
+
+            if (activeIdPassType !== 'student') {
+                const rm = ROLE_META[activeIdPassType];
+                const list = specialPasses[activeIdPassType] || [];
+                document.getElementById('idCardCountInfo').textContent = `${list.length} ${rm.title} Pass(es) • ${tpl.two ? '2-Sided' : '1-Sided'}`;
+                if (!list.length) { wrap.innerHTML = `<div class="text-xs text-slate-500 py-8">No ${rm.title} passes added yet. Use the form above to add one!</div>`; return; }
+                const festUrl = `${window.location.origin}/fest/${slug}`;
+                wrap.innerHTML = list.map(p => {
+                    const front = `<div class="id-card-box flex" style="${frontStyle}color:${tpl.text};">
+                        <div style="width:24px;background:${rm.color};display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:900;letter-spacing:0.18em;color:#fff;">${rm.label}</div>
+                        <div class="flex-1 p-3 flex flex-col justify-between text-center min-w-0">
+                            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">${logoHtml}${headerTxt}</div>
+                            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+                                ${photoBox(p.photoUrl, p.name, rm.color, 78)}
+                                <div style="font-size:14px;font-weight:900;line-height:1.15;">${esc(p.name)}</div>
+                                <div style="display:inline-block;padding:2px 10px;border-radius:99px;background:${rm.color};color:#fff;font-size:9px;font-weight:900;letter-spacing:0.08em;">${esc(p.roleNote)}</div>
+                            </div>
+                            ${tpl.two ? `<div style="font-size:9px;font-weight:800;color:${tpl.sub};">${esc(festData.year || '2026')} • OFFICIAL</div>` : `<div class="id-qr-wrap" data-url="${esc(festUrl)}" data-size="56" style="background:#fff;padding:4px;border-radius:8px;display:inline-flex;margin:0 auto;"></div>`}
+                        </div>
+                    </div>`;
+                    const back = tpl.two ? `<div class="id-card-box p-4 flex flex-col justify-between text-center" style="${backStyle}color:${tpl.text};">
+                        <div style="font-size:11px;font-weight:900;color:${tpl.sub};">${rm.label} PASS</div>
+                        <div class="id-qr-wrap" data-url="${esc(festUrl)}" data-size="112" style="background:#fff;padding:8px;border-radius:14px;display:inline-flex;margin:0 auto;"></div>
+                        <div style="font-size:9px;line-height:1.4;opacity:0.9;"><div><b>Scan QR</b> for Live Fest Portal</div>${festData.contacts?.phone ? `<div>Helpline: <b>${esc(festData.contacts.phone)}</b></div>` : ''}</div>
+                    </div>` : '';
+                    return `<div class="id-card-pair flex gap-2 p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${front}${back}</div>`;
+                }).join('');
+                wrap.querySelectorAll('.id-qr-wrap').forEach(el => renderQrInto(el, el.dataset.url, Number(el.dataset.size) || 64));
+                return;
+            }
+
+            const filterTeam = tmSel?.value || 'all';
+            const students = (festData.students || []).filter(s => filterTeam === 'all' || s.teamId === filterTeam);
+            document.getElementById('idCardCountInfo').textContent = `${students.length} Participant(s) • ${tpl.two ? '2-Sided (Front: Photo+Progs+Sidebar | Back: QR)' : '1-Sided (Photo+Name+Chest+QR, No Progs)'}`;
+            if (!students.length) { wrap.innerHTML = '<div class="text-xs text-slate-500 py-8">No students added yet.</div>'; return; }
 
             wrap.innerHTML = students.map(s => {
                 const tm = (festData.teams || []).find(t => t.id === s.teamId);
-                const front = buildIdFrontHtml(s, tm, tpl, layout, frontStyle, logoHtml);
-                const back = tpl.two ? `<div class="id-card-box p-4 flex flex-col justify-between text-center" style="${backStyle}color:${tpl.text};">
-                    <div style="font-size:11px;font-weight:900;color:${tpl.sub};text-transform:uppercase;">${esc(festData.name)}</div>
-                    <div class="id-qr-wrap" data-chest="${esc(s.chestNo)}" data-size="112" style="background:#fff;padding:8px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin:0 auto;"></div>
-                    <div style="font-size:9px;line-height:1.4;opacity:0.9;">
-                        <div><b>Scan QR</b> for live results &amp; profile</div>
-                        ${festData.contacts?.phone ? `<div>Helpline: <b>${esc(festData.contacts.phone)}</b></div>` : ''}
-                        ${festData.contacts?.venue ? `<div>Venue: ${esc(festData.contacts.venue)}</div>` : ''}
-                        <div style="margin-top:6px;opacity:0.7;">Keep this ID card during all programmes.</div>
-                    </div>
-                </div>` : '';
-                return `<div class="id-card-pair flex gap-2 p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${front}${back}</div>`;
+                const teamColor = tm?.color || tpl.accent;
+                const progs = Array.isArray(s.programmes) ? s.programmes.filter(Boolean) : [];
+                const stuUrl = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(s.chestNo)}`;
+
+                if (tpl.two) {
+                    // TWO-SIDED: Front = Team Sidebar (with color) + Logo + Photo + Name & Chest below photo + Programmes list | Back = Big QR
+                    const progHtml = progs.length
+                        ? `<div style="text-align:left;background:rgba(0,0,0,0.22);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:5px 7px;margin-top:4px;max-height:76px;overflow:hidden;">
+                            <div style="font-size:8px;font-weight:900;color:${tpl.sub};text-transform:uppercase;margin-bottom:2px;">Programmes (${progs.length})</div>
+                            ${progs.slice(0, 5).map(p => `<div style="font-size:8px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">• ${esc(p)}</div>`).join('')}
+                            ${progs.length > 5 ? `<div style="font-size:7px;opacity:0.75;">+${progs.length - 5} more</div>` : ''}
+                        </div>`
+                        : `<div style="font-size:8px;opacity:0.65;margin-top:4px;">No programmes assigned</div>`;
+
+                    const front = `<div class="id-card-box flex" style="${frontStyle}color:${tpl.text};">
+                        <div style="width:24px;background:${teamColor};display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;font-weight:900;letter-spacing:0.14em;color:#fff;text-transform:uppercase;padding:4px 0;">${esc(tm?.name || 'TEAM')}</div>
+                        <div class="flex-1 p-3 flex flex-col justify-between text-center min-w-0">
+                            <div style="display:flex;align-items:center;gap:6px;text-align:left;">${logoHtml}<div style="min-width:0;">${headerTxt}</div></div>
+                            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                                ${photoBox(s.photoUrl, s.name, teamColor, 78)}
+                                <div style="font-size:13px;font-weight:900;line-height:1.15;word-break:break-word;">${esc(s.name)}</div>
+                                <div style="display:inline-block;padding:2px 9px;border-radius:99px;background:${tpl.badgeBg};color:${tpl.sub};font-size:10px;font-weight:800;font-family:monospace;">CHEST #${esc(s.chestNo)}</div>
+                                <div style="font-size:9px;opacity:0.9;">${esc(s.category)}</div>
+                            </div>
+                            ${progHtml}
+                        </div>
+                    </div>`;
+                    const back = `<div class="id-card-box p-4 flex flex-col justify-between text-center" style="${backStyle}color:${tpl.text};">
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                            <div style="height:5px;width:100%;background:${teamColor};border-radius:99px;"></div>
+                            <div style="font-size:11px;font-weight:900;color:${tpl.sub};text-transform:uppercase;margin-top:4px;">${esc(festData.name)}</div>
+                        </div>
+                        <div class="id-qr-wrap" data-url="${esc(stuUrl)}" data-size="122" style="background:#fff;padding:8px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin:0 auto;"></div>
+                        <div style="font-size:9px;line-height:1.4;opacity:0.92;">
+                            <div><b>Scan QR</b> for Personal Dashboard</div>
+                            ${festData.contacts?.phone ? `<div>Helpline: <b>${esc(festData.contacts.phone)}</b></div>` : ''}
+                            ${festData.contacts?.venue ? `<div>Venue: ${esc(festData.contacts.venue)}</div>` : ''}
+                        </div>
+                    </div>`;
+                    return `<div class="id-card-pair flex gap-2 p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${front}${back}</div>`;
+                } else {
+                    // ONE-SIDED: Photo + Name + Chest No + Team + QR (NO programmes list!)
+                    const front = `<div class="id-card-box flex" style="${frontStyle}color:${tpl.text};">
+                        <div style="width:18px;background:${teamColor};display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:8px;font-weight:900;letter-spacing:0.12em;color:#fff;text-transform:uppercase;">${esc(tm?.name || 'TEAM')}</div>
+                        <div class="flex-1 p-3 flex flex-col justify-between text-center min-w-0">
+                            <div style="display:flex;align-items:center;gap:6px;text-align:left;">${logoHtml}<div style="min-width:0;">${headerTxt}</div></div>
+                            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                                ${photoBox(s.photoUrl, s.name, teamColor, 76)}
+                                <div style="font-size:13px;font-weight:900;line-height:1.15;">${esc(s.name)}</div>
+                                <div style="display:inline-block;padding:2px 9px;border-radius:99px;background:${tpl.badgeBg};color:${tpl.sub};font-size:10px;font-weight:800;font-family:monospace;">CHEST #${esc(s.chestNo)}</div>
+                                <div style="font-size:9px;opacity:0.9;">${esc(s.category)}</div>
+                            </div>
+                            <div class="id-qr-wrap" data-url="${esc(stuUrl)}" data-size="58" style="background:#fff;padding:4px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;margin:0 auto;"></div>
+                        </div>
+                    </div>`;
+                    return `<div class="id-card-pair flex p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${front}</div>`;
+                }
             }).join('');
 
-            wrap.querySelectorAll('.id-qr-wrap').forEach(el => {
-                const url = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(el.dataset.chest)}`;
-                renderQrInto(el, url, Number(el.dataset.size) || 64);
-            });
+            wrap.querySelectorAll('.id-qr-wrap').forEach(el => renderQrInto(el, el.dataset.url, Number(el.dataset.size) || 64));
         }
 
         function renderAppeals() {
