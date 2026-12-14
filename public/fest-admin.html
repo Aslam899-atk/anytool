@@ -15,13 +15,15 @@
         .id-card-box { width: 228px; height: 356px; border-radius: 16px; overflow: hidden; position: relative; box-sizing: border-box; flex-shrink: 0; }
         .id-qr-wrap img, .id-qr-wrap canvas { display: block; margin: 0 auto; }
         @media print {
-            body { background: #fff !important; color: #000 !important; }
+            @page { size: A3 portrait; margin: 10mm; }
+            body { background: #fff !important; color: #000 !important; margin: 0 !important; }
             nav, #authGateBox, .no-print, #adminMain > div:first-child, #adminMain > div:nth-child(2), .tab-panel:not(#tab-idcards), #idCardControls { display: none !important; }
             #adminMain { display: block !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
             #tab-idcards { display: block !important; background: transparent !important; border: none !important; padding: 0 !important; }
-            #idCardsPreview { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; justify-content: flex-start !important; }
-            .id-card-pair { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            .id-card-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 1px solid #cbd5e1 !important; }
+            #idCardsPreview { display: flex !important; flex-wrap: wrap !important; gap: 6mm !important; justify-content: flex-start !important; align-items: flex-start !important; }
+            .id-card-pair { display: inline-flex !important; flex: 0 0 auto !important; gap: 2mm !important; padding: 0 !important; border: none !important; background: transparent !important; break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .id-card-box { width: 54mm !important; height: 85.6mm !important; flex: 0 0 auto !important; transform: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 0.5pt solid #94a3b8 !important; }
+            .id-card-box img { object-fit: cover !important; }
         }
     </style>
 </head>
@@ -231,7 +233,7 @@
                         <h3 class="text-base font-black text-white">🪪 Bulk ID Cards Generator</h3>
                         <p class="text-[11px] text-slate-400">2-Sided: Front (Team sidebar + Photo + Name/Chest + Programmes) &amp; Back (QR) • 1-Sided: Photo + Name + Chest + QR (No programmes)</p>
                     </div>
-                    <button onclick="window.print()" class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs">🖨️ Print All ID Cards</button>
+                    <button onclick="window.print()" class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs">🖨️ Print All (A3 Sheet)</button>
                 </div>
 
                 <!-- Pass Type Tabs -->
