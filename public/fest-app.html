@@ -171,41 +171,55 @@
                     <p class="text-xs text-slate-400">Find your photos instantly in the browser using AI Face Scan (Normal or Advanced Multi-Angle).</p>
                 </div>
                 <div class="flex flex-wrap gap-2 text-xs font-bold">
-                    <button type="button" onclick="openSelfieCam()" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black">🤳 Live Selfie Scan</button>
-                    <label class="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black cursor-pointer font-black">
-                        📸 Upload Selfie
-                        <input type="file" accept="image/*" onchange="runGalleryFaceScan(event, false)" class="hidden">
-                    </label>
-                    <label class="px-4 py-2.5 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-black cursor-pointer font-black">
-                        🔬 Advanced (Multi-Angle)
-                        <input type="file" accept="image/*" multiple onchange="runGalleryFaceScan(event, true)" class="hidden">
-                    </label>
-                    <button type="button" onclick="resetGalleryFilter()" id="galResetBtn" class="hidden px-3 py-2.5 rounded-2xl bg-slate-800 text-slate-200 border border-slate-700">↺ Show All</button>
+                    <button type="button" onclick="openFaceIdScanner()" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:opacity-95 text-black font-black text-sm shadow-lg">🤳 Scan Your Face</button>
+                    <button type="button" onclick="resetGalleryFilter()" id="galResetBtn" class="hidden px-4 py-3 rounded-2xl bg-slate-800 text-slate-200 border border-slate-700">↺ Show All</button>
                 </div>
             </div>
             <div id="galScanStatus" class="hidden text-xs font-bold text-amber-300 bg-slate-950 border border-amber-500/30 rounded-2xl px-4 py-2.5"></div>
-            <p class="text-[10px] text-slate-500">⚡ Instant match when Admin clicks <b>Index Faces</b>. <b>Live Selfie / Upload:</b> high-precision front match. <b>Advanced:</b> upload 1–3 angles (front + left/right side) with mirror augmentation!</p>
+            <p class="text-[10px] text-slate-500">One smooth Face ID–style scan: look straight, left, right, up &amp; down (switch Front / Rear camera anytime).</p>
         </div>
         <div id="publicGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
     </main>
 
-    <!-- LIVE CAMERA OVAL SELFIE MODAL (events.uwais.cloud-style UX) -->
-    <div id="selfieCamModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-emerald-500/40 rounded-3xl max-w-sm w-full p-5 space-y-4 text-center shadow-2xl">
+    <!-- IPHONE FACE ID STYLE GUIDED 5-ANGLE SCANNER MODAL -->
+    <div id="selfieCamModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-950 border border-emerald-500/40 rounded-3xl max-w-sm w-full p-5 space-y-4 text-center shadow-2xl">
             <div class="flex justify-between items-center">
-                <h3 class="text-sm font-black text-white">🤳 Position Face Inside Oval</h3>
-                <button type="button" onclick="closeSelfieCam()" class="text-slate-400 hover:text-white font-bold">✕</button>
+                <button type="button" onclick="switchFaceCamFacing()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs" title="Switch Front / Rear Camera">🔄 <span id="camFacingLabel">Rear</span></button>
+                <div class="text-xs font-black text-white">Face Scan</div>
+                <button type="button" onclick="closeSelfieCam()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white font-bold">✕</button>
             </div>
-            <div class="relative rounded-2xl overflow-hidden bg-black aspect-[3/4] mx-auto">
-                <video id="selfieVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
-                <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
-                    <div class="w-[62%] h-[68%] rounded-full border-4 border-emerald-400/90 shadow-[0_0_0_999px_rgba(0,0,0,0.45)]"></div>
+
+            <div class="relative w-64 h-64 mx-auto flex items-center justify-center">
+                <!-- Progress Ring -->
+                <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 220 220">
+                    <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="8"/>
+                    <circle id="faceRingProg" cx="110" cy="110" r="102" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" stroke-dasharray="641" stroke-dashoffset="641" style="transition:stroke-dashoffset 0.35s ease;"/>
+                </svg>
+                <div class="w-52 h-52 rounded-full overflow-hidden bg-black border-2 border-white/10 relative">
+                    <video id="selfieVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
                 </div>
             </div>
-            <div class="flex gap-2">
-                <button type="button" onclick="captureOvalSelfie()" class="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-sm">📸 Capture &amp; Find Photos</button>
-                <button type="button" onclick="closeSelfieCam()" class="px-4 py-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-xs">Cancel</button>
+
+            <div class="space-y-1">
+                <div id="faceStepPrompt" class="text-base font-black text-emerald-300">Ready to Scan</div>
+                <div id="faceStepSub" class="text-[11px] text-slate-400">Hold your face inside the circle and tap Start</div>
             </div>
+
+            <div id="faceStepDots" class="flex justify-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700" data-dot="0"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700" data-dot="1"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700" data-dot="2"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700" data-dot="3"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-700" data-dot="4"></span>
+            </div>
+
+            <button id="faceStartBtn" type="button" onclick="startGuidedFaceIdScan()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-black font-black text-sm">▶ Start Face Scan</button>
+
+            <label class="inline-block text-[11px] text-slate-400 hover:text-cyan-300 cursor-pointer underline">
+                Or pick photo(s) from device
+                <input type="file" accept="image/*" multiple onchange="closeSelfieCam(); runGalleryFaceScan(event, true)" class="hidden">
+            </label>
         </div>
     </div>
 
@@ -671,7 +685,7 @@
                 }
 
                 // 1) Try INSTANT server-side search against pre-indexed embeddings (<100ms!)
-                const threshold = advanced ? 0.52 : 0.46;
+                const threshold = advanced ? 0.56 : 0.50;
                 const modeKey = advanced ? 'adv' : 'std';
                 const queryArrays = refDescriptors.map(d => Array.from(d));
                 let hits = [];
@@ -740,32 +754,86 @@
         }
 
         let selfieStream = null;
-        async function openSelfieCam() {
+        let currentCamFacing = 'user'; // 'user' | 'environment'
+        let isGuidedScanning = false;
+        const FACE_ID_STEPS = [
+            { title: 'Look Straight', sub: 'Center your face inside the circle' },
+            { title: 'Turn Slightly Left ←', sub: 'Keep left profile visible' },
+            { title: 'Turn Slightly Right →', sub: 'Keep right profile visible' },
+            { title: 'Tilt Slightly Up ↑', sub: 'Look slightly upward' },
+            { title: 'Tilt Slightly Down ↓', sub: 'Look slightly downward' }
+        ];
+
+        async function startFaceCamera() {
+            if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
+            const v = document.getElementById('selfieVideo');
+            v.style.transform = currentCamFacing === 'user' ? 'scaleX(-1)' : 'none';
+            document.getElementById('camFacingLabel').textContent = currentCamFacing === 'user' ? 'Rear' : 'Selfie';
+            selfieStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: currentCamFacing }, width: { ideal: 720 }, height: { ideal: 720 } },
+                audio: false
+            });
+            v.srcObject = selfieStream;
+            await v.play().catch(() => {});
+        }
+        async function openFaceIdScanner() {
+            isGuidedScanning = false;
+            document.getElementById('faceRingProg').style.strokeDashoffset = '641';
+            document.querySelectorAll('#faceStepDots [data-dot]').forEach(d => { d.className = 'w-2.5 h-2.5 rounded-full bg-slate-700'; });
+            document.getElementById('faceStepPrompt').textContent = 'Ready to Scan';
+            document.getElementById('faceStepSub').textContent = 'Hold your face inside the circle and tap Start';
+            document.getElementById('faceStartBtn').disabled = false;
+            document.getElementById('faceStartBtn').textContent = '▶ Start Face Scan';
             document.getElementById('selfieCamModal').classList.remove('hidden');
             try {
-                selfieStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } }, audio: false });
-                document.getElementById('selfieVideo').srcObject = selfieStream;
+                await startFaceCamera();
             } catch (err) {
-                AnyTool.showToast('Camera unavailable. Use Upload Selfie instead.', 'error');
-                closeSelfieCam();
+                AnyTool.showToast('Camera unavailable. Pick photo(s) from device instead.', 'error');
             }
         }
+        async function switchFaceCamFacing() {
+            currentCamFacing = currentCamFacing === 'user' ? 'environment' : 'user';
+            try { await startFaceCamera(); } catch (_) { AnyTool.showToast('Could not switch camera.', 'error'); }
+        }
         function closeSelfieCam() {
+            isGuidedScanning = false;
             if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
             document.getElementById('selfieCamModal').classList.add('hidden');
         }
-        async function captureOvalSelfie() {
+        async function startGuidedFaceIdScan() {
+            if (isGuidedScanning) return;
             const v = document.getElementById('selfieVideo');
-            if (!v || !v.videoWidth) return;
-            const c = document.createElement('canvas');
-            c.width = v.videoWidth; c.height = v.videoHeight;
-            c.getContext('2d').drawImage(v, 0, 0);
+            if (!v || !v.videoWidth) { AnyTool.showToast('Camera not ready yet.', 'error'); return; }
+            isGuidedScanning = true;
+            const btn = document.getElementById('faceStartBtn');
+            btn.disabled = true;
+            btn.textContent = 'Scanning...';
+            const capturedFiles = [];
+
+            for (let i = 0; i < FACE_ID_STEPS.length; i++) {
+                if (!isGuidedScanning) return;
+                const step = FACE_ID_STEPS[i];
+                document.getElementById('faceStepPrompt').textContent = step.title;
+                document.getElementById('faceStepSub').textContent = step.sub;
+                await new Promise(r => setTimeout(r, 1100));
+                if (!isGuidedScanning) return;
+
+                const c = document.createElement('canvas');
+                c.width = v.videoWidth; c.height = v.videoHeight;
+                c.getContext('2d').drawImage(v, 0, 0);
+                const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.9));
+                if (blob) capturedFiles.push(new File([blob], `angle_${i}.jpg`, { type: 'image/jpeg' }));
+
+                const pct = (i + 1) / FACE_ID_STEPS.length;
+                document.getElementById('faceRingProg').style.strokeDashoffset = String(Math.round(641 * (1 - pct)));
+                const dot = document.querySelector(`#faceStepDots [data-dot="${i}"]`);
+                if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            }
+
             closeSelfieCam();
-            c.toBlob(async (blob) => {
-                if (!blob) return;
-                const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
-                await runGalleryFaceScan({ target: { files: [file], value: '' } }, false);
-            }, 'image/jpeg', 0.9);
+            if (capturedFiles.length) {
+                await runGalleryFaceScan({ target: { files: capturedFiles, value: '' } }, true);
+            }
         }
 
         function populateCatFilter() {
