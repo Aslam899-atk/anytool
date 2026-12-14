@@ -55,8 +55,21 @@
 
                 <form id="createFestForm" onsubmit="handleCreateFest(event)" class="space-y-3 text-xs">
                     <div>
-                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Fest Name *</label>
-                        <input id="fName" type="text" required placeholder="e.g., Bayanul Uloom Arts Fest" oninput="autoSlug(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-cyan-500">
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">School / College / Dars / Organization Name *</label>
+                        <input id="fOrgName" type="text" required placeholder="e.g., Bayanul Uloom Dars, Muttichira" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-cyan-500">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Fest Name *</label>
+                            <input id="fName" type="text" required placeholder="e.g., Sargotsavam 2026" oninput="autoSlug(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Visibility (Public / Private)</label>
+                            <select id="fVisibility" class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-2.5 text-cyan-300 font-bold outline-none">
+                                <option value="public">🌐 Public (Show in Directory)</option>
+                                <option value="private">🔒 Private (Hidden on Refresh / Owner Only)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2">
@@ -189,7 +202,9 @@
                 return;
             }
             const payload = {
+                orgName: document.getElementById('fOrgName').value.trim(),
                 name: document.getElementById('fName').value.trim(),
+                visibility: document.getElementById('fVisibility').value,
                 slug: document.getElementById('fSlug').value.trim().toLowerCase(),
                 year: document.getElementById('fYear').value.trim(),
                 motto: document.getElementById('fMotto').value.trim(),
@@ -255,7 +270,8 @@
                 list.innerHTML = data.fests.map(f => `
                     <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <div class="text-sm font-black text-white truncate">${escapeHtml(f.name)} <span class="text-xs text-cyan-400 font-mono">(${escapeHtml(f.year)})</span></div>
+                            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(f.orgName || '')}</div>
+                            <div class="text-sm font-black text-white truncate">${escapeHtml(f.name)} <span class="text-xs text-cyan-400 font-mono">(${escapeHtml(f.year)})</span> <span class="text-[10px] px-2 py-0.5 rounded-full ${f.visibility === 'private' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${f.visibility === 'private' ? '🔒 Private' : '🌐 Public'}</span></div>
                             <div class="text-[11px] text-slate-400 font-mono">/fest/${escapeHtml(f.slug)} • ${f.teamCount} Teams • ${f.studentCount} Students</div>
                         </div>
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
@@ -283,6 +299,7 @@
                         <div class="flex items-center gap-3">
                             ${f.logoUrl ? `<img src="${f.logoUrl}" class="w-10 h-10 rounded-xl object-cover border border-slate-700">` : `<div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-lg">🏆</div>`}
                             <div class="min-w-0">
+                                <div class="text-[10px] text-cyan-400 font-bold truncate">${escapeHtml(f.orgName || '')}</div>
                                 <h3 class="text-sm font-black text-white truncate">${escapeHtml(f.name)}</h3>
                                 <div class="text-[11px] text-slate-400 truncate">${escapeHtml(f.motto || f.year)}</div>
                             </div>

@@ -60,6 +60,7 @@
     <main id="view-home" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-8">
         <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/40 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-4">
             <img id="heroLogo" src="/favicon-32x32.png" class="w-16 h-16 rounded-2xl mx-auto object-cover border border-slate-700 shadow-lg">
+            <div id="heroOrgName" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-300"></div>
             <h1 id="heroName" class="text-3xl sm:text-5xl font-black text-white"></h1>
             <p id="heroMotto" class="text-sm text-cyan-300 font-medium"></p>
             <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
@@ -97,12 +98,26 @@
     <main id="view-results" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-6">
         <div class="flex flex-wrap justify-between items-center gap-3">
             <h1 class="text-2xl font-black text-white">🏆 Live Results &amp; Leaderboard</h1>
-            <div class="flex gap-2">
-                <input id="resSearch" oninput="renderResultsView()" placeholder="Search programme, chest, name..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-56">
+            <div class="flex flex-wrap gap-2">
+                <input id="resSearch" oninput="renderResultsView()" placeholder="Search programme, chest, name..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-48 sm:w-56">
                 <select id="resCatFilter" onchange="renderResultsView()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></select>
+                <select id="resTypeFilter" onchange="renderResultsView()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="all">All Types</option>
+                    <option value="Individual">Individual</option>
+                    <option value="Group">Group</option>
+                </select>
+                <select id="resStageFilter" onchange="renderResultsView()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <option value="all">Stage &amp; Off-stage</option>
+                    <option value="Stage">Stage</option>
+                    <option value="Off-stage">Off-stage</option>
+                </select>
             </div>
         </div>
         <div id="resStandings" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div id="topStudentsBox" class="hidden bg-slate-900/90 border border-amber-500/30 rounded-3xl p-4 space-y-2">
+            <div class="text-xs font-black text-amber-300 uppercase">🌟 Top Individual Scorers</div>
+            <div id="topStudentsList" class="flex flex-wrap gap-2"></div>
+        </div>
         <div id="resProgrammes" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </main>
 
@@ -241,6 +256,7 @@
         }
 
         function renderHomeView() {
+            document.getElementById('heroOrgName').textContent = fest.orgName || '';
             document.getElementById('heroName').textContent = fest.name;
             document.getElementById('heroMotto').textContent = fest.motto || `Season ${fest.year}`;
             document.getElementById('stTeams').textContent = (fest.teams || []).length;
@@ -257,10 +273,28 @@
 
         function renderResultsView() {
             document.getElementById('resStandings').innerHTML = standingsCardsHtml(fest.teams);
+            const top = fest.topStudents || [];
+            const topBox = document.getElementById('topStudentsBox');
+            if (top.length) {
+                topBox.classList.remove('hidden');
+                document.getElementById('topStudentsList').innerHTML = top.slice(0, 6).map((s, i) => `
+                    <button onclick="lookupStudent('${esc(s.chestNo)}')" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-400 text-xs flex items-center gap-2">
+                        <span class="font-black text-amber-300">#${i+1}</span>
+                        <span class="font-bold text-white">${esc(s.name)}</span>
+                        <span class="font-mono text-cyan-400">${s.totalPoints} pts</span>
+                    </button>`).join('');
+            } else {
+                topBox.classList.add('hidden');
+            }
+
             const q = (document.getElementById('resSearch').value || '').toLowerCase();
             const cat = document.getElementById('resCatFilter').value || 'all';
+            const typ = document.getElementById('resTypeFilter').value || 'all';
+            const stg = document.getElementById('resStageFilter').value || 'all';
             const progs = (fest.publishedProgrammes || []).filter(p => {
                 if (cat !== 'all' && p.category !== cat) return false;
+                if (typ !== 'all' && p.type !== typ) return false;
+                if (stg !== 'all' && p.stageType !== stg) return false;
                 if (!q) return true;
                 const matchW = (p.winners || []).some(w => (w.studentName + ' ' + w.chestNo + ' ' + w.teamName).toLowerCase().includes(q));
                 return p.name.toLowerCase().includes(q) || matchW;
@@ -295,6 +329,7 @@
             slides.push(`
                 <div class="text-center space-y-6">
                     ${fest.logoUrl ? `<img src="${fest.logoUrl}" class="w-28 h-28 rounded-3xl mx-auto object-cover border-2 border-cyan-500/50 shadow-2xl">` : ''}
+                    ${fest.orgName ? `<div class="text-lg sm:text-2xl font-bold uppercase tracking-widest text-amber-300">${esc(fest.orgName)}</div>` : ''}
                     <h1 class="text-4xl sm:text-7xl font-black text-white tracking-tight">${esc(fest.name)}</h1>
                     <p class="text-lg sm:text-2xl text-cyan-300 font-semibold">${esc(fest.motto || 'Live Cultural Fest Standings & Results')}</p>
                     <div class="inline-block px-5 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-sm">${fest.publishedCount} Results Published</div>

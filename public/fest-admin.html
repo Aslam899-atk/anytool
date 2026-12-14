@@ -175,9 +175,11 @@
 
         <!-- TAB 5: SETTINGS & CONTACT -->
         <section id="tab-settings" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 max-w-3xl">
-            <h3 class="text-base font-black text-white">Fest Settings, Scoring Rules &amp; Contact Info</h3>
+            <h3 class="text-base font-black text-white">Fest Settings, Visibility &amp; Contact Info</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div><label class="text-slate-400">School / College / Dars Name</label><input id="setOrgName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Fest Name</label><input id="setName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Visibility</label><select id="setVisibility" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-cyan-300 font-bold"><option value="public">🌐 Public</option><option value="private">🔒 Private</option></select></div>
                 <div><label class="text-slate-400">Motto</label><input id="setMotto" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Categories (comma-separated)</label><input id="setCats" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Admin PIN (Optional)</label><input id="setPin" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
@@ -367,18 +369,31 @@
                     <td class="p-2.5 font-bold text-white">${esc(s.name)}</td>
                     <td class="p-2.5 text-slate-300">${esc(tm ? tm.name : '-')}</td>
                     <td class="p-2.5 text-slate-400">${esc(s.category)}</td>
-                    <td class="p-2.5 text-right space-x-2">
-                        <button onclick="showStudentQr('${esc(s.chestNo)}','${esc(s.name)}')" class="text-cyan-300 font-bold">QR</button>
+                    <td class="p-2.5 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="editStudent('${s.id}')" class="text-amber-300 font-bold">Edit</button>
+                        <button onclick="showStudentQrById('${s.id}')" class="text-cyan-300 font-bold">QR</button>
                         <button onclick="deleteStudent('${s.id}')" class="text-rose-400 font-bold">✕</button>
                     </td>
                 </tr>`;
             }).join('');
         }
+        function editStudent(id) {
+            const s = (festData.students || []).find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('stuId').value = s.id;
+            document.getElementById('stuChest').value = s.chestNo;
+            document.getElementById('stuName').value = s.name;
+            document.getElementById('stuTeam').value = s.teamId || '';
+            document.getElementById('stuCat').value = s.category || '';
+            stuPhotoTemp = s.photoUrl || '';
+        }
         async function deleteStudent(id) { await fetch(`/api/fest/${slug}/students/${id}`, { method: 'DELETE', headers: getHeaders() }); loadAdminFest(); }
 
-        async function showStudentQr(chestNo, name) {
-            document.getElementById('qrStuName').textContent = `${name} (#${chestNo})`;
-            const url = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(chestNo)}`;
+        async function showStudentQrById(id) {
+            const s = (festData.students || []).find(x => x.id === id);
+            if (!s) return;
+            document.getElementById('qrStuName').textContent = `${s.name} (#${s.chestNo})`;
+            const url = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(s.chestNo)}`;
             await QRCode.toCanvas(document.getElementById('qrModalCanvas'), url, { width: 200, margin: 1 });
             document.getElementById('qrModal').classList.remove('hidden');
         }
@@ -415,8 +430,22 @@
                         <div class="font-bold text-white">${esc(p.name)} <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${esc(p.category)} • ${p.type}</span></div>
                         <div class="text-[11px] text-slate-400">${p.stageType} • Venue: ${esc(p.venue || '-')} • ${p.resultsPublished ? '<span class="text-emerald-400">Published ✓</span>' : 'Draft'}</div>
                     </div>
-                    <button onclick="deleteProgramme('${p.id}')" class="text-rose-400 font-bold">Delete</button>
+                    <div class="flex gap-2">
+                        <button onclick="editProgramme('${p.id}')" class="text-amber-300 font-bold">Edit</button>
+                        <button onclick="deleteProgramme('${p.id}')" class="text-rose-400 font-bold">Delete</button>
+                    </div>
                 </div>`).join('') : '<div class="text-xs text-slate-500">No programmes yet.</div>';
+        }
+        function editProgramme(id) {
+            const p = (festData.programmes || []).find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('prgId').value = p.id;
+            document.getElementById('prgName').value = p.name;
+            document.getElementById('prgCat').value = p.category;
+            document.getElementById('prgType').value = p.type;
+            document.getElementById('prgStageType').value = p.stageType;
+            document.getElementById('prgVenue').value = p.venue || '';
+            document.getElementById('prgJudges').value = p.judges || '';
         }
         async function deleteProgramme(id) { await fetch(`/api/fest/${slug}/programmes/${id}`, { method: 'DELETE', headers: getHeaders() }); loadAdminFest(); }
 
@@ -481,7 +510,9 @@
         }
 
         function populateSettings() {
+            document.getElementById('setOrgName').value = festData.orgName || '';
             document.getElementById('setName').value = festData.name || '';
+            document.getElementById('setVisibility').value = festData.visibility === 'private' ? 'private' : 'public';
             document.getElementById('setMotto').value = festData.motto || '';
             document.getElementById('setCats').value = (festData.categories || []).join(', ');
             document.getElementById('setOrg').value = festData.contacts?.organizer || '';
@@ -493,7 +524,9 @@
             await fetch(`/api/fest/${slug}/settings`, {
                 method: 'PUT', headers: getHeaders(),
                 body: JSON.stringify({
+                    orgName: document.getElementById('setOrgName').value,
                     name: document.getElementById('setName').value,
+                    visibility: document.getElementById('setVisibility').value,
                     motto: document.getElementById('setMotto').value,
                     categories: document.getElementById('setCats').value.split(',').map(s => s.trim()).filter(Boolean),
                     adminPin: document.getElementById('setPin').value || undefined,
@@ -514,10 +547,13 @@
         }
 
         function exportResultsCsv() {
-            const rows = ['Rank,Team,Score,1st,GradeA,GradeB,GradeC'];
-            (festData.standings || []).forEach(t => rows.push(`${t.rank},"${t.name}",${t.totalScore},${t.firsts},${t.gradeA},${t.gradeB},${t.gradeC}`));
+            const rows = ['Section,Rank,Name/Programme,Team/Category,Score/Grade'];
+            (festData.standings || []).forEach(t => rows.push(`Standing,${t.rank},"${t.name}","1st:${t.firsts} A:${t.gradeA} B:${t.gradeB} C:${t.gradeC}",${t.totalScore}`));
+            (festData.programmes || []).filter(p => p.resultsPublished).forEach(p => {
+                (p.winners || []).forEach(w => rows.push(`Result,${w.rank || '-'},"${p.name} - ${w.studentName || w.teamName}","${p.category} (${w.teamName})","Grade ${w.grade || '-'}"`));
+            });
             const a = document.createElement('a');
-            a.download = `${slug}_standings.csv`;
+            a.download = `${slug}_results_standings.csv`;
             a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
             a.click();
         }

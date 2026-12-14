@@ -174,21 +174,29 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         });
         standings.forEach((t, idx) => { t.rank = idx + 1; });
 
-        return { standings, publishedProgrammes, studentMap };
+        const topStudents = Array.from(studentMap.values())
+            .filter(s => s.totalPoints > 0)
+            .sort((a, b) => b.totalPoints - a.totalPoints)
+            .slice(0, 10);
+
+        return { standings, publishedProgrammes, studentMap, topStudents };
     }
 
     function sanitizeFestPublic(fest) {
-        const { standings, publishedProgrammes } = computeFestStandings(fest);
+        const { standings, publishedProgrammes, topStudents } = computeFestStandings(fest);
         return {
             slug: fest.slug,
+            orgName: fest.orgName || '',
             name: fest.name,
             motto: fest.motto || '',
             year: fest.year || '2026',
+            visibility: fest.visibility === 'private' ? 'private' : 'public',
             logoUrl: fest.logoUrl || '',
             categories: fest.categories || ['Senior', 'Junior', 'Sub Junior'],
             scoringRules: fest.scoringRules || {},
             contacts: fest.contacts || {},
             teams: standings,
+            topStudents,
             studentCount: (fest.students || []).length,
             totalProgrammes: (fest.programmes || []).length,
             publishedCount: publishedProgrammes.length,
@@ -208,17 +216,20 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
     // --- PUBLIC DIRECTORY & MY FESTS ---
     router.get('/', async (req, res) => {
         const all = await listFestsAsync();
-        const list = all.map(f => ({
-            slug: f.slug,
-            name: f.name,
-            motto: f.motto || '',
-            year: f.year || '2026',
-            logoUrl: f.logoUrl || '',
-            teamCount: (f.teams || []).length,
-            studentCount: (f.students || []).length,
-            publishedCount: (f.programmes || []).filter(p => p.resultsPublished).length,
-            updatedAt: f.updatedAt
-        }));
+        const list = all
+            .filter(f => f.visibility !== 'private')
+            .map(f => ({
+                slug: f.slug,
+                orgName: f.orgName || '',
+                name: f.name,
+                motto: f.motto || '',
+                year: f.year || '2026',
+                logoUrl: f.logoUrl || '',
+                teamCount: (f.teams || []).length,
+                studentCount: (f.students || []).length,
+                publishedCount: (f.programmes || []).filter(p => p.resultsPublished).length,
+                updatedAt: f.updatedAt
+            }));
         res.json({ ok: true, fests: list });
     });
 
@@ -228,9 +239,11 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         const all = await listFestsAsync();
         const mine = all.filter(f => (f.ownerEmail || '').toLowerCase() === email).map(f => ({
             slug: f.slug,
+            orgName: f.orgName || '',
             name: f.name,
             motto: f.motto || '',
             year: f.year || '2026',
+            visibility: f.visibility === 'private' ? 'private' : 'public',
             logoUrl: f.logoUrl || '',
             teamCount: (f.teams || []).length,
             studentCount: (f.students || []).length,
@@ -245,7 +258,7 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         const email = getTokenEmail(req.headers.authorization);
         if (!email) return res.status(401).json({ error: 'Google Sign-In is required to create a fest.' });
 
-        const { name, motto, year, logoUrl, slug, categories, scoringRules, adminPin, contacts } = req.body || {};
+        const { orgName, name, motto, year, visibility, logoUrl, slug, categories, scoringRules, adminPin, contacts } = req.body || {};
         const cleanSlug = String(slug || name || '')
             .toLowerCase()
             .replace(/[^a-z0-9-]+/g, '-')
@@ -266,9 +279,11 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
 
         const newFest = {
             slug: cleanSlug,
+            orgName: String(orgName || '').trim().slice(0, 100),
             name: String(name).trim().slice(0, 80),
             motto: String(motto || '').trim().slice(0, 140),
             year: String(year || new Date().getFullYear()).trim().slice(0, 10),
+            visibility: visibility === 'private' ? 'private' : 'public',
             logoUrl: String(logoUrl || '').trim(),
             ownerEmail: email,
             adminPin: String(adminPin || '').trim().slice(0, 20),
@@ -347,10 +362,12 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         if (!fest) return res.status(404).json({ error: 'Fest not found' });
         if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
 
-        const { name, motto, year, logoUrl, categories, scoringRules, contacts, adminPin } = req.body || {};
+        const { orgName, name, motto, year, visibility, logoUrl, categories, scoringRules, contacts, adminPin } = req.body || {};
+        if (orgName !== undefined) fest.orgName = String(orgName).trim().slice(0, 100);
         if (name) fest.name = String(name).trim().slice(0, 80);
         if (motto !== undefined) fest.motto = String(motto).trim().slice(0, 140);
         if (year) fest.year = String(year).trim().slice(0, 10);
+        if (visibility === 'public' || visibility === 'private') fest.visibility = visibility;
         if (logoUrl !== undefined) fest.logoUrl = String(logoUrl).trim();
         if (Array.isArray(categories) && categories.length) fest.categories = categories;
         if (scoringRules) fest.scoringRules = { ...(fest.scoringRules || {}), ...scoringRules };
