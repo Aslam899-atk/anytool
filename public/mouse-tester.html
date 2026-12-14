@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaming Mouse Tester - Multi-Button, Double-Click & Polling Rate Check | AnyTool.io</title>
+    <meta name="description" content="Test every mouse button including gaming side/extra buttons (Button 4, 5, 6+), scroll wheel, polling rate (Hz), and double-click switch faults online free.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://any-tools.onrender.com/mouse-tester" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <style>
+        .btn-active { background: linear-gradient(135deg, #06b6d4, #6366f1) !important; color: #fff !important; border-color: #22d3ee !important; box-shadow: 0 0 20px rgba(34,211,238,0.45); transform: scale(0.97); }
+        .btn-tested { border-color: #10b981 !important; background-color: rgba(16,185,129,0.14); }
+    </style>
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-900">
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-3 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2">
+                    <a href="/keyboard-tester" class="text-xs font-bold text-indigo-300 hover:text-white bg-indigo-950/60 px-3 py-1.5 rounded-xl border border-indigo-800/80 transition">⌨️ Keyboard Tester</a>
+                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-8 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-cyan-950/60 text-cyan-300 rounded-full text-xs font-bold border border-cyan-800/80">
+            <span>🖱️ Gaming Mouse Diagnostics • Multi-Button & Polling Rate</span>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Gaming Mouse <span class="bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">Tester</span></h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">Click anywhere inside the Test Pad below with Left, Right, Middle, Side (Back/Forward), or any extra gaming mouse buttons. Scroll and move to measure polling rate (Hz) and detect double-click faults.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full space-y-6">
+        <!-- Stats Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 text-center">
+                <div class="text-[11px] text-slate-400 font-bold uppercase">Total Clicks</div>
+                <div id="totalClicks" class="text-2xl font-black text-cyan-400 font-mono mt-1">0</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 text-center">
+                <div class="text-[11px] text-slate-400 font-bold uppercase">Polling Rate</div>
+                <div id="pollingHz" class="text-2xl font-black text-emerald-400 font-mono mt-1">0 Hz</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 text-center">
+                <div class="text-[11px] text-slate-400 font-bold uppercase">Peak Hz</div>
+                <div id="peakHz" class="text-2xl font-black text-indigo-400 font-mono mt-1">0 Hz</div>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 text-center">
+                <div class="text-[11px] text-slate-400 font-bold uppercase">Double-Click Faults</div>
+                <div id="faultCount" class="text-2xl font-black text-rose-400 font-mono mt-1">0</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Interactive Test Pad + Visual Mouse -->
+            <div class="lg:col-span-7 space-y-4">
+                <div id="testPad" tabindex="0" class="select-none bg-slate-900/90 border-2 border-dashed border-cyan-500/50 hover:border-cyan-400 rounded-3xl p-6 text-center cursor-crosshair transition min-h-[280px] flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="text-xs font-mono text-cyan-300 bg-cyan-950/60 px-3 py-1 rounded-full border border-cyan-800 mb-5">🎯 CLICK, SCROLL & MOVE INSIDE THIS TEST PAD</div>
+                    <!-- Visual Gaming Mouse -->
+                    <div class="relative w-52 bg-slate-950 border-2 border-slate-700 rounded-[48px] p-3 shadow-2xl">
+                        <!-- Top 3 Buttons -->
+                        <div class="grid grid-cols-3 gap-1.5 h-24 mb-2">
+                            <div id="btn-0" class="rounded-tl-[36px] rounded-bl-lg bg-slate-800 border border-slate-700 flex flex-col items-center justify-center text-xs font-bold transition">
+                                <span>LMB</span>
+                                <span id="cnt-0" class="text-[10px] font-mono text-slate-400 mt-0.5">0</span>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <div id="wheel-up" class="flex-1 rounded-t-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] font-bold transition">▲ <span id="cnt-wu" class="ml-1 font-mono text-slate-400">0</span></div>
+                                <div id="btn-1" class="h-8 rounded-md bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] font-bold transition">MMB <span id="cnt-1" class="ml-1 font-mono text-slate-400">0</span></div>
+                                <div id="wheel-down" class="flex-1 rounded-b-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-[10px] font-bold transition">▼ <span id="cnt-wd" class="ml-1 font-mono text-slate-400">0</span></div>
+                            </div>
+                            <div id="btn-2" class="rounded-tr-[36px] rounded-br-lg bg-slate-800 border border-slate-700 flex flex-col items-center justify-center text-xs font-bold transition">
+                                <span>RMB</span>
+                                <span id="cnt-2" class="text-[10px] font-mono text-slate-400 mt-0.5">0</span>
+                            </div>
+                        </div>
+                        <!-- Side Thumb Buttons (Back / Forward) + Body -->
+                        <div class="relative h-28 bg-slate-900/80 rounded-b-[38px] border border-slate-800 flex items-center justify-center">
+                            <div class="absolute -left-3 top-3 flex flex-col gap-1.5">
+                                <div id="btn-4" class="px-2 py-1.5 rounded-l-xl bg-slate-800 border border-slate-700 text-[10px] font-bold transition">FWD <span id="cnt-4" class="font-mono text-slate-400">0</span></div>
+                                <div id="btn-3" class="px-2 py-1.5 rounded-l-xl bg-slate-800 border border-slate-700 text-[10px] font-bold transition">BACK <span id="cnt-3" class="font-mono text-slate-400">0</span></div>
+                            </div>
+                            <div class="text-[11px] font-mono text-slate-500 text-center px-6">
+                                <div id="lastBtnLabel" class="text-cyan-300 font-bold text-xs">Ready</div>
+                                <div id="coordLabel" class="mt-1">X: 0, Y: 0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-4">Note: DPI / Sniper / Profile buttons that switch hardware profiles inside the mouse firmware do not send OS events unless mapped to a Mouse Button or Key.</p>
+                </div>
+
+                <!-- Dynamic Gaming / Extra Buttons Panel -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold text-white">🎮 All Detected Buttons (Including Gaming Extra Buttons 6+)</h2>
+                        <button id="resetBtn" class="text-xs font-bold bg-slate-800 hover:bg-rose-600 text-slate-200 px-3 py-1.5 rounded-xl border border-slate-700 transition">Reset All</button>
+                    </div>
+                    <div id="allButtonsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Live Event Log & Diagnostics -->
+            <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-3xl p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold text-white">📋 Live Mouse Event Log</h2>
+                    <span class="text-[11px] font-mono text-slate-400">Double-click &lt; 80ms flagged</span>
+                </div>
+                <div id="eventLog" class="flex-1 bg-slate-950 border border-slate-800 rounded-2xl p-3 font-mono text-xs space-y-1.5 overflow-y-auto max-h-[420px]">
+                    <div class="text-slate-500">Click or scroll inside the Test Pad to begin...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const BUTTON_NAMES = {
+            0: 'Left Click (Button 1)',
+            1: 'Middle Click (Button 3)',
+            2: 'Right Click (Button 2)',
+            3: 'Side Back (Button 4)',
+            4: 'Side Forward (Button 5)'
+        };
+
+        const counts = {};
+        const lastDownAt = {};
+        let totalClicks = 0;
+        let faults = 0;
+        let peakHz = 0;
+        let lastMoveTime = 0;
+        let hzSamples = [];
+
+        const testPad = document.getElementById('testPad');
+        const allButtonsGrid = document.getElementById('allButtonsGrid');
+        const eventLog = document.getElementById('eventLog');
+
+        function getButtonName(btn) {
+            return BUTTON_NAMES[btn] || `Gaming Button ${btn + 1} (code ${btn})`;
+        }
+
+        function ensureButtonCard(btn) {
+            let card = document.getElementById(`grid-btn-${btn}`);
+            if (!card) {
+                card = document.createElement('div');
+                card.id = `grid-btn-${btn}`;
+                card.className = 'p-2.5 rounded-xl bg-slate-950 border border-slate-800 transition text-left';
+                const title = document.createElement('div');
+                title.className = 'text-[11px] font-bold text-slate-200 truncate';
+                title.textContent = getButtonName(btn);
+                const sub = document.createElement('div');
+                sub.className = 'text-xs font-mono text-cyan-400 mt-0.5';
+                sub.id = `grid-cnt-${btn}`;
+                sub.textContent = '0 clicks';
+                card.appendChild(title);
+                card.appendChild(sub);
+                allButtonsGrid.appendChild(card);
+            }
+            return card;
+        }
+
+        // Pre-populate standard + gaming buttons 0..7
+        for (let b = 0; b < 8; b++) ensureButtonCard(b);
+
+        function addLog(msg, cls = 'text-slate-300') {
+            if (eventLog.firstElementChild && eventLog.firstElementChild.textContent.startsWith('Click or scroll')) {
+                eventLog.innerHTML = '';
+            }
+            const row = document.createElement('div');
+            row.className = cls;
+            const ts = new Date().toLocaleTimeString();
+            row.textContent = `[${ts}] ${msg}`;
+            eventLog.prepend(row);
+            while (eventLog.children.length > 60) eventLog.removeChild(eventLog.lastChild);
+        }
+
+        function handlePress(btn) {
+            const now = performance.now();
+            const delta = lastDownAt[btn] ? Math.round(now - lastDownAt[btn]) : null;
+            lastDownAt[btn] = now;
+
+            counts[btn] = (counts[btn] || 0) + 1;
+            totalClicks++;
+            document.getElementById('totalClicks').textContent = totalClicks;
+            document.getElementById('lastBtnLabel').textContent = getButtonName(btn);
+
+            const visual = document.getElementById(`btn-${btn}`);
+            if (visual) {
+                visual.classList.add('btn-active', 'btn-tested');
+                const cntEl = document.getElementById(`cnt-${btn}`);
+                if (cntEl) cntEl.textContent = counts[btn];
+            }
+
+            const card = ensureButtonCard(btn);
+            card.classList.add('btn-active', 'btn-tested');
+            const gCnt = document.getElementById(`grid-cnt-${btn}`);
+            if (gCnt) gCnt.textContent = `${counts[btn]} clicks`;
+
+            if (delta !== null && delta < 80) {
+                faults++;
+                document.getElementById('faultCount').textContent = faults;
+                addLog(`⚠️ DOUBLE-CLICK FAULT on ${getButtonName(btn)} (${delta}ms)`, 'text-rose-400 font-bold');
+            } else {
+                addLog(`DOWN: ${getButtonName(btn)}${delta ? ` (${delta}ms)` : ''}`, 'text-cyan-300');
+            }
+        }
+
+        function handleRelease(btn) {
+            const visual = document.getElementById(`btn-${btn}`);
+            if (visual) visual.classList.remove('btn-active');
+            const card = document.getElementById(`grid-btn-${btn}`);
+            if (card) card.classList.remove('btn-active');
+        }
+
+        testPad.addEventListener('contextmenu', (e) => e.preventDefault());
+        testPad.addEventListener('auxclick', (e) => e.preventDefault());
+        testPad.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            handlePress(e.button);
+        });
+        window.addEventListener('mouseup', (e) => {
+            handleRelease(e.button);
+        });
+
+        let wheelUpCnt = 0, wheelDownCnt = 0;
+        testPad.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (e.deltaY < 0) {
+                wheelUpCnt++;
+                document.getElementById('cnt-wu').textContent = wheelUpCnt;
+                const el = document.getElementById('wheel-up');
+                el.classList.add('btn-active', 'btn-tested');
+                setTimeout(() => el.classList.remove('btn-active'), 120);
+                addLog(`SCROLL UP (ΔY=${Math.round(e.deltaY)})`, 'text-emerald-300');
+            } else if (e.deltaY > 0) {
+                wheelDownCnt++;
+                document.getElementById('cnt-wd').textContent = wheelDownCnt;
+                const el = document.getElementById('wheel-down');
+                el.classList.add('btn-active', 'btn-tested');
+                setTimeout(() => el.classList.remove('btn-active'), 120);
+                addLog(`SCROLL DOWN (ΔY=${Math.round(e.deltaY)})`, 'text-emerald-300');
+            }
+            if (e.deltaX !== 0) {
+                addLog(`SCROLL TILT ${e.deltaX > 0 ? 'RIGHT' : 'LEFT'} (ΔX=${Math.round(e.deltaX)})`, 'text-indigo-300');
+            }
+        }, { passive: false });
+
+        testPad.addEventListener('mousemove', (e) => {
+            const rect = testPad.getBoundingClientRect();
+            document.getElementById('coordLabel').textContent = `X: ${Math.round(e.clientX - rect.left)}, Y: ${Math.round(e.clientY - rect.top)}`;
+            const now = performance.now();
+            if (lastMoveTime > 0) {
+                const dt = now - lastMoveTime;
+                if (dt > 0.1 && dt < 100) {
+                    const instHz = Math.round(1000 / dt);
+                    hzSamples.push(instHz);
+                    if (hzSamples.length > 20) hzSamples.shift();
+                    const avgHz = Math.round(hzSamples.reduce((a, b) => a + b, 0) / hzSamples.length);
+                    document.getElementById('pollingHz').textContent = `${avgHz} Hz`;
+                    if (avgHz > peakHz) {
+                        peakHz = avgHz;
+                        document.getElementById('peakHz').textContent = `${peakHz} Hz`;
+                    }
+                }
+            }
+            lastMoveTime = now;
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            Object.keys(counts).forEach(k => delete counts[k]);
+            Object.keys(lastDownAt).forEach(k => delete lastDownAt[k]);
+            totalClicks = 0; faults = 0; peakHz = 0; wheelUpCnt = 0; wheelDownCnt = 0; hzSamples = [];
+            document.getElementById('totalClicks').textContent = '0';
+            document.getElementById('faultCount').textContent = '0';
+            document.getElementById('pollingHz').textContent = '0 Hz';
+            document.getElementById('peakHz').textContent = '0 Hz';
+            document.getElementById('lastBtnLabel').textContent = 'Ready';
+            document.getElementById('cnt-wu').textContent = '0';
+            document.getElementById('cnt-wd').textContent = '0';
+            document.querySelectorAll('.btn-tested, .btn-active').forEach(el => el.classList.remove('btn-tested', 'btn-active'));
+            for (let b = 0; b < 5; b++) {
+                const c = document.getElementById(`cnt-${b}`);
+                if (c) c.textContent = '0';
+            }
+            allButtonsGrid.querySelectorAll('[id^="grid-cnt-"]').forEach(el => el.textContent = '0 clicks');
+            eventLog.innerHTML = '<div class="text-slate-500">Reset complete. Click or scroll inside the Test Pad...</div>';
+        });
+    </script>
+    <script src="/js/core.js"></script>
+</body>
+</html>
