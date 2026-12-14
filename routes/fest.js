@@ -1,0 +1,535 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+
+function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
+    const router = express.Router();
+    const festsFile = path.join(dataDir, 'fests.json');
+    const sseClients = new Map(); // slug -> Set<res>
+
+    function getTokenEmail(authHeader) {
+        if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+        if (!verifySyncToken(authHeader)) return null;
+        try {
+            const b64 = authHeader.slice(7).trim().split('.')[0];
+            return Buffer.from(b64, 'base64url').toString('utf8').toLowerCase().trim();
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function readLocalFests() {
+        try {
+            if (!fs.existsSync(festsFile)) return [];
+            const data = JSON.parse(fs.readFileSync(festsFile, 'utf8'));
+            return Array.isArray(data) ? data : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function writeLocalFests(fests) {
+        if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+        fs.writeFileSync(festsFile, JSON.stringify(fests, null, 2), 'utf8');
+    }
+
+    async function listFestsAsync() {
+        const db = getMongoDb();
+        if (db) {
+            try {
+                return await db.collection('fests').find({}, { projection: { _id: 0 } }).sort({ updatedAt: -1 }).toArray();
+            } catch (_) {}
+        }
+        return readLocalFests();
+    }
+
+    async function getFestAsync(slug) {
+        const cleanSlug = String(slug || '').toLowerCase().trim();
+        const db = getMongoDb();
+        if (db) {
+            try {
+                const doc = await db.collection('fests').findOne({ slug: cleanSlug }, { projection: { _id: 0 } });
+                if (doc) return doc;
+            } catch (_) {}
+        }
+        return readLocalFests().find(f => f.slug === cleanSlug) || null;
+    }
+
+    async function saveFestAsync(fest) {
+        fest.updatedAt = new Date().toISOString();
+        const db = getMongoDb();
+        if (db) {
+            try {
+                await db.collection('fests').updateOne({ slug: fest.slug }, { $set: fest }, { upsert: true });
+            } catch (_) {}
+        }
+        const local = readLocalFests();
+        const idx = local.findIndex(f => f.slug === fest.slug);
+        if (idx >= 0) local[idx] = fest;
+        else local.unshift(fest);
+        writeLocalFests(local);
+        broadcastFestUpdate(fest.slug);
+        return fest;
+    }
+
+    function broadcastFestUpdate(slug) {
+        const set = sseClients.get(slug);
+        if (!set || set.size === 0) return;
+        const payload = `event: update\ndata: ${JSON.stringify({ slug, ts: Date.now() })}\n\n`;
+        for (const res of set) {
+            try { res.write(payload); } catch (_) {}
+        }
+    }
+
+    function isAuthorizedForFest(req, fest) {
+        const email = getTokenEmail(req.headers.authorization);
+        if (email && fest.ownerEmail && email === fest.ownerEmail.toLowerCase().trim()) {
+            return true;
+        }
+        const pin = String(req.headers['x-fest-pin'] || '').trim();
+        if (fest.adminPin && pin && pin === String(fest.adminPin)) {
+            return true;
+        }
+        return false;
+    }
+
+    function computeFestStandings(fest) {
+        const rules = {
+            ind1: 5, ind2: 3, ind3: 1,
+            grp1: 10, grp2: 6, grp3: 3,
+            gradeA: 5, gradeB: 3, gradeC: 1,
+            ...(fest.scoringRules || {})
+        };
+        const teamMap = new Map();
+        (fest.teams || []).forEach(t => {
+            teamMap.set(t.id, {
+                ...t,
+                totalScore: 0,
+                firsts: 0,
+                seconds: 0,
+                thirds: 0,
+                gradeA: 0,
+                gradeB: 0,
+                gradeC: 0
+            });
+        });
+
+        const studentMap = new Map();
+        (fest.students || []).forEach(s => {
+            studentMap.set(String(s.chestNo).toLowerCase(), {
+                ...s,
+                totalPoints: 0,
+                wins: []
+            });
+        });
+
+        const publishedProgrammes = (fest.programmes || []).filter(p => p.resultsPublished);
+        for (const prog of publishedProgrammes) {
+            const isGroup = prog.type === 'Group';
+            for (const w of (prog.winners || [])) {
+                let pts = 0;
+                const r = Number(w.rank);
+                if (r === 1) pts += Number(isGroup ? rules.grp1 : rules.ind1);
+                else if (r === 2) pts += Number(isGroup ? rules.grp2 : rules.ind2);
+                else if (r === 3) pts += Number(isGroup ? rules.grp3 : rules.ind3);
+
+                const g = String(w.grade || '').toUpperCase();
+                if (g === 'A') pts += Number(rules.gradeA);
+                else if (g === 'B') pts += Number(rules.gradeB);
+                else if (g === 'C') pts += Number(rules.gradeC);
+
+                let tid = w.teamId;
+                const stu = w.chestNo ? studentMap.get(String(w.chestNo).toLowerCase()) : null;
+                if (!tid && stu) tid = stu.teamId;
+
+                const tm = tid ? teamMap.get(tid) : null;
+                if (tm) {
+                    tm.totalScore += pts;
+                    if (r === 1) tm.firsts++;
+                    else if (r === 2) tm.seconds++;
+                    else if (r === 3) tm.thirds++;
+                    if (g === 'A') tm.gradeA++;
+                    else if (g === 'B') tm.gradeB++;
+                    else if (g === 'C') tm.gradeC++;
+                }
+
+                if (stu) {
+                    stu.totalPoints += pts;
+                    stu.wins.push({
+                        programmeId: prog.id,
+                        programmeName: prog.name,
+                        category: prog.category,
+                        type: prog.type,
+                        rank: r || null,
+                        grade: g || null,
+                        points: pts
+                    });
+                }
+            }
+        }
+
+        const standings = Array.from(teamMap.values()).sort((a, b) => {
+            if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+            return b.firsts - a.firsts;
+        });
+        standings.forEach((t, idx) => { t.rank = idx + 1; });
+
+        return { standings, publishedProgrammes, studentMap };
+    }
+
+    function sanitizeFestPublic(fest) {
+        const { standings, publishedProgrammes } = computeFestStandings(fest);
+        return {
+            slug: fest.slug,
+            name: fest.name,
+            motto: fest.motto || '',
+            year: fest.year || '2026',
+            logoUrl: fest.logoUrl || '',
+            categories: fest.categories || ['Senior', 'Junior', 'Sub Junior'],
+            scoringRules: fest.scoringRules || {},
+            contacts: fest.contacts || {},
+            teams: standings,
+            studentCount: (fest.students || []).length,
+            totalProgrammes: (fest.programmes || []).length,
+            publishedCount: publishedProgrammes.length,
+            publishedProgrammes,
+            students: (fest.students || []).map(s => ({
+                id: s.id,
+                chestNo: s.chestNo,
+                name: s.name,
+                teamId: s.teamId,
+                category: s.category,
+                photoUrl: s.photoUrl || ''
+            })),
+            updatedAt: fest.updatedAt
+        };
+    }
+
+    // --- PUBLIC DIRECTORY & MY FESTS ---
+    router.get('/', async (req, res) => {
+        const all = await listFestsAsync();
+        const list = all.map(f => ({
+            slug: f.slug,
+            name: f.name,
+            motto: f.motto || '',
+            year: f.year || '2026',
+            logoUrl: f.logoUrl || '',
+            teamCount: (f.teams || []).length,
+            studentCount: (f.students || []).length,
+            publishedCount: (f.programmes || []).filter(p => p.resultsPublished).length,
+            updatedAt: f.updatedAt
+        }));
+        res.json({ ok: true, fests: list });
+    });
+
+    router.get('/my', async (req, res) => {
+        const email = getTokenEmail(req.headers.authorization);
+        if (!email) return res.status(401).json({ error: 'Google login required' });
+        const all = await listFestsAsync();
+        const mine = all.filter(f => (f.ownerEmail || '').toLowerCase() === email).map(f => ({
+            slug: f.slug,
+            name: f.name,
+            motto: f.motto || '',
+            year: f.year || '2026',
+            logoUrl: f.logoUrl || '',
+            teamCount: (f.teams || []).length,
+            studentCount: (f.students || []).length,
+            programmeCount: (f.programmes || []).length,
+            updatedAt: f.updatedAt
+        }));
+        res.json({ ok: true, fests: mine });
+    });
+
+    // --- CREATE NEW FEST (GOOGLE LOGIN MUST) ---
+    router.post('/', async (req, res) => {
+        const email = getTokenEmail(req.headers.authorization);
+        if (!email) return res.status(401).json({ error: 'Google Sign-In is required to create a fest.' });
+
+        const { name, motto, year, logoUrl, slug, categories, scoringRules, adminPin, contacts } = req.body || {};
+        const cleanSlug = String(slug || name || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9-]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 40);
+
+        if (!name || cleanSlug.length < 3) {
+            return res.status(400).json({ error: 'Fest Name and valid URL slug (min 3 chars) are required.' });
+        }
+        if (['api', 'admin', 'create', 'my', 'public', 'stream'].includes(cleanSlug)) {
+            return res.status(400).json({ error: 'This slug is reserved. Please choose another.' });
+        }
+
+        const existing = await getFestAsync(cleanSlug);
+        if (existing) {
+            return res.status(409).json({ error: `Slug "${cleanSlug}" is already taken. Try another.` });
+        }
+
+        const newFest = {
+            slug: cleanSlug,
+            name: String(name).trim().slice(0, 80),
+            motto: String(motto || '').trim().slice(0, 140),
+            year: String(year || new Date().getFullYear()).trim().slice(0, 10),
+            logoUrl: String(logoUrl || '').trim(),
+            ownerEmail: email,
+            adminPin: String(adminPin || '').trim().slice(0, 20),
+            categories: Array.isArray(categories) && categories.length ? categories : ['Senior', 'Junior', 'Sub Junior'],
+            scoringRules: {
+                ind1: 5, ind2: 3, ind3: 1,
+                grp1: 10, grp2: 6, grp3: 3,
+                gradeA: 5, gradeB: 3, gradeC: 1,
+                ...(scoringRules || {})
+            },
+            contacts: contacts || { organizer: '', phone: '', whatsapp: '', email, venue: '', notes: '' },
+            teams: [],
+            students: [],
+            programmes: [],
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        await saveFestAsync(newFest);
+        res.status(201).json({ ok: true, fest: sanitizeFestPublic(newFest) });
+    });
+
+    // --- PUBLIC DATA & QR STUDENT LOOKUP ---
+    router.get('/:slug/public', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        res.json({ ok: true, fest: sanitizeFestPublic(fest) });
+    });
+
+    router.get('/:slug/student/:chestNo', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        const { studentMap } = computeFestStandings(fest);
+        const key = String(req.params.chestNo || '').toLowerCase().trim();
+        const student = studentMap.get(key) || Array.from(studentMap.values()).find(s => String(s.id).toLowerCase() === key);
+        if (!student) return res.status(404).json({ error: 'Student not found for this Chest No / ID' });
+        const team = (fest.teams || []).find(t => t.id === student.teamId) || null;
+        res.json({ ok: true, student, team, festName: fest.name, festSlug: fest.slug });
+    });
+
+    // --- REAL-TIME SSE STREAM ---
+    router.get('/:slug/stream', async (req, res) => {
+        const slug = String(req.params.slug || '').toLowerCase().trim();
+        res.setHeader('Content-Type', 'text/event-stream');
+        res.setHeader('Cache-Control', 'no-cache');
+        res.setHeader('Connection', 'keep-alive');
+        res.flushHeaders?.();
+        res.write(`event: connected\ndata: ${JSON.stringify({ slug })}\n\n`);
+
+        if (!sseClients.has(slug)) sseClients.set(slug, new Set());
+        sseClients.get(slug).add(res);
+
+        const hb = setInterval(() => {
+            try { res.write(': ping\n\n'); } catch (_) {}
+        }, 25000);
+
+        req.on('close', () => {
+            clearInterval(hb);
+            sseClients.get(slug)?.delete(res);
+        });
+    });
+
+    // --- ADMIN ROUTES (GOOGLE OWNER OR FEST PIN) ---
+    router.get('/:slug/admin', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) {
+            return res.status(401).json({ error: 'Organizer Google Login or valid Fest PIN required.' });
+        }
+        const { standings } = computeFestStandings(fest);
+        res.json({ ok: true, fest: { ...fest, adminPin: fest.adminPin ? '••••' : '', standings } });
+    });
+
+    router.put('/:slug/settings', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+
+        const { name, motto, year, logoUrl, categories, scoringRules, contacts, adminPin } = req.body || {};
+        if (name) fest.name = String(name).trim().slice(0, 80);
+        if (motto !== undefined) fest.motto = String(motto).trim().slice(0, 140);
+        if (year) fest.year = String(year).trim().slice(0, 10);
+        if (logoUrl !== undefined) fest.logoUrl = String(logoUrl).trim();
+        if (Array.isArray(categories) && categories.length) fest.categories = categories;
+        if (scoringRules) fest.scoringRules = { ...(fest.scoringRules || {}), ...scoringRules };
+        if (contacts) fest.contacts = { ...(fest.contacts || {}), ...contacts };
+        if (adminPin !== undefined && adminPin !== '••••') fest.adminPin = String(adminPin).trim();
+
+        await saveFestAsync(fest);
+        res.json({ ok: true });
+    });
+
+    // Teams CRUD
+    router.post('/:slug/teams', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+
+        const { id, name, color, captain, viceCaptain, members } = req.body || {};
+        if (!name) return res.status(400).json({ error: 'Team name required' });
+
+        const teamObj = {
+            id: id || 'tm_' + Date.now().toString(36),
+            name: String(name).trim(),
+            color: color || '#06b6d4',
+            captain: String(captain || '').trim(),
+            viceCaptain: String(viceCaptain || '').trim(),
+            members: Array.isArray(members) ? members : String(members || '').split(',').map(s => s.trim()).filter(Boolean)
+        };
+        const idx = (fest.teams || []).findIndex(t => t.id === teamObj.id);
+        if (idx >= 0) fest.teams[idx] = teamObj;
+        else fest.teams.push(teamObj);
+
+        await saveFestAsync(fest);
+        res.json({ ok: true, team: teamObj });
+    });
+
+    router.delete('/:slug/teams/:id', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        fest.teams = (fest.teams || []).filter(t => t.id !== req.params.id);
+        await saveFestAsync(fest);
+        res.json({ ok: true });
+    });
+
+    // Students CRUD & Bulk Import
+    router.post('/:slug/students', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+
+        const { id, chestNo, name, teamId, category, photoUrl } = req.body || {};
+        if (!chestNo || !name) return res.status(400).json({ error: 'Chest No and Name are required' });
+
+        const stu = {
+            id: id || 'stu_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            chestNo: String(chestNo).trim(),
+            name: String(name).trim(),
+            teamId: String(teamId || '').trim(),
+            category: String(category || (fest.categories && fest.categories[0]) || 'Senior').trim(),
+            photoUrl: String(photoUrl || '').trim()
+        };
+        const idx = (fest.students || []).findIndex(s => s.id === stu.id || s.chestNo.toLowerCase() === stu.chestNo.toLowerCase());
+        if (idx >= 0) fest.students[idx] = { ...fest.students[idx], ...stu };
+        else fest.students.push(stu);
+
+        await saveFestAsync(fest);
+        res.json({ ok: true, student: stu });
+    });
+
+    router.post('/:slug/students/bulk', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+
+        const rows = Array.isArray(req.body?.students) ? req.body.students : [];
+        let added = 0;
+        for (const r of rows) {
+            if (!r.chestNo || !r.name) continue;
+            const teamMatch = (fest.teams || []).find(t => t.id === r.teamId || t.name.toLowerCase() === String(r.team || r.teamId || '').toLowerCase());
+            const stu = {
+                id: 'stu_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                chestNo: String(r.chestNo).trim(),
+                name: String(r.name).trim(),
+                teamId: teamMatch ? teamMatch.id : String(r.teamId || '').trim(),
+                category: String(r.category || (fest.categories && fest.categories[0]) || 'Senior').trim(),
+                photoUrl: String(r.photoUrl || '').trim()
+            };
+            const idx = (fest.students || []).findIndex(s => s.chestNo.toLowerCase() === stu.chestNo.toLowerCase());
+            if (idx >= 0) fest.students[idx] = { ...fest.students[idx], ...stu };
+            else fest.students.push(stu);
+            added++;
+        }
+        await saveFestAsync(fest);
+        res.json({ ok: true, added });
+    });
+
+    router.delete('/:slug/students/:id', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        fest.students = (fest.students || []).filter(s => s.id !== req.params.id);
+        await saveFestAsync(fest);
+        res.json({ ok: true });
+    });
+
+    // Programmes & Results
+    router.post('/:slug/programmes', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+
+        const { id, name, category, type, stageType, venue, judges } = req.body || {};
+        if (!name) return res.status(400).json({ error: 'Programme name required' });
+
+        const existing = id ? (fest.programmes || []).find(p => p.id === id) : null;
+        const prog = {
+            id: id || 'prg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            name: String(name).trim(),
+            category: String(category || (fest.categories && fest.categories[0]) || 'Senior').trim(),
+            type: type === 'Group' ? 'Group' : 'Individual',
+            stageType: stageType === 'Off-stage' ? 'Off-stage' : 'Stage',
+            venue: String(venue || '').trim(),
+            judges: String(judges || '').trim(),
+            resultsPublished: existing ? existing.resultsPublished : false,
+            winners: existing ? existing.winners : [],
+            publishedAt: existing ? existing.publishedAt : null
+        };
+
+        const idx = (fest.programmes || []).findIndex(p => p.id === prog.id);
+        if (idx >= 0) fest.programmes[idx] = prog;
+        else fest.programmes.push(prog);
+
+        await saveFestAsync(fest);
+        res.json({ ok: true, programme: prog });
+    });
+
+    router.delete('/:slug/programmes/:id', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        fest.programmes = (fest.programmes || []).filter(p => p.id !== req.params.id);
+        await saveFestAsync(fest);
+        res.json({ ok: true });
+    });
+
+    router.post('/:slug/programmes/:id/results', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+
+        const prog = (fest.programmes || []).find(p => p.id === req.params.id);
+        if (!prog) return res.status(404).json({ error: 'Programme not found' });
+
+        const { winners, resultsPublished } = req.body || {};
+        if (Array.isArray(winners)) {
+            prog.winners = winners.map(w => {
+                const stu = w.chestNo ? (fest.students || []).find(s => s.chestNo.toLowerCase() === String(w.chestNo).trim().toLowerCase()) : null;
+                const tm = (fest.teams || []).find(t => t.id === (w.teamId || stu?.teamId));
+                return {
+                    rank: Number(w.rank) || 0,
+                    grade: String(w.grade || '').toUpperCase(),
+                    chestNo: stu ? stu.chestNo : String(w.chestNo || '').trim(),
+                    studentName: stu ? stu.name : String(w.studentName || '').trim(),
+                    teamId: tm ? tm.id : String(w.teamId || '').trim(),
+                    teamName: tm ? tm.name : '',
+                    teamColor: tm ? tm.color : '#06b6d4'
+                };
+            }).filter(w => w.chestNo || w.teamId || w.studentName);
+        }
+        if (typeof resultsPublished === 'boolean') {
+            prog.resultsPublished = resultsPublished;
+            prog.publishedAt = resultsPublished ? new Date().toISOString() : null;
+        }
+
+        await saveFestAsync(fest);
+        res.json({ ok: true, programme: prog });
+    });
+
+    return router;
+}
+
+module.exports = { createFestRouter };

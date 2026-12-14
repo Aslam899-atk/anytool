@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fest Admin Dashboard | AnyTool.io</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <style>body { font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif; }</style>
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between h-16 items-center gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="/fest" class="text-xs font-bold text-slate-400 hover:text-white">← Fest Hub</a>
+                <span class="text-slate-700">|</span>
+                <span id="navFestName" class="text-sm sm:text-base font-black text-cyan-300 truncate">Fest Admin</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                <a id="lnkHome" href="#" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🏠 Home</a>
+                <a id="lnkResults" href="#" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">🏆 Results</a>
+                <a id="lnkSlide" href="#" class="px-2.5 py-1.5 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">📺 Slide</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- AUTH GATE BANNER -->
+    <div id="authGateBox" class="hidden max-w-md mx-auto my-16 bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-4">
+        <div class="text-3xl">🔐</div>
+        <h2 class="text-lg font-black text-white">Organizer Authorization Required</h2>
+        <p class="text-xs text-slate-400">Sign in with the Organizer Google account, or enter the Fest Admin PIN.</p>
+        <button onclick="loginWithGoogle()" class="w-full py-2.5 rounded-xl bg-white text-black font-black text-xs">Continue with Google</button>
+        <div class="flex gap-2 pt-2 border-t border-slate-800">
+            <input id="pinInput" type="password" placeholder="Or enter Fest Admin PIN" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+            <button onclick="unlockWithPin()" class="px-4 py-2 rounded-xl bg-cyan-500 text-black font-black text-xs">Unlock</button>
+        </div>
+    </div>
+
+    <main id="adminMain" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
+        <!-- Shareable Links & Quick Stats -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-2 text-xs font-mono">
+                <button onclick="copyShareUrl('')" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-cyan-300 hover:border-cyan-500">📋 Copy Home Link</button>
+                <button onclick="copyShareUrl('/results')" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-emerald-300 hover:border-emerald-500">📋 Copy Results Link</button>
+                <button onclick="copyShareUrl('/slide')" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-fuchsia-300 hover:border-fuchsia-500">📋 Copy Projector Slide</button>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="exportResultsCsv()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700">⬇ Export CSV</button>
+                <button onclick="exportStandingsPdf()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black text-black">🖨️ Standings PDF</button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap gap-2">
+            <button onclick="switchTab('teams')" data-tab="teams" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-cyan-500 text-black">🏳️ Teams</button>
+            <button onclick="switchTab('students')" data-tab="students" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🎓 Students &amp; QR</button>
+            <button onclick="switchTab('programmes')" data-tab="programmes" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🎭 Programmes</button>
+            <button onclick="switchTab('results')" data-tab="results" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🏆 Results &amp; Publish</button>
+            <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">⚙️ Settings &amp; Contact</button>
+        </div>
+
+        <!-- TAB 1: TEAMS -->
+        <section id="tab-teams" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <form onsubmit="saveTeam(event)" class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3 text-xs h-fit">
+                <h3 class="text-sm font-black text-white">Add / Edit Team</h3>
+                <input id="tmId" type="hidden">
+                <div><label class="text-slate-400">Team Name *</label><input id="tmName" required class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-slate-400">Badge Color</label><input id="tmColor" type="color" value="#06b6d4" class="w-full mt-1 h-9 bg-slate-950 border border-slate-700 rounded-xl cursor-pointer"></div>
+                    <div><label class="text-slate-400">Captain</label><input id="tmCap" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                </div>
+                <div><label class="text-slate-400">Vice-Captain</label><input id="tmVice" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Members (comma-separated)</label><textarea id="tmMembers" rows="2" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea></div>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-500 text-black font-black">Save Team</button>
+                    <button type="button" onclick="clearTeamForm()" class="px-3 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold">Clear</button>
+                </div>
+            </form>
+            <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3">
+                <h3 class="text-sm font-black text-white">Live Team Standings</h3>
+                <div id="teamsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: STUDENTS -->
+        <section id="tab-students" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 space-y-4">
+                <form onsubmit="saveStudent(event)" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3 text-xs">
+                    <h3 class="text-sm font-black text-white">Add / Edit Student</h3>
+                    <input id="stuId" type="hidden">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="text-slate-400">Chest No *</label><input id="stuChest" required placeholder="101" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono"></div>
+                        <div><label class="text-slate-400">Category *</label><select id="stuCat" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white"></select></div>
+                    </div>
+                    <div><label class="text-slate-400">Student Name *</label><input id="stuName" required class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                    <div><label class="text-slate-400">Team</label><select id="stuTeam" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white"></select></div>
+                    <div><label class="text-slate-400">Photo (Optional)</label><input type="file" accept="image/*" onchange="readStuPhoto(event)" class="w-full mt-1 text-[11px] text-slate-400"></div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 text-black font-black">Save Student</button>
+                </form>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-2 text-xs">
+                    <h3 class="text-sm font-black text-white">📋 Bulk CSV Import</h3>
+                    <p class="text-[11px] text-slate-400">Format: <code>chestNo, name, team, category</code></p>
+                    <textarea id="bulkStuCsv" rows="4" placeholder="101, Arun Kumar, Team Red, Senior&#10;102, Maya Nair, Team Blue, Junior" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 font-mono text-white"></textarea>
+                    <button onclick="importStudentsCsv()" class="w-full py-2 rounded-xl bg-emerald-500 text-black font-black">Import Students</button>
+                </div>
+            </div>
+            <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3">
+                <div class="flex flex-wrap gap-2 justify-between items-center">
+                    <h3 class="text-sm font-black text-white">Participants (<span id="stuCount">0</span>)</h3>
+                    <input id="stuSearch" oninput="renderStudents()" placeholder="Search Chest No, Name..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-56">
+                </div>
+                <div class="overflow-x-auto max-h-[500px]">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950 text-slate-400 text-[10px] uppercase">
+                            <tr><th class="p-2.5">Chest</th><th class="p-2.5">Name</th><th class="p-2.5">Team</th><th class="p-2.5">Category</th><th class="p-2.5 text-right">Actions</th></tr>
+                        </thead>
+                        <tbody id="studentsTable" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PROGRAMMES -->
+        <section id="tab-programmes" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <form onsubmit="saveProgramme(event)" class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3 text-xs h-fit">
+                <h3 class="text-sm font-black text-white">Add / Edit Programme</h3>
+                <input id="prgId" type="hidden">
+                <div><label class="text-slate-400">Programme Name *</label><input id="prgName" required placeholder="e.g., Malayalam Speech" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-slate-400">Category</label><select id="prgCat" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white"></select></div>
+                    <div><label class="text-slate-400">Type</label><select id="prgType" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white"><option value="Individual">Individual</option><option value="Group">Group</option></select></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div><label class="text-slate-400">Stage Type</label><select id="prgStageType" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white"><option value="Stage">Stage</option><option value="Off-stage">Off-stage</option></select></div>
+                    <div><label class="text-slate-400">Venue / Stage</label><input id="prgVenue" placeholder="Stage 1" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                </div>
+                <div><label class="text-slate-400">Judges Panel</label><input id="prgJudges" placeholder="Judge names" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 text-black font-black">Save Programme</button>
+            </form>
+            <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3">
+                <h3 class="text-sm font-black text-white">Programmes List</h3>
+                <div id="programmesList" class="space-y-2 max-h-[500px] overflow-y-auto"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: RESULTS & PUBLISH -->
+        <section id="tab-results" class="tab-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3">
+                <h3 class="text-sm font-black text-white">Select Programme</h3>
+                <div id="resProgList" class="space-y-1.5 max-h-[460px] overflow-y-auto"></div>
+            </div>
+            <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                        <h3 id="resProgTitle" class="text-base font-black text-white">Select a programme on the left</h3>
+                        <p id="resProgMeta" class="text-xs text-slate-400"></p>
+                    </div>
+                    <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold cursor-pointer">
+                        <input id="resPublishChk" type="checkbox" class="accent-emerald-400">
+                        <span class="text-emerald-300">Publish Live</span>
+                    </label>
+                </div>
+                <div id="winnersEditor" class="space-y-2.5"></div>
+                <div class="flex gap-2">
+                    <button onclick="addWinnerRow()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-cyan-300 border border-slate-700">+ Add Winner / Grade</button>
+                    <button onclick="saveProgrammeResults()" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black text-black">💾 Save &amp; Sync Results</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: SETTINGS & CONTACT -->
+        <section id="tab-settings" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 max-w-3xl">
+            <h3 class="text-base font-black text-white">Fest Settings, Scoring Rules &amp; Contact Info</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div><label class="text-slate-400">Fest Name</label><input id="setName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Motto</label><input id="setMotto" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Categories (comma-separated)</label><input id="setCats" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Admin PIN (Optional)</label><input id="setPin" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Organizer Name</label><input id="setOrg" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Phone / WhatsApp</label><input id="setPhone" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div class="sm:col-span-2"><label class="text-slate-400">Venue / Address</label><input id="setVenue" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+            </div>
+            <button onclick="saveFestSettings()" class="px-5 py-2.5 rounded-xl bg-cyan-500 text-black font-black text-xs">💾 Save Settings</button>
+        </section>
+    </main>
+
+    <!-- STUDENT QR MODAL -->
+    <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-xs w-full text-center space-y-3">
+            <h4 id="qrStuName" class="text-sm font-black text-white"></h4>
+            <canvas id="qrModalCanvas" class="mx-auto rounded-xl bg-white p-2"></canvas>
+            <p class="text-[11px] text-slate-400">Scan to open Student Overview &amp; Live Results</p>
+            <div class="flex gap-2 justify-center">
+                <button onclick="downloadStudentQr()" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-black text-xs font-black">⬇ Download QR</button>
+                <button onclick="document.getElementById('qrModal').classList.add('hidden')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/core.js"></script>
+    <script>
+        const slug = window.location.pathname.split('/').filter(Boolean)[1];
+        let festData = null;
+        let stuPhotoTemp = '';
+        let activeResProgId = null;
+        let winnerDrafts = [];
+        let festPin = sessionStorage.getItem('fest_pin_' + slug) || '';
+
+        function getHeaders() {
+            const h = { 'Content-Type': 'application/json' };
+            if (AnyTool.Auth?.currentUser?.token) h['Authorization'] = 'Bearer ' + AnyTool.Auth.currentUser.token;
+            if (festPin) h['x-fest-pin'] = festPin;
+            return h;
+        }
+
+        function loginWithGoogle() {
+            AnyTool.Auth.requireLogin(() => loadAdminFest(), 'Sign in with your Organizer Google Account.');
+        }
+
+        function unlockWithPin() {
+            festPin = document.getElementById('pinInput').value.trim();
+            sessionStorage.setItem('fest_pin_' + slug, festPin);
+            loadAdminFest();
+        }
+
+        async function loadAdminFest() {
+            const res = await fetch(`/api/fest/${slug}/admin`, { headers: getHeaders() });
+            if (res.status === 401) {
+                document.getElementById('authGateBox').classList.remove('hidden');
+                document.getElementById('adminMain').classList.add('hidden');
+                return;
+            }
+            const data = await res.json();
+            if (!res.ok) { AnyTool.showToast(data.error || 'Fest not found', 'error'); return; }
+            festData = data.fest;
+            document.getElementById('authGateBox').classList.add('hidden');
+            document.getElementById('adminMain').classList.remove('hidden');
+            document.getElementById('navFestName').textContent = festData.name;
+            document.getElementById('lnkHome').href = `/fest/${slug}`;
+            document.getElementById('lnkResults').href = `/fest/${slug}/results`;
+            document.getElementById('lnkSlide').href = `/fest/${slug}/slide`;
+            renderAll();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                const active = b.dataset.tab === tab;
+                b.className = `tab-btn px-4 py-2 rounded-2xl text-xs font-bold ${active ? 'bg-cyan-500 text-black' : 'bg-slate-900 text-slate-300 border border-slate-800'}`;
+            });
+        }
+
+        function renderAll() {
+            populateSelects();
+            renderTeams();
+            renderStudents();
+            renderProgrammes();
+            renderResultsSelector();
+            populateSettings();
+        }
+
+        function populateSelects() {
+            const cats = (festData.categories || ['Senior', 'Junior', 'Sub Junior']).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            document.getElementById('stuCat').innerHTML = cats;
+            document.getElementById('prgCat').innerHTML = cats;
+            const teams = `<option value="">-- Select Team --</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            document.getElementById('stuTeam').innerHTML = teams;
+        }
+
+        function renderTeams() {
+            const list = festData.standings || festData.teams || [];
+            document.getElementById('teamsList').innerHTML = list.length ? list.map(t => `
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded-full" style="background:${t.color || '#06b6d4'}"></span>
+                            <span class="text-sm font-black text-white">#${t.rank || '-'} ${esc(t.name)}</span>
+                        </div>
+                        <span class="text-sm font-mono font-black text-cyan-400">${t.totalScore || 0} pts</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400">Cap: ${esc(t.captain || '-')} • 1st: ${t.firsts || 0} • A:${t.gradeA || 0} B:${t.gradeB || 0} C:${t.gradeC || 0}</div>
+                    <div class="flex gap-2 pt-1 text-[11px]">
+                        <button onclick="editTeam('${t.id}')" class="text-cyan-300 font-bold">Edit</button>
+                        <button onclick="deleteTeam('${t.id}')" class="text-rose-400 font-bold">Delete</button>
+                    </div>
+                </div>`).join('') : '<div class="text-xs text-slate-500">No teams yet. Add your teams on the left!</div>';
+        }
+
+        async function saveTeam(e) {
+            e.preventDefault();
+            await fetch(`/api/fest/${slug}/teams`, {
+                method: 'POST', headers: getHeaders(),
+                body: JSON.stringify({
+                    id: document.getElementById('tmId').value || undefined,
+                    name: document.getElementById('tmName').value,
+                    color: document.getElementById('tmColor').value,
+                    captain: document.getElementById('tmCap').value,
+                    viceCaptain: document.getElementById('tmVice').value,
+                    members: document.getElementById('tmMembers').value
+                })
+            });
+            clearTeamForm();
+            loadAdminFest();
+        }
+        function editTeam(id) {
+            const t = (festData.teams || []).find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('tmId').value = t.id;
+            document.getElementById('tmName').value = t.name;
+            document.getElementById('tmColor').value = t.color || '#06b6d4';
+            document.getElementById('tmCap').value = t.captain || '';
+            document.getElementById('tmVice').value = t.viceCaptain || '';
+            document.getElementById('tmMembers').value = (t.members || []).join(', ');
+        }
+        function clearTeamForm() { ['tmId','tmName','tmCap','tmVice','tmMembers'].forEach(i => document.getElementById(i).value = ''); }
+        async function deleteTeam(id) { await fetch(`/api/fest/${slug}/teams/${id}`, { method: 'DELETE', headers: getHeaders() }); loadAdminFest(); }
+
+        function readStuPhoto(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader(); r.onload = () => { stuPhotoTemp = r.result; }; r.readAsDataURL(f);
+        }
+
+        async function saveStudent(e) {
+            e.preventDefault();
+            await fetch(`/api/fest/${slug}/students`, {
+                method: 'POST', headers: getHeaders(),
+                body: JSON.stringify({
+                    id: document.getElementById('stuId').value || undefined,
+                    chestNo: document.getElementById('stuChest').value,
+                    name: document.getElementById('stuName').value,
+                    teamId: document.getElementById('stuTeam').value,
+                    category: document.getElementById('stuCat').value,
+                    photoUrl: stuPhotoTemp
+                })
+            });
+            stuPhotoTemp = '';
+            ['stuId','stuChest','stuName'].forEach(i => document.getElementById(i).value = '');
+            loadAdminFest();
+        }
+
+        async function importStudentsCsv() {
+            const lines = document.getElementById('bulkStuCsv').value.trim().split(/\r?\n/).filter(Boolean);
+            const students = lines.map(l => {
+                const [chestNo, name, team, category] = l.split(',').map(s => (s || '').trim());
+                return { chestNo, name, team, category };
+            }).filter(s => s.chestNo && s.name);
+            if (!students.length) return;
+            await fetch(`/api/fest/${slug}/students/bulk`, { method: 'POST', headers: getHeaders(), body: JSON.stringify({ students }) });
+            document.getElementById('bulkStuCsv').value = '';
+            loadAdminFest();
+        }
+
+        function renderStudents() {
+            const q = (document.getElementById('stuSearch').value || '').toLowerCase();
+            const list = (festData.students || []).filter(s => !q || s.chestNo.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
+            document.getElementById('stuCount').textContent = list.length;
+            document.getElementById('studentsTable').innerHTML = list.map(s => {
+                const tm = (festData.teams || []).find(t => t.id === s.teamId);
+                return `<tr>
+                    <td class="p-2.5 font-mono text-cyan-300 font-bold">${esc(s.chestNo)}</td>
+                    <td class="p-2.5 font-bold text-white">${esc(s.name)}</td>
+                    <td class="p-2.5 text-slate-300">${esc(tm ? tm.name : '-')}</td>
+                    <td class="p-2.5 text-slate-400">${esc(s.category)}</td>
+                    <td class="p-2.5 text-right space-x-2">
+                        <button onclick="showStudentQr('${esc(s.chestNo)}','${esc(s.name)}')" class="text-cyan-300 font-bold">QR</button>
+                        <button onclick="deleteStudent('${s.id}')" class="text-rose-400 font-bold">✕</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+        async function deleteStudent(id) { await fetch(`/api/fest/${slug}/students/${id}`, { method: 'DELETE', headers: getHeaders() }); loadAdminFest(); }
+
+        async function showStudentQr(chestNo, name) {
+            document.getElementById('qrStuName').textContent = `${name} (#${chestNo})`;
+            const url = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(chestNo)}`;
+            await QRCode.toCanvas(document.getElementById('qrModalCanvas'), url, { width: 200, margin: 1 });
+            document.getElementById('qrModal').classList.remove('hidden');
+        }
+        function downloadStudentQr() {
+            const a = document.createElement('a');
+            a.download = 'student_qr.png';
+            a.href = document.getElementById('qrModalCanvas').toDataURL('image/png');
+            a.click();
+        }
+
+        async function saveProgramme(e) {
+            e.preventDefault();
+            await fetch(`/api/fest/${slug}/programmes`, {
+                method: 'POST', headers: getHeaders(),
+                body: JSON.stringify({
+                    id: document.getElementById('prgId').value || undefined,
+                    name: document.getElementById('prgName').value,
+                    category: document.getElementById('prgCat').value,
+                    type: document.getElementById('prgType').value,
+                    stageType: document.getElementById('prgStageType').value,
+                    venue: document.getElementById('prgVenue').value,
+                    judges: document.getElementById('prgJudges').value
+                })
+            });
+            ['prgId','prgName','prgVenue','prgJudges'].forEach(i => document.getElementById(i).value = '');
+            loadAdminFest();
+        }
+
+        function renderProgrammes() {
+            const progs = festData.programmes || [];
+            document.getElementById('programmesList').innerHTML = progs.length ? progs.map(p => `
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex justify-between items-center gap-2 text-xs">
+                    <div>
+                        <div class="font-bold text-white">${esc(p.name)} <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${esc(p.category)} • ${p.type}</span></div>
+                        <div class="text-[11px] text-slate-400">${p.stageType} • Venue: ${esc(p.venue || '-')} • ${p.resultsPublished ? '<span class="text-emerald-400">Published ✓</span>' : 'Draft'}</div>
+                    </div>
+                    <button onclick="deleteProgramme('${p.id}')" class="text-rose-400 font-bold">Delete</button>
+                </div>`).join('') : '<div class="text-xs text-slate-500">No programmes yet.</div>';
+        }
+        async function deleteProgramme(id) { await fetch(`/api/fest/${slug}/programmes/${id}`, { method: 'DELETE', headers: getHeaders() }); loadAdminFest(); }
+
+        function renderResultsSelector() {
+            const progs = festData.programmes || [];
+            document.getElementById('resProgList').innerHTML = progs.map(p => `
+                <button onclick="selectResultProg('${p.id}')" class="w-full text-left p-2.5 rounded-xl border text-xs ${p.id === activeResProgId ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-300'}">
+                    <div class="font-bold truncate">${esc(p.name)}</div>
+                    <div class="text-[10px] text-slate-400">${esc(p.category)} • ${p.resultsPublished ? '✓ Published' : 'Pending'}</div>
+                </button>`).join('');
+            if (!activeResProgId && progs.length) selectResultProg(progs[0].id);
+        }
+
+        function selectResultProg(id) {
+            activeResProgId = id;
+            const p = (festData.programmes || []).find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('resProgTitle').textContent = p.name;
+            document.getElementById('resProgMeta').textContent = `${p.category} • ${p.type} • ${p.stageType}`;
+            document.getElementById('resPublishChk').checked = !!p.resultsPublished;
+            winnerDrafts = (p.winners && p.winners.length) ? JSON.parse(JSON.stringify(p.winners)) : [
+                { rank: 1, grade: 'A', chestNo: '', teamId: '' },
+                { rank: 2, grade: 'A', chestNo: '', teamId: '' },
+                { rank: 3, grade: 'B', chestNo: '', teamId: '' }
+            ];
+            renderWinnersEditor();
+            renderResultsSelector();
+        }
+
+        function addWinnerRow() { winnerDrafts.push({ rank: 0, grade: 'A', chestNo: '', teamId: '' }); renderWinnersEditor(); }
+
+        function renderWinnersEditor() {
+            const teamOpts = `<option value="">Auto from Chest No / Select Team</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            document.getElementById('winnersEditor').innerHTML = winnerDrafts.map((w, i) => `
+                <div class="grid grid-cols-12 gap-2 items-center bg-slate-950 border border-slate-800 p-2.5 rounded-xl text-xs">
+                    <select onchange="winnerDrafts[${i}].rank=Number(this.value)" class="col-span-3 sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">
+                        <option value="1" ${w.rank===1?'selected':''}>1st</option>
+                        <option value="2" ${w.rank===2?'selected':''}>2nd</option>
+                        <option value="3" ${w.rank===3?'selected':''}>3rd</option>
+                        <option value="0" ${!w.rank?'selected':''}>Grade Only</option>
+                    </select>
+                    <select onchange="winnerDrafts[${i}].grade=this.value" class="col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-amber-300 font-bold">
+                        <option value="A" ${w.grade==='A'?'selected':''}>A</option>
+                        <option value="B" ${w.grade==='B'?'selected':''}>B</option>
+                        <option value="C" ${w.grade==='C'?'selected':''}>C</option>
+                        <option value="" ${!w.grade?'selected':''}>-</option>
+                    </select>
+                    <input value="${esc(w.chestNo || '')}" oninput="winnerDrafts[${i}].chestNo=this.value" placeholder="Chest No" class="col-span-3 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 font-mono text-cyan-300">
+                    <select onchange="winnerDrafts[${i}].teamId=this.value" class="col-span-3 sm:col-span-4 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-white">${teamOpts.replace(`value="${w.teamId}"`, `value="${w.teamId}" selected`)}</select>
+                    <button onclick="winnerDrafts.splice(${i},1); renderWinnersEditor();" class="col-span-1 text-rose-400 font-bold">✕</button>
+                </div>`).join('');
+        }
+
+        async function saveProgrammeResults() {
+            if (!activeResProgId) return;
+            await fetch(`/api/fest/${slug}/programmes/${activeResProgId}/results`, {
+                method: 'POST', headers: getHeaders(),
+                body: JSON.stringify({ winners: winnerDrafts, resultsPublished: document.getElementById('resPublishChk').checked })
+            });
+            AnyTool.showToast('Results saved & synced live!', 'success');
+            loadAdminFest();
+        }
+
+        function populateSettings() {
+            document.getElementById('setName').value = festData.name || '';
+            document.getElementById('setMotto').value = festData.motto || '';
+            document.getElementById('setCats').value = (festData.categories || []).join(', ');
+            document.getElementById('setOrg').value = festData.contacts?.organizer || '';
+            document.getElementById('setPhone').value = festData.contacts?.phone || '';
+            document.getElementById('setVenue').value = festData.contacts?.venue || '';
+        }
+
+        async function saveFestSettings() {
+            await fetch(`/api/fest/${slug}/settings`, {
+                method: 'PUT', headers: getHeaders(),
+                body: JSON.stringify({
+                    name: document.getElementById('setName').value,
+                    motto: document.getElementById('setMotto').value,
+                    categories: document.getElementById('setCats').value.split(',').map(s => s.trim()).filter(Boolean),
+                    adminPin: document.getElementById('setPin').value || undefined,
+                    contacts: {
+                        organizer: document.getElementById('setOrg').value,
+                        phone: document.getElementById('setPhone').value,
+                        venue: document.getElementById('setVenue').value
+                    }
+                })
+            });
+            AnyTool.showToast('Settings saved!', 'success');
+            loadAdminFest();
+        }
+
+        function copyShareUrl(suffix) {
+            navigator.clipboard.writeText(`${window.location.origin}/fest/${slug}${suffix}`);
+            AnyTool.showToast('Link copied!', 'success');
+        }
+
+        function exportResultsCsv() {
+            const rows = ['Rank,Team,Score,1st,GradeA,GradeB,GradeC'];
+            (festData.standings || []).forEach(t => rows.push(`${t.rank},"${t.name}",${t.totalScore},${t.firsts},${t.gradeA},${t.gradeB},${t.gradeC}`));
+            const a = document.createElement('a');
+            a.download = `${slug}_standings.csv`;
+            a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
+            a.click();
+        }
+
+        function exportStandingsPdf() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(18);
+            doc.text(`${festData.name} - Team Standings`, 14, 20);
+            let y = 34;
+            doc.setFontSize(11);
+            (festData.standings || []).forEach(t => {
+                doc.text(`#${t.rank}  ${t.name}  -  ${t.totalScore} pts (1st: ${t.firsts}, A: ${t.gradeA}, B: ${t.gradeB}, C: ${t.gradeC})`, 14, y);
+                y += 9;
+            });
+            doc.save(`${slug}_standings.pdf`);
+        }
+
+        function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+        window.addEventListener('DOMContentLoaded', () => { setTimeout(loadAdminFest, 300); });
+    </script>
+</body>
+</html>

@@ -881,6 +881,26 @@ app.get(['/typing-master', '/typing-test'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'typing-master.html'));
 });
 
+const { createFestRouter } = require('./routes/fest');
+
+app.use('/api/fest', createFestRouter({
+    getMongoDb: () => mongoDb,
+    verifySyncToken,
+    dataDir: path.join(__dirname, 'data')
+}));
+
+app.get('/fest', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'fest.html'));
+});
+
+app.get('/fest/:slug/admin', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'fest-admin.html'));
+});
+
+app.get(['/fest/:slug', '/fest/:slug/results', '/fest/:slug/slide', '/fest/:slug/contact'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'fest-app.html'));
+});
+
 app.get(['/bulk-studio', '/bulk-id-card', '/bulk-poster'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'bulk-studio.html'));
 });

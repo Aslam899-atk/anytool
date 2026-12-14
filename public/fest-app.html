@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Fest Portal | AnyTool.io</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <style>
+        body { font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif; }
+        @keyframes slideFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-anim { animation: slideFade 0.45s ease-out; }
+    </style>
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col">
+
+    <!-- TOP NAV (Hidden in Slide Fullscreen) -->
+    <nav id="mainNav" class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between h-16 items-center">
+            <div class="flex items-center gap-3 min-w-0">
+                <img id="navLogo" src="/favicon-32x32.png" class="w-9 h-9 rounded-xl object-cover border border-slate-700">
+                <div class="min-w-0">
+                    <div id="navTitle" class="text-sm sm:text-base font-black text-white truncate">Loading Fest...</div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-emerald-400 font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>LIVE SYNC</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center gap-2 text-xs font-bold">
+                <a id="nHome" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200">Overview</a>
+                <a id="nResults" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-emerald-300">Results</a>
+                <a id="nSlide" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-fuchsia-300">Projector Slide</a>
+                <a id="nContact" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200">Contact</a>
+                <button onclick="openQrScanner()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">📷 Scan ID QR</button>
+                <a id="nAdmin" href="#" class="px-3 py-1.5 rounded-xl bg-slate-800 text-amber-300 border border-slate-700">⚙️ Admin</a>
+            </div>
+
+            <!-- Mobile Hamburger -->
+            <div class="flex md:hidden items-center gap-2">
+                <button onclick="openQrScanner()" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold">📷 QR</button>
+                <button onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-white">☰</button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-3 space-y-2 text-xs font-bold">
+            <a id="mHome" href="#" class="block py-1.5 text-slate-200">🏠 Overview</a>
+            <a id="mResults" href="#" class="block py-1.5 text-emerald-300">🏆 Live Results</a>
+            <a id="mSlide" href="#" class="block py-1.5 text-fuchsia-300">📺 Projector Slide Mode</a>
+            <a id="mContact" href="#" class="block py-1.5 text-slate-200">📞 Contact &amp; Venue</a>
+            <a id="mAdmin" href="#" class="block py-1.5 text-amber-300">⚙️ Admin Dashboard</a>
+        </div>
+    </nav>
+
+    <!-- VIEW: OVERVIEW / HOME -->
+    <main id="view-home" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-8">
+        <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/40 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-4">
+            <img id="heroLogo" src="/favicon-32x32.png" class="w-16 h-16 rounded-2xl mx-auto object-cover border border-slate-700 shadow-lg">
+            <h1 id="heroName" class="text-3xl sm:text-5xl font-black text-white"></h1>
+            <p id="heroMotto" class="text-sm text-cyan-300 font-medium"></p>
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><div id="stTeams" class="text-xl font-black text-cyan-400">0</div><div class="text-[10px] text-slate-400 uppercase">Teams</div></div>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><div id="stStudents" class="text-xl font-black text-emerald-400">0</div><div class="text-[10px] text-slate-400 uppercase">Students</div></div>
+                <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><div id="stPub" class="text-xl font-black text-fuchsia-400">0</div><div class="text-[10px] text-slate-400 uppercase">Results</div></div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="openQrScanner()" class="px-5 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs">📷 Scan Student ID QR</button>
+                <a id="heroResultsBtn" href="#" class="px-5 py-2.5 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-xs">🏆 View Live Results</a>
+                <a id="heroSlideBtn" href="#" class="px-5 py-2.5 rounded-2xl bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40 font-bold text-xs">📺 Projector Slide</a>
+            </div>
+        </section>
+
+        <!-- Quick Student Chest No Lookup -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-wrap gap-3 items-center justify-between">
+            <div>
+                <h2 class="text-sm font-black text-white">🎓 Student Overview &amp; Result Lookup</h2>
+                <p class="text-xs text-slate-400">Enter Chest No or scan Student ID Card QR code</p>
+            </div>
+            <div class="flex gap-2 w-full sm:w-auto">
+                <input id="chestLookupInput" placeholder="Chest No (e.g. 101)" class="flex-1 sm:w-48 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                <button onclick="lookupStudent(document.getElementById('chestLookupInput').value)" class="px-4 py-2 rounded-xl bg-cyan-500 text-black font-black text-xs">Check</button>
+            </div>
+        </section>
+
+        <!-- Standings Snapshot -->
+        <section class="space-y-3">
+            <h2 class="text-lg font-black text-white">🏆 Team Standings</h2>
+            <div id="homeStandings" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+    </main>
+
+    <!-- VIEW: RESULTS -->
+    <main id="view-results" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-6">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+            <h1 class="text-2xl font-black text-white">🏆 Live Results &amp; Leaderboard</h1>
+            <div class="flex gap-2">
+                <input id="resSearch" oninput="renderResultsView()" placeholder="Search programme, chest, name..." class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white w-56">
+                <select id="resCatFilter" onchange="renderResultsView()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></select>
+            </div>
+        </div>
+        <div id="resStandings" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div id="resProgrammes" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </main>
+
+    <!-- VIEW: PROJECTOR SLIDE MODE -->
+    <main id="view-slide" class="hidden fixed inset-0 z-50 bg-[#050811] flex flex-col justify-between p-6 sm:p-10">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2 text-xs font-bold text-emerald-400">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>LIVE PROJECTOR MODE</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <button onclick="prevSlide()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white">←</button>
+                <button id="slidePauseBtn" onclick="toggleSlidePause()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-cyan-300 font-bold">⏸ Pause</button>
+                <button onclick="nextSlide()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white">→</button>
+                <button onclick="toggleFullscreen()" class="px-3 py-1.5 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40 font-bold">⛶ Fullscreen</button>
+                <a id="slideExitBtn" href="#" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300">✕ Exit</a>
+            </div>
+        </div>
+        <div id="slideStage" class="my-auto max-w-6xl w-full mx-auto slide-anim"></div>
+        <div class="flex justify-between items-center text-xs text-slate-500 font-mono">
+            <span id="slideFestFooter"></span>
+            <span id="slideCounter">Slide 1 / 1</span>
+        </div>
+    </main>
+
+    <!-- VIEW: CONTACT -->
+    <main id="view-contact" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-grow w-full">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
+            <h1 class="text-2xl font-black text-white">📞 Organizer Contact &amp; Venue</h1>
+            <div id="contactBody" class="space-y-3 text-sm text-slate-300"></div>
+        </div>
+    </main>
+
+    <!-- STUDENT OVERVIEW & RESULT MODAL (QR SCAN / CHEST LOOKUP) -->
+    <div id="studentModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-cyan-500/40 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-black text-cyan-300">🎓 Student Overview &amp; Results</h3>
+                <button onclick="document.getElementById('studentModal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            <div id="studentModalBody" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- CAMERA QR SCANNER MODAL -->
+    <div id="qrScanModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-5 space-y-3 text-center">
+            <div class="flex justify-between items-center">
+                <h3 class="text-sm font-black text-white">📷 Scan Student ID QR</h3>
+                <button onclick="closeQrScanner()" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            <video id="qrVideo" class="w-full rounded-2xl bg-black aspect-square object-cover" playsinline></video>
+            <canvas id="qrScanCanvas" class="hidden"></canvas>
+            <p class="text-xs text-slate-400">Point camera at the QR code on the Student ID Card</p>
+        </div>
+    </div>
+
+    <script src="/js/core.js"></script>
+    <script>
+        const parts = window.location.pathname.split('/').filter(Boolean); // ['fest', slug, sub?]
+        const slug = parts[1];
+        const subView = parts[2] || 'home';
+        let fest = null;
+        let slideIdx = 0;
+        let slidePaused = false;
+        let slideTimer = null;
+        let scanStream = null;
+        let scanAnim = null;
+
+        async function loadFest() {
+            const res = await fetch(`/api/fest/${slug}/public`);
+            if (!res.ok) {
+                document.getElementById('navTitle').textContent = 'Fest Not Found';
+                return;
+            }
+            const data = await res.json();
+            fest = data.fest;
+            updateNavLinks();
+            renderActiveView();
+
+            const chestParam = new URLSearchParams(window.location.search).get('chest');
+            if (chestParam) lookupStudent(chestParam);
+        }
+
+        function updateNavLinks() {
+            const base = `/fest/${slug}`;
+            document.title = `${fest.name} | AnyTool.io`;
+            document.getElementById('navTitle').textContent = fest.name;
+            if (fest.logoUrl) {
+                document.getElementById('navLogo').src = fest.logoUrl;
+                document.getElementById('heroLogo').src = fest.logoUrl;
+            }
+            ['n','m'].forEach(p => {
+                document.getElementById(p+'Home').href = base;
+                document.getElementById(p+'Results').href = `${base}/results`;
+                document.getElementById(p+'Slide').href = `${base}/slide`;
+                document.getElementById(p+'Contact').href = `${base}/contact`;
+                document.getElementById(p+'Admin').href = `${base}/admin`;
+            });
+            document.getElementById('heroResultsBtn').href = `${base}/results`;
+            document.getElementById('heroSlideBtn').href = `${base}/slide`;
+            document.getElementById('slideExitBtn').href = base;
+        }
+
+        function renderActiveView() {
+            ['home','results','slide','contact'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+            if (subView === 'slide') {
+                document.getElementById('mainNav').classList.add('hidden');
+                document.getElementById('view-slide').classList.remove('hidden');
+                renderSlide();
+                if (!slideTimer) slideTimer = setInterval(() => { if (!slidePaused) nextSlide(); }, 6000);
+            } else if (subView === 'results') {
+                document.getElementById('view-results').classList.remove('hidden');
+                populateCatFilter();
+                renderResultsView();
+            } else if (subView === 'contact') {
+                document.getElementById('view-contact').classList.remove('hidden');
+                renderContactView();
+            } else {
+                document.getElementById('view-home').classList.remove('hidden');
+                renderHomeView();
+            }
+        }
+
+        function standingsCardsHtml(teams) {
+            return (teams || []).map(t => `
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-2 relative overflow-hidden">
+                    <div class="h-1.5 w-full absolute top-0 left-0" style="background:${t.color || '#06b6d4'}"></div>
+                    <div class="flex justify-between items-center pt-1">
+                        <span class="text-xs font-mono font-bold text-slate-400">RANK #${t.rank}</span>
+                        <span class="text-xl font-black text-cyan-400 font-mono">${t.totalScore} <span class="text-[10px]">PTS</span></span>
+                    </div>
+                    <div class="text-base font-black text-white">${esc(t.name)}</div>
+                    <div class="text-[11px] text-slate-400">1st: ${t.firsts} • A:${t.gradeA} B:${t.gradeB} C:${t.gradeC}</div>
+                </div>`).join('');
+        }
+
+        function renderHomeView() {
+            document.getElementById('heroName').textContent = fest.name;
+            document.getElementById('heroMotto').textContent = fest.motto || `Season ${fest.year}`;
+            document.getElementById('stTeams').textContent = (fest.teams || []).length;
+            document.getElementById('stStudents').textContent = fest.studentCount || 0;
+            document.getElementById('stPub').textContent = fest.publishedCount || 0;
+            document.getElementById('homeStandings').innerHTML = standingsCardsHtml(fest.teams);
+        }
+
+        function populateCatFilter() {
+            const sel = document.getElementById('resCatFilter');
+            if (sel.options.length) return;
+            sel.innerHTML = `<option value="all">All Categories</option>` + (fest.categories || []).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        }
+
+        function renderResultsView() {
+            document.getElementById('resStandings').innerHTML = standingsCardsHtml(fest.teams);
+            const q = (document.getElementById('resSearch').value || '').toLowerCase();
+            const cat = document.getElementById('resCatFilter').value || 'all';
+            const progs = (fest.publishedProgrammes || []).filter(p => {
+                if (cat !== 'all' && p.category !== cat) return false;
+                if (!q) return true;
+                const matchW = (p.winners || []).some(w => (w.studentName + ' ' + w.chestNo + ' ' + w.teamName).toLowerCase().includes(q));
+                return p.name.toLowerCase().includes(q) || matchW;
+            });
+            document.getElementById('resProgrammes').innerHTML = progs.length ? progs.map(p => `
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
+                    <div class="flex justify-between items-start gap-2 border-b border-slate-800 pb-2">
+                        <div>
+                            <h3 class="text-sm font-black text-white">${esc(p.name)}</h3>
+                            <span class="text-[11px] text-cyan-400 font-bold">${esc(p.category)} • ${p.type} • ${p.stageType}</span>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${(p.winners || []).map(w => `
+                            <div class="flex justify-between items-center bg-slate-950 px-3 py-2 rounded-xl text-xs">
+                                <div>
+                                    <span class="font-black text-amber-300 mr-2">${w.rank ? w.rank + (w.rank===1?'st':w.rank===2?'nd':'rd') : 'Grade'}</span>
+                                    <span class="font-bold text-white">${esc(w.studentName || w.teamName)}</span>
+                                    ${w.chestNo ? `<span class="text-slate-400 font-mono ml-1">(#${esc(w.chestNo)})</span>` : ''}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    ${w.grade ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${w.grade}</span>` : ''}
+                                    <span class="text-[11px] text-slate-400">${esc(w.teamName)}</span>
+                                </div>
+                            </div>`).join('')}
+                    </div>
+                </div>`).join('') : '<div class="text-xs text-slate-500 col-span-full py-8 text-center">No published results match your filter yet.</div>';
+        }
+
+        function buildSlides() {
+            const slides = [];
+            slides.push(`
+                <div class="text-center space-y-6">
+                    ${fest.logoUrl ? `<img src="${fest.logoUrl}" class="w-28 h-28 rounded-3xl mx-auto object-cover border-2 border-cyan-500/50 shadow-2xl">` : ''}
+                    <h1 class="text-4xl sm:text-7xl font-black text-white tracking-tight">${esc(fest.name)}</h1>
+                    <p class="text-lg sm:text-2xl text-cyan-300 font-semibold">${esc(fest.motto || 'Live Cultural Fest Standings & Results')}</p>
+                    <div class="inline-block px-5 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-sm">${fest.publishedCount} Results Published</div>
+                </div>`);
+
+            slides.push(`
+                <div class="space-y-6">
+                    <h2 class="text-3xl sm:text-4xl font-black text-center text-white">🏆 LIVE TEAM STANDINGS</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        ${(fest.teams || []).map(t => `
+                            <div class="bg-slate-900/90 border-2 rounded-3xl p-6 flex justify-between items-center" style="border-color:${t.color || '#06b6d4'}">
+                                <div>
+                                    <div class="text-sm font-mono text-slate-400">RANK #${t.rank}</div>
+                                    <div class="text-2xl sm:text-3xl font-black text-white">${esc(t.name)}</div>
+                                    <div class="text-xs text-slate-400 mt-1">1st: ${t.firsts} • A:${t.gradeA} B:${t.gradeB} C:${t.gradeC}</div>
+                                </div>
+                                <div class="text-4xl sm:text-5xl font-black font-mono text-cyan-400">${t.totalScore}</div>
+                            </div>`).join('')}
+                    </div>
+                </div>`);
+
+            (fest.publishedProgrammes || []).slice(-6).reverse().forEach(p => {
+                slides.push(`
+                    <div class="space-y-6">
+                        <div class="text-center">
+                            <span class="px-4 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-sm font-bold">${esc(p.category)} • ${p.type}</span>
+                            <h2 class="text-3xl sm:text-5xl font-black text-white mt-3">${esc(p.name)}</h2>
+                        </div>
+                        <div class="space-y-3 max-w-3xl mx-auto">
+                            ${(p.winners || []).map(w => `
+                                <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 sm:p-5 flex justify-between items-center text-lg sm:text-xl">
+                                    <div>
+                                        <span class="font-black text-amber-400 mr-3">${w.rank ? '#' + w.rank : 'Grade'}</span>
+                                        <span class="font-bold text-white">${esc(w.studentName || w.teamName)}</span>
+                                        ${w.chestNo ? `<span class="text-slate-400 font-mono text-sm ml-2">(#${esc(w.chestNo)})</span>` : ''}
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        ${w.grade ? `<span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 font-black">${w.grade}</span>` : ''}
+                                        <span class="text-sm font-bold text-slate-300">${esc(w.teamName)}</span>
+                                    </div>
+                                </div>`).join('')}
+                        </div>
+                    </div>`);
+            });
+            return slides;
+        }
+
+        function renderSlide() {
+            const slides = buildSlides();
+            if (slideIdx >= slides.length) slideIdx = 0;
+            const stage = document.getElementById('slideStage');
+            stage.classList.remove('slide-anim');
+            void stage.offsetWidth;
+            stage.classList.add('slide-anim');
+            stage.innerHTML = slides[slideIdx] || '';
+            document.getElementById('slideFestFooter').textContent = fest.name;
+            document.getElementById('slideCounter').textContent = `Slide ${slideIdx + 1} / ${slides.length}`;
+        }
+        function nextSlide() { const s = buildSlides(); slideIdx = (slideIdx + 1) % s.length; renderSlide(); }
+        function prevSlide() { const s = buildSlides(); slideIdx = (slideIdx - 1 + s.length) % s.length; renderSlide(); }
+        function toggleSlidePause() { slidePaused = !slidePaused; document.getElementById('slidePauseBtn').textContent = slidePaused ? '▶ Play' : '⏸ Pause'; }
+        function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        function renderContactView() {
+            const c = fest.contacts || {};
+            document.getElementById('contactBody').innerHTML = `
+                <div><b>Fest:</b> ${esc(fest.name)} (${esc(fest.year)})</div>
+                <div><b>Organizer:</b> ${esc(c.organizer || '-')}</div>
+                <div><b>Phone / WhatsApp:</b> ${esc(c.phone || '-')}</div>
+                <div><b>Email:</b> ${esc(c.email || '-')}</div>
+                <div><b>Venue:</b> ${esc(c.venue || '-')}</div>`;
+        }
+
+        // Student Lookup & QR Scanner
+        async function lookupStudent(raw) {
+            let chest = String(raw || '').trim();
+            if (!chest) return;
+            try {
+                if (chest.includes('chest=')) chest = new URL(chest).searchParams.get('chest') || chest;
+            } catch (_) {}
+
+            const res = await fetch(`/api/fest/${slug}/student/${encodeURIComponent(chest)}`);
+            const data = await res.json();
+            const body = document.getElementById('studentModalBody');
+            if (!res.ok) {
+                body.innerHTML = `<div class="text-sm text-rose-400 text-center py-6">${esc(data.error || 'Student not found')}</div>`;
+            } else {
+                const s = data.student;
+                const tm = data.team;
+                body.innerHTML = `
+                    <div class="flex items-center gap-4 bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                        ${s.photoUrl ? `<img src="${s.photoUrl}" class="w-16 h-16 rounded-2xl object-cover border border-cyan-500/40">` : `<div class="w-16 h-16 rounded-2xl bg-cyan-500/15 flex items-center justify-center text-2xl">🎓</div>`}
+                        <div>
+                            <div class="text-base font-black text-white">${esc(s.name)}</div>
+                            <div class="text-xs font-mono text-cyan-300">Chest #${esc(s.chestNo)} • ${esc(s.category)}</div>
+                            <div class="text-xs text-slate-400">Team: <b style="color:${tm?.color || '#fff'}">${esc(tm?.name || '-')}</b></div>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-950/40 border border-emerald-700/40 rounded-2xl p-3 flex justify-between items-center text-xs">
+                        <span class="font-bold text-emerald-200">Total Individual Points</span>
+                        <span class="text-xl font-black font-mono text-emerald-400">${s.totalPoints || 0}</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold text-slate-300 uppercase">Published Results (${(s.wins || []).length})</div>
+                        ${(s.wins || []).length ? s.wins.map(w => `
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex justify-between items-center text-xs">
+                                <div><div class="font-bold text-white">${esc(w.programmeName)}</div><div class="text-[10px] text-slate-400">${esc(w.category)} • ${w.type}</div></div>
+                                <div class="text-right"><span class="font-black text-amber-300">${w.rank ? '#' + w.rank : ''}</span> ${w.grade ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${w.grade}</span>` : ''} <span class="text-cyan-400 font-mono ml-1">+${w.points}</span></div>
+                            </div>`).join('') : '<div class="text-xs text-slate-500">No published results for this student yet.</div>'}
+                    </div>`;
+            }
+            document.getElementById('studentModal').classList.remove('hidden');
+        }
+
+        async function openQrScanner() {
+            document.getElementById('qrScanModal').classList.remove('hidden');
+            try {
+                scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                const v = document.getElementById('qrVideo');
+                v.srcObject = scanStream;
+                await v.play();
+                const c = document.getElementById('qrScanCanvas');
+                const ctx = c.getContext('2d');
+                const tick = () => {
+                    if (v.readyState === v.HAVE_ENOUGH_DATA) {
+                        c.width = v.videoWidth; c.height = v.videoHeight;
+                        ctx.drawImage(v, 0, 0, c.width, c.height);
+                        const img = ctx.getImageData(0, 0, c.width, c.height);
+                        const code = window.jsQR && jsQR(img.data, img.width, img.height);
+                        if (code && code.data) {
+                            closeQrScanner();
+                            lookupStudent(code.data);
+                            return;
+                        }
+                    }
+                    scanAnim = requestAnimationFrame(tick);
+                };
+                scanAnim = requestAnimationFrame(tick);
+            } catch (e) {
+                AnyTool.showToast('Camera access denied or unavailable.', 'error');
+                closeQrScanner();
+            }
+        }
+        function closeQrScanner() {
+            cancelAnimationFrame(scanAnim);
+            if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+            document.getElementById('qrScanModal').classList.add('hidden');
+        }
+
+        // Real-time SSE listener
+        function connectSSE() {
+            const es = new EventSource(`/api/fest/${slug}/stream`);
+            es.addEventListener('update', () => loadFest());
+        }
+
+        function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+        loadFest().then(connectSSE);
+    </script>
+</body>
+</html>

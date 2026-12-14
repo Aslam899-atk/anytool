@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fest &amp; Cultural Competition Platform | AnyTool.io</title>
+    <meta name="description" content="Public multi-tenant Arts, Cultural & School Fest management platform. Create your fest with custom categories, scoring rules, live results, projector slides, and student ID QR lookup.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <style>
+        body { font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between h-16 items-center">
+            <a href="/" class="flex items-center space-x-2.5">
+                <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700">
+                <span class="text-xl sm:text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-pink-500">.io</span></span>
+            </a>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">☀️</button>
+                <a href="/" class="text-xs sm:text-sm font-semibold text-slate-300 hover:text-cyan-400">← All Tools</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-8 pb-6 px-4 text-center max-w-4xl mx-auto space-y-3">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-fuchsia-950/70 text-fuchsia-300 rounded-full text-xs font-bold border border-fuchsia-700/60">
+            <span>🏆 Multi-Tenant School, College &amp; Dars Fest Platform</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            Launch Your <span class="bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-amber-400 bg-clip-text text-transparent">Live Fest Portal</span>
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">
+            Create an isolated fest portal in seconds — custom categories, flexible point rules, live results, projector TV slides, and Student ID Card QR scan lookup.
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT: Create Fest Form (Google Login Must) -->
+            <section class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 class="text-base font-black text-white">✨ Create New Fest</h2>
+                        <p class="text-[11px] text-slate-400">Google Sign-In required for Organizer</p>
+                    </div>
+                    <span id="authStatusPill" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">🔒 Login Required</span>
+                </div>
+
+                <form id="createFestForm" onsubmit="handleCreateFest(event)" class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Fest Name *</label>
+                        <input id="fName" type="text" required placeholder="e.g., Bayanul Uloom Arts Fest" oninput="autoSlug(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-cyan-500">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <div class="col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Public URL Slug *</label>
+                            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-xl overflow-hidden">
+                                <span class="px-2.5 text-[11px] text-slate-500 bg-slate-900 border-r border-slate-800 py-2.5">/fest/</span>
+                                <input id="fSlug" type="text" required pattern="[a-z0-9\-]{3,40}" placeholder="bayan-2026" class="w-full bg-transparent px-2.5 py-2.5 text-cyan-300 font-mono outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Year</label>
+                            <input id="fYear" type="text" value="2026" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Motto / Tagline</label>
+                        <input id="fMotto" type="text" placeholder="e.g., Creativity Meets Excellence" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white outline-none focus:border-cyan-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Categories (comma-separated)</label>
+                            <input id="fCategories" type="text" value="Senior, Junior, Sub Junior" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-cyan-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Optional Admin PIN</label>
+                            <input id="fPin" type="text" placeholder="e.g., 1234 (optional)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none focus:border-cyan-500">
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+                        <div class="text-[10px] font-bold uppercase text-cyan-400">Scoring Rules (Customizable per Fest)</div>
+                        <div class="grid grid-cols-3 gap-2 text-[11px]">
+                            <div><label class="text-slate-400">Ind 1st</label><input id="rInd1" type="number" value="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                            <div><label class="text-slate-400">Ind 2nd</label><input id="rInd2" type="number" value="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                            <div><label class="text-slate-400">Ind 3rd</label><input id="rInd3" type="number" value="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                            <div><label class="text-slate-400">Grp 1st</label><input id="rGrp1" type="number" value="10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                            <div><label class="text-slate-400">Grp 2nd</label><input id="rGrp2" type="number" value="6" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                            <div><label class="text-slate-400">Grp 3rd</label><input id="rGrp3" type="number" value="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                            <div><label class="text-slate-400">Grade A</label><input id="rGrdA" type="number" value="5" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                            <div><label class="text-slate-400">Grade B</label><input id="rGrdB" type="number" value="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                            <div><label class="text-slate-400">Grade C</label><input id="rGrdC" type="number" value="1" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Logo Upload (Optional)</label>
+                            <input type="file" accept="image/*" onchange="readLogoFile(event)" class="w-full text-[11px] text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-800 file:text-cyan-300 file:font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-300 mb-1">Venue / Contact Phone</label>
+                            <input id="fVenue" type="text" placeholder="School Auditorium / Phone" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:opacity-95 text-black font-black text-sm shadow-lg">
+                        🚀 Launch Fest Portal
+                    </button>
+                </form>
+            </section>
+
+            <!-- RIGHT: My Fests & Public Directory -->
+            <section class="lg:col-span-7 space-y-6">
+                <div id="myFestsBox" class="hidden bg-slate-900/90 border border-cyan-500/30 rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <h2 class="text-sm font-black text-cyan-300">👑 My Created Fests</h2>
+                        <span id="myOwnerEmail" class="text-[11px] font-mono text-slate-400"></span>
+                    </div>
+                    <div id="myFestsList" class="space-y-2.5"></div>
+                </div>
+
+                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <h2 class="text-sm font-black text-white">🌐 Public Fests Directory</h2>
+                        <button onclick="loadFests()" class="text-xs font-bold text-cyan-400 hover:underline">↻ Refresh</button>
+                    </div>
+                    <div id="publicFestsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="text-xs text-slate-500 col-span-full py-6 text-center">Loading fests...</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • Multi-Tenant Fest Management Platform</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        let uploadedLogoUrl = '';
+        let slugManuallyEdited = false;
+
+        document.getElementById('fSlug').addEventListener('input', () => { slugManuallyEdited = true; });
+
+        function autoSlug(name) {
+            if (slugManuallyEdited) return;
+            const s = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+            document.getElementById('fSlug').value = s;
+        }
+
+        function readLogoFile(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = () => { uploadedLogoUrl = r.result; };
+            r.readAsDataURL(f);
+        }
+
+        function updateAuthPill() {
+            const pill = document.getElementById('authStatusPill');
+            if (AnyTool.Auth && AnyTool.Auth.currentUser) {
+                pill.textContent = '✓ ' + AnyTool.Auth.currentUser.name;
+                pill.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                loadMyFests();
+            } else {
+                pill.textContent = '🔒 Google Login Required';
+                pill.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                document.getElementById('myFestsBox').classList.add('hidden');
+            }
+        }
+
+        async function handleCreateFest(e) {
+            e.preventDefault();
+            if (!AnyTool.Auth.currentUser || !AnyTool.Auth.currentUser.token) {
+                AnyTool.Auth.requireLogin(() => handleCreateFest(e), 'Sign in with Google to launch and manage your Fest.');
+                return;
+            }
+            const payload = {
+                name: document.getElementById('fName').value.trim(),
+                slug: document.getElementById('fSlug').value.trim().toLowerCase(),
+                year: document.getElementById('fYear').value.trim(),
+                motto: document.getElementById('fMotto').value.trim(),
+                logoUrl: uploadedLogoUrl,
+                adminPin: document.getElementById('fPin').value.trim(),
+                categories: document.getElementById('fCategories').value.split(',').map(s => s.trim()).filter(Boolean),
+                scoringRules: {
+                    ind1: Number(document.getElementById('rInd1').value) || 5,
+                    ind2: Number(document.getElementById('rInd2').value) || 3,
+                    ind3: Number(document.getElementById('rInd3').value) || 1,
+                    grp1: Number(document.getElementById('rGrp1').value) || 10,
+                    grp2: Number(document.getElementById('rGrp2').value) || 6,
+                    grp3: Number(document.getElementById('rGrp3').value) || 3,
+                    gradeA: Number(document.getElementById('rGrdA').value) || 5,
+                    gradeB: Number(document.getElementById('rGrdB').value) || 3,
+                    gradeC: Number(document.getElementById('rGrdC').value) || 1
+                },
+                contacts: {
+                    organizer: AnyTool.Auth.currentUser.name || '',
+                    email: AnyTool.Auth.currentUser.email || '',
+                    venue: document.getElementById('fVenue').value.trim(),
+                    phone: '',
+                    whatsapp: '',
+                    notes: ''
+                }
+            };
+
+            const res = await fetch('/api/fest', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + AnyTool.Auth.currentUser.token
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                AnyTool.showToast(data.error || 'Failed to create fest', 'error');
+                return;
+            }
+            AnyTool.showToast('Fest created! Opening Admin Dashboard...', 'success');
+            window.location.href = `/fest/${data.fest.slug}/admin`;
+        }
+
+        async function loadMyFests() {
+            const u = AnyTool.Auth.currentUser;
+            if (!u || !u.token) return;
+            try {
+                const res = await fetch('/api/fest/my', {
+                    headers: { 'Authorization': 'Bearer ' + u.token }
+                });
+                const data = await res.json();
+                if (!res.ok) return;
+                const box = document.getElementById('myFestsBox');
+                const list = document.getElementById('myFestsList');
+                document.getElementById('myOwnerEmail').textContent = u.email || '';
+                box.classList.remove('hidden');
+
+                if (!data.fests || !data.fests.length) {
+                    list.innerHTML = '<div class="text-xs text-slate-400">You have not created a fest yet. Use the form on the left!</div>';
+                    return;
+                }
+                list.innerHTML = data.fests.map(f => `
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-sm font-black text-white truncate">${escapeHtml(f.name)} <span class="text-xs text-cyan-400 font-mono">(${escapeHtml(f.year)})</span></div>
+                            <div class="text-[11px] text-slate-400 font-mono">/fest/${escapeHtml(f.slug)} • ${f.teamCount} Teams • ${f.studentCount} Students</div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                            <a href="/fest/${f.slug}/admin" class="px-2.5 py-1.5 rounded-xl bg-cyan-500 text-black">⚙️ Admin</a>
+                            <a href="/fest/${f.slug}/results" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-emerald-300 border border-slate-700">🏆 Results</a>
+                            <a href="/fest/${f.slug}/slide" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-fuchsia-300 border border-slate-700">📺 Slide</a>
+                            <a href="/fest/${f.slug}" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700">🏠 Home</a>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (_) {}
+        }
+
+        async function loadFests() {
+            const list = document.getElementById('publicFestsList');
+            try {
+                const res = await fetch('/api/fest');
+                const data = await res.json();
+                if (!data.fests || !data.fests.length) {
+                    list.innerHTML = '<div class="text-xs text-slate-400 col-span-full py-6 text-center">No public fests created yet. Be the first!</div>';
+                    return;
+                }
+                list.innerHTML = data.fests.map(f => `
+                    <div class="bg-slate-950 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-4 space-y-3 transition">
+                        <div class="flex items-center gap-3">
+                            ${f.logoUrl ? `<img src="${f.logoUrl}" class="w-10 h-10 rounded-xl object-cover border border-slate-700">` : `<div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-lg">🏆</div>`}
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-black text-white truncate">${escapeHtml(f.name)}</h3>
+                                <div class="text-[11px] text-slate-400 truncate">${escapeHtml(f.motto || f.year)}</div>
+                            </div>
+                        </div>
+                        <div class="text-[11px] font-mono text-slate-400 flex justify-between">
+                            <span>${f.teamCount} Teams • ${f.studentCount} Students</span>
+                            <span class="text-emerald-400">${f.publishedCount} Published</span>
+                        </div>
+                        <div class="flex gap-1.5 pt-1 text-[11px] font-bold">
+                            <a href="/fest/${f.slug}" class="flex-1 text-center py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">Home</a>
+                            <a href="/fest/${f.slug}/results" class="flex-1 text-center py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Results</a>
+                            <a href="/fest/${f.slug}/slide" class="flex-1 text-center py-1.5 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">Slide</a>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (_) {
+                list.innerHTML = '<div class="text-xs text-rose-400 col-span-full py-6 text-center">Failed to load fests.</div>';
+            }
+        }
+
+        function escapeHtml(s) {
+            return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                updateAuthPill();
+                loadFests();
+            }, 250);
+            setInterval(updateAuthPill, 2000);
+        });
+    </script>
+</body>
+</html>
