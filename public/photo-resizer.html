@@ -492,6 +492,13 @@
                 document.getElementById('workArea').classList.remove('hidden');
                 if (cropMode === 'face') {
                     await detectFaceInImage(img);
+                    if (lastPresetName === 'HD Full Res (Original)') {
+                        const f = detectedFace || heuristicPortraitFace(img);
+                        const zoom = (parseInt(document.getElementById('zoomRange').value, 10) || 100) / 100;
+                        const nativeH = Math.min(img.height, Math.max(531, Math.round(f.height / (0.31 * zoom))));
+                        document.getElementById('wIn').value = Math.round(nativeH * 0.75);
+                        document.getElementById('hIn').value = nativeH;
+                    }
                     if (document.getElementById('bgFillMode').value.startsWith('replace:')) {
                         await ensureSegmentedPerson(img);
                     }
@@ -606,10 +613,12 @@
                 for (let x = xStart; x <= xEnd; x++) {
                     const i = (y * sw + x) * 4;
                     const diff = Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB);
-                    if (diff > 45) nonBgCount++;
+                    const prevI = (y * sw + Math.max(0, x - 1)) * 4;
+                    const edgeGrad = Math.abs(data[i] - data[prevI]) + Math.abs(data[i + 1] - data[prevI + 1]) + Math.abs(data[i + 2] - data[prevI + 2]);
+                    if (diff > 40 || edgeGrad > 24) nonBgCount++;
                     total++;
                 }
-                if (total > 0 && (nonBgCount / total) > 0.22) {
+                if (total > 0 && (nonBgCount / total) > 0.20) {
                     crownTopY = y;
                 }
             }
@@ -649,7 +658,8 @@
                 underexposed
             };
 
-            const autoHeadroom = Math.min(44, Math.max(28, Math.round((crownRatio * 0.31 + 0.12) * 100)));
+            const curZoom = (parseInt(document.getElementById('zoomRange').value, 10) || 100) / 100;
+            const autoHeadroom = Math.min(48, Math.max(28, Math.round((crownRatio * 0.31 * curZoom + 0.09) * 100)));
             document.getElementById('headroomRange').value = autoHeadroom;
             document.getElementById('headroomVal').textContent = autoHeadroom + '%';
 
@@ -1113,14 +1123,17 @@
             const targetBytes = (parseInt(document.getElementById('kbIn').value, 10) || 30) * 1024;
             const bgMode = document.getElementById('bgFillMode').value;
 
+            const prevFace = detectedFace;
+            const prevSeg = segmentedPersonCanvas;
+            const prevAnalysis = { ...faceAnalysis };
+            const prevHeadroom = document.getElementById('headroomRange').value;
+            const prevBarHtml = document.getElementById('aiInspectionBar').innerHTML;
+
             for (let i = 0; i < bulkFiles.length; i++) {
                 const file = bulkFiles[i];
                 prog.textContent = `Processing ${i + 1} / ${bulkFiles.length}: ${file.name}...`;
                 try {
                     const { img, url } = await loadImageFromFile(file);
-                    // Temporarily set globals for shared helpers, then restore
-                    const prevFace = detectedFace;
-                    const prevSeg = segmentedPersonCanvas;
                     segmentedPersonCanvas = null;
 
                     if (cropMode === 'face') {
@@ -1161,16 +1174,24 @@
                         <div class="w-full text-[10px] font-mono text-slate-300 truncate text-center" title="${baseName}">${baseName}</div>
                         <div class="w-full flex items-center justify-between gap-1">
                             <span class="text-[10px] font-mono font-bold text-emerald-400">${kb} KB</span>
-                            <a href="${dataUrl}" download="${baseName}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-black text-[10px] font-bold text-slate-200 transition">⬇ JPG</a>
+                            <div class="flex items-center gap-1">
+                                <button type="button" onclick="loadImg(bulkFiles[${i}]); window.scrollTo({top:0,behavior:'smooth'})" class="px-1.5 py-1 rounded-lg bg-slate-800 hover:bg-cyan-500 hover:text-black text-[10px] font-bold text-cyan-300 transition">✏️</button>
+                                <a href="${dataUrl}" download="${baseName}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-black text-[10px] font-bold text-slate-200 transition">⬇ JPG</a>
+                            </div>
                         </div>
                     `;
                     grid.appendChild(card);
 
                     URL.revokeObjectURL(url);
-                    detectedFace = prevFace;
-                    segmentedPersonCanvas = prevSeg;
                 } catch (_) {}
             }
+
+            detectedFace = prevFace;
+            segmentedPersonCanvas = prevSeg;
+            faceAnalysis = prevAnalysis;
+            document.getElementById('headroomRange').value = prevHeadroom;
+            document.getElementById('headroomVal').textContent = prevHeadroom + '%';
+            document.getElementById('aiInspectionBar').innerHTML = prevBarHtml;
 
             const qLabel = document.getElementById('qualityMode').value === 'full' ? '100% Full Quality' : `≤${Math.round(targetBytes / 1024)}KB`;
             prog.textContent = `✅ Completed ${bulkResults.length} / ${bulkFiles.length} photos (${w}×${h}px, ${qLabel})`;
