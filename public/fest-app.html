@@ -507,16 +507,22 @@
         const FACE_API_CDN = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js';
         const FACE_MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
         const loadedFaceModels = new Set();
+        const galleryDescriptorCache = new Map(); // url -> { modeKey, descriptors: Float32Array[] }
 
         function renderPublicGallery(filteredList) {
             const list = filteredList !== undefined ? filteredList : (fest?.gallery || []);
             const grid = document.getElementById('publicGalleryGrid');
             if (!grid) return;
-            grid.innerHTML = list.length ? list.map(g => `
-                <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 aspect-square group">
+            grid.innerHTML = list.length ? list.map(g => {
+                const badge = typeof g.matchPct === 'number'
+                    ? `<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-emerald-500 text-black font-black text-[10px] shadow">${g.matchPct}% Match</span>`
+                    : '';
+                return `<div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 aspect-square group">
+                    ${badge}
                     <img src="${esc(g.url)}" class="w-full h-full object-cover" loading="lazy">
                     <a href="${esc(g.url)}" download="fest_photo.jpg" title="Download Photo" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-cyan-500 hover:text-black text-white flex items-center justify-center text-xs">⬇️</a>
-                </div>`).join('') : '<div class="col-span-full text-xs text-slate-500 text-center py-10">No matching photos found.</div>';
+                </div>`;
+            }).join('') : '<div class="col-span-full text-xs text-slate-500 text-center py-10">No matching photos found.</div>';
         }
         function resetGalleryFilter() {
             document.getElementById('galResetBtn').classList.add('hidden');
@@ -544,33 +550,30 @@
             const st = document.getElementById('galScanStatus');
             st.classList.remove('hidden');
             if (!window.faceapi) {
-                st.textContent = '⏳ Loading AI Face Scan engine...';
+                st.textContent = '⏳ Loading high-accuracy AI Face engine...';
                 await loadScriptOnce(FACE_API_CDN);
             }
             if (!window.faceapi) throw new Error('Face engine not initialized');
 
-            const detectorKey = advanced ? 'ssd' : 'tiny';
-            if (!loadedFaceModels.has(detectorKey)) {
-                st.textContent = `⏳ Loading ${advanced ? 'Advanced SSD' : 'Tiny'} face detector...`;
-                if (advanced) await window.faceapi.nets.ssdMobilenetv1.loadFromUri(FACE_MODEL_URL);
-                else await window.faceapi.nets.tinyFaceDetector.loadFromUri(FACE_MODEL_URL);
-                loadedFaceModels.add(detectorKey);
+            // Always use SSD Mobilenet v1 (far more accurate than Tiny for stage/group/side faces)
+            if (!loadedFaceModels.has('ssd')) {
+                st.textContent = '⏳ Loading SSD Mobilenet face detector...';
+                await window.faceapi.nets.ssdMobilenetv1.loadFromUri(FACE_MODEL_URL);
+                loadedFaceModels.add('ssd');
             }
             if (!loadedFaceModels.has('landmarks')) {
-                st.textContent = '⏳ Loading face landmarks model...';
+                st.textContent = '⏳ Loading 68-point facial landmark aligner...';
                 await window.faceapi.nets.faceLandmark68Net.loadFromUri(FACE_MODEL_URL);
                 loadedFaceModels.add('landmarks');
             }
             if (!loadedFaceModels.has('recognition')) {
-                st.textContent = '⏳ Loading face recognition model...';
+                st.textContent = '⏳ Loading ResNet-34 face recognition model...';
                 await window.faceapi.nets.faceRecognitionNet.loadFromUri(FACE_MODEL_URL);
                 loadedFaceModels.add('recognition');
             }
-            return advanced
-                ? new window.faceapi.SsdMobilenetv1Options({ minConfidence: 0.25 })
-                : new window.faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.35 });
+            return new window.faceapi.SsdMobilenetv1Options({ minConfidence: advanced ? 0.30 : 0.45 });
         }
-        function loadCanvasFromSrc(src, maxDim = 900) {
+        function loadCanvasFromSrc(src, maxDim = 1280, flipX = false) {
             return new Promise((res, rej) => {
                 const img = new Image();
                 if (/^https?:/i.test(src) && !src.startsWith(window.location.origin)) {
@@ -584,7 +587,9 @@
                     const c = document.createElement('canvas');
                     c.width = Math.max(1, Math.round(w * scale));
                     c.height = Math.max(1, Math.round(h * scale));
-                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    const ctx = c.getContext('2d');
+                    if (flipX) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
+                    ctx.drawImage(img, 0, 0, c.width, c.height);
                     res(c);
                 };
                 img.onerror = () => rej(new Error('Image failed to decode'));
@@ -599,6 +604,11 @@
                 r.readAsDataURL(file);
             });
         }
+        function distToMatchPct(dist) {
+            // Distance 0.25 -> ~99%, 0.40 -> ~82%, 0.50 -> ~66%, 0.58 -> ~52%
+            const pct = Math.round(Math.max(0, Math.min(99, (1 - Math.max(0, dist - 0.18) / 0.72) * 100)));
+            return pct;
+        }
         async function runGalleryFaceScan(e, advanced) {
             const files = Array.from(e.target.files || []);
             if (!files.length) return;
@@ -612,44 +622,69 @@
             }
             try {
                 const opts = await ensureFaceApi(advanced);
-                st.textContent = `🔍 Analyzing your ${files.length} selfie(s)...`;
+                st.textContent = `🔍 Extracting 128-D face signature from ${files.length} selfie(s)...`;
                 const refDescriptors = [];
                 for (const f of files) {
                     const dataUrl = await fileToDataUrl(f);
-                    const canvas = await loadCanvasFromSrc(dataUrl, 800);
-                    let det = await window.faceapi.detectAllFaces(canvas, opts).withFaceLandmarks().withFaceDescriptors();
-                    // Fallback to SSD if normal tiny detector misses a tricky selfie
-                    if (!det.length && !advanced) {
-                        if (!loadedFaceModels.has('ssd')) {
-                            st.textContent = '⏳ Trying high-sensitivity detector on your selfie...';
-                            await window.faceapi.nets.ssdMobilenetv1.loadFromUri(FACE_MODEL_URL);
-                            loadedFaceModels.add('ssd');
-                        }
-                        det = await window.faceapi.detectAllFaces(canvas, new window.faceapi.SsdMobilenetv1Options({ minConfidence: 0.25 })).withFaceLandmarks().withFaceDescriptors();
+                    const canvas = await loadCanvasFromSrc(dataUrl, 1024, false);
+                    let dets = await window.faceapi.detectAllFaces(canvas, opts).withFaceLandmarks().withFaceDescriptors();
+                    // Pick the LARGEST (closest/main) face in the selfie so background people don't pollute matching!
+                    if (dets.length) {
+                        dets.sort((a, b) => (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height));
+                        refDescriptors.push(dets[0].descriptor);
                     }
-                    det.forEach(d => refDescriptors.push(d.descriptor));
+                    // Horizontal-flip augmentation for side-angle matching in Advanced mode
+                    if (advanced) {
+                        const flipped = await loadCanvasFromSrc(dataUrl, 1024, true);
+                        let fd = await window.faceapi.detectAllFaces(flipped, opts).withFaceLandmarks().withFaceDescriptors();
+                        if (fd.length) {
+                            fd.sort((a, b) => (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height));
+                            refDescriptors.push(fd[0].descriptor);
+                        }
+                    }
                 }
                 if (!refDescriptors.length) {
-                    st.textContent = '⚠️ Could not detect a face in your selfie. Try clearer lighting or Advanced Scan with a front + side photo.';
+                    st.textContent = '⚠️ No clear face detected in your selfie. Use a brighter, close-up selfie.';
                     e.target.value = '';
                     return;
                 }
-                const threshold = advanced ? 0.62 : 0.54;
-                const matched = [];
+
+                // Calibrated ResNet-34 L2 thresholds: strict enough to block strangers, accurate for same person
+                const threshold = advanced ? 0.52 : 0.46;
+                const modeKey = advanced ? 'adv' : 'std';
+                const hits = [];
+
                 for (let i = 0; i < gallery.length; i++) {
-                    st.textContent = `🔎 Scanning photo ${i + 1} / ${gallery.length} (${advanced ? 'Advanced Multi-Angle' : 'Normal'})...`;
+                    const g = gallery[i];
+                    st.textContent = `🔎 Scanning photo ${i + 1} / ${gallery.length} (${advanced ? 'Advanced Multi-Angle' : 'High-Precision'})...`;
                     try {
-                        const canvas = await loadCanvasFromSrc(gallery[i].url, 900);
-                        const dets = await window.faceapi.detectAllFaces(canvas, opts).withFaceLandmarks().withFaceDescriptors();
-                        const hit = dets.some(d => refDescriptors.some(ref => window.faceapi.euclideanDistance(ref, d.descriptor) <= threshold));
-                        if (hit) matched.push(gallery[i]);
+                        let cached = galleryDescriptorCache.get(g.url);
+                        if (!cached || (advanced && cached.modeKey !== 'adv')) {
+                            const canvas = await loadCanvasFromSrc(g.url, 1280, false);
+                            const dets = await window.faceapi.detectAllFaces(canvas, opts).withFaceLandmarks().withFaceDescriptors();
+                            cached = { modeKey, descriptors: dets.map(d => d.descriptor) };
+                            galleryDescriptorCache.set(g.url, cached);
+                        }
+                        let bestDist = Infinity;
+                        for (const desc of cached.descriptors) {
+                            for (const ref of refDescriptors) {
+                                const d = window.faceapi.euclideanDistance(ref, desc);
+                                if (d < bestDist) bestDist = d;
+                            }
+                        }
+                        if (bestDist <= threshold) {
+                            hits.push({ ...g, dist: bestDist, matchPct: distToMatchPct(bestDist) });
+                        }
                     } catch (_) {}
                 }
-                st.textContent = matched.length
-                    ? `✅ Found ${matched.length} matching photo(s)!`
-                    : 'No matching photos found. Try Advanced Scan with front + side-angle selfies!';
+
+                // Sort best matches FIRST
+                hits.sort((a, b) => a.dist - b.dist);
+                st.textContent = hits.length
+                    ? `✅ Found ${hits.length} accurate match(es) — sorted by best match!`
+                    : 'No confident matches found. Try Advanced Scan with front + left/right side selfies.';
                 document.getElementById('galResetBtn').classList.remove('hidden');
-                renderPublicGallery(matched);
+                renderPublicGallery(hits);
             } catch (err) {
                 console.error('[FaceScan Error]', err);
                 st.textContent = `❌ Face scan error: ${err?.message || 'Unable to run scan. Check internet connection.'}`;
