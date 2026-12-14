@@ -92,6 +92,9 @@
                         </div>
                     </div>
 
+                    <!-- Smart AI Inspection Chips (Cap, Glasses, Lighting, Tilt) -->
+                    <div id="aiInspectionBar" class="hidden flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div>
                             <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Face Zoom (Size)</span><span id="zoomVal" class="font-mono text-cyan-300">100%</span></label>
@@ -117,8 +120,18 @@
                         </div>
                     </div>
 
-                    <!-- Optional Name & Date Stamp -->
+                    <!-- Auto Lighting & Name/Date Stamp -->
                     <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                        <div class="flex flex-wrap items-center gap-4">
+                            <label class="inline-flex items-center gap-2 text-xs font-bold text-cyan-300 cursor-pointer">
+                                <input id="autoEnhanceToggle" type="checkbox" checked onchange="processResize()" class="accent-cyan-400 rounded">
+                                <span>✨ Auto Studio Lighting &amp; Clarity</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
+                                <input id="autoStraightenToggle" type="checkbox" checked onchange="processResize()" class="accent-emerald-400 rounded">
+                                <span>📐 Auto Straighten Face</span>
+                            </label>
+                        </div>
                         <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
                             <input id="stampToggle" type="checkbox" onchange="toggleStampInputs()" class="accent-emerald-400 rounded">
                             <span>🏷️ Add Name &amp; Date Strip (Bottom)</span>
@@ -267,9 +280,11 @@
         let selfieSegInstance = null;
         let cropMode = 'face'; // 'face' | 'full'
         let detectedFace = null;
+        let faceAnalysis = { hasCapOrTallCrown: false, crownRatio: 0.45, glareDetected: false, tiltDeg: 0, underexposed: false };
         let faceModelLoaded = false;
+        let landmarkModelLoaded = false;
         let lastOutputDataUrl = '';
-        let lastPresetName = 'Passport HD';
+        let lastPresetName = 'Student Standard';
 
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
@@ -351,14 +366,18 @@
         }
 
         async function ensureFaceModel() {
-            if (faceModelLoaded || !window.faceapi) return faceModelLoaded;
+            if (!window.faceapi) return false;
             try {
                 const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
-                await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
-                faceModelLoaded = true;
-            } catch (_) {
-                faceModelLoaded = false;
-            }
+                if (!faceModelLoaded) {
+                    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                    faceModelLoaded = true;
+                }
+                if (!landmarkModelLoaded) {
+                    await faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL);
+                    landmarkModelLoaded = true;
+                }
+            } catch (_) {}
             return faceModelLoaded;
         }
 
@@ -514,25 +533,142 @@
                     off.width = Math.max(1, Math.round(img.width * scale));
                     off.height = Math.max(1, Math.round(img.height * scale));
                     off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
-                    const dets = await faceapi.detectAllFaces(off, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 }));
+
+                    let dets = [];
+                    if (landmarkModelLoaded) {
+                        dets = await faceapi.detectAllFaces(off, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 })).withFaceLandmarks(true);
+                    } else {
+                        dets = await faceapi.detectAllFaces(off, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 }));
+                    }
+
                     if (dets && dets.length) {
-                        dets.sort((a, b) => (b.box.width * b.box.height) - (a.box.width * a.box.height));
-                        const b = dets[0].box;
+                        dets.sort((a, b) => {
+                            const ba = a.detection ? a.detection.box : a.box;
+                            const bb = b.detection ? b.detection.box : b.box;
+                            return (bb.width * bb.height) - (ba.width * ba.height);
+                        });
+                        const top = dets[0];
+                        const b = top.detection ? top.detection.box : top.box;
+                        let tiltDeg = 0;
+                        if (top.landmarks) {
+                            const le = top.landmarks.getLeftEye();
+                            const re = top.landmarks.getRightEye();
+                            if (le.length && re.length) {
+                                const lc = { x: le.reduce((s, p) => s + p.x, 0) / le.length, y: le.reduce((s, p) => s + p.y, 0) / le.length };
+                                const rc = { x: re.reduce((s, p) => s + p.x, 0) / re.length, y: re.reduce((s, p) => s + p.y, 0) / re.length };
+                                tiltDeg = Math.atan2(rc.y - lc.y, rc.x - lc.x) * (180 / Math.PI);
+                            }
+                        }
                         detectedFace = {
                             x: b.x / scale,
                             y: b.y / scale,
                             width: b.width / scale,
                             height: b.height / scale,
+                            tiltDeg,
                             method: 'AI FaceNet'
                         };
-                        setFaceStatus('✅ Face Detected', 'emerald');
+                        analyzeFaceAccessoriesAndAutoFit(img, detectedFace);
+                        setFaceStatus('✅ AI Face + Cap/Glasses Ready', 'emerald');
                         return;
                     }
                 }
             } catch (_) {}
 
             detectedFace = heuristicPortraitFace(img);
+            analyzeFaceAccessoriesAndAutoFit(img, detectedFace);
             setFaceStatus(detectedFace.method === 'Portrait Auto' ? '⚠️ Auto Portrait Framing' : '✅ Smart Face Framing', 'amber');
+        }
+
+        function analyzeFaceAccessoriesAndAutoFit(img, face) {
+            const c = document.createElement('canvas');
+            const sw = 160;
+            const sh = Math.max(60, Math.round((img.height / img.width) * sw));
+            c.width = sw; c.height = sh;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, sw, sh);
+            const data = ctx.getImageData(0, 0, sw, sh).data;
+
+            const sx = sw / img.width, sy = sh / img.height;
+            const fx = Math.max(0, Math.round(face.x * sx));
+            const fy = Math.max(0, Math.round(face.y * sy));
+            const fw = Math.max(8, Math.round(face.width * sx));
+            const fh = Math.max(8, Math.round(face.height * sy));
+
+            const edges = sampleEdgeColors(img);
+            const bgR = edges.topAvg[0], bgG = edges.topAvg[1], bgB = edges.topAvg[2];
+
+            let crownTopY = fy;
+            const scanStartY = Math.max(0, Math.round(fy - fh * 0.75));
+            const xStart = Math.max(0, Math.round(fx + fw * 0.15));
+            const xEnd = Math.min(sw - 1, Math.round(fx + fw * 0.85));
+            for (let y = fy - 1; y >= scanStartY; y--) {
+                let nonBgCount = 0, total = 0;
+                for (let x = xStart; x <= xEnd; x++) {
+                    const i = (y * sw + x) * 4;
+                    const diff = Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB);
+                    if (diff > 45) nonBgCount++;
+                    total++;
+                }
+                if (total > 0 && (nonBgCount / total) > 0.22) {
+                    crownTopY = y;
+                }
+            }
+            const crownAboveFacePx = Math.max(0, fy - crownTopY);
+            const crownRatio = crownAboveFacePx / Math.max(1, fh);
+            const hasCapOrTallCrown = crownRatio > 0.38;
+
+            let glarePixels = 0, eyeTotal = 0, lumSum = 0, faceTotal = 0;
+            const eyeY0 = Math.max(0, Math.round(fy + fh * 0.22));
+            const eyeY1 = Math.min(sh - 1, Math.round(fy + fh * 0.52));
+            for (let y = eyeY0; y <= eyeY1; y++) {
+                for (let x = xStart; x <= xEnd; x++) {
+                    const i = (y * sw + x) * 4;
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    if (lum > 242 && (maxC - minC) < 18) glarePixels++;
+                    eyeTotal++;
+                }
+            }
+            for (let y = fy; y <= Math.min(sh - 1, fy + fh); y++) {
+                for (let x = xStart; x <= xEnd; x++) {
+                    const i = (y * sw + x) * 4;
+                    lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                    faceTotal++;
+                }
+            }
+            const glareDetected = eyeTotal > 0 && (glarePixels / eyeTotal) > 0.035;
+            const avgFaceLum = faceTotal > 0 ? (lumSum / faceTotal) : 130;
+            const underexposed = avgFaceLum < 98;
+
+            faceAnalysis = {
+                hasCapOrTallCrown,
+                crownRatio,
+                glareDetected,
+                tiltDeg: face.tiltDeg || 0,
+                underexposed
+            };
+
+            const autoHeadroom = Math.min(44, Math.max(28, Math.round((crownRatio * 0.31 + 0.12) * 100)));
+            document.getElementById('headroomRange').value = autoHeadroom;
+            document.getElementById('headroomVal').textContent = autoHeadroom + '%';
+
+            const bar = document.getElementById('aiInspectionBar');
+            bar.classList.remove('hidden');
+            const chips = [];
+            chips.push(hasCapOrTallCrown
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🎓 Cap/Crown Auto-Fit (${autoHeadroom}%)</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">✅ Headroom Auto-Fit (${autoHeadroom}%)</span>`);
+            chips.push(glareDetected
+                ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">👓 Glasses Glare Detected</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">👓 Eyes Clear</span>`);
+            if (Math.abs(faceAnalysis.tiltDeg) >= 1.2 && Math.abs(faceAnalysis.tiltDeg) <= 15) {
+                chips.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">📐 Auto-Leveled (${faceAnalysis.tiltDeg.toFixed(1)}°)</span>`);
+            }
+            if (underexposed) {
+                chips.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">☀️ Face Brightness Boosted</span>`);
+            }
+            bar.innerHTML = chips.join('');
         }
 
         function heuristicPortraitFace(img) {
@@ -741,7 +877,27 @@
                 }
             }
 
-            drawSharpStepDown(ctx, srcDrawable, 0, 0, img.width, img.height, destX, destY, destW, destH);
+            const doStraighten = document.getElementById('autoStraightenToggle')?.checked;
+            const tiltRad = (doStraighten && Math.abs(faceAnalysis.tiltDeg) >= 1.2 && Math.abs(faceAnalysis.tiltDeg) <= 15)
+                ? (-faceAnalysis.tiltDeg * Math.PI / 180)
+                : 0;
+
+            if (tiltRad !== 0) {
+                ctx.save();
+                const pivotX = outW / 2;
+                const pivotY = (face.y + face.height * 0.4 - cropY) * scaleY;
+                ctx.translate(pivotX, pivotY);
+                ctx.rotate(tiltRad);
+                ctx.translate(-pivotX, -pivotY);
+                drawSharpStepDown(ctx, srcDrawable, 0, 0, img.width, img.height, destX, destY, destW, destH);
+                ctx.restore();
+            } else {
+                drawSharpStepDown(ctx, srcDrawable, 0, 0, img.width, img.height, destX, destY, destW, destH);
+            }
+
+            if (document.getElementById('autoEnhanceToggle')?.checked) {
+                enhanceStudioLighting(ctx, outW, outH, faceAnalysis.underexposed);
+            }
 
             if (needsTopExtend && bgMode === 'auto') {
                 const seamH = Math.max(6, Math.min(18, outH * 0.06));
@@ -786,6 +942,24 @@
             if (needsSideExtend) notes.push('Sides auto-filled');
             if (needsBottomExtend) notes.push('Bottom auto-filled');
             return notes.length ? `✨ ${notes.join(' • ')}` : '✅ Framed cleanly from photo';
+        }
+
+        function enhanceStudioLighting(ctx, w, h, boostShadows) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            const gamma = boostShadows ? 0.86 : 0.95;
+            const lut = new Uint8ClampedArray(256);
+            for (let i = 0; i < 256; i++) {
+                let v = Math.pow(i / 255, gamma) * 255;
+                v = ((v - 128) * 1.05) + 128;
+                lut[i] = Math.max(0, Math.min(255, Math.round(v)));
+            }
+            for (let i = 0; i < d.length; i += 4) {
+                d[i] = lut[d[i]];
+                d[i + 1] = lut[d[i + 1]];
+                d[i + 2] = lut[d[i + 2]];
+            }
+            ctx.putImageData(imgData, 0, 0);
         }
 
         function cleanSignatureCanvas(ctx, w, h) {
