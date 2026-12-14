@@ -237,7 +237,16 @@
         }
 
         function loginWithGoogle() {
-            AnyTool.Auth.requireLogin(() => loadAdminFest(), 'Sign in with your Organizer Google Account.');
+            if (AnyTool.Auth?.currentUser?.token) {
+                loadAdminFest();
+                return;
+            }
+            AnyTool.Auth.pendingAction = () => loadAdminFest();
+            AnyTool.Auth.openLoginModal({
+                title: 'Sign in with Google',
+                subtitle: 'Sign in with your Organizer Google Account (same login works across AnyTool & Fest pages).',
+                showGuestSkip: false
+            });
         }
 
         function unlockWithPin() {

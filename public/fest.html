@@ -111,16 +111,29 @@
 
     <script src="/js/core.js"></script>
     <script>
+        let lastLoadedMyFestsToken = '';
         function updateAuthPill() {
             const pill = document.getElementById('authStatusPill');
-            if (AnyTool.Auth && AnyTool.Auth.currentUser) {
-                pill.textContent = '✓ ' + AnyTool.Auth.currentUser.name;
+            const u = AnyTool.Auth && AnyTool.Auth.currentUser;
+            if (u && u.token) {
+                pill.textContent = '✓ ' + u.name;
                 pill.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-                loadMyFests();
+                if (lastLoadedMyFestsToken !== u.token) {
+                    lastLoadedMyFestsToken = u.token;
+                    loadMyFests();
+                }
+            } else if (u) {
+                pill.textContent = '↻ Verify Session';
+                pill.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+                if (lastLoadedMyFestsToken !== '__no_token__') {
+                    lastLoadedMyFestsToken = '__no_token__';
+                    loadMyFests();
+                }
             } else {
                 pill.textContent = '🔒 Google Login Required';
                 pill.className = 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
                 document.getElementById('myFestsBox').classList.add('hidden');
+                lastLoadedMyFestsToken = '';
             }
         }
 
@@ -240,7 +253,7 @@
                             <span class="text-emerald-400">${f.publishedCount} Published</span>
                         </div>
                         <div class="flex gap-1.5 pt-1 text-[11px] font-bold">
-                            <a href="/fest/${f.slug}" class="flex-1 text-center py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">Home</a>
+                            <a href="/fest/${f.slug}" class="flex-1 text-center py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white">👁️ View</a>
                             <a href="/fest/${f.slug}/results" class="flex-1 text-center py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">Results</a>
                             <a href="/fest/${f.slug}/slide" class="flex-1 text-center py-1.5 rounded-xl bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/30">Slide</a>
                         </div>
