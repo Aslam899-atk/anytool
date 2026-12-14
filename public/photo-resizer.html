@@ -71,11 +71,12 @@
                     <span id="faceStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">Ready</span>
                 </div>
 
-                <!-- Presets (Standard Passport, HD Full Res, Custom) -->
+                <!-- Presets (Close-Up Passport, Standard Student, HD Full Res, Custom) -->
                 <div class="space-y-2">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Select Size Mode</div>
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="applyPreset(413,531,50,'face',100,34,'auto','Passport 35×45mm (413×531)')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-xs font-black text-emerald-300">🪪 Passport 35×45mm (413×531)</button>
+                        <button type="button" onclick="applyPreset(413,531,50,'face',100,34,'auto','Student Standard (413×531)')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-xs font-black text-emerald-300">🪪 Student Standard (413×531)</button>
+                        <button type="button" onclick="applyPreset(413,531,50,'face',158,19,'auto','Passport Close-Up (413×531)')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold text-slate-200">📸 Passport Close-Up (413×531)</button>
                         <button type="button" onclick="applyPreset(0,0,500,'face',100,34,'auto','HD Full Res (Original)')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold text-slate-200">💎 HD Full Res (Crop Only)</button>
                         <button type="button" onclick="focusCustomSize()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-cyan-900/50 border border-cyan-500/40 text-xs font-bold text-cyan-300">⚙️ Custom Size</button>
                     </div>
@@ -94,7 +95,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div>
                             <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Face Zoom (Size)</span><span id="zoomVal" class="font-mono text-cyan-300">100%</span></label>
-                            <input id="zoomRange" type="range" min="70" max="140" value="100" oninput="onFramingChange()" class="w-full accent-emerald-400">
+                            <input id="zoomRange" type="range" min="70" max="170" value="100" oninput="onFramingChange()" class="w-full accent-emerald-400">
                         </div>
                         <div>
                             <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Top Headroom (Cap/Topi Safe)</span><span id="headroomVal" class="font-mono text-cyan-300">34%</span></label>
