@@ -1242,7 +1242,7 @@
             const chestOpts = allowed.map(s => `<option value="${esc(s.chestNo)}">${esc(s.name)}${teamName(s.teamId) ? ' (' + esc(teamName(s.teamId)) + ')' : ''}</option>`).join('');
             const nameOpts = allowed.map(s => `<option value="${esc(s.name)}">#${esc(s.chestNo)}${teamName(s.teamId) ? ' (' + esc(teamName(s.teamId)) + ')' : ''}</option>`).join('');
             const teamOpts = `<option value="">Auto / Select Team</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
-            const catHint = p ? `<div class="text-[11px] text-cyan-300 bg-cyan-950/30 border border-cyan-500/20 rounded-xl px-3 py-1.5">🎯 Showing <b>${allowed.length}</b> ${esc(p.category)} student(s) only — type Chest No <b>or</b> Name to auto-fill!</div>` : '';
+            const catHint = p ? `<div class="text-[11px] text-cyan-300 bg-cyan-950/30 border border-cyan-500/20 rounded-xl px-3 py-1.5">🎯 Showing <b>${allowed.length}</b> ${esc(p.category)} student(s) only — enter <b>Chest No</b> or <b>Name</b> so points count toward Overall &amp; Category Champion!</div>` : '';
             document.getElementById('winnersEditor').innerHTML = `
                 <datalist id="winChestList">${chestOpts}</datalist>
                 <datalist id="winNameList">${nameOpts}</datalist>

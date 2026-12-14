@@ -168,7 +168,11 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
                 else if (g === 'C') pts += Number(rules.gradeC);
 
                 let tid = w.teamId;
-                const stu = w.chestNo ? studentMap.get(String(w.chestNo).toLowerCase()) : null;
+                const wChest = String(w.chestNo || '').trim().toLowerCase();
+                const wName = String(w.studentName || '').trim().toLowerCase();
+                const stu = wChest
+                    ? studentMap.get(wChest)
+                    : (wName ? Array.from(studentMap.values()).find(s => String(s.name || '').trim().toLowerCase() === wName) : null);
                 if (!tid && stu) tid = stu.teamId;
 
                 const tm = tid ? teamMap.get(tid) : null;
