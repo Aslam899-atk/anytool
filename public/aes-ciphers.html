@@ -55,27 +55,44 @@
                     </div>
 
                     <div class="space-y-3">
-                        <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Plaintext / Ciphertext</label>
-                            <textarea id="aesInput" rows="3" placeholder="Enter sensitive text to encrypt or decrypt..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"></textarea>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Cipher Encoding Format</label>
+                                <select id="aesEncoding" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300 focus:outline-none focus:border-cyan-500">
+                                    <option value="base64" selected>Base64 (Standard)</option>
+                                    <option value="base64url">Base64URL (URL-Safe)</option>
+                                    <option value="hex">Hexadecimal (Hex)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Secret Passphrase</label>
+                                <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl px-2 focus-within:border-cyan-500">
+                                    <input id="aesPass" type="password" placeholder="Enter secret key..." class="w-full bg-transparent px-1.5 py-2 text-xs font-mono text-slate-200 focus:outline-none">
+                                    <button type="button" onclick="toggleAesPass()" title="Show/Hide Password" class="text-xs text-slate-400 hover:text-white px-1.5">👁️</button>
+                                    <button type="button" onclick="genAesPass()" title="Generate Random Key" class="text-xs text-cyan-400 hover:text-cyan-300 px-1.5 font-bold">🎲</button>
+                                </div>
+                            </div>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Secret Passphrase</label>
-                            <input id="aesPass" type="password" placeholder="Enter secret encryption key..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Plaintext / Ciphertext Input</label>
+                            <textarea id="aesInput" rows="3" placeholder="Enter plaintext to Encrypt (Encode) or ciphertext to Decrypt (Decode)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-500"></textarea>
                         </div>
 
                         <div class="flex space-x-2">
                             <button onclick="runAesEncrypt()" class="flex-1 bg-cyan-600 hover:bg-cyan-500 text-black font-bold py-2.5 rounded-xl text-xs transition">
-                                Encrypt (AES-256) 🔒
+                                🔒 Encrypt / Encode
                             </button>
-                            <button onclick="runAesDecrypt()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold py-2.5 rounded-xl text-xs border border-slate-700 transition">
-                                Decrypt 🔓
+                            <button onclick="runAesDecrypt()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-black font-bold py-2.5 rounded-xl text-xs transition">
+                                🔓 Decrypt / Decode
                             </button>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Result Output</label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">Result Output</label>
+                                <button type="button" onclick="swapAesIO()" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300">⇅ Move Output to Input</button>
+                            </div>
                             <textarea id="aesOutput" rows="3" readonly placeholder="Output will appear here..." class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs font-mono text-cyan-300 focus:outline-none"></textarea>
                         </div>
 
@@ -159,10 +176,64 @@
             );
         }
 
+        function toggleAesPass() {
+            const inp = document.getElementById('aesPass');
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+        }
+
+        function genAesPass() {
+            const arr = crypto.getRandomValues(new Uint8Array(18));
+            const key = btoa(String.fromCharCode(...arr)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            const inp = document.getElementById('aesPass');
+            inp.value = key;
+            inp.type = 'text';
+            if (window.AnyTool) AnyTool.showToast('Generated strong 144-bit passphrase!', 'success');
+        }
+
+        function swapAesIO() {
+            const out = document.getElementById('aesOutput').value;
+            if (!out) return;
+            document.getElementById('aesInput').value = out;
+            document.getElementById('aesOutput').value = '';
+        }
+
+        function encodeAesBytes(bytes, fmt) {
+            if (fmt === 'hex') {
+                return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+            }
+            let bin = '';
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            const b64 = btoa(bin);
+            if (fmt === 'base64url') {
+                return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            }
+            return b64;
+        }
+
+        function decodeAesBytes(str, fmt) {
+            const clean = str.trim();
+            if (fmt === 'hex' || (/^[0-9a-fA-F]+$/.test(clean) && clean.length >= 60 && clean.length % 2 === 0)) {
+                if (clean.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(clean)) throw new Error('Invalid Hex');
+                const out = new Uint8Array(clean.length / 2);
+                for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+                return out;
+            }
+            let b64 = clean.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            const raw = atob(b64);
+            const buffer = new Uint8Array(raw.length);
+            for (let i = 0; i < raw.length; i++) buffer[i] = raw.charCodeAt(i);
+            return buffer;
+        }
+
         async function runAesEncrypt() {
             try {
                 const text = document.getElementById('aesInput').value;
                 const pass = document.getElementById('aesPass').value;
+                const fmt = document.getElementById('aesEncoding').value;
                 if (!text || !pass) {
                     AnyTool.showToast("Please enter both text and password!", "error");
                     return;
@@ -181,9 +252,8 @@
                 buffer.set(iv, salt.byteLength);
                 buffer.set(new Uint8Array(encrypted), salt.byteLength + iv.byteLength);
 
-                const b64 = btoa(String.fromCharCode.apply(null, buffer));
-                document.getElementById('aesOutput').value = b64;
-                AnyTool.showToast("Text encrypted with AES-256 GCM! ✓", "success");
+                document.getElementById('aesOutput').value = encodeAesBytes(buffer, fmt);
+                AnyTool.showToast(`Encrypted & encoded as ${fmt.toUpperCase()}! ✓`, "success");
             } catch (e) {
                 AnyTool.showToast("Encryption error: " + e.message, "error");
             }
@@ -191,15 +261,15 @@
 
         async function runAesDecrypt() {
             try {
-                const b64 = document.getElementById('aesInput').value.trim();
+                const rawStr = document.getElementById('aesInput').value.trim();
                 const pass = document.getElementById('aesPass').value;
-                if (!b64 || !pass) {
+                const fmt = document.getElementById('aesEncoding').value;
+                if (!rawStr || !pass) {
                     AnyTool.showToast("Please enter both ciphertext and password!", "error");
                     return;
                 }
-                const raw = atob(b64);
-                const buffer = new Uint8Array(raw.length);
-                for (let i = 0; i < raw.length; i++) buffer[i] = raw.charCodeAt(i);
+                const buffer = decodeAesBytes(rawStr, fmt);
+                if (buffer.length < 29) throw new Error('Too short');
 
                 const salt = buffer.slice(0, 16);
                 const iv = buffer.slice(16, 28);
@@ -212,9 +282,9 @@
 
                 const dec = new TextDecoder();
                 document.getElementById('aesOutput').value = dec.decode(decrypted);
-                AnyTool.showToast("Text decrypted successfully! ✓", "success");
+                AnyTool.showToast("Decrypted & decoded successfully! ✓", "success");
             } catch (e) {
-                AnyTool.showToast("Decryption failed. Incorrect passphrase or corrupted data.", "error");
+                AnyTool.showToast("Decryption failed. Check passphrase, encoding format, or ciphertext.", "error");
             }
         }
 
