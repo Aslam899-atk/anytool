@@ -462,7 +462,19 @@ app.post('/api/auth/google-verify', async (req, res) => {
             lastLogin: new Date().toISOString()
         };
         await upsertUserAsync(userObj);
-        await appendLoginLogAsync({ name: userObj.name, email: userObj.email, picture: userObj.picture, mode: 'app', source: 'google-verify', isNew: false });
+        const tgToken = process.env.TELEGRAM_BOT_TOKEN;
+        const tgChat = process.env.TELEGRAM_CHANNEL_ID;
+        if (tgToken && tgChat) {
+            const tgText = `🔑 <b>Google App Login</b>\n\n` +
+                `<b>Name:</b> ${escapeHtml(userObj.name)}\n` +
+                `<b>Email:</b> ${escapeHtml(userObj.email)}\n` +
+                `<b>Time:</b> ${new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })} IST`;
+            fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: tgChat, text: tgText, parse_mode: 'HTML' })
+            }).catch(() => {});
+        }
 
         const token = signSyncToken(userEmail);
         res.json({ ok: true, user: { email: userEmail, name: profile.name || userEmail.split('@')[0], picture: profile.picture || '' }, token });
@@ -639,35 +651,29 @@ app.post('/api/auth/google', async (req, res) => {
                 loginCount: 1
             };
             users.unshift(user);
+        }
 
-            // Notify Telegram if configured
-            const botToken = process.env.TELEGRAM_BOT_TOKEN;
-            const chatId = process.env.TELEGRAM_CHANNEL_ID;
-            if (botToken && chatId) {
-                const tgText = `🎉 <b>New User Logged In via Google!</b>\n\n` +
-                    `<b>Name:</b> ${escapeHtml(user.name)}\n` +
-                    `<b>Email:</b> ${escapeHtml(user.email || 'N/A')}\n` +
-                    `<b>Mode:</b> ${escapeHtml(user.mode)}\n` +
-                    `<b>Total Users:</b> ${users.length}\n` +
-                    `<b>Time:</b> ${new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })} IST`;
+        // Notify Telegram on every Google login if configured
+        const botToken = process.env.TELEGRAM_BOT_TOKEN;
+        const chatId = process.env.TELEGRAM_CHANNEL_ID;
+        if (botToken && chatId) {
+            const header = existingIdx === -1 ? '🎉 <b>New User Logged In via Google!</b>' : '🔑 <b>User Signed In via Google</b>';
+            const tgText = `${header}\n\n` +
+                `<b>Name:</b> ${escapeHtml(user.name)}\n` +
+                `<b>Email:</b> ${escapeHtml(user.email || 'N/A')}\n` +
+                `<b>Mode:</b> ${escapeHtml(user.mode)}\n` +
+                `<b>Logins:</b> ${user.loginCount || 1}\n` +
+                `<b>Total Users:</b> ${users.length}\n` +
+                `<b>Time:</b> ${new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' })} IST`;
 
-                fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: chatId, text: tgText, parse_mode: 'HTML' })
-                }).catch(() => { });
-            }
+            fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: chatId, text: tgText, parse_mode: 'HTML' })
+            }).catch(() => { });
         }
 
         await upsertUserAsync(user);
-        await appendLoginLogAsync({
-            name: user.name,
-            email: user.email,
-            picture: user.picture,
-            mode: user.mode || 'standard',
-            source: 'web',
-            isNew: existingIdx === -1
-        });
         res.json({ success: true, user });
     } catch (err) {
         console.error('Google Auth Error:', err);

@@ -104,23 +104,7 @@
                 </div>
             </section>
 
-            <!-- Login Notifications / Messages -->
-            <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-base font-black text-white">🔔 Login Messages &amp; Activity</h2>
-                    <span id="loginLogsCount" class="text-xs font-mono text-emerald-400">0 recent</span>
-                </div>
-                <div id="loginLogsTable" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
-            </section>
-
-            <!-- Logged-in Users List -->
-            <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-base font-black text-white">👥 All Signed-In Google Accounts</h2>
-                    <span id="usersCountBadge" class="text-xs font-mono text-cyan-400">0 accounts</span>
-                </div>
-                <div id="usersTable" class="space-y-2 max-h-96 overflow-y-auto text-xs"></div>
-            </section>
+            <!-- Login Notifications / Messages & Accounts hidden (Telegram-only mode) -->
 
             <!-- Contact & Suggestions List -->
             <section class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
@@ -162,39 +146,6 @@
             populateAppForm();
 
             const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-            const logs = data.loginLogs || [];
-            document.getElementById('loginLogsCount').textContent = `${logs.length} recent`;
-            document.getElementById('loginLogsTable').innerHTML = logs.length ? logs.map(l => `
-                <div class="flex items-center justify-between p-3 bg-slate-950 border border-slate-800 rounded-xl">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <img src="${esc(l.picture || '/favicon-32x32.png')}" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full object-cover flex-shrink-0">
-                        <div class="min-w-0">
-                            <div class="font-bold text-white truncate">${l.isNew ? '🎉 New Account:' : '🔑 Signed In:'} ${esc(l.name)}</div>
-                            <div class="text-slate-400 font-mono truncate">${esc(l.email)} • ${esc(l.source || 'web')} (${esc(l.mode || 'standard')})</div>
-                        </div>
-                    </div>
-                    <span class="text-[10px] font-mono text-slate-400 whitespace-nowrap ml-2">${new Date(l.timestamp).toLocaleString()}</span>
-                </div>
-            `).join('') : '<p class="text-slate-500">No login messages recorded yet.</p>';
-
-            const uList = data.users || [];
-            document.getElementById('usersCountBadge').textContent = `${uList.length} accounts`;
-            document.getElementById('usersTable').innerHTML = uList.length ? uList.map(u => `
-                <div class="flex items-center justify-between p-3 bg-slate-950 border border-slate-800 rounded-xl">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <img src="${esc(u.picture || '/favicon-32x32.png')}" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full object-cover flex-shrink-0">
-                        <div class="min-w-0">
-                            <div class="font-bold text-white truncate">${esc(u.name)}</div>
-                            <div class="text-slate-400 font-mono truncate">${esc(u.email)}</div>
-                        </div>
-                    </div>
-                    <div class="text-right ml-2 flex-shrink-0">
-                        <div class="text-[11px] font-mono text-cyan-400 font-bold">Logins: ${u.loginCount || 1}</div>
-                        <div class="text-[10px] text-slate-500 font-mono">${u.lastLogin ? new Date(u.lastLogin).toLocaleString() : ''}</div>
-                    </div>
-                </div>
-            `).join('') : '<p class="text-slate-500">No users signed in yet.</p>';
 
             const cList = data.contacts || [];
             document.getElementById('contactsTable').innerHTML = cList.length ? cList.map(c => `
