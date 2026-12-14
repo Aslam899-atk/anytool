@@ -140,40 +140,64 @@
                 <div id="selectedProgramInfo" class="hidden text-xs bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"></div>
             </div>
 
-            <!-- Step 2: Multi-Angle Face Scan -->
-            <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-7 h-7 rounded-full bg-purple-500 text-white text-xs font-black flex items-center justify-center">2</span>
-                        <div>
-                            <h2 class="text-base sm:text-lg font-bold text-white">Scan Your Face (Multi-Angle)</h2>
-                            <p class="text-[11px] text-slate-400">Add Front face (required) + optional Left/Right side profile to catch stage &amp; speaking photos!</p>
-                        </div>
+            <!-- Step 2: Single iPhone Face ID-Style Guided 360° Scanner -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-8 text-center space-y-5">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-700/50 text-emerald-300 text-[11px] font-bold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Face ID–Style Scan • Front &amp; Rear Camera</span>
                     </div>
-                    <span id="anglesReadyBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">0/3 angles ready</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white">Scan Your Face</h2>
+                    <p id="faceIdInstruction" class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+                        One camera scan — slowly turn your head left, right, up &amp; down just like iPhone Face ID. All matching photos appear automatically!
+                    </p>
                 </div>
 
-                <!-- 3 Angle Slots -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="angleSlotsGrid"></div>
-
-                <!-- Match Sensitivity + Action Button -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-800">
-                    <div class="space-y-1 flex-1 max-w-md">
-                        <label class="flex justify-between text-xs font-bold text-slate-300">
-                            <span>Match Sensitivity</span>
-                            <span id="sensitivityLabel" class="font-mono text-pink-300">Balanced (0.50)</span>
-                        </label>
-                        <input id="sensitivitySlider" type="range" min="0.38" max="0.58" step="0.01" value="0.50" oninput="updateSensitivityLabel()" class="w-full accent-pink-500">
-                        <div class="flex justify-between text-[10px] text-slate-500">
-                            <span>Strict (0.38)</span>
-                            <span>Balanced (0.50)</span>
-                            <span>Wide / Side (0.58)</span>
+                <!-- Circular Viewfinder with 32-segment Face ID Progress Ring -->
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 mx-auto flex items-center justify-center">
+                    <svg id="faceIdRing" viewBox="0 0 280 280" class="w-full h-full absolute inset-0 -rotate-90 pointer-events-none"></svg>
+                    <div id="faceIdCircleWrap" class="w-52 h-52 sm:w-60 sm:h-60 rounded-full overflow-hidden bg-slate-950 border-2 border-slate-700 relative flex items-center justify-center shadow-2xl">
+                        <video id="faceIdVideo" autoplay playsinline muted class="hidden w-full h-full object-cover scale-x-[-1]"></video>
+                        <div id="faceIdPlaceholder" class="text-center px-4 space-y-2">
+                            <div class="text-5xl">🙂</div>
+                            <p class="text-[11px] text-slate-400 font-semibold">Tap <strong class="text-white">Start Face Scan</strong> below</p>
                         </div>
                     </div>
-                    <button id="findPhotosBtn" type="button" onclick="findMyPhotos()" class="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-black text-sm shadow-lg shadow-pink-500/25 transition flex items-center justify-center gap-2">
-                        <span>✨ Find My Photos</span>
+                </div>
+
+                <!-- Live Status Pill -->
+                <div>
+                    <span id="faceIdStatus" class="inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-slate-950 border border-slate-700 text-slate-300">
+                        Ready to scan
+                    </span>
+                </div>
+
+                <!-- Controls: Single Start / Stop + Front/Rear Camera Switch -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 max-w-md mx-auto">
+                    <button id="startFaceIdBtn" type="button" onclick="toggleFaceIdScan()" class="flex-1 min-w-[180px] py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm shadow-lg shadow-emerald-500/25 transition">
+                        📷 Start Face Scan
+                    </button>
+                    <button id="flipFaceIdCamBtn" type="button" onclick="flipFaceIdCamera()" class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs transition" title="Switch Front / Rear Camera">
+                        🔄 Front / Rear
                     </button>
                 </div>
+
+                <!-- Subtle Camera-less Fallback + Sensitivity -->
+                <div class="flex flex-wrap items-center justify-center gap-4 pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
+                    <label class="cursor-pointer hover:text-cyan-300 font-semibold underline underline-offset-4">
+                        📁 No camera? Upload a selfie
+                        <input type="file" accept="image/*" class="hidden" onchange="handleQuickSelfieUpload(this)">
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <span>Sensitivity:</span>
+                        <input id="sensitivitySlider" type="range" min="0.45" max="0.65" step="0.01" value="0.58" oninput="updateSensitivityLabel()" class="w-24 accent-emerald-500">
+                        <span id="sensitivityLabel" class="font-mono text-emerald-300">0.58</span>
+                    </div>
+                </div>
+
+                <!-- Hidden compatibility nodes -->
+                <div id="angleSlotsGrid" class="hidden"></div>
+                <span id="anglesReadyBadge" class="hidden"></span>
             </div>
 
             <!-- Step 3: Results -->
@@ -772,205 +796,223 @@
             renderAngleSlots();
         };
 
-        window.handleAngleFile = async function(slot, input) {
+        // === iPHONE FACE ID–STYLE GUIDED 360° SCANNER (ONE SINGLE CAMERA) ===
+        const FACE_ID_STEPS = [
+            { id: 'center', label: 'Look Straight at Camera', check: (yaw, pitch) => Math.abs(yaw) < 0.14 && Math.abs(pitch) < 0.18 },
+            { id: 'left',   label: 'Slowly Turn Head LEFT ⬅️', check: (yaw) => yaw < -0.10 },
+            { id: 'right',  label: 'Slowly Turn Head RIGHT ➡️', check: (yaw) => yaw > 0.10 },
+            { id: 'up',     label: 'Tilt Head Slightly UP ⬆️', check: (_, pitch) => pitch < -0.06 },
+            { id: 'down',   label: 'Tilt Head Slightly DOWN ⬇️', check: (_, pitch) => pitch > 0.08 }
+        ];
+        const RING_SEGMENTS = 30;
+        let faceIdStream = null;
+        let faceIdTimer = null;
+        let faceIdRunning = false;
+        let faceIdFacing = 'user';
+        let faceIdDescriptors = [];
+        let faceIdStepIdx = 0;
+        let faceIdFramesOnStep = 0;
+
+        function buildFaceIdRing(progressCount = 0) {
+            const svg = document.getElementById('faceIdRing');
+            if (!svg) return;
+            const cx = 140, cy = 140, r1 = 122, r2 = 136;
+            let html = '';
+            for (let i = 0; i < RING_SEGMENTS; i++) {
+                const ang = (i / RING_SEGMENTS) * Math.PI * 2;
+                const x1 = cx + Math.cos(ang) * r1;
+                const y1 = cy + Math.sin(ang) * r1;
+                const x2 = cx + Math.cos(ang) * r2;
+                const y2 = cy + Math.sin(ang) * r2;
+                const active = i < progressCount;
+                html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${active ? '#10b981' : '#334155'}" stroke-width="5" stroke-linecap="round"/>`;
+            }
+            svg.innerHTML = html;
+        }
+        buildFaceIdRing(0);
+
+        function renderAngleSlots() { buildFaceIdRing(0); } // compatibility no-op
+
+        function estimatePose(landmarks) {
+            const nose = landmarks.getNose()[3]; // nose tip
+            const leftEye = landmarks.getLeftEye()[0];
+            const rightEye = landmarks.getRightEye()[3];
+            const eyeMidX = (leftEye.x + rightEye.x) / 2;
+            const eyeMidY = (leftEye.y + rightEye.y) / 2;
+            const eyeDist = Math.max(1, Math.hypot(rightEye.x - leftEye.x, rightEye.y - leftEye.y));
+            const jaw = landmarks.getJawOutline();
+            const chinY = jaw[8].y;
+            const faceH = Math.max(1, chinY - eyeMidY);
+            const yaw = (nose.x - eyeMidX) / eyeDist; // negative = left, positive = right
+            const pitch = ((nose.y - eyeMidY) / faceH) - 0.50; // negative = up, positive = down
+            return { yaw, pitch };
+        }
+
+        window.flipFaceIdCamera = async function() {
+            faceIdFacing = faceIdFacing === 'user' ? 'environment' : 'user';
+            if (faceIdRunning) {
+                await startFaceIdStream();
+            } else if (window.AnyTool && AnyTool.showToast) {
+                AnyTool.showToast(`Switched to ${faceIdFacing === 'user' ? 'Front Selfie' : 'Rear'} Camera`, 'info');
+            }
+        };
+
+        async function startFaceIdStream() {
+            if (faceIdStream) { faceIdStream.getTracks().forEach(t => t.stop()); faceIdStream = null; }
+            faceIdStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: faceIdFacing, width: { ideal: 640 }, height: { ideal: 480 } }
+            });
+            const video = document.getElementById('faceIdVideo');
+            video.srcObject = faceIdStream;
+            video.classList.remove('hidden');
+            video.classList.toggle('scale-x-[-1]', faceIdFacing === 'user');
+            document.getElementById('faceIdPlaceholder').classList.add('hidden');
+        }
+
+        function stopFaceIdScan() {
+            faceIdRunning = false;
+            if (faceIdTimer) { clearInterval(faceIdTimer); faceIdTimer = null; }
+            if (faceIdStream) { faceIdStream.getTracks().forEach(t => t.stop()); faceIdStream = null; }
+            const btn = document.getElementById('startFaceIdBtn');
+            if (btn) btn.textContent = '📷 Start Face Scan';
+        }
+
+        window.toggleFaceIdScan = async function() {
+            if (faceIdRunning) { stopFaceIdScan(); return; }
+            const slug = activeScanSlug || document.getElementById('scanProgramSelect').value || document.getElementById('scanSlugInput').value.trim();
+            if (!slug) { alert('Please select a Program first (Step 1).'); return; }
+
+            faceIdDescriptors = [];
+            faceIdStepIdx = 0;
+            faceIdFramesOnStep = 0;
+            buildFaceIdRing(0);
+            document.getElementById('faceIdStatus').textContent = 'Loading AI Face Engine...';
+            document.getElementById('startFaceIdBtn').textContent = '⏹ Stop Scan';
+            faceIdRunning = true;
+
+            try {
+                await Promise.all([ensureModelsLoaded(), startFaceIdStream()]);
+                const video = document.getElementById('faceIdVideo');
+                const statusEl = document.getElementById('faceIdStatus');
+                const instrEl = document.getElementById('faceIdInstruction');
+                const ssdOpts = new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 });
+
+                faceIdTimer = setInterval(async () => {
+                    if (!faceIdRunning || video.readyState < 2) return;
+                    try {
+                        const det = await faceapi.detectSingleFace(video, ssdOpts).withFaceLandmarks().withFaceDescriptor();
+                        if (!det) {
+                            statusEl.textContent = '🔍 Keep your face inside the circle';
+                            return;
+                        }
+                        const { yaw, pitch } = estimatePose(det.landmarks);
+                        const step = FACE_ID_STEPS[faceIdStepIdx];
+                        instrEl.innerHTML = `<strong class="text-emerald-300">Step ${faceIdStepIdx + 1}/${FACE_ID_STEPS.length}:</strong> ${step.label}`;
+
+                        // Always capture descriptor if pose matches OR after user holds for a moment (smooth, never stuck!)
+                        faceIdFramesOnStep++;
+                        const poseOk = step.check(faceIdFacing === 'user' ? -yaw : yaw, pitch);
+                        if (poseOk || faceIdFramesOnStep >= 3) {
+                            faceIdDescriptors.push(Array.from(det.descriptor));
+                            // Add horizontally flipped descriptor on straight frame to catch mirrored photos too
+                            if (step.id === 'center') {
+                                try {
+                                    const fc = document.createElement('canvas');
+                                    fc.width = video.videoWidth; fc.height = video.videoHeight;
+                                    const fctx = fc.getContext('2d');
+                                    fctx.translate(fc.width, 0); fctx.scale(-1, 1); fctx.drawImage(video, 0, 0);
+                                    const fdet = await faceapi.detectSingleFace(fc, ssdOpts).withFaceLandmarks().withFaceDescriptor();
+                                    if (fdet) faceIdDescriptors.push(Array.from(fdet.descriptor));
+                                } catch (_) {}
+                            }
+                            faceIdStepIdx++;
+                            faceIdFramesOnStep = 0;
+                            const segs = Math.round((faceIdStepIdx / FACE_ID_STEPS.length) * RING_SEGMENTS);
+                            buildFaceIdRing(segs);
+                            statusEl.textContent = `✅ Captured ${faceIdStepIdx}/${FACE_ID_STEPS.length} angles`;
+
+                            if (faceIdStepIdx >= FACE_ID_STEPS.length) {
+                                stopFaceIdScan();
+                                statusEl.textContent = '✨ Scan Complete! Searching all photos...';
+                                await runMatchWithDescriptors(faceIdDescriptors);
+                            }
+                        } else {
+                            statusEl.textContent = `Hold steady — ${step.label}`;
+                        }
+                    } catch (_) {}
+                }, 650);
+            } catch (err) {
+                stopFaceIdScan();
+                document.getElementById('faceIdStatus').textContent = 'Camera error: ' + err.message;
+            }
+        };
+
+        window.handleQuickSelfieUpload = async function(input) {
             const file = input.files && input.files[0];
             if (!file) return;
             input.value = '';
+            const slug = activeScanSlug || document.getElementById('scanProgramSelect').value || document.getElementById('scanSlugInput').value.trim();
+            if (!slug) return alert('Please select a Program first (Step 1).');
+            document.getElementById('faceIdStatus').textContent = 'Analyzing selfie...';
             try {
                 const img = await loadImageElement(file);
                 const result = await extractBestSelfieFace(img);
-                if (!result) {
-                    alert('No clear face detected in this photo. Please use a brighter, clearer photo showing your face.');
-                    return;
-                }
-                angleState[slot] = result;
-                renderAngleSlots();
-                if (result.totalFacesInPhoto > 1 && window.AnyTool && AnyTool.showToast) {
-                    AnyTool.showToast(`Multiple faces found — selected the largest clear face (${result.confidence}% confidence).`, 'info');
-                }
+                if (!result) return alert('No clear face detected in this photo.');
+                faceIdDescriptors = result.descriptors;
+                buildFaceIdRing(RING_SEGMENTS);
+                document.getElementById('faceIdStatus').textContent = '✨ Searching all event photos...';
+                await runMatchWithDescriptors(faceIdDescriptors);
             } catch (err) {
-                alert('Face detection failed: ' + err.message);
-            }
-        };
-
-        let camDetectTimer = null;
-        let camLastFaceOk = false;
-        let camFacingMode = 'user';
-
-        async function startCamStream() {
-            if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-            camStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: camFacingMode, width: { ideal: 640 }, height: { ideal: 480 } }
-            });
-            const video = document.getElementById('camVideo');
-            video.srcObject = camStream;
-            video.classList.toggle('scale-x-[-1]', camFacingMode === 'user');
-            await ensureModelsLoaded();
-            startLiveFaceTracking(video);
-        }
-
-        window.flipCamera = async function() {
-            camFacingMode = camFacingMode === 'user' ? 'environment' : 'user';
-            try { await startCamStream(); } catch (err) { alert('Could not switch camera.'); }
-        };
-
-        window.openCameraModal = async function(slot) {
-            camActiveSlot = slot;
-            camLastFaceOk = false;
-            const meta = ANGLE_SLOTS.find(s => s.key === slot);
-            document.getElementById('camModalTitle').textContent = `Capture ${meta.label}`;
-            document.getElementById('camModalHint').textContent = meta.hint;
-            const statusPill = document.getElementById('camStatusPill');
-            statusPill.textContent = '🔍 Loading live face detector...';
-            document.getElementById('cameraModal').classList.remove('hidden');
-            try {
-                await startCamStream();
-            } catch (err) {
-                alert('Camera access denied or unavailable.');
-                closeCameraModal();
-            }
-        };
-
-        function startLiveFaceTracking(video) {
-            stopLiveFaceTracking();
-            const overlay = document.getElementById('camOverlayCanvas');
-            const pill = document.getElementById('camStatusPill');
-            const wrap = document.getElementById('camFrameWrap');
-            const capBtn = document.getElementById('camCaptureBtn');
-            const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.40 });
-
-            camDetectTimer = setInterval(async () => {
-                if (!camStream || video.readyState < 2) return;
-                const vw = video.videoWidth;
-                const vh = video.videoHeight;
-                if (!vw || !vh) return;
-                overlay.width = vw;
-                overlay.height = vh;
-                const ctx = overlay.getContext('2d');
-                ctx.clearRect(0, 0, vw, vh);
-                try {
-                    const dets = await faceapi.detectAllFaces(video, opts);
-                    if (dets.length > 1) {
-                        camLastFaceOk = false;
-                        wrap.className = 'mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-amber-500 shadow-xl transition-colors duration-200';
-                        pill.textContent = `⚠️ ${dets.length} faces detected — single person only!`;
-                        capBtn.textContent = 'Single Person Only';
-                        capBtn.className = 'w-full py-3 rounded-2xl bg-amber-900/60 text-amber-200 font-extrabold text-xs transition';
-                    } else if (dets.length === 1) {
-                        const b = dets[0].box;
-                        const mx = camFacingMode === 'user' ? (vw - b.x - b.width) : b.x;
-                        const tooSmall = b.width < vw * 0.22;
-                        ctx.strokeStyle = tooSmall ? '#f59e0b' : '#10b981';
-                        ctx.lineWidth = 4;
-                        ctx.strokeRect(mx, b.y, b.width, b.height);
-                        if (tooSmall) {
-                            camLastFaceOk = false;
-                            wrap.className = 'mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-amber-500 shadow-xl transition-colors duration-200';
-                            pill.textContent = '⚠️ Move closer to camera';
-                            capBtn.textContent = 'Capture (Move Closer)';
-                            capBtn.className = 'w-full py-3 rounded-2xl bg-slate-700 text-slate-200 font-extrabold text-xs transition';
-                        } else {
-                            camLastFaceOk = true;
-                            wrap.className = 'mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-emerald-400 shadow-lg shadow-emerald-500/30 transition-colors duration-200';
-                            pill.textContent = `✅ Face Locked (${Math.round(dets[0].score * 100)}%) — Ready!`;
-                            capBtn.textContent = '📸 Capture Now';
-                            capBtn.className = 'w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/30 transition';
-                        }
-                    } else {
-                        camLastFaceOk = false;
-                        wrap.className = 'mx-auto w-64 h-64 rounded-full overflow-hidden bg-black relative border-4 border-rose-500/70 shadow-xl transition-colors duration-200';
-                        pill.textContent = '🔍 Center your face in good light';
-                        capBtn.textContent = 'Capture (Wait for Green)';
-                        capBtn.className = 'w-full py-3 rounded-2xl bg-slate-700 text-slate-300 font-extrabold text-xs transition';
-                    }
-                } catch (_) {}
-            }, 220);
-        }
-
-        function stopLiveFaceTracking() {
-            if (camDetectTimer) { clearInterval(camDetectTimer); camDetectTimer = null; }
-        }
-
-        window.closeCameraModal = function() {
-            stopLiveFaceTracking();
-            if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-            document.getElementById('cameraModal').classList.add('hidden');
-        };
-
-        window.captureCameraFrame = async function() {
-            const video = document.getElementById('camVideo');
-            if (!video.videoWidth) return;
-            const c = document.createElement('canvas');
-            c.width = video.videoWidth;
-            c.height = video.videoHeight;
-            c.getContext('2d').drawImage(video, 0, 0);
-            const dataUrl = c.toDataURL('image/jpeg', 0.94);
-            closeCameraModal();
-            try {
-                const img = await loadImageElement(dataUrl);
-                const result = await extractBestSelfieFace(img);
-                if (!result) {
-                    alert('No clear face detected in captured frame. Please wait for the green "✅ Face Locked" box and try again.');
-                    return;
-                }
-                angleState[camActiveSlot] = result;
-                renderAngleSlots();
-            } catch (err) {
-                alert('Face capture error: ' + err.message);
+                alert('Failed: ' + err.message);
             }
         };
 
         window.updateSensitivityLabel = function() {
             const v = Number(document.getElementById('sensitivitySlider').value);
-            const tag = v <= 0.44 ? 'Strict' : (v >= 0.54 ? 'Wide / Side-Angle' : 'Balanced');
-            document.getElementById('sensitivityLabel').textContent = `${tag} (${v.toFixed(2)})`;
+            document.getElementById('sensitivityLabel').textContent = v.toFixed(2);
+            if (faceIdDescriptors.length) runMatchWithDescriptors(faceIdDescriptors);
         };
 
-        // === MATCH MY PHOTOS ===
-        window.findMyPhotos = async function() {
+        async function runMatchWithDescriptors(descriptors, overrideThreshold = null) {
             const slug = activeScanSlug || document.getElementById('scanProgramSelect').value || document.getElementById('scanSlugInput').value.trim();
-            if (!slug) return alert('Please select a program or enter a private event ID + code first.');
-            // Flatten all angle descriptors + flipped mirror descriptors for maximum side-angle accuracy
-            const descriptors = [];
-            Object.values(angleState).filter(Boolean).forEach(a => {
-                if (Array.isArray(a.descriptors)) descriptors.push(...a.descriptors);
-                else if (a.descriptor) descriptors.push(a.descriptor);
-            });
-            if (!descriptors.length) return alert('Please scan or upload at least your Front Face photo.');
+            if (!slug) return alert('Please select a program first.');
+            const threshold = overrideThreshold || Number(document.getElementById('sensitivitySlider').value) || 0.58;
+            const codeVal = document.getElementById('scanCodeInput').value.trim().toUpperCase();
+            if (codeVal) activeScanCode = codeVal;
 
-            const btn = document.getElementById('findPhotosBtn');
-            btn.disabled = true;
-            btn.textContent = 'Scanning event photos...';
-            try {
-                const codeVal = document.getElementById('scanCodeInput').value.trim().toUpperCase();
-                if (codeVal) activeScanCode = codeVal;
-                const threshold = Number(document.getElementById('sensitivitySlider').value);
-                const res = await fetch(`/api/program/${encodeURIComponent(slug)}/match`, {
-                    method: 'POST',
-                    headers: authHeaders({ 'Content-Type': 'application/json' }),
-                    body: JSON.stringify({ descriptors, threshold })
-                });
-                const data = await res.json();
-                if (!res.ok) return alert(data.error || 'Match failed.');
-                lastMatches = data.matches || [];
-                selectedMatchIds = new Set(lastMatches.map(m => m.id));
-                renderMatchResults(data);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = '✨ Find My Photos';
+            const res = await fetch(`/api/program/${encodeURIComponent(slug)}/match`, {
+                method: 'POST',
+                headers: authHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ descriptors, threshold })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                document.getElementById('faceIdStatus').textContent = data.error || 'Match failed';
+                return;
             }
-        };
+            lastMatches = data.matches || [];
+            selectedMatchIds = new Set(lastMatches.map(m => m.id));
+            document.getElementById('faceIdStatus').textContent = `🎉 Found ${lastMatches.length} photo${lastMatches.length === 1 ? '' : 's'}!`;
+            renderMatchResults(data);
+        }
+
+        window.findMyPhotos = () => runMatchWithDescriptors(faceIdDescriptors);
 
         function renderMatchResults(data) {
             const sec = document.getElementById('resultsSection');
             sec.classList.remove('hidden');
             document.getElementById('resultsTitle').textContent = `Found ${data.matches.length} Matching Photo${data.matches.length === 1 ? '' : 's'}!`;
-            document.getElementById('resultsMeta').textContent = `Searched ${data.scannedFaces} faces across ${data.totalPhotos} photos • Threshold ${data.threshold}`;
+            document.getElementById('resultsMeta').textContent = `Searched ${data.scannedFaces} faces across ${data.totalPhotos} photos • Threshold ${data.threshold}` + (data.closestDistance !== null && data.closestDistance !== undefined ? ` • Closest dist: ${data.closestDistance}` : '');
             const grid = document.getElementById('resultsGrid');
             if (!data.matches.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">
-                    No matches found at this sensitivity. Try adding a <strong>Left/Right Side Profile</strong> shot or moving the slider toward <strong>Wide (Side Profile)</strong>.
-                </div>`;
+                let diagMsg = '';
+                if (data.scannedFaces === 0) {
+                    diagMsg = `<p class="text-amber-300 font-bold mb-2">⚠️ 0 faces were indexed in this event's photos!</p><p>Ask the Admin to open <strong>Admin Studio → Re-Index ALL (High Accuracy)</strong>.</p>`;
+                } else {
+                    diagMsg = `<p class="mb-3">No match within threshold <strong>${data.threshold}</strong> (closest face score: <strong>${data.closestDistance}</strong>).</p>
+                    <button type="button" onclick="runMatchWithDescriptors(faceIdDescriptors, 0.65)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Show Closer Matches (Wider 0.65)</button>`;
+                }
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-300">${diagMsg}</div>`;
                 return;
             }
             grid.innerHTML = data.matches.map(m => {
@@ -1177,10 +1219,11 @@
             });
         }
 
+        // Auto-batched bulk upload: handles 100, 200, 500+ photos cleanly in batches of 15!
         async function handleBulkUpload(fileList) {
             if (!activeAdminSlug) return alert('Select a program first.');
-            const files = Array.from(fileList).filter(f => /^image\/(jpeg|png|webp)$/i.test(f.type)).slice(0, 40);
-            if (!files.length) return;
+            const allFiles = Array.from(fileList).filter(f => /^image\/(jpeg|png|webp)$/i.test(f.type));
+            if (!allFiles.length) return;
 
             const box = document.getElementById('uploadProgressBox');
             const text = document.getElementById('uploadProgressText');
@@ -1188,48 +1231,56 @@
             const bar = document.getElementById('uploadProgressBar');
             box.classList.remove('hidden');
 
+            const BATCH_SIZE = 15;
+            let totalUploaded = 0;
+            let totalFacesIndexed = 0;
+
             try {
                 await ensureModelsLoaded();
-                const facesMeta = [];
-                const formData = new FormData();
 
-                for (let i = 0; i < files.length; i++) {
-                    const p = Math.round(((i) / files.length) * 80);
-                    text.textContent = `Indexing faces & optimizing ${i + 1} / ${files.length}: ${files[i].name}`;
-                    pct.textContent = p + '%';
-                    bar.style.width = p + '%';
-                    let descs = [];
-                    let uploadFile = files[i];
-                    try {
-                        const img = await loadImageElement(files[i]);
-                        descs = await detectAllFacesInImage(img, 0.32);
-                        uploadFile = await compressImageForUpload(img, files[i].name);
-                    } catch (_) {}
-                    facesMeta.push(descs);
-                    formData.append('photos', uploadFile);
+                for (let start = 0; start < allFiles.length; start += BATCH_SIZE) {
+                    const batch = allFiles.slice(start, start + BATCH_SIZE);
+                    const facesMeta = [];
+                    const formData = new FormData();
+
+                    for (let i = 0; i < batch.length; i++) {
+                        const globalIdx = start + i;
+                        const p = Math.round((globalIdx / allFiles.length) * 100);
+                        text.textContent = `Indexing & optimizing photo ${globalIdx + 1} / ${allFiles.length}: ${batch[i].name}`;
+                        pct.textContent = p + '%';
+                        bar.style.width = p + '%';
+                        let descs = [];
+                        let uploadFile = batch[i];
+                        try {
+                            const img = await loadImageElement(batch[i]);
+                            descs = await detectAllFacesInImage(img, 0.30);
+                            uploadFile = await compressImageForUpload(img, batch[i].name);
+                        } catch (_) {}
+                        facesMeta.push(descs);
+                        totalFacesIndexed += descs.length;
+                        formData.append('photos', uploadFile);
+                    }
+
+                    text.textContent = `Uploading batch (${start + 1}–${start + batch.length} of ${allFiles.length})...`;
+                    formData.append('facesMeta', JSON.stringify(facesMeta));
+
+                    const res = await fetch(`/api/program/${encodeURIComponent(activeAdminSlug)}/photos`, {
+                        method: 'POST',
+                        headers: authHeaders(),
+                        body: formData
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Upload failed');
+                    totalUploaded += (data.added || []).length;
                 }
-
-                text.textContent = 'Uploading photos & face index to server...';
-                pct.textContent = '90%';
-                bar.style.width = '90%';
-                formData.append('facesMeta', JSON.stringify(facesMeta));
-
-                const res = await fetch(`/api/program/${encodeURIComponent(activeAdminSlug)}/photos`, {
-                    method: 'POST',
-                    headers: authHeaders(),
-                    body: formData
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Upload failed');
 
                 pct.textContent = '100%';
                 bar.style.width = '100%';
-                text.textContent = `Done! Uploaded ${data.added.length} photos (${data.program.totalFaces} total faces indexed).`;
+                text.textContent = `Done! Uploaded ALL ${totalUploaded} photos (${totalFacesIndexed} faces indexed).`;
                 await loadPrograms();
                 loadAdminProgram();
             } catch (err) {
                 alert('Bulk upload error: ' + err.message);
-                box.classList.add('hidden');
             }
         }
 

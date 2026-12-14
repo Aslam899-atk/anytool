@@ -604,17 +604,18 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                 allQueries.push(mean);
             }
 
-            const threshold = Math.min(0.65, Math.max(0.32, Number(req.body.threshold) || 0.50));
+            const threshold = Math.min(0.68, Math.max(0.35, Number(req.body.threshold) || 0.58));
             const matches = [];
             let scannedPhotos = 0;
             let scannedFaces = 0;
+            let closestOverall = Infinity;
 
             function distToPercent(d) {
-                if (d <= 0.25) return 99;
-                if (d <= 0.42) return Math.round(99 - ((d - 0.25) / 0.17) * 13);
-                if (d <= 0.50) return Math.round(86 - ((d - 0.42) / 0.08) * 14);
-                if (d <= 0.58) return Math.round(72 - ((d - 0.50) / 0.08) * 20);
-                return Math.max(15, Math.round(52 - ((d - 0.58) / 0.14) * 35));
+                if (d <= 0.28) return 99;
+                if (d <= 0.44) return Math.round(99 - ((d - 0.28) / 0.16) * 14);
+                if (d <= 0.54) return Math.round(85 - ((d - 0.44) / 0.10) * 15);
+                if (d <= 0.62) return Math.round(70 - ((d - 0.54) / 0.08) * 20);
+                return Math.max(15, Math.round(50 - ((d - 0.62) / 0.14) * 35));
             }
 
             for (const photo of (program.photos || [])) {
@@ -628,9 +629,10 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                         if (d < bestDist) bestDist = d;
                     }
                 }
+                if (bestDist < closestOverall) closestOverall = bestDist;
                 if (bestDist <= threshold) {
                     const matchPercent = distToPercent(bestDist);
-                    const tier = bestDist <= 0.43 ? 'exact' : (bestDist <= 0.51 ? 'strong' : 'possible');
+                    const tier = bestDist <= 0.46 ? 'exact' : (bestDist <= 0.55 ? 'strong' : 'possible');
                     matches.push({
                         id: photo.id,
                         url: photo.url,
@@ -650,6 +652,7 @@ function createProgramRouter({ getMongoDb, verifySyncToken, dataDir, uploadsBase
                 totalPhotos: (program.photos || []).length,
                 scannedPhotos,
                 scannedFaces,
+                closestDistance: Number.isFinite(closestOverall) ? Math.round(closestOverall * 1000) / 1000 : null,
                 threshold,
                 matches
             });
