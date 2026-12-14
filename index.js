@@ -881,6 +881,10 @@ app.get(['/typing-master', '/typing-test'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'typing-master.html'));
 });
 
+app.get(['/bulk-studio', '/bulk-id-card', '/bulk-poster'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'bulk-studio.html'));
+});
+
 app.get(['/scientific-calculator', '/sci-calc'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'scientific-calculator.html'));
 });

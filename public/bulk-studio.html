@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk ID Card, Letter &amp; Poster Studio | AnyTool.io</title>
+    <meta name="description" content="Create bulk school ID cards, certificates, letters, and event posters from one template with different names, photos, custom QR codes, image cropping, and A4 PDF / ZIP export.">
+    <link rel="canonical" href="https://any-tools.onrender.com/bulk-studio">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif; }
+        .canvas-wrap {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+        #previewCanvas {
+            touch-action: none;
+            cursor: grab;
+        }
+        #previewCanvas:active { cursor: grabbing; }
+    </style>
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-2.5">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-pink-500">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                        <span>☀️</span><span class="hidden sm:inline">Light</span>
+                    </button>
+                    <a href="/" class="text-xs sm:text-sm font-semibold text-slate-300 hover:text-cyan-400 transition">← All Tools</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-6 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex items-center space-x-2 px-3 py-1 bg-cyan-950/70 text-cyan-300 rounded-full text-xs font-bold border border-cyan-800/70">
+            <span>🪪 School ID Cards • Certificates • Letters • Bulk Posters (100% Offline)</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black text-white tracking-tight">
+            Bulk Card &amp; <span class="bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">Poster Studio</span>
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">
+            One template, hundreds of outputs — customize Name, Photo (with Crop &amp; Missing-Photo Fallback), and QR Code per person, then export as Print-Ready A4 PDF or ZIP.
+        </p>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN: Template, Fields & Export Controls -->
+            <aside class="lg:col-span-5 space-y-4">
+
+                <!-- 1. Template & Size -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <h2 class="text-sm font-black text-white">1. Template &amp; Size</h2>
+                        <div class="flex gap-1.5">
+                            <button onclick="saveProjectLocal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700">💾 Save Layout</button>
+                            <button onclick="loadProjectLocal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 border border-slate-700">📂 Load</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Preset Size</label>
+                            <select id="presetSize" onchange="applyPresetSize(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200">
+                                <option value="540x856">ID Card Portrait (540×856)</option>
+                                <option value="856x540">ID Card Landscape (856×540)</option>
+                                <option value="1240x1754">A4 Letter / Cert (1240×1754)</option>
+                                <option value="1080x1080">Poster Square (1080×1080)</option>
+                                <option value="custom">Custom Size</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Built-in Theme</label>
+                            <select id="bgTheme" onchange="setThemeBg(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-slate-200">
+                                <option value="school-blue">School ID (Blue Wave)</option>
+                                <option value="modern-dark">Event Poster (Dark Neon)</option>
+                                <option value="cert-gold">Certificate / Letter (Cream)</option>
+                                <option value="clean-white">Minimal White</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="customSizeRow" class="hidden grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Width (px)</label>
+                            <input id="customW" type="number" min="200" max="3000" value="540" onchange="applyCustomSize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Height (px)</label>
+                            <input id="customH" type="number" min="200" max="3000" value="856" onchange="applyCustomSize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <label class="cursor-pointer bg-slate-950 hover:bg-slate-800 border border-dashed border-slate-700 rounded-xl p-2.5 text-center transition">
+                            <div class="text-xs font-bold text-cyan-300">🖼️ Upload Poster / Card BG</div>
+                            <div class="text-[10px] text-slate-500">PNG / JPG</div>
+                            <input type="file" accept="image/*" class="hidden" onchange="uploadBgImage(event)">
+                        </label>
+                        <button onclick="clearBgImage()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-2.5 text-center transition">
+                            <div class="text-xs font-bold text-slate-300">🎨 Use Built-in Theme</div>
+                            <div class="text-[10px] text-slate-500">Reset custom BG</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Dynamic Fields Editor -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                        <h2 class="text-sm font-black text-white">2. Fields (Drag on Preview)</h2>
+                        <button onclick="addTextField()" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-[11px] font-bold text-cyan-300 border border-cyan-500/40">+ Add Text</button>
+                    </div>
+
+                    <div id="fieldsList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+
+                    <!-- Selected Field Properties -->
+                    <div id="fieldPropsBox" class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-400" id="selectedFieldLabel">Selected Field</div>
+                        <div id="fieldPropsContent" class="space-y-2 text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Export -->
+                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
+                    <h2 class="text-sm font-black text-white border-b border-slate-800 pb-2.5">4. Bulk Export</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <button onclick="downloadCurrentPng()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700">⬇ Current PNG</button>
+                        <button onclick="exportAllZip()" class="px-3 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-xs font-black text-black">📦 All as ZIP</button>
+                        <button onclick="exportAllPdf()" class="px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black text-black">🖨️ A4 Print PDF</button>
+                    </div>
+                    <div id="exportProgressWrap" class="hidden space-y-1">
+                        <div class="flex justify-between text-[11px] font-mono text-cyan-300">
+                            <span id="exportStatusText">Rendering...</span>
+                            <span id="exportPctText">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                            <div id="exportProgressBar" class="h-full bg-cyan-400 w-0 transition-all"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+
+            <!-- RIGHT COLUMN: Live Canvas Preview -->
+            <section class="lg:col-span-7 space-y-4">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-black text-white">👁️ Live Preview</span>
+                            <span id="previewRowBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Row 1 / 4</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="prevRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">← Prev</button>
+                            <button onclick="nextRow()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">Next →</button>
+                        </div>
+                    </div>
+
+                    <div class="canvas-wrap bg-slate-950 border border-slate-800 rounded-2xl p-4 flex items-center justify-center overflow-auto min-h-[420px]">
+                        <canvas id="previewCanvas" class="max-w-full max-h-[540px] rounded-lg shadow-2xl border border-slate-700/60"></canvas>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <p class="text-[11px] text-slate-400">💡 Drag any text, photo, or QR code directly on the preview.</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="downloadCurrentPng()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700">⬇ Single PNG</button>
+                            <button onclick="exportAllZip()" class="px-3 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-xs font-black text-black">📦 All ZIP</button>
+                            <button onclick="exportAllPdf()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black text-black">🖨️ All PDF</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- BOTTOM FULL-WIDTH: Step 3 Bulk Data & Photos Table -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-base font-black text-white">3. Bulk Data &amp; Photos</h2>
+                    <p class="text-xs text-slate-400">Import CSV, edit rows directly, and auto-match bulk photos by any column (ID, Name, Roll No, etc.).</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span id="completeCountBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Full Data: 0 / 4</span>
+                    <span id="missingPhotosBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30">Missing: 0</span>
+                    <select id="rowFilterMode" onchange="onRowFilterChange()" class="bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-1.5 text-xs font-bold text-cyan-300">
+                        <option value="all">Show: All Rows</option>
+                        <option value="complete">✅ Full Data Only</option>
+                        <option value="missing">⚠️ Missing Data / Photo</option>
+                    </select>
+                    <button onclick="addEmptyRow()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-xs font-bold text-cyan-300 border border-cyan-500/40">+ Add Row</button>
+                </div>
+            </div>
+
+            <!-- CSV & Bulk Photo Controls -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+                    <div class="text-xs font-bold text-white">📄 CSV Upload / Paste</div>
+                    <div class="flex gap-2">
+                        <label class="flex-1 cursor-pointer text-center px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-slate-700">
+                            Upload .CSV
+                            <input type="file" accept=".csv,.txt" class="hidden" onchange="handleCsvUpload(event)">
+                        </label>
+                        <button onclick="openCsvModal()" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">Paste CSV</button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+                    <div class="text-xs font-bold text-white">🔗 Photo Match Column</div>
+                    <div class="flex gap-2 items-center">
+                        <select id="photoMatchCol" onchange="renderDataTable()" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-bold text-cyan-300"></select>
+                        <span class="text-[10px] text-slate-400">Filename matches this</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+                    <div class="text-xs font-bold text-white">📸 Bulk Upload Photos</div>
+                    <label class="block cursor-pointer text-center px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-bold text-emerald-300 border border-emerald-500/40">
+                        Select Multiple Photos (50–500+)
+                        <input type="file" accept="image/*" multiple class="hidden" onchange="handleBulkPhotos(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Data Table -->
+            <div class="overflow-x-auto border border-slate-800 rounded-2xl">
+                <table class="w-full text-left text-xs">
+                    <thead id="dataTableHead" class="bg-slate-950 text-slate-400 uppercase text-[10px] font-bold"></thead>
+                    <tbody id="dataTableBody" class="divide-y divide-slate-800/70 bg-slate-900/40"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- CROP MODAL -->
+    <div id="cropModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 class="text-sm font-black text-white">✂️ Crop &amp; Adjust Photo</h3>
+                <button onclick="closeCropModal()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+            </div>
+            <div class="flex justify-center">
+                <canvas id="cropCanvas" width="260" height="300" class="bg-slate-950 rounded-2xl border-2 border-cyan-500/50 cursor-move"></canvas>
+            </div>
+            <div class="space-y-2">
+                <div class="flex justify-between text-xs text-slate-300 font-bold">
+                    <span>Zoom</span>
+                    <span id="cropZoomVal">1.0x</span>
+                </div>
+                <input id="cropZoomSlider" type="range" min="1" max="3" step="0.05" value="1" oninput="updateCropZoom(this.value)" class="w-full accent-cyan-400">
+                <p class="text-[11px] text-slate-400 text-center">Drag the photo inside the box to center the face.</p>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="resetCropValues()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Reset</button>
+                <button onclick="saveCropValues()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-xs font-black text-black">Apply Crop</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CSV PASTE MODAL -->
+    <div id="csvModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                <h3 class="text-sm font-black text-white">📋 Paste CSV Data</h3>
+                <button onclick="document.getElementById('csvModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+            </div>
+            <textarea id="csvPasteArea" rows="8" placeholder="id,name,class,roll&#10;101,Arun Kumar,10-A,01&#10;102,Maya Nair,10-A,02" class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3 text-xs font-mono text-slate-200 outline-none focus:border-cyan-500"></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="document.getElementById('csvModal').classList.add('hidden')" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Cancel</button>
+                <button onclick="applyPastedCsv()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-xs font-black text-black">Import CSV</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
+        <p>© 2026 AnyTool.io • Bulk Card, Letter &amp; Poster Studio (100% Client-Side)</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        let state = {
+            width: 540,
+            height: 856,
+            theme: 'school-blue',
+            bgDataUrl: null,
+            columns: ['id', 'name', 'class', 'phone'],
+            matchCol: 'id',
+            rows: [
+                { id: '101', name: 'Arun Kumar', class: '10-A', phone: '9876543210', _photoUrl: null, _crop: { zoom: 1, x: 0, y: 0 } },
+                { id: '102', name: 'Maya Nair', class: '10-A', phone: '9876543211', _photoUrl: null, _crop: { zoom: 1, x: 0, y: 0 } },
+                { id: '103', name: 'Rahul Menon', class: '10-B', phone: '9876543212', _photoUrl: null, _crop: { zoom: 1, x: 0, y: 0 } },
+                { id: '104', name: 'Fathima Beevi', class: '10-B', phone: '9876543213', _photoUrl: null, _crop: { zoom: 1, x: 0, y: 0 } }
+            ],
+            fields: [
+                { id: 'school', type: 'text', label: 'Header / School', template: 'GREEN VALLEY PUBLIC SCHOOL', x: 270, y: 72, fontSize: 26, color: '#ffffff', bold: true, align: 'center' },
+                { id: 'photo', type: 'photo', label: 'Person Photo', x: 170, y: 155, w: 200, h: 230, shape: 'rounded', borderColor: '#38bdf8', borderWidth: 6, focalBias: 'top', fallback: 'initials' },
+                { id: 'name', type: 'text', label: 'Name', template: '{{name}}', x: 270, y: 440, fontSize: 34, color: '#0f172a', bold: true, align: 'center' },
+                { id: 'class', type: 'text', label: 'Class / Role', template: 'Class: {{class}}  |  ID: {{id}}', x: 270, y: 492, fontSize: 22, color: '#334155', bold: true, align: 'center' },
+                { id: 'phone', type: 'text', label: 'Contact', template: 'Ph: {{phone}}', x: 270, y: 536, fontSize: 18, color: '#475569', bold: false, align: 'center' },
+                { id: 'qr', type: 'qr', label: 'QR Code', pattern: '{{id}} | {{name}} | {{class}}', x: 195, y: 590, size: 150, skipEmpty: true }
+            ]
+        };
+
+        let curRowIdx = 0;
+        let selectedFieldId = 'photo';
+        let bgImgObj = null;
+        const imgCache = new Map();
+        let draggingField = null;
+        let dragStart = { x: 0, y: 0, fx: 0, fy: 0 };
+
+        // Crop Modal State
+        let cropRowIdx = -1;
+        let cropImgObj = null;
+        let cropTemp = { zoom: 1, x: 0, y: 0 };
+        let cropDragging = false;
+        let cropDragStart = { x: 0, y: 0, cx: 0, cy: 0 };
+
+        function init() {
+            populateMatchColSelect();
+            renderFieldsList();
+            renderFieldProps();
+            renderDataTable();
+            renderPreview();
+        }
+
+        function applyPresetSize(val) {
+            const customRow = document.getElementById('customSizeRow');
+            if (val === 'custom') {
+                customRow.classList.remove('hidden');
+                return;
+            }
+            customRow.classList.add('hidden');
+            const [w, h] = val.split('x').map(Number);
+            state.width = w;
+            state.height = h;
+            renderPreview();
+        }
+
+        function applyCustomSize() {
+            state.width = Math.max(200, Math.min(3000, Number(document.getElementById('customW').value) || 540));
+            state.height = Math.max(200, Math.min(3000, Number(document.getElementById('customH').value) || 856));
+            renderPreview();
+        }
+
+        function setThemeBg(theme) {
+            state.theme = theme;
+            state.bgDataUrl = null;
+            bgImgObj = null;
+            renderPreview();
+        }
+
+        function uploadBgImage(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.bgDataUrl = reader.result;
+                loadImage(state.bgDataUrl).then(img => {
+                    bgImgObj = img;
+                    renderPreview();
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearBgImage() {
+            state.bgDataUrl = null;
+            bgImgObj = null;
+            renderPreview();
+        }
+
+        function loadImage(src) {
+            if (imgCache.has(src)) return Promise.resolve(imgCache.get(src));
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => { imgCache.set(src, img); resolve(img); };
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        function addTextField() {
+            const id = 'txt_' + Date.now().toString(36);
+            state.fields.push({
+                id,
+                type: 'text',
+                label: 'Custom Text',
+                template: '{{name}}',
+                x: Math.round(state.width / 2),
+                y: Math.round(state.height / 2),
+                fontSize: 24,
+                color: '#0f172a',
+                bold: true,
+                align: 'center'
+            });
+            selectedFieldId = id;
+            renderFieldsList();
+            renderFieldProps();
+            renderPreview();
+        }
+
+        function deleteField(id) {
+            state.fields = state.fields.filter(f => f.id !== id);
+            if (selectedFieldId === id) selectedFieldId = state.fields[0]?.id || null;
+            renderFieldsList();
+            renderFieldProps();
+            renderPreview();
+        }
+
+        function selectField(id) {
+            selectedFieldId = id;
+            renderFieldsList();
+            renderFieldProps();
+        }
+
+        function renderFieldsList() {
+            const el = document.getElementById('fieldsList');
+            el.innerHTML = state.fields.map(f => {
+                const active = f.id === selectedFieldId;
+                const icon = f.type === 'photo' ? '🖼️' : f.type === 'qr' ? '📱' : '🔤';
+                return `
+                    <div onclick="selectField('${f.id}')" class="cursor-pointer px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition ${active ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700'}">
+                        <span class="text-xs font-bold truncate">${icon} ${escapeHtml(f.label)}</span>
+                        ${f.type === 'text' ? `<button onclick="event.stopPropagation(); deleteField('${f.id}')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold">✕</button>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateFieldProp(key, val) {
+            const f = state.fields.find(x => x.id === selectedFieldId);
+            if (!f) return;
+            f[key] = val;
+            if (key === 'label') renderFieldsList();
+            renderPreview();
+        }
+
+        function renderFieldProps() {
+            const f = state.fields.find(x => x.id === selectedFieldId);
+            const box = document.getElementById('fieldPropsContent');
+            if (!f) { box.innerHTML = '<div class="text-slate-500">Select a field above.</div>'; return; }
+            document.getElementById('selectedFieldLabel').textContent = `Editing: ${f.label}`;
+
+            if (f.type === 'text') {
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Label</label>
+                            <input type="text" value="${escapeHtml(f.label)}" oninput="updateFieldProp('label', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Color</label>
+                            <input type="color" value="${f.color}" oninput="updateFieldProp('color', this.value)" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg cursor-pointer">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-0.5">Text / Template (use {{column}})</label>
+                        <input type="text" value="${escapeHtml(f.template)}" oninput="updateFieldProp('template', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-cyan-300">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 items-end">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Size (px)</label>
+                            <input type="number" min="8" max="160" value="${f.fontSize}" oninput="updateFieldProp('fontSize', Number(this.value)||16)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Align</label>
+                            <select onchange="updateFieldProp('align', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                                <option value="left" ${f.align==='left'?'selected':''}>Left</option>
+                                <option value="center" ${f.align==='center'?'selected':''}>Center</option>
+                                <option value="right" ${f.align==='right'?'selected':''}>Right</option>
+                            </select>
+                        </div>
+                        <label class="flex items-center gap-1.5 pb-1 cursor-pointer">
+                            <input type="checkbox" ${f.bold?'checked':''} onchange="updateFieldProp('bold', this.checked)" class="accent-cyan-400">
+                            <span class="font-bold text-slate-200">Bold</span>
+                        </label>
+                    </div>
+                `;
+            } else if (f.type === 'photo') {
+                box.innerHTML = `
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Width (px)</label>
+                            <input type="number" min="40" max="1200" value="${f.w}" oninput="updateFieldProp('w', Number(this.value)||100)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Height (px)</label>
+                            <input type="number" min="40" max="1200" value="${f.h}" oninput="updateFieldProp('h', Number(this.value)||100)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Shape</label>
+                            <select onchange="updateFieldProp('shape', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                                <option value="square" ${f.shape==='square'?'selected':''}>Square</option>
+                                <option value="rounded" ${f.shape==='rounded'?'selected':''}>Rounded</option>
+                                <option value="circle" ${f.shape==='circle'?'selected':''}>Circle</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Missing Photo Fallback</label>
+                            <select onchange="updateFieldProp('fallback', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 font-bold">
+                                <option value="initials" ${f.fallback==='initials'?'selected':''}>Auto Initials (AK)</option>
+                                <option value="avatar" ${f.fallback==='avatar'?'selected':''}>Default Silhouette</option>
+                                <option value="blank" ${f.fallback==='blank'?'selected':''}>Leave Blank</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Auto Crop</label>
+                            <select onchange="updateFieldProp('focalBias', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                                <option value="top" ${f.focalBias==='top'?'selected':''}>Top-Center</option>
+                                <option value="center" ${f.focalBias==='center'?'selected':''}>Center</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Border px</label>
+                            <input type="number" min="0" max="20" value="${f.borderWidth}" oninput="updateFieldProp('borderWidth', Number(this.value)||0)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Border Color</label>
+                            <input type="color" value="${f.borderColor}" oninput="updateFieldProp('borderColor', this.value)" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg cursor-pointer">
+                        </div>
+                    </div>
+                `;
+            } else if (f.type === 'qr') {
+                box.innerHTML = `
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-0.5">QR Content Pattern (e.g. {{id}} or {{name}} | {{id}})</label>
+                        <input type="text" value="${escapeHtml(f.pattern)}" oninput="updateFieldProp('pattern', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-cyan-300">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">QR Size (px)</label>
+                            <input type="number" min="50" max="600" value="${f.size}" oninput="updateFieldProp('size', Number(this.value)||120)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <label class="flex items-center gap-1.5 pt-3 cursor-pointer">
+                            <input type="checkbox" ${f.skipEmpty?'checked':''} onchange="updateFieldProp('skipEmpty', this.checked)" class="accent-cyan-400">
+                            <span class="text-slate-200">Hide if empty</span>
+                        </label>
+                    </div>
+                `;
+            }
+        }
+
+        function resolveTemplate(tpl, row) {
+            return String(tpl || '').replace(/\{\{(\w+)\}\}/g, (_, k) => row[k] !== undefined ? row[k] : '');
+        }
+
+        async function renderCardToCanvas(canvas, row) {
+            canvas.width = state.width;
+            canvas.height = state.height;
+            const ctx = canvas.getContext('2d');
+            const w = state.width, h = state.height;
+
+            // 1. Background
+            if (bgImgObj) {
+                ctx.drawImage(bgImgObj, 0, 0, w, h);
+            } else {
+                drawThemeBackground(ctx, w, h, state.theme);
+            }
+
+            // 2. Render Fields
+            for (const f of state.fields) {
+                if (f.type === 'text') {
+                    const txt = resolveTemplate(f.template, row);
+                    ctx.save();
+                    ctx.fillStyle = f.color;
+                    ctx.font = `${f.bold ? '700' : '500'} ${f.fontSize}px 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif`;
+                    ctx.textAlign = f.align || 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(txt, f.x, f.y, w - 40);
+                    ctx.restore();
+                } else if (f.type === 'photo') {
+                    await drawPhotoField(ctx, f, row);
+                } else if (f.type === 'qr') {
+                    const qrVal = resolveTemplate(f.pattern, row).trim();
+                    if (qrVal || !f.skipEmpty) {
+                        const qrCanvas = document.createElement('canvas');
+                        await QRCode.toCanvas(qrCanvas, qrVal || 'EMPTY', { width: f.size, margin: 1 });
+                        ctx.save();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(f.x - 4, f.y - 4, f.size + 8, f.size + 8);
+                        ctx.drawImage(qrCanvas, f.x, f.y, f.size, f.size);
+                        ctx.restore();
+                    }
+                }
+            }
+        }
+
+        function drawThemeBackground(ctx, w, h, theme) {
+            if (theme === 'school-blue') {
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(0, 0, w, h);
+                const grad = ctx.createLinearGradient(0, 0, w, h * 0.22);
+                grad.addColorStop(0, '#0284c7');
+                grad.addColorStop(1, '#1e3a8a');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h * 0.18);
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(0, h - 22, w, 22);
+            } else if (theme === 'modern-dark') {
+                const grad = ctx.createLinearGradient(0, 0, w, h);
+                grad.addColorStop(0, '#0f172a');
+                grad.addColorStop(1, '#020617');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = 8;
+                ctx.strokeRect(16, 16, w - 32, h - 32);
+            } else if (theme === 'cert-gold') {
+                ctx.fillStyle = '#fffbeb';
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(20, 20, w - 40, h - 40);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(34, 34, w - 68, h - 68);
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+            }
+        }
+
+        function clipShapePath(ctx, x, y, w, h, shape) {
+            ctx.beginPath();
+            if (shape === 'circle') {
+                const r = Math.min(w, h) / 2;
+                ctx.arc(x + w / 2, y + h / 2, r, 0, Math.PI * 2);
+            } else if (shape === 'rounded') {
+                const r = Math.min(w, h) * 0.12;
+                ctx.roundRect(x, y, w, h, r);
+            } else {
+                ctx.rect(x, y, w, h);
+            }
+            ctx.closePath();
+        }
+
+        async function drawPhotoField(ctx, f, row) {
+            const hasPhoto = !!row._photoUrl;
+            if (!hasPhoto && f.fallback === 'blank') return;
+
+            ctx.save();
+            clipShapePath(ctx, f.x, f.y, f.w, f.h, f.shape);
+            ctx.clip();
+
+            if (hasPhoto) {
+                try {
+                    const img = await loadImage(row._photoUrl);
+                    const crop = row._crop || { zoom: 1, x: 0, y: 0 };
+                    const baseScale = Math.max(f.w / img.width, f.h / img.height);
+                    const scale = baseScale * crop.zoom;
+                    const drawW = img.width * scale;
+                    const drawH = img.height * scale;
+                    const baseX = f.x + (f.w - drawW) / 2;
+                    const baseY = f.focalBias === 'top'
+                        ? f.y + (f.h - drawH) * 0.2
+                        : f.y + (f.h - drawH) / 2;
+                    ctx.drawImage(img, baseX + (crop.x || 0), baseY + (crop.y || 0), drawW, drawH);
+                } catch {
+                    drawPhotoFallback(ctx, f, row);
+                }
+            } else {
+                drawPhotoFallback(ctx, f, row);
+            }
+            ctx.restore();
+
+            if (f.borderWidth > 0) {
+                ctx.save();
+                clipShapePath(ctx, f.x, f.y, f.w, f.h, f.shape);
+                ctx.strokeStyle = f.borderColor;
+                ctx.lineWidth = f.borderWidth;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function drawPhotoFallback(ctx, f, row) {
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(f.x, f.y, f.w, f.h);
+            if (f.fallback === 'initials') {
+                const name = String(row.name || row[state.matchCol] || '?').trim();
+                const parts = name.split(/\s+/).filter(Boolean);
+                const initials = parts.length >= 2
+                    ? (parts[0][0] + parts[1][0]).toUpperCase()
+                    : name.slice(0, 2).toUpperCase();
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(f.x, f.y, f.w, f.h);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `800 ${Math.round(Math.min(f.w, f.h) * 0.36)}px 'Plus Jakarta Sans', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(initials, f.x + f.w / 2, f.y + f.h / 2);
+            } else {
+                // Silhouette
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.arc(f.x + f.w / 2, f.y + f.h * 0.38, Math.min(f.w, f.h) * 0.18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(f.x + f.w / 2, f.y + f.h * 0.92, Math.min(f.w, f.h) * 0.34, Math.PI, 0);
+                ctx.fill();
+            }
+        }
+
+        function isRowComplete(row) {
+            if (!row || !row._photoUrl) return false;
+            return state.columns.every(c => String(row[c] || '').trim() !== '');
+        }
+
+        function getFilteredIndices() {
+            const mode = document.getElementById('rowFilterMode')?.value || 'all';
+            const indices = [];
+            state.rows.forEach((r, idx) => {
+                const full = isRowComplete(r);
+                if (mode === 'all' || (mode === 'complete' && full) || (mode === 'missing' && !full)) {
+                    indices.push(idx);
+                }
+            });
+            return indices;
+        }
+
+        function onRowFilterChange() {
+            const valid = getFilteredIndices();
+            if (valid.length && !valid.includes(curRowIdx)) {
+                curRowIdx = valid[0];
+            }
+            renderDataTable();
+            renderPreview();
+        }
+
+        async function renderPreview() {
+            const canvas = document.getElementById('previewCanvas');
+            const valid = getFilteredIndices();
+            const mode = document.getElementById('rowFilterMode')?.value || 'all';
+            if (valid.length && !valid.includes(curRowIdx)) {
+                curRowIdx = valid[0];
+            }
+            const row = valid.length ? (state.rows[curRowIdx] || {}) : {};
+            const posInFiltered = valid.indexOf(curRowIdx);
+            const suffix = mode === 'complete' ? ' (Full Data Only)' : mode === 'missing' ? ' (Missing Only)' : '';
+            document.getElementById('previewRowBadge').textContent = valid.length
+                ? `Row ${posInFiltered + 1} / ${valid.length}${suffix}`
+                : `0 / 0${suffix}`;
+            await renderCardToCanvas(canvas, row);
+        }
+
+        function prevRow() {
+            const valid = getFilteredIndices();
+            if (!valid.length) return;
+            const pos = valid.indexOf(curRowIdx);
+            const nextPos = pos <= 0 ? valid.length - 1 : pos - 1;
+            curRowIdx = valid[nextPos];
+            renderPreview();
+            renderDataTable();
+        }
+
+        function nextRow() {
+            const valid = getFilteredIndices();
+            if (!valid.length) return;
+            const pos = valid.indexOf(curRowIdx);
+            const nextPos = (pos + 1) % valid.length;
+            curRowIdx = valid[nextPos];
+            renderPreview();
+            renderDataTable();
+        }
+
+        // Dragging fields directly on Preview Canvas
+        const previewCanvas = document.getElementById('previewCanvas');
+        function getCanvasCoords(e) {
+            const rect = previewCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (previewCanvas.width / rect.width),
+                y: (clientY - rect.top) * (previewCanvas.height / rect.height)
+            };
+        }
+
+        function hitTestField(pt) {
+            for (let i = state.fields.length - 1; i >= 0; i--) {
+                const f = state.fields[i];
+                if (f.type === 'photo') {
+                    if (pt.x >= f.x && pt.x <= f.x + f.w && pt.y >= f.y && pt.y <= f.y + f.h) return f;
+                } else if (f.type === 'qr') {
+                    if (pt.x >= f.x && pt.x <= f.x + f.size && pt.y >= f.y && pt.y <= f.y + f.size) return f;
+                } else if (f.type === 'text') {
+                    if (Math.abs(pt.y - f.y) <= f.fontSize && Math.abs(pt.x - f.x) <= 180) return f;
+                }
+            }
+            return null;
+        }
+
+        previewCanvas.addEventListener('pointerdown', (e) => {
+            const pt = getCanvasCoords(e);
+            const hit = hitTestField(pt);
+            if (!hit) return;
+            draggingField = hit;
+            selectedFieldId = hit.id;
+            dragStart = { x: pt.x, y: pt.y, fx: hit.x, fy: hit.y };
+            renderFieldsList();
+            renderFieldProps();
+            previewCanvas.setPointerCapture(e.pointerId);
+        });
+
+        previewCanvas.addEventListener('pointermove', (e) => {
+            if (!draggingField) return;
+            const pt = getCanvasCoords(e);
+            draggingField.x = Math.round(dragStart.fx + (pt.x - dragStart.x));
+            draggingField.y = Math.round(dragStart.fy + (pt.y - dragStart.y));
+            renderPreview();
+        });
+
+        previewCanvas.addEventListener('pointerup', () => { draggingField = null; });
+
+        // Data Table & CSV
+        function populateMatchColSelect() {
+            const sel = document.getElementById('photoMatchCol');
+            sel.innerHTML = state.columns.map(c => `<option value="${escapeHtml(c)}" ${c === state.matchCol ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+        }
+
+        function renderDataTable() {
+            state.matchCol = document.getElementById('photoMatchCol').value || state.columns[0];
+            const mode = document.getElementById('rowFilterMode')?.value || 'all';
+            const completeCount = state.rows.filter(isRowComplete).length;
+            const missingCount = state.rows.length - completeCount;
+            document.getElementById('completeCountBadge').textContent = `Full Data: ${completeCount} / ${state.rows.length}`;
+            document.getElementById('missingPhotosBadge').textContent = `Missing: ${missingCount}`;
+
+            const thead = document.getElementById('dataTableHead');
+            thead.innerHTML = `<tr>
+                <th class="px-3 py-2.5">#</th>
+                <th class="px-3 py-2.5">Photo &amp; Crop</th>
+                ${state.columns.map(c => `<th class="px-3 py-2.5">${escapeHtml(c)}</th>`).join('')}
+                <th class="px-3 py-2.5 text-right">Actions</th>
+            </tr>`;
+
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = state.rows.map((r, idx) => {
+                const full = isRowComplete(r);
+                if (mode === 'complete' && !full) return '';
+                if (mode === 'missing' && full) return '';
+                return `
+                    <tr class="${idx === curRowIdx ? 'bg-cyan-500/10' : 'hover:bg-slate-800/30'}">
+                        <td class="px-3 py-2 font-mono text-slate-400 cursor-pointer" onclick="curRowIdx=${idx}; renderPreview(); renderDataTable();">${idx + 1}</td>
+                        <td class="px-3 py-2">
+                            <div class="flex items-center gap-1.5">
+                                ${r._photoUrl
+                                    ? `<img src="${r._photoUrl}" class="w-8 h-8 rounded-lg object-cover border border-cyan-500/50">`
+                                    : `<div class="w-8 h-8 rounded-lg bg-slate-800 border border-dashed border-amber-500/50 flex items-center justify-center text-[10px] text-amber-300">No</div>`}
+                                <label class="cursor-pointer px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-cyan-300">
+                                    Upload
+                                    <input type="file" accept="image/*" class="hidden" onchange="uploadSinglePhoto(${idx}, event)">
+                                </label>
+                                ${r._photoUrl ? `<button onclick="openCropModal(${idx})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300">Crop</button>` : ''}
+                            </div>
+                        </td>
+                        ${state.columns.map(c => `
+                            <td class="px-2 py-1.5">
+                                <input type="text" value="${escapeHtml(r[c] || '')}" oninput="updateCell(${idx}, '${escapeHtml(c)}', this.value)" class="w-full min-w-[90px] bg-slate-950 border border-slate-800 focus:border-cyan-500 rounded-lg px-2 py-1 text-xs text-white outline-none">
+                            </td>
+                        `).join('')}
+                        <td class="px-3 py-2 text-right whitespace-nowrap space-x-1">
+                            <button onclick="curRowIdx=${idx}; renderPreview(); renderDataTable();" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[10px] font-bold">Preview</button>
+                            <button onclick="deleteRow(${idx})" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[10px] font-bold">✕</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateCell(idx, col, val) {
+            state.rows[idx][col] = val;
+            if (idx === curRowIdx) renderPreview();
+        }
+
+        function addEmptyRow() {
+            const obj = { _photoUrl: null, _crop: { zoom: 1, x: 0, y: 0 } };
+            state.columns.forEach(c => obj[c] = '');
+            state.rows.push(obj);
+            renderDataTable();
+        }
+
+        function deleteRow(idx) {
+            state.rows.splice(idx, 1);
+            if (curRowIdx >= state.rows.length) curRowIdx = Math.max(0, state.rows.length - 1);
+            renderDataTable();
+            renderPreview();
+        }
+
+        function uploadSinglePhoto(idx, e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                state.rows[idx]._photoUrl = reader.result;
+                state.rows[idx]._crop = { zoom: 1, x: 0, y: 0 };
+                renderDataTable();
+                if (idx === curRowIdx) renderPreview();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function normalizeKey(str) {
+            return String(str || '').replace(/\.[^.]+$/, '').toLowerCase().replace(/[\s_-]+/g, '');
+        }
+
+        function handleBulkPhotos(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const col = document.getElementById('photoMatchCol').value || state.matchCol;
+            let matched = 0;
+
+            files.forEach(file => {
+                const fKey = normalizeKey(file.name);
+                const row = state.rows.find(r => normalizeKey(r[col]) === fKey);
+                if (row) {
+                    matched++;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        row._photoUrl = reader.result;
+                        row._crop = { zoom: 1, x: 0, y: 0 };
+                        renderDataTable();
+                        renderPreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            alert(`Matched ${matched} out of ${files.length} selected photos using column "${col}".`);
+        }
+
+        // CSV Parsing
+        function parseCsvText(text) {
+            const lines = text.trim().split(/\r?\n/).filter(Boolean);
+            if (lines.length < 2) return;
+            const splitCsvLine = (line) => {
+                const out = [];
+                let cur = '', inQ = false;
+                for (let i = 0; i < line.length; i++) {
+                    const ch = line[i];
+                    if (ch === '"') inQ = !inQ;
+                    else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+                    else cur += ch;
+                }
+                out.push(cur.trim());
+                return out;
+            };
+            const headers = splitCsvLine(lines[0]).map(h => h.replace(/\s+/g, '_').toLowerCase());
+            const rows = lines.slice(1).map(line => {
+                const vals = splitCsvLine(line);
+                const obj = { _photoUrl: null, _crop: { zoom: 1, x: 0, y: 0 } };
+                headers.forEach((h, i) => obj[h] = vals[i] || '');
+                return obj;
+            });
+            state.columns = headers;
+            state.matchCol = headers[0];
+            state.rows = rows;
+            curRowIdx = 0;
+            populateMatchColSelect();
+            renderDataTable();
+            renderPreview();
+        }
+
+        function handleCsvUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => parseCsvText(reader.result);
+            reader.readAsText(file);
+        }
+
+        function openCsvModal() {
+            document.getElementById('csvModal').classList.remove('hidden');
+        }
+
+        function applyPastedCsv() {
+            parseCsvText(document.getElementById('csvPasteArea').value);
+            document.getElementById('csvModal').classList.add('hidden');
+        }
+
+        // Per-Photo Cropper
+        async function openCropModal(idx) {
+            cropRowIdx = idx;
+            const row = state.rows[idx];
+            if (!row || !row._photoUrl) return;
+            cropTemp = { ...(row._crop || { zoom: 1, x: 0, y: 0 }) };
+            document.getElementById('cropZoomSlider').value = cropTemp.zoom;
+            document.getElementById('cropZoomVal').textContent = cropTemp.zoom.toFixed(2) + 'x';
+            cropImgObj = await loadImage(row._photoUrl);
+            document.getElementById('cropModal').classList.remove('hidden');
+            drawCropPreview();
+        }
+
+        function closeCropModal() {
+            document.getElementById('cropModal').classList.add('hidden');
+        }
+
+        function updateCropZoom(val) {
+            cropTemp.zoom = Number(val);
+            document.getElementById('cropZoomVal').textContent = cropTemp.zoom.toFixed(2) + 'x';
+            drawCropPreview();
+        }
+
+        function resetCropValues() {
+            cropTemp = { zoom: 1, x: 0, y: 0 };
+            document.getElementById('cropZoomSlider').value = 1;
+            document.getElementById('cropZoomVal').textContent = '1.00x';
+            drawCropPreview();
+        }
+
+        function saveCropValues() {
+            if (cropRowIdx >= 0 && state.rows[cropRowIdx]) {
+                state.rows[cropRowIdx]._crop = { ...cropTemp };
+                renderPreview();
+            }
+            closeCropModal();
+        }
+
+        function drawCropPreview() {
+            if (!cropImgObj) return;
+            const c = document.getElementById('cropCanvas');
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, c.width, c.height);
+            const scale = Math.max(c.width / cropImgObj.width, c.height / cropImgObj.height) * cropTemp.zoom;
+            const dw = cropImgObj.width * scale;
+            const dh = cropImgObj.height * scale;
+            const dx = (c.width - dw) / 2 + cropTemp.x;
+            const dy = (c.height - dh) * 0.2 + cropTemp.y;
+            ctx.drawImage(cropImgObj, dx, dy, dw, dh);
+        }
+
+        const cropCanvas = document.getElementById('cropCanvas');
+        cropCanvas.addEventListener('pointerdown', (e) => {
+            cropDragging = true;
+            cropDragStart = { x: e.clientX, y: e.clientY, cx: cropTemp.x, cy: cropTemp.y };
+            cropCanvas.setPointerCapture(e.pointerId);
+        });
+        cropCanvas.addEventListener('pointermove', (e) => {
+            if (!cropDragging) return;
+            cropTemp.x = Math.round(cropDragStart.cx + (e.clientX - cropDragStart.x));
+            cropTemp.y = Math.round(cropDragStart.cy + (e.clientY - cropDragStart.y));
+            drawCropPreview();
+        });
+        cropCanvas.addEventListener('pointerup', () => { cropDragging = false; });
+
+        // Exports
+        async function downloadCurrentPng() {
+            const canvas = document.createElement('canvas');
+            const row = state.rows[curRowIdx] || {};
+            await renderCardToCanvas(canvas, row);
+            const a = document.createElement('a');
+            const label = (row[state.matchCol] || row.name || `card_${curRowIdx + 1}`).replace(/[^\w-]+/g, '_');
+            a.download = `${label}.png`;
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+        }
+
+        function setExportProgress(show, pct, msg) {
+            const wrap = document.getElementById('exportProgressWrap');
+            wrap.classList.toggle('hidden', !show);
+            document.getElementById('exportProgressBar').style.width = `${pct}%`;
+            document.getElementById('exportPctText').textContent = `${pct}%`;
+            document.getElementById('exportStatusText').textContent = msg;
+        }
+
+        async function exportAllZip() {
+            const targetRows = getFilteredIndices().map(i => state.rows[i]);
+            if (!targetRows.length) return alert('No matching rows to export.');
+            const zip = new JSZip();
+            const canvas = document.createElement('canvas');
+            for (let i = 0; i < targetRows.length; i++) {
+                const row = targetRows[i];
+                setExportProgress(true, Math.round(((i + 1) / targetRows.length) * 100), `Rendering ${i + 1}/${targetRows.length}...`);
+                await renderCardToCanvas(canvas, row);
+                const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+                const safeName = (row[state.matchCol] || row.name || `item_${i + 1}`).replace(/[^\w-]+/g, '_');
+                zip.file(`${i + 1}_${safeName}.png`, blob);
+            }
+            setExportProgress(true, 100, 'Building ZIP...');
+            const content = await zip.generateAsync({ type: 'blob' });
+            const a = document.createElement('a');
+            a.download = 'anytool_bulk_export.zip';
+            a.href = URL.createObjectURL(content);
+            a.click();
+            setTimeout(() => setExportProgress(false, 0, ''), 1200);
+        }
+
+        async function exportAllPdf() {
+            const targetRows = getFilteredIndices().map(i => state.rows[i]);
+            if (!targetRows.length) return alert('No matching rows to export.');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const pageW = 210, pageH = 297, margin = 10;
+            const isSmallCard = state.width <= 900 && state.height <= 900;
+
+            let cols = 1, rowsPerPage = 1;
+            if (isSmallCard) {
+                cols = state.width > state.height ? 2 : 3;
+                rowsPerPage = state.width > state.height ? 4 : 3;
+            }
+            const perPage = cols * rowsPerPage;
+            const cellW = (pageW - margin * 2) / cols;
+            const cellH = (pageH - margin * 2) / rowsPerPage;
+            const aspect = state.width / state.height;
+            let drawW = cellW - 4, drawH = drawW / aspect;
+            if (drawH > cellH - 4) { drawH = cellH - 4; drawW = drawH * aspect; }
+
+            const canvas = document.createElement('canvas');
+            for (let i = 0; i < targetRows.length; i++) {
+                if (i > 0 && i % perPage === 0) doc.addPage();
+                const slot = i % perPage;
+                const colIdx = slot % cols;
+                const rowIdx = Math.floor(slot / cols);
+                const x = margin + colIdx * cellW + (cellW - drawW) / 2;
+                const y = margin + rowIdx * cellH + (cellH - drawH) / 2;
+
+                setExportProgress(true, Math.round(((i + 1) / targetRows.length) * 100), `Adding PDF page ${i + 1}/${targetRows.length}...`);
+                await renderCardToCanvas(canvas, targetRows[i]);
+                const imgData = canvas.toDataURL('image/jpeg', 0.92);
+                doc.addImage(imgData, 'JPEG', x, y, drawW, drawH);
+
+                if (isSmallCard) {
+                    doc.setDrawColor(180);
+                    doc.setLineWidth(0.2);
+                    doc.rect(x, y, drawW, drawH);
+                }
+            }
+            doc.save('anytool_bulk_print.pdf');
+            setTimeout(() => setExportProgress(false, 0, ''), 1000);
+        }
+
+        function saveProjectLocal() {
+            const payload = { width: state.width, height: state.height, theme: state.theme, fields: state.fields };
+            localStorage.setItem('anytool_bulk_studio_layout', JSON.stringify(payload));
+            alert('Template layout saved in browser!');
+        }
+
+        function loadProjectLocal() {
+            const raw = localStorage.getItem('anytool_bulk_studio_layout');
+            if (!raw) return alert('No saved layout found.');
+            const saved = JSON.parse(raw);
+            state.width = saved.width || state.width;
+            state.height = saved.height || state.height;
+            state.theme = saved.theme || state.theme;
+            state.fields = saved.fields || state.fields;
+            renderFieldsList();
+            renderFieldProps();
+            renderPreview();
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        init();
+    </script>
+</body>
+</html>
