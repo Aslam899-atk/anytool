@@ -346,34 +346,132 @@ AnyTool.Auth = {
     // 4. Apply current user mode
     this.applyUserMode(this.currentUser ? (this.currentUser.mode || 'standard') : 'guest');
 
-    // 5. FIRST-TIME WEB OPEN PROMPT (One time only)
+    // 5. WEB OPEN PROMPT (if not logged in & not skipped this session)
     this.checkFirstVisitPrompt();
 
-    // 6. Listen for feedback, suggestions, and issue reporting to require Google Login
+    // 6. Mandatory Google Login for RTO Web & App/File Downloads
+    this.checkMandatoryPageGate();
+    this.attachDownloadInterceptors();
+
+    // 7. Listen for feedback, suggestions, and issue reporting to require Google Login
     this.attachFeedbackInterceptors();
   },
 
   checkFirstVisitPrompt() {
-    // If already signed in, don't show
     if (this.currentUser) return;
+    if (this.isMandatoryAuthPage()) return;
+    if (sessionStorage.getItem('anytool_guest_skipped')) return;
 
-    // Check if user has already seen the first-time prompt
-    const hasSeen = localStorage.getItem('anytool_first_visit_prompt_seen');
-    if (!hasSeen) {
-      // Mark as seen so it only happens ONE TIME EVER
-      localStorage.setItem('anytool_first_visit_prompt_seen', 'true');
+    setTimeout(() => {
+      if (!this.currentUser) {
+        this.openLoginModal({
+          title: "Welcome to AnyTool.io! 👋",
+          subtitle: "Sign in with Google for full access & downloads, or skip to browse tools as Guest.",
+          showGuestSkip: true
+        });
+      }
+    }, 500);
+  },
 
-      // Slight delay so the homepage loads smoothly first
+  isMandatoryAuthPage() {
+    const p = (window.location.pathname || '').toLowerCase();
+    return p.includes('rto-test');
+  },
+
+  checkMandatoryPageGate() {
+    if (this.currentUser) return;
+    if (this.isMandatoryAuthPage()) {
       setTimeout(() => {
         if (!this.currentUser) {
           this.openLoginModal({
-            title: "Welcome to AnyTool.io! 👋",
-            subtitle: "One Website – All Digital Tools. Sign in with Google to sync bookmarks, access Pro developer modes, or continue exploring as Guest.",
-            showGuestSkip: true
+            title: "Google Sign-In Required 🚦",
+            subtitle: "Kerala RTO Mock Test ഉപയോഗിക്കാൻ Google അക്കൗണ്ട് വഴി ലോഗിൻ ചെയ്യേണ്ടതുണ്ട്.",
+            showGuestSkip: false,
+            hideClose: true
           });
         }
-      }, 800);
+      }, 200);
     }
+  },
+
+  skipAsGuest() {
+    sessionStorage.setItem('anytool_guest_skipped', '1');
+    this.closeModal('anytoolAuthModal');
+  },
+
+  attachDownloadInterceptors() {
+    const isDownloadHref = (href) => {
+      if (!href) return false;
+      const h = String(href).toLowerCase();
+      return h.includes('/downloads/') || h.includes('/api/download') || /\.(apk|pdf|zip|png|jpe?g|webp|mp4|mp3|py)(\?|$)/i.test(h) || h.startsWith('blob:') || h.startsWith('data:image/') || h.startsWith('data:application/');
+    };
+
+    const isAppDownload = (href) => {
+      const h = String(href || '').toLowerCase();
+      return h.includes('/downloads/') || /\.(apk|py)(\?|$)/i.test(h);
+    };
+
+    const promptForDownload = (resumeFn, href) => {
+      const appDl = isAppDownload(href);
+      this.pendingAction = resumeFn;
+      this.openLoginModal({
+        title: appDl ? "App Download: Google Login Must 📱" : "Sign in with Google to Download ⬇️",
+        subtitle: appDl
+          ? "ആപ്പ് ഡൗൺലോഡ് ചെയ്യാൻ Google അക്കൗണ്ട് വഴി നിർബന്ധമായും ലോഗിൻ ചെയ്യുക."
+          : "ഫയലുകൾ (PDF, Image, ZIP) ഡൗൺലോഡ് ചെയ്യാൻ Google അക്കൗണ്ട് വഴി ലോഗിൻ ചെയ്യുക.",
+        showGuestSkip: false,
+        hideClose: appDl
+      });
+    };
+
+    // 1. Intercept user clicks on <a> download links
+    document.addEventListener('click', (e) => {
+      if (this.currentUser) return;
+      const a = e.target && e.target.closest ? e.target.closest('a') : null;
+      if (!a || a.dataset.authBypass === '1') return;
+      const href = a.getAttribute('href') || '';
+      if (a.hasAttribute('download') || isDownloadHref(href)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        promptForDownload(() => {
+          a.dataset.authBypass = '1';
+          a.click();
+        }, href);
+      }
+    }, true);
+
+    // 2. Intercept programmatic anchor.click() downloads (canvas PNG, PDF, ZIP blobs)
+    const origAnchorClick = HTMLAnchorElement.prototype.click;
+    const authRef = this;
+    HTMLAnchorElement.prototype.click = function() {
+      if (!authRef.currentUser && this.dataset.authBypass !== '1') {
+        const href = this.getAttribute('href') || this.href || '';
+        if (this.hasAttribute('download') || isDownloadHref(href)) {
+          const el = this;
+          promptForDownload(() => {
+            el.dataset.authBypass = '1';
+            origAnchorClick.call(el);
+          }, href);
+          return;
+        }
+      }
+      return origAnchorClick.apply(this, arguments);
+    };
+
+    // 3. Intercept download form submits (e.g., Video Downloader / App Downloader)
+    document.addEventListener('submit', (e) => {
+      if (this.currentUser) return;
+      const form = e.target;
+      const action = (form && form.getAttribute('action')) || '';
+      if (/download/i.test(action)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        promptForDownload(() => {
+          if (typeof form.requestSubmit === 'function') form.requestSubmit();
+          else form.submit();
+        }, action);
+      }
+    }, true);
   },
 
   attachFeedbackInterceptors() {
@@ -662,6 +760,7 @@ AnyTool.Auth = {
     const title = options.title || "Continue with Google";
     const subtitle = options.subtitle || "Sign in with your Google Account to sync bookmarks, access Pro developer modes, and save your preferences.";
     const showGuestSkip = options.showGuestSkip !== false;
+    const hideClose = !!options.hideClose;
 
     let modal = document.getElementById('anytoolAuthModal');
     if (!modal) {
@@ -673,7 +772,7 @@ AnyTool.Auth = {
 
     modal.innerHTML = `
       <div class="bg-slate-900 border border-slate-700/80 rounded-3xl w-full max-w-sm shadow-2xl p-6 sm:p-8 text-slate-100 relative animate-in fade-in zoom-in-95 duration-200">
-        <button onclick="AnyTool.Auth.closeModal('anytoolAuthModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg">✕</button>
+        ${hideClose ? '' : `<button onclick="AnyTool.Auth.closeModal('anytoolAuthModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg">✕</button>`}
         
         <div class="text-center space-y-3 mb-6">
           <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mx-auto shadow-md">
@@ -709,7 +808,7 @@ AnyTool.Auth = {
 
         <div class="mt-6 pt-4 border-t border-slate-800/80 text-center space-y-3">
           ${showGuestSkip ? `
-            <button type="button" onclick="AnyTool.Auth.closeModal('anytoolAuthModal')" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition">
+            <button type="button" onclick="AnyTool.Auth.skipAsGuest()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition">
               Skip for now & Continue as Guest →
             </button>
           ` : ''}
