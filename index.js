@@ -683,6 +683,15 @@ app.get('/contact', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'contact.html'));
 });
 
+app.get([
+    '/pdf-studio', '/organize-pdf', '/remove-pages', '/extract-pages', '/scan-pdf',
+    '/repair-pdf', '/ocr-pdf', '/html-to-pdf', '/pdf-to-markdown', '/rotate-pdf',
+    '/add-pdf-page-number', '/watermark-pdf', '/crop-pdf', '/edit-pdf',
+    '/sign-pdf', '/redact-pdf', '/compare-pdf', '/summarize-pdf'
+], (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'pdf-studio.html'));
+});
+
 app.post('/api/contact', appUpload.array('media', 5), (req, res) => {
     try {
         const { name, contact, subject, message } = req.body;

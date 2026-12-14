@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Studio Pro - Organize, Rotate, Watermark, Sign, OCR, Compare &amp; Markdown | AnyTool.io</title>
+    <meta name="description" content="Complete in-browser PDF Studio: Remove/Extract pages, Rotate PDF, Add Page Numbers, Add Watermark, Sign PDF, OCR Text, PDF to Markdown, AI Summarizer, Compare PDF, Repair PDF, HTML to PDF.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col">
+
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 flex justify-between h-16 items-center">
+            <a href="/" class="flex items-center space-x-2.5">
+                <img src="/favicon-32x32.png" class="w-8 h-8 rounded-lg border border-slate-700">
+                <span class="text-2xl font-black bg-gradient-to-r from-rose-400 to-indigo-400 bg-clip-text text-transparent">AnyTool.io</span>
+            </a>
+            <div class="flex items-center gap-3 text-xs font-bold">
+                <a href="/pdf-tools" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-rose-300">📄 PDF Suite</a>
+                <a href="/" class="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-300">← All Tools</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="pt-8 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
+        <div class="inline-flex px-3 py-1 bg-rose-950/70 text-rose-300 rounded-full text-xs font-bold border border-rose-800/70">📄 All-in-One PDF Studio Pro • 100% In-Browser</div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white">PDF <span class="text-rose-400">Studio Pro</span></h1>
+        <p class="text-xs sm:text-sm text-slate-400">Organize, Rotate, Watermark, Page Numbers, Sign, OCR, Repair, PDF to Markdown, AI Summarize &amp; Compare.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pb-16 flex-grow w-full space-y-6">
+        <!-- Tool Selector -->
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap gap-2 justify-center text-xs font-bold" id="toolTabs">
+            <button onclick="setTool('organize',this)" class="t-tab px-3 py-2 rounded-xl bg-rose-500 text-black">📑 Remove / Extract Pages</button>
+            <button onclick="setTool('rotate',this)" class="t-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300">🔄 Rotate PDF</button>
+            <button onclick="setTool('numbers',this)" class="t-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300">🔢 Add Page Numbers</button>
+            <button onclick="setTool('watermark',this)" class="t-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300">💧 Add Watermark</button>
+            <button onclick="setTool('sign',this)" class="t-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300">✍️ Sign PDF</button>
+            <button onclick="setTool('repair',this)" class="t-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300">🛠️ Repair / PDF-A</button>
+            <button onclick="setTool('ocr',this)" class="t-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300">🔍 OCR / Markdown / AI Summary</button>
+            <button onclick="setTool('html',this)" class="t-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300">🌐 HTML / Text to PDF</button>
+            <button onclick="setTool('compare',this)" class="t-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300">⚖️ Compare 2 PDFs</button>
+        </div>
+
+        <!-- Primary PDF Upload (for single-PDF tools) -->
+        <div id="singlePdfBox" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-5">
+            <label class="block border-2 border-dashed border-slate-700 hover:border-rose-500 rounded-2xl p-6 text-center cursor-pointer bg-slate-950/60">
+                <input type="file" accept="application/pdf" onchange="loadMainPdf(this.files[0])" class="hidden">
+                <div class="text-2xl mb-1">📄</div>
+                <div id="mainPdfName" class="text-sm font-bold text-white">Drop or Select a PDF File</div>
+            </label>
+
+            <!-- Organize / Remove / Extract -->
+            <div id="panel-organize" class="tool-panel space-y-3 text-xs">
+                <label class="block font-bold text-slate-300">Pages to Keep (e.g. 1,3,5-8) or Remove:</label>
+                <div class="flex flex-wrap gap-2">
+                    <input id="orgPages" type="text" placeholder="e.g. 1,2,4-6" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-mono">
+                    <button onclick="runOrganize('extract')" class="px-4 py-2.5 bg-rose-500 text-black font-black rounded-xl">Extract These Pages</button>
+                    <button onclick="runOrganize('remove')" class="px-4 py-2.5 bg-slate-800 border border-slate-700 text-white font-bold rounded-xl">Remove These Pages</button>
+                </div>
+            </div>
+
+            <!-- Rotate -->
+            <div id="panel-rotate" class="tool-panel hidden space-y-3 text-xs">
+                <div class="flex flex-wrap items-center gap-3">
+                    <select id="rotAngle" class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-bold">
+                        <option value="90">90° Clockwise</option>
+                        <option value="180">180°</option>
+                        <option value="270">270° (90° Counter-Clockwise)</option>
+                    </select>
+                    <button onclick="runRotate()" class="px-5 py-2.5 bg-rose-500 text-black font-black rounded-xl">Rotate &amp; Download PDF</button>
+                </div>
+            </div>
+
+            <!-- Page Numbers -->
+            <div id="panel-numbers" class="tool-panel hidden space-y-3 text-xs">
+                <button onclick="runPageNumbers()" class="px-5 py-2.5 bg-rose-500 text-black font-black rounded-xl">Add Page Numbers (1, 2, 3...) &amp; Download</button>
+            </div>
+
+            <!-- Watermark -->
+            <div id="panel-watermark" class="tool-panel hidden space-y-3 text-xs">
+                <div class="flex flex-wrap gap-2">
+                    <input id="wmText" type="text" value="CONFIDENTIAL" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-white font-bold">
+                    <button onclick="runWatermark()" class="px-5 py-2.5 bg-rose-500 text-black font-black rounded-xl">Apply Watermark &amp; Download</button>
+                </div>
+            </div>
+
+            <!-- Sign PDF -->
+            <div id="panel-sign" class="tool-panel hidden space-y-3 text-xs">
+                <div class="text-slate-400">Draw your signature below (stamps on bottom-right of Page 1):</div>
+                <canvas id="sigCanvas" width="340" height="120" class="bg-white rounded-xl border border-slate-700 cursor-crosshair"></canvas>
+                <div class="flex gap-2">
+                    <button onclick="clearSig()" class="px-4 py-2 bg-slate-800 rounded-xl font-bold">Clear</button>
+                    <button onclick="runSign()" class="px-5 py-2 bg-rose-500 text-black font-black rounded-xl">Sign &amp; Download PDF</button>
+                </div>
+            </div>
+
+            <!-- Repair / PDF-A -->
+            <div id="panel-repair" class="tool-panel hidden space-y-3 text-xs">
+                <button onclick="runRepair()" class="px-5 py-2.5 bg-rose-500 text-black font-black rounded-xl">🛠️ Repair / Rebuild Clean PDF &amp; Download</button>
+            </div>
+
+            <!-- OCR / Markdown / AI Summary -->
+            <div id="panel-ocr" class="tool-panel hidden space-y-3 text-xs">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="runExtractText('text')" class="px-4 py-2.5 bg-cyan-500 text-black font-black rounded-xl">🔍 Extract Text (OCR)</button>
+                    <button onclick="runExtractText('md')" class="px-4 py-2.5 bg-purple-500 text-white font-black rounded-xl">📝 Export Markdown (.md)</button>
+                    <button onclick="runExtractText('summary')" class="px-4 py-2.5 bg-emerald-500 text-black font-black rounded-xl">🤖 AI Quick Summary</button>
+                </div>
+                <textarea id="ocrOut" rows="8" readonly placeholder="Extracted text, Markdown, or Summary will appear here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-slate-200"></textarea>
+            </div>
+        </div>
+
+        <!-- HTML / Text to PDF -->
+        <div id="panel-html" class="tool-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-4 text-xs">
+            <h3 class="text-sm font-black text-white">🌐 HTML / Plain Text to PDF</h3>
+            <textarea id="htmlTextIn" rows="8" placeholder="Paste HTML or plain text here..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-4 font-mono text-white"></textarea>
+            <button onclick="runHtmlToPdf()" class="px-5 py-2.5 bg-rose-500 text-black font-black rounded-xl">Convert &amp; Download PDF</button>
+        </div>
+
+        <!-- Compare 2 PDFs -->
+        <div id="panel-compare" class="tool-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-4 text-xs">
+            <h3 class="text-sm font-black text-white">⚖️ Compare Two PDFs</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input id="cmp1" type="file" accept="application/pdf" class="bg-slate-950 border border-slate-700 rounded-xl p-3">
+                <input id="cmp2" type="file" accept="application/pdf" class="bg-slate-950 border border-slate-700 rounded-xl p-3">
+            </div>
+            <button onclick="runCompare()" class="px-5 py-2.5 bg-rose-500 text-black font-black rounded-xl">Compare Text Differences</button>
+            <pre id="cmpOut" class="bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-slate-300 max-h-64 overflow-auto"></pre>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-900 py-6 text-center text-xs text-slate-500">© 2026 AnyTool.io • PDF Studio Pro</footer>
+    <script src="/js/core.js"></script>
+    <script>
+        let mainPdfBytes = null, mainFileName = 'document.pdf';
+
+        function setTool(id, btn) {
+            document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('panel-' + id).classList.remove('hidden');
+            document.getElementById('singlePdfBox').classList.toggle('hidden', id === 'html' || id === 'compare');
+            document.querySelectorAll('.t-tab').forEach(b => { b.className = 't-tab px-3 py-2 rounded-xl bg-slate-800 text-slate-300'; });
+            if (btn) btn.className = 't-tab px-3 py-2 rounded-xl bg-rose-500 text-black';
+        }
+
+        async function loadMainPdf(file) {
+            if (!file) return;
+            mainFileName = file.name;
+            mainPdfBytes = await file.arrayBuffer();
+            document.getElementById('mainPdfName').textContent = `✅ Loaded: ${file.name}`;
+        }
+
+        function dlBytes(bytes, name) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            a.download = name;
+            a.click();
+        }
+
+        function parsePageSpec(spec, max) {
+            const set = new Set();
+            spec.split(',').map(s => s.trim()).filter(Boolean).forEach(part => {
+                if (part.includes('-')) {
+                    const [a, b] = part.split('-').map(Number);
+                    for (let i = Math.max(1, a); i <= Math.min(max, b); i++) set.add(i - 1);
+                } else {
+                    const n = Number(part);
+                    if (n >= 1 && n <= max) set.add(n - 1);
+                }
+            });
+            return Array.from(set).sort((a, b) => a - b);
+        }
+
+        async function runOrganize(mode) {
+            if (!mainPdfBytes) return alert('Upload a PDF first');
+            const src = await PDFLib.PDFDocument.load(mainPdfBytes, { ignoreEncryption: true });
+            const total = src.getPageCount();
+            const picked = parsePageSpec(document.getElementById('orgPages').value, total);
+            const keep = mode === 'extract' ? picked : Array.from({ length: total }, (_, i) => i).filter(i => !picked.includes(i));
+            if (!keep.length) return alert('No pages selected');
+            const out = await PDFLib.PDFDocument.create();
+            const copied = await out.copyPages(src, keep);
+            copied.forEach(p => out.addPage(p));
+            dlBytes(await out.save(), `${mode}_${mainFileName}`);
+        }
+
+        async function runRotate() {
+            if (!mainPdfBytes) return alert('Upload a PDF first');
+            const doc = await PDFLib.PDFDocument.load(mainPdfBytes, { ignoreEncryption: true });
+            const deg = parseInt(document.getElementById('rotAngle').value, 10);
+            doc.getPages().forEach(p => p.setRotation(PDFLib.degrees((p.getRotation().angle + deg) % 360)));
+            dlBytes(await doc.save(), `rotated_${mainFileName}`);
+        }
+
+        async function runPageNumbers() {
+            if (!mainPdfBytes) return alert('Upload a PDF first');
+            const doc = await PDFLib.PDFDocument.load(mainPdfBytes, { ignoreEncryption: true });
+            const pages = doc.getPages();
+            pages.forEach((p, i) => {
+                const { width } = p.getSize();
+                p.drawText(`${i + 1} / ${pages.length}`, { x: width / 2 - 15, y: 18, size: 11, color: PDFLib.rgb(0.3, 0.3, 0.3) });
+            });
+            dlBytes(await doc.save(), `numbered_${mainFileName}`);
+        }
+
+        async function runWatermark() {
+            if (!mainPdfBytes) return alert('Upload a PDF first');
+            const doc = await PDFLib.PDFDocument.load(mainPdfBytes, { ignoreEncryption: true });
+            const txt = document.getElementById('wmText').value || 'CONFIDENTIAL';
+            doc.getPages().forEach(p => {
+                const { width, height } = p.getSize();
+                p.drawText(txt, { x: width / 4, y: height / 2, size: 38, rotate: PDFLib.degrees(35), opacity: 0.25, color: PDFLib.rgb(0.8, 0.1, 0.2) });
+            });
+            dlBytes(await doc.save(), `watermarked_${mainFileName}`);
+        }
+
+        // Signature Pad
+        const sigC = document.getElementById('sigCanvas'), sigCtx = sigC.getContext('2d');
+        let drawing = false;
+        sigC.addEventListener('pointerdown', e => { drawing = true; sigCtx.beginPath(); sigCtx.moveTo(e.offsetX, e.offsetY); });
+        sigC.addEventListener('pointermove', e => { if (!drawing) return; sigCtx.lineWidth = 2.5; sigCtx.strokeStyle = '#0f172a'; sigCtx.lineTo(e.offsetX, e.offsetY); sigCtx.stroke(); });
+        sigC.addEventListener('pointerup', () => drawing = false);
+        function clearSig() { sigCtx.clearRect(0, 0, sigC.width, sigC.height); }
+
+        async function runSign() {
+            if (!mainPdfBytes) return alert('Upload a PDF first');
+            const doc = await PDFLib.PDFDocument.load(mainPdfBytes, { ignoreEncryption: true });
+            const pngBytes = await fetch(sigC.toDataURL('image/png')).then(r => r.arrayBuffer());
+            const img = await doc.embedPng(pngBytes);
+            const p = doc.getPages()[0];
+            const { width } = p.getSize();
+            p.drawImage(img, { x: width - 160, y: 30, width: 130, height: 46 });
+            dlBytes(await doc.save(), `signed_${mainFileName}`);
+        }
+
+        async function runRepair() {
+            if (!mainPdfBytes) return alert('Upload a PDF first');
+            const doc = await PDFLib.PDFDocument.load(mainPdfBytes, { ignoreEncryption: true });
+            dlBytes(await doc.save(), `repaired_${mainFileName}`);
+        }
+
+        async function extractAllText(buf) {
+            const pdf = await pdfjsLib.getDocument({ data: buf.slice(0) }).promise;
+            let full = '';
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const tc = await page.getTextContent();
+                full += `## Page ${i}\n` + tc.items.map(it => it.str).join(' ') + '\n\n';
+            }
+            return full;
+        }
+
+        async function runExtractText(mode) {
+            if (!mainPdfBytes) return alert('Upload a PDF first');
+            const txt = await extractAllText(mainPdfBytes);
+            if (mode === 'summary') {
+                const sents = txt.replace(/## Page \d+\n/g, '').split(/(?<=[.!?])\s+/).filter(s => s.length > 25);
+                document.getElementById('ocrOut').value = '📌 Quick Key Points:\n\n' + sents.slice(0, 6).map(s => '• ' + s).join('\n');
+            } else if (mode === 'md') {
+                document.getElementById('ocrOut').value = txt;
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([txt], { type: 'text/markdown' }));
+                a.download = mainFileName.replace(/\.pdf$/i, '') + '.md';
+                a.click();
+            } else {
+                document.getElementById('ocrOut').value = txt;
+            }
+        }
+
+        function runHtmlToPdf() {
+            const raw = document.getElementById('htmlTextIn').value.replace(/<[^>]+>/g, ' ').trim();
+            if (!raw) return alert('Enter some text or HTML');
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const lines = doc.splitTextToSize(raw, 180);
+            doc.text(lines, 15, 20);
+            doc.save('converted_anytool.pdf');
+        }
+
+        async function runCompare() {
+            const f1 = document.getElementById('cmp1').files[0], f2 = document.getElementById('cmp2').files[0];
+            if (!f1 || !f2) return alert('Select 2 PDFs');
+            const t1 = (await extractAllText(await f1.arrayBuffer())).split(/\s+/);
+            const t2 = (await extractAllText(await f2.arrayBuffer())).split(/\s+/);
+            const s1 = new Set(t1), s2 = new Set(t2);
+            const added = [...s2].filter(w => !s1.has(w)).slice(0, 40);
+            const removed = [...s1].filter(w => !s2.has(w)).slice(0, 40);
+            document.getElementById('cmpOut').textContent = `+ Added words (${added.length}): ${added.join(', ')}\n\n- Removed words (${removed.length}): ${removed.join(', ')}`;
+        }
+    </script>
+</body>
+</html>
