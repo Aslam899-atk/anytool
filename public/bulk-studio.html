@@ -121,14 +121,27 @@
 
                     <div class="grid grid-cols-2 gap-2 pt-1">
                         <label class="cursor-pointer bg-slate-950 hover:bg-slate-800 border border-dashed border-cyan-500/50 rounded-xl p-2.5 text-center transition">
-                            <div class="text-xs font-bold text-cyan-300" id="uploadBgLabel">📄 Upload Blank (Image / PDF)</div>
-                            <div class="text-[10px] text-slate-400">PNG, JPG, WebP or PDF</div>
-                            <input type="file" accept="image/*,.pdf,application/pdf" class="hidden" onchange="uploadBlankTemplate(event)">
+                            <div class="text-xs font-bold text-cyan-300" id="uploadBgLabel">📄 Upload Blank (1 or 2 Images / PDF)</div>
+                            <div class="text-[10px] text-slate-400">Select 2 images at once for Front &amp; Back</div>
+                            <input type="file" accept="image/*,.pdf,application/pdf" multiple class="hidden" onchange="uploadBlankTemplate(event)">
                         </label>
-                        <button onclick="clearBgImage()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-2.5 text-center transition">
-                            <div class="text-xs font-bold text-slate-300">🎨 Use Built-in Theme</div>
-                            <div class="text-[10px] text-slate-500">Reset blank template</div>
-                        </button>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="swapSidesBg()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-2 text-center transition" title="Swap Front & Back backgrounds">
+                                <div class="text-[11px] font-bold text-amber-300">⇄ Swap</div>
+                                <div class="text-[9px] text-slate-500">Front/Back</div>
+                            </button>
+                            <button onclick="clearBgImage()" class="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-2 text-center transition">
+                                <div class="text-[11px] font-bold text-slate-300">🎨 Reset</div>
+                                <div class="text-[9px] text-slate-500">Theme BG</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <span class="text-[10px] font-bold text-slate-400 self-center mr-1">Starter Layout:</span>
+                        <button onclick="applyStarterPreset('idcard')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-cyan-300 border border-slate-700">🪪 2-Side ID</button>
+                        <button onclick="applyStarterPreset('poster')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-purple-300 border border-slate-700">📢 Poster</button>
+                        <button onclick="applyStarterPreset('certificate')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 border border-slate-700">📜 Certificate / Letter</button>
                     </div>
                 </div>
 
@@ -455,36 +468,102 @@
         }
 
         async function uploadBlankTemplate(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
 
-            if (isPdf) {
-                if (!window.pdfjsLib) return alert('PDF loader is still initializing. Please try again.');
-                const buf = await file.arrayBuffer();
-                const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-                const p1 = await renderPdfPageToDataUrl(pdf, 1);
-                getActiveTemplate().bgDataUrl = p1.dataUrl;
-                await loadImage(p1.dataUrl);
-                fitDimensionsToTemplate(p1.width, p1.height);
-
-                if (state.sides === 2 && state.activeSide === 'front' && pdf.numPages >= 2) {
-                    const p2 = await renderPdfPageToDataUrl(pdf, 2);
-                    state.templates.back.bgDataUrl = p2.dataUrl;
-                    await loadImage(p2.dataUrl);
+            const loadOneFileToSide = async (file, targetSide, resizeCanvas) => {
+                const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+                if (isPdf) {
+                    if (!window.pdfjsLib) { alert('PDF loader is still initializing. Please try again.'); return; }
+                    const buf = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+                    const p1 = await renderPdfPageToDataUrl(pdf, 1);
+                    state.templates[targetSide].bgDataUrl = p1.dataUrl;
+                    await loadImage(p1.dataUrl);
+                    if (resizeCanvas) fitDimensionsToTemplate(p1.width, p1.height);
+                    if (pdf.numPages >= 2 && targetSide === 'front') {
+                        setSideMode(2);
+                        const p2 = await renderPdfPageToDataUrl(pdf, 2);
+                        state.templates.back.bgDataUrl = p2.dataUrl;
+                        await loadImage(p2.dataUrl);
+                    }
+                } else {
+                    const dataUrl = await new Promise((res, rej) => {
+                        const r = new FileReader();
+                        r.onload = () => res(r.result);
+                        r.onerror = rej;
+                        r.readAsDataURL(file);
+                    });
+                    state.templates[targetSide].bgDataUrl = dataUrl;
+                    const img = await loadImage(dataUrl);
+                    if (resizeCanvas) fitDimensionsToTemplate(img.width, img.height);
                 }
-                renderPreview();
+            };
+
+            if (files.length >= 2) {
+                setSideMode(2);
+                await loadOneFileToSide(files[0], 'front', true);
+                await loadOneFileToSide(files[1], 'back', false);
+                switchActiveSide('front');
             } else {
-                const reader = new FileReader();
-                reader.onload = async () => {
-                    getActiveTemplate().bgDataUrl = reader.result;
-                    const img = await loadImage(reader.result);
-                    fitDimensionsToTemplate(img.width, img.height);
-                    renderPreview();
-                };
-                reader.readAsDataURL(file);
+                await loadOneFileToSide(files[0], state.activeSide, true);
+                renderPreview();
             }
             e.target.value = '';
+        }
+
+        function swapSidesBg() {
+            const tmp = state.templates.front.bgDataUrl;
+            state.templates.front.bgDataUrl = state.templates.back.bgDataUrl;
+            state.templates.back.bgDataUrl = tmp;
+            renderPreview();
+        }
+
+        function applyStarterPreset(kind) {
+            if (kind === 'idcard') {
+                setSideMode(2);
+                state.width = 540; state.height = 856; state.theme = 'school-blue';
+                state.templates.front.fields = [
+                    { id: 'school', type: 'text', label: 'Header / School', template: 'GREEN VALLEY PUBLIC SCHOOL', x: 270, y: 72, fontSize: 26, color: '#ffffff', bold: true, align: 'center', fontFamily: 'sans', uppercase: true, maxWidth: 480 },
+                    { id: 'photo', type: 'photo', label: 'Person Photo', x: 170, y: 155, w: 200, h: 230, shape: 'rounded', borderColor: '#38bdf8', borderWidth: 0, focalBias: 'top', fallback: 'initials' },
+                    { id: 'name', type: 'text', label: 'Name', template: '{{name}}', x: 270, y: 440, fontSize: 32, color: '#0f172a', bold: true, align: 'center', fontFamily: 'sans', uppercase: true, maxWidth: 480 },
+                    { id: 'id', type: 'text', label: 'ID Value', template: '{{id}}', x: 260, y: 500, fontSize: 20, color: '#0f172a', bold: false, align: 'left', fontFamily: 'sans', uppercase: false, maxWidth: 260 },
+                    { id: 'class', type: 'text', label: 'Class / Role', template: '{{class}}', x: 260, y: 540, fontSize: 20, color: '#0f172a', bold: false, align: 'left', fontFamily: 'sans', uppercase: false, maxWidth: 260 },
+                    { id: 'phone', type: 'text', label: 'Phone', template: '{{phone}}', x: 260, y: 580, fontSize: 20, color: '#0f172a', bold: false, align: 'left', fontFamily: 'sans', uppercase: false, maxWidth: 260 }
+                ];
+                state.templates.back.fields = [
+                    { id: 'b_qr', type: 'qr', label: 'Back QR Code', pattern: '{{id}} | {{name}}', x: 185, y: 310, size: 170, darkColor: '#1e1b4b', skipEmpty: true }
+                ];
+            } else if (kind === 'poster') {
+                setSideMode(1);
+                state.width = 1080; state.height = 1080; state.theme = 'modern-dark';
+                state.templates.front.fields = [
+                    { id: 'p_title', type: 'text', label: 'Event Title', template: 'ANNUAL TECH & ARTS FEST 2026', x: 540, y: 120, fontSize: 44, color: '#22d3ee', bold: true, align: 'center', fontFamily: 'sans', uppercase: true, maxWidth: 960 },
+                    { id: 'p_photo', type: 'photo', label: 'Guest / Student Photo', x: 340, y: 210, w: 400, h: 400, shape: 'circle', borderColor: '#22d3ee', borderWidth: 8, focalBias: 'top', fallback: 'initials' },
+                    { id: 'p_name', type: 'text', label: 'Name', template: '{{name}}', x: 540, y: 690, fontSize: 52, color: '#ffffff', bold: true, align: 'center', fontFamily: 'sans', uppercase: true, maxWidth: 960 },
+                    { id: 'p_sub', type: 'text', label: 'Subtitle / Class', template: '{{class}} • ID: {{id}}', x: 540, y: 770, fontSize: 30, color: '#cbd5e1', bold: false, align: 'center', fontFamily: 'sans', uppercase: false, maxWidth: 920 },
+                    { id: 'p_qr', type: 'qr', label: 'QR Code', pattern: '{{id}} | {{name}}', x: 465, y: 840, size: 150, darkColor: '#0f172a', skipEmpty: true }
+                ];
+            } else if (kind === 'certificate') {
+                setSideMode(1);
+                state.width = 1240; state.height = 1754; state.theme = 'cert-gold';
+                state.templates.front.fields = [
+                    { id: 'c_head', type: 'text', label: 'Certificate Title', template: 'CERTIFICATE OF ACHIEVEMENT', x: 620, y: 260, fontSize: 52, color: '#92400e', bold: true, align: 'center', fontFamily: 'serif', uppercase: true, maxWidth: 1040 },
+                    { id: 'c_sub', type: 'text', label: 'Presented To', template: 'This certificate is proudly presented to', x: 620, y: 420, fontSize: 28, color: '#475569', bold: false, align: 'center', fontFamily: 'serif', uppercase: false, maxWidth: 1000 },
+                    { id: 'c_name', type: 'text', label: 'Recipient Name', template: '{{name}}', x: 620, y: 540, fontSize: 64, color: '#0f172a', bold: true, align: 'center', fontFamily: 'serif', uppercase: true, maxWidth: 1040 },
+                    { id: 'c_body', type: 'text', label: 'Body Paragraph', template: 'from {{class}} (ID: {{id}}) for outstanding performance and active participation in the 2026 Academic Program.', x: 620, y: 710, fontSize: 30, color: '#334155', bold: false, align: 'center', fontFamily: 'serif', uppercase: false, maxWidth: 960 },
+                    { id: 'c_photo', type: 'photo', label: 'Photo (Optional)', x: 520, y: 940, w: 200, h: 230, shape: 'rounded', borderColor: '#b45309', borderWidth: 4, focalBias: 'top', fallback: 'blank' },
+                    { id: 'c_qr', type: 'qr', label: 'Verify QR', pattern: 'VERIFY:{{id}}|{{name}}', x: 545, y: 1260, size: 150, darkColor: '#1e293b', skipEmpty: true }
+                ];
+            }
+            document.getElementById('presetSize').value = 'custom';
+            document.getElementById('customSizeRow').classList.remove('hidden');
+            document.getElementById('customW').value = state.width;
+            document.getElementById('customH').value = state.height;
+            selectedFieldId = getActiveFields()[0]?.id || null;
+            renderFieldsList();
+            renderFieldProps();
+            renderPreview();
         }
 
         function clearBgImage() {
@@ -625,6 +704,20 @@
                         <label class="block text-[10px] text-slate-400 mb-0.5">Text / Template (use {{column}})</label>
                         <input type="text" value="${escapeHtml(f.template)}" oninput="updateFieldProp('template', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-cyan-300">
                     </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">X (px)</label>
+                            <input type="number" value="${f.x}" oninput="updateFieldProp('x', Number(this.value)||0)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Y (px)</label>
+                            <input type="number" value="${f.y}" oninput="updateFieldProp('y', Number(this.value)||0)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Max W (wrap)</label>
+                            <input type="number" min="60" max="2500" value="${f.maxWidth || (state.width - 40)}" oninput="updateFieldProp('maxWidth', Number(this.value)||300)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                    </div>
                     <div class="grid grid-cols-3 gap-2 items-end">
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-0.5">Size (px)</label>
@@ -638,22 +731,45 @@
                                 <option value="right" ${f.align==='right'?'selected':''}>Right</option>
                             </select>
                         </div>
-                        <label class="flex items-center gap-1.5 pb-1 cursor-pointer">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Font</label>
+                            <select onchange="updateFieldProp('fontFamily', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                                <option value="sans" ${(f.fontFamily||'sans')==='sans'?'selected':''}>Sans</option>
+                                <option value="serif" ${f.fontFamily==='serif'?'selected':''}>Serif</option>
+                                <option value="mono" ${f.fontFamily==='mono'?'selected':''}>Mono</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
                             <input type="checkbox" ${f.bold?'checked':''} onchange="updateFieldProp('bold', this.checked)" class="accent-cyan-400">
                             <span class="font-bold text-slate-200">Bold</span>
                         </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" ${f.uppercase?'checked':''} onchange="updateFieldProp('uppercase', this.checked)" class="accent-cyan-400">
+                            <span class="font-bold text-slate-200">UPPERCASE</span>
+                        </label>
+                        <button onclick="updateFieldProp('x', Math.round(state.width/2))" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-cyan-300">Center X</button>
                     </div>
                 `;
             } else if (f.type === 'photo') {
                 box.innerHTML = `
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-4 gap-1.5">
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-0.5">Width (px)</label>
-                            <input type="number" min="40" max="1200" value="${f.w}" oninput="updateFieldProp('w', Number(this.value)||100)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                            <label class="block text-[10px] text-slate-400 mb-0.5">X</label>
+                            <input type="number" value="${f.x}" oninput="updateFieldProp('x', Number(this.value)||0)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-0.5">Height (px)</label>
-                            <input type="number" min="40" max="1200" value="${f.h}" oninput="updateFieldProp('h', Number(this.value)||100)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Y</label>
+                            <input type="number" value="${f.y}" oninput="updateFieldProp('y', Number(this.value)||0)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">W</label>
+                            <input type="number" min="40" max="1500" value="${f.w}" oninput="updateFieldProp('w', Number(this.value)||100)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">H</label>
+                            <input type="number" min="40" max="1500" value="${f.h}" oninput="updateFieldProp('h', Number(this.value)||100)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -698,16 +814,28 @@
                         <label class="block text-[10px] text-slate-400 mb-0.5">QR Content Pattern (e.g. {{id}} or {{name}} | {{id}})</label>
                         <input type="text" value="${escapeHtml(f.pattern)}" oninput="updateFieldProp('pattern', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-cyan-300">
                     </div>
-                    <div class="grid grid-cols-2 gap-2 items-center">
+                    <div class="grid grid-cols-4 gap-1.5 items-end">
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-0.5">QR Size (px)</label>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">X</label>
+                            <input type="number" value="${f.x}" oninput="updateFieldProp('x', Number(this.value)||0)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Y</label>
+                            <input type="number" value="${f.y}" oninput="updateFieldProp('y', Number(this.value)||0)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">Size</label>
                             <input type="number" min="50" max="600" value="${f.size}" oninput="updateFieldProp('size', Number(this.value)||120)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white">
                         </div>
-                        <label class="flex items-center gap-1.5 pt-3 cursor-pointer">
-                            <input type="checkbox" ${f.skipEmpty?'checked':''} onchange="updateFieldProp('skipEmpty', this.checked)" class="accent-cyan-400">
-                            <span class="text-slate-200">Hide if empty</span>
-                        </label>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-0.5">QR Color</label>
+                            <input type="color" value="${f.darkColor || '#000000'}" oninput="updateFieldProp('darkColor', this.value)" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg cursor-pointer">
+                        </div>
                     </div>
+                    <label class="flex items-center gap-1.5 pt-1 cursor-pointer">
+                        <input type="checkbox" ${f.skipEmpty?'checked':''} onchange="updateFieldProp('skipEmpty', this.checked)" class="accent-cyan-400">
+                        <span class="text-slate-200">Hide QR if empty</span>
+                    </label>
                 `;
             }
         }
@@ -734,13 +862,36 @@
             // 2. Render Fields
             for (const f of tpl.fields) {
                 if (f.type === 'text') {
-                    const txt = resolveTemplate(f.template, row);
+                    let txt = resolveTemplate(f.template, row);
+                    if (f.uppercase) txt = txt.toUpperCase();
+                    const fam = f.fontFamily === 'serif'
+                        ? "Georgia, 'Times New Roman', serif"
+                        : f.fontFamily === 'mono'
+                        ? "'JetBrains Mono', monospace"
+                        : "'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif";
                     ctx.save();
                     ctx.fillStyle = f.color;
-                    ctx.font = `${f.bold ? '700' : '500'} ${f.fontSize}px 'Plus Jakarta Sans', 'Noto Sans Malayalam', sans-serif`;
+                    ctx.font = `${f.bold ? '700' : '500'} ${f.fontSize}px ${fam}`;
                     ctx.textAlign = f.align || 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(txt, f.x, f.y, w - 40);
+
+                    const maxW = f.maxWidth || (w - 40);
+                    const words = txt.split(/\s+/);
+                    const lines = [];
+                    let curLine = '';
+                    for (const word of words) {
+                        const test = curLine ? curLine + ' ' + word : word;
+                        if (ctx.measureText(test).width > maxW && curLine) {
+                            lines.push(curLine);
+                            curLine = word;
+                        } else {
+                            curLine = test;
+                        }
+                    }
+                    if (curLine) lines.push(curLine);
+                    const lineH = f.fontSize * 1.25;
+                    const startY = f.y - ((lines.length - 1) * lineH) / 2;
+                    lines.forEach((ln, li) => ctx.fillText(ln, f.x, startY + li * lineH));
                     ctx.restore();
                 } else if (f.type === 'photo') {
                     await drawPhotoField(ctx, f, row);
@@ -748,7 +899,11 @@
                     const qrVal = resolveTemplate(f.pattern, row).trim();
                     if (qrVal || !f.skipEmpty) {
                         const qrCanvas = document.createElement('canvas');
-                        await QRCode.toCanvas(qrCanvas, qrVal || 'EMPTY', { width: f.size, margin: 1 });
+                        await QRCode.toCanvas(qrCanvas, qrVal || 'EMPTY', {
+                            width: f.size,
+                            margin: 1,
+                            color: { dark: f.darkColor || '#000000', light: '#ffffff' }
+                        });
                         ctx.save();
                         ctx.fillStyle = '#ffffff';
                         ctx.fillRect(f.x - 4, f.y - 4, f.size + 8, f.size + 8);
@@ -768,9 +923,9 @@
                     } else if (f.type === 'qr') {
                         ctx.strokeRect(f.x - 6, f.y - 6, f.size + 12, f.size + 12);
                     } else {
-                        const bw = Math.min(w - 30, 320);
+                        const bw = Math.min(w - 20, f.maxWidth || 320);
                         const bx = f.align === 'left' ? f.x - 6 : f.align === 'right' ? f.x - bw + 6 : f.x - bw / 2;
-                        ctx.strokeRect(bx, f.y - f.fontSize * 0.7, bw, f.fontSize * 1.4);
+                        ctx.strokeRect(bx, f.y - f.fontSize * 0.75, bw, f.fontSize * 1.5);
                     }
                     ctx.restore();
                 }
@@ -976,7 +1131,9 @@
                 } else if (f.type === 'qr') {
                     if (pt.x >= f.x && pt.x <= f.x + f.size && pt.y >= f.y && pt.y <= f.y + f.size) return f;
                 } else if (f.type === 'text') {
-                    if (Math.abs(pt.y - f.y) <= f.fontSize && Math.abs(pt.x - f.x) <= 180) return f;
+                    const bw = Math.min(state.width - 20, f.maxWidth || 320);
+                    const bx = f.align === 'left' ? f.x - 10 : f.align === 'right' ? f.x - bw : f.x - bw / 2;
+                    if (pt.x >= bx && pt.x <= bx + bw && Math.abs(pt.y - f.y) <= Math.max(24, f.fontSize * 1.1)) return f;
                 }
             }
             return null;
@@ -1002,7 +1159,12 @@
             renderPreview();
         });
 
-        previewCanvas.addEventListener('pointerup', () => { draggingField = null; });
+        previewCanvas.addEventListener('pointerup', () => {
+            if (draggingField) {
+                draggingField = null;
+                renderFieldProps();
+            }
+        });
 
         // Data Table & CSV
         function populateMatchColSelect() {
