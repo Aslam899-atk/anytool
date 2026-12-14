@@ -250,7 +250,10 @@
                 </div>
 
                 <!-- Terminal Content -->
-                <div class="flex-grow p-4 overflow-y-auto font-mono text-xs sm:text-sm space-y-1 console-scroll bg-[#090d15]">
+                <div class="flex-grow p-4 overflow-y-auto font-mono text-xs sm:text-sm space-y-3 console-scroll bg-[#090d15]">
+                    <div id="turtleOutputWrapper" class="hidden rounded-2xl border border-slate-700 bg-white overflow-hidden flex items-center justify-center p-2">
+                        <div id="turtleCanvas" style="position:relative;width:440px;height:320px;margin:0 auto;overflow:hidden;"></div>
+                    </div>
                     <pre id="consoleOutput" class="text-emerald-400 whitespace-pre-wrap leading-relaxed select-text font-mono">Python 3.10 In-Browser Interpreter Ready.
 Click "Run Python" to execute your program.</pre>
                 </div>
@@ -489,6 +492,24 @@ print(greet("Developer"))
             execTimer.innerText = "Running...";
             execTimer.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-amber-950/70 text-amber-300 border border-amber-800/70";
 
+            let prog = editor.getValue();
+            const usesTurtle = /\bturtle\b/.test(prog);
+            const turtleWrap = document.getElementById('turtleOutputWrapper');
+            const turtleEl = document.getElementById('turtleCanvas');
+            if (turtleEl) turtleEl.innerHTML = '';
+            if (usesTurtle && turtleWrap && turtleEl) {
+                turtleWrap.classList.remove('hidden');
+                const bgMatch = prog.match(/\bturtle\.bgcolor\s*\(\s*['"]([^'"]+)['"]\s*\)/);
+                const bgColor = bgMatch ? bgMatch[1] : '#ffffff';
+                turtleWrap.style.backgroundColor = bgColor;
+                turtleEl.style.backgroundColor = bgColor;
+                prog = prog.replace(/\bturtle\.bgcolor\s*\(/g, 'turtle.Screen().bgcolor(');
+                prog = prog.replace(/\b(turtle\.)?(done|exitonclick|mainloop)\s*\(\s*\)/g, 'pass');
+                Sk.TurtleGraphics = { target: 'turtleCanvas', width: 440, height: 320 };
+            } else if (turtleWrap) {
+                turtleWrap.classList.add('hidden');
+            }
+
             Sk.pre = "consoleOutput";
             Sk.configure({
                 output: outf,
@@ -498,8 +519,6 @@ print(greet("Developer"))
                 },
                 inputfunTakesPrompt: true
             });
-
-            const prog = editor.getValue();
 
             const myPromise = Sk.misceval.asyncToPromise(() => {
                 return Sk.importMainWithBody("<stdin>", false, prog, true);
@@ -528,6 +547,10 @@ print(greet("Developer"))
         });
 
         clearConsoleBtn.addEventListener('click', () => {
+            const turtleWrap = document.getElementById('turtleOutputWrapper');
+            const turtleEl = document.getElementById('turtleCanvas');
+            if (turtleEl) turtleEl.innerHTML = '';
+            if (turtleWrap) turtleWrap.classList.add('hidden');
             consoleOutput.innerText = "Console cleared.\n";
             execTimer.innerText = "Idle";
             execTimer.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700";
