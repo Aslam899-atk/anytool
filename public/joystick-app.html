@@ -48,26 +48,81 @@
         </div>
     </main>
     <div id="connModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-3">
-            <div class="flex justify-between items-center"><b class="text-sm">📡 Connect Joystick</b><button onclick="document.getElementById('connModal').classList.add('hidden')">✕</button></div>
-            <input id="wsUrlInput" type="text" value="ws://192.168.1.5:8766" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-mono text-white">
-            <button onclick="connectWS()" class="w-full py-2.5 bg-purple-500 text-white font-black text-xs rounded-xl">Connect</button>
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2"><b class="text-sm">📡 Connect Joystick</b><button onclick="document.getElementById('connModal').classList.add('hidden')">✕</button></div>
+
+            <!-- Mode 1: HTTPS Wi-Fi Cloud Relay -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+                <div class="text-xs font-black text-cyan-300">🌐 Wi-Fi (HTTPS Cloud Relay)</div>
+                <p class="text-[10px] text-slate-400">PC: <code class="text-cyan-300">python joystick-receiver.py --room <span id="roomCodeHint">123456</span></code></p>
+                <div class="flex gap-2">
+                    <input id="roomInput" type="text" value="123456" oninput="document.getElementById('roomCodeHint').textContent=this.value||'123456'" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                    <button onclick="connectRelay()" class="px-4 py-2 bg-cyan-500 text-black font-black text-xs rounded-xl">Connect</button>
+                </div>
+            </div>
+
+            <!-- Mode 2: USB / Local Wi-Fi / Bluetooth PAN -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+                <div class="text-xs font-black text-purple-300">🔌 USB / 🔵 Bluetooth PAN / Direct WS</div>
+                <div class="flex gap-1.5">
+                    <button onclick="document.getElementById('wsUrlInput').value='ws://127.0.0.1:8766'; connectWS();" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-[11px] font-bold text-emerald-300 border border-slate-700">🔌 USB (127.0.0.1)</button>
+                    <button onclick="document.getElementById('wsUrlInput').value='ws://192.168.44.1:8766';" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-[11px] font-bold text-sky-300 border border-slate-700">🔵 BT Tethering IP</button>
+                </div>
+                <div class="flex gap-2">
+                    <input id="wsUrlInput" type="text" value="ws://192.168.1.5:8766" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                    <button onclick="connectWS()" class="px-4 py-2 bg-purple-500 text-white font-black text-xs rounded-xl">WS</button>
+                </div>
+            </div>
         </div>
     </div>
     <script>
         let ws = null;
+        let activeRoom = null;
+
+        function setConnectedBadge(label) {
+            const b = document.getElementById('connBadge');
+            b.textContent = label;
+            b.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold';
+            document.getElementById('connModal').classList.add('hidden');
+        }
+
+        function connectRelay() {
+            const room = document.getElementById('roomInput').value.trim();
+            if (!room) return;
+            if (ws) try { ws.close(); } catch (_) {}
+            ws = null;
+            activeRoom = room;
+            setConnectedBadge('WIFI #' + room);
+        }
+
         function connectWS() {
             const url = document.getElementById('wsUrlInput').value.trim();
             if (!url) return;
+            activeRoom = null;
             if (ws) try { ws.close(); } catch (_) {}
-            ws = new WebSocket(url);
-            const b = document.getElementById('connBadge');
-            ws.onopen = () => { b.textContent = 'CONNECTED'; b.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold'; document.getElementById('connModal').classList.add('hidden'); };
-            ws.onclose = () => { b.textContent = 'OFFLINE'; b.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold'; };
+            try {
+                ws = new WebSocket(url);
+                const b = document.getElementById('connBadge');
+                ws.onopen = () => setConnectedBadge('DIRECT WS');
+                ws.onclose = () => { if (!activeRoom) { b.textContent = 'OFFLINE'; b.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-bold'; } };
+                ws.onerror = () => alert('Direct WS blocked or unreachable. Use Wi-Fi Cloud Relay or USB adb reverse.');
+            } catch (err) {
+                alert('Direct WS failed over HTTPS. Use Wi-Fi (HTTPS Cloud Relay) above!');
+            }
         }
+
         function emitBtn(button, action) {
             if (action === 'down' && 'vibrate' in navigator) navigator.vibrate(18);
-            if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ button, action }));
+            if (activeRoom) {
+                fetch(`/api/joystick/send/${encodeURIComponent(activeRoom)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ button, action }),
+                    keepalive: true
+                }).catch(() => {});
+            } else if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ button, action }));
+            }
         }
         document.querySelectorAll('[data-gp]').forEach(btn => {
             const n = btn.dataset.gp;

@@ -883,6 +883,32 @@ app.get(['/typing-master', '/typing-test'], (req, res) => {
 
 const { createFestRouter } = require('./routes/fest');
 
+// --- JOYSTICK HTTPS CLOUD RELAY (Wi-Fi from HTTPS without Mixed Content) ---
+const joystickRooms = new Map();
+app.get('/api/joystick/stream/:room', (req, res) => {
+    const room = String(req.params.room || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+    if (!room) return res.status(400).end();
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    res.write(`data: ${JSON.stringify({ type: 'connected', room })}\n\n`);
+    if (!joystickRooms.has(room)) joystickRooms.set(room, new Set());
+    joystickRooms.get(room).add(res);
+    const hb = setInterval(() => { try { res.write(': ping\n\n'); } catch (_) {} }, 25000);
+    req.on('close', () => { clearInterval(hb); joystickRooms.get(room)?.delete(res); });
+});
+
+app.post('/api/joystick/send/:room', (req, res) => {
+    const room = String(req.params.room || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+    const clients = joystickRooms.get(room);
+    if (clients && clients.size > 0) {
+        const msg = `data: ${JSON.stringify(req.body || {})}\n\n`;
+        for (const c of clients) { try { c.write(msg); } catch (_) {} }
+    }
+    res.json({ ok: true, listeners: clients ? clients.size : 0 });
+});
+
 app.use('/api/fest', createFestRouter({
     getMongoDb: () => mongoDb,
     verifySyncToken,
