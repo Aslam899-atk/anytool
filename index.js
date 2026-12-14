@@ -59,7 +59,7 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 
 // 1. Merge PDF API
 app.post('/api/merge-pdf', upload.array('pdfs', 30), async (req, res) => {
     try {
-        if (!req.files || req.files.length < 2) {
+        if (!Array.isArray(req.files) || req.files.length < 2) {
             return res.status(400).send('Please upload at least 2 PDF files.');
         }
 
@@ -83,6 +83,8 @@ app.post('/api/merge-pdf', upload.array('pdfs', 30), async (req, res) => {
 });
 
 function escapeHtml(text) {
+    if (!text) return '';
+    return text.toString()
     if (text === null || text === undefined) return '';
     const str = typeof text === 'string' ? text : String(text);
     return str
@@ -125,22 +127,23 @@ app.post('/download', (req, res) => {
     let errLog = '';
     child.stderr.on('data', d => { errLog += d.toString(); });
     child.on('error', (err) => {
-        try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
+        try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) { }
         if (!res.headersSent) res.status(500).send('Downloader engine error: ' + err.message);
     });
     child.on('close', (code) => {
         try {
             const files = fs.existsSync(jobDir) ? fs.readdirSync(jobDir) : [];
             if (code !== 0 || files.length === 0) {
-                try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
+                try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) { }
                 return res.status(500).send('Download failed. ' + (errLog.split('\n').filter(Boolean).slice(-2).join(' ') || 'Check URL or try another video.'));
             }
             const filePath = path.join(jobDir, files[0]);
             res.download(filePath, files[0], () => {
-                try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
+                try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) { }
             });
         } catch (e) {
-            try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
+            try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) { }
+            if (!res.headersSent) res.status(500).send('Server error: ' + e.message);
             if (!res.headersSent) res.status(500).send('Server error during download.');
         }
     });
@@ -186,7 +189,8 @@ app.post('/api/feedback', async (req, res) => {
         const chatId = process.env.TELEGRAM_CHANNEL_ID;
 
         if (botToken && chatId) {
-            const stars = '⭐'.repeat(Math.min(5, Math.max(1, feedbackEntry.rating)));
+            const ratingNum = Number(feedbackEntry.rating) || 1;
+            const stars = '⭐'.repeat(Math.min(5, Math.max(1, Math.floor(ratingNum))));
             const telegramText = `🔔 <b>New AnyTool Feedback Received!</b>\n\n` +
                 `<b>Category:</b> ${escapeHtml(feedbackEntry.category)}\n` +
                 `<b>Rating:</b> ${stars} (${feedbackEntry.rating}/5)\n` +
@@ -395,7 +399,7 @@ app.post('/api/auth/google', async (req, res) => {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ chat_id: chatId, text: tgText, parse_mode: 'HTML' })
-                }).catch(() => {});
+                }).catch(() => { });
             }
         }
 
@@ -664,12 +668,12 @@ app.get('/api/admin/overview', (req, res) => {
     try {
         const fbPath = path.join(__dirname, 'data', 'feedbacks.json');
         if (fs.existsSync(fbPath)) feedbacks = JSON.parse(fs.readFileSync(fbPath, 'utf8'));
-    } catch (_) {}
+    } catch (_) { }
     let contacts = [];
     try {
         const cPath = path.join(__dirname, 'data', 'contacts.json');
         if (fs.existsSync(cPath)) contacts = JSON.parse(fs.readFileSync(cPath, 'utf8'));
-    } catch (_) {}
+    } catch (_) { }
     res.json({
         success: true,
         totalVisits: a.totalVisits || 0,
@@ -749,7 +753,7 @@ app.post('/api/contact', appUpload.array('media', 5), (req, res) => {
         const contactFile = path.join(__dirname, 'data', 'contacts.json');
         let list = [];
         if (fs.existsSync(contactFile)) {
-            try { list = JSON.parse(fs.readFileSync(contactFile, 'utf8')); } catch (_) {}
+            try { list = JSON.parse(fs.readFileSync(contactFile, 'utf8')); } catch (_) { }
         }
         const files = (req.files || []).map(f => `/uploads/apps/${f.filename}`);
         list.unshift({
