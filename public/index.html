@@ -916,6 +916,28 @@
 
         let currentActiveCat = 'all';
 
+        function getToolCardTheme(t) {
+            const id = t.id || '';
+            const cat = t.category || '';
+            if (id === 'bulk-studio') return { img: '/images/cards/bulk-studio.svg', bg: 'from-indigo-950/80 via-slate-900/95 to-fuchsia-950/60', border: 'border-fuchsia-500/30 hover:border-fuchsia-400/70', iconBox: 'bg-fuchsia-500/15 border-fuchsia-400/40', badge: 'text-fuchsia-300 border-fuchsia-500/30 bg-fuchsia-950/50', accent: 'text-fuchsia-300' };
+            if (id === 'typing-master') return { img: '/images/cards/text.svg', bg: 'from-cyan-950/80 via-slate-900/95 to-teal-950/60', border: 'border-cyan-500/30 hover:border-cyan-400/70', iconBox: 'bg-cyan-500/15 border-cyan-400/40', badge: 'text-cyan-300 border-cyan-500/30 bg-cyan-950/50', accent: 'text-cyan-300' };
+            const map = {
+                pdf:    { img: '/images/cards/pdf.svg', bg: 'from-rose-950/75 via-slate-900/95 to-orange-950/45', border: 'border-rose-500/25 hover:border-rose-400/70', iconBox: 'bg-rose-500/15 border-rose-400/35', badge: 'text-rose-300 border-rose-500/30 bg-rose-950/50', accent: 'text-rose-300' },
+                image:  { img: '/images/cards/image.svg', bg: 'from-purple-950/75 via-slate-900/95 to-pink-950/45', border: 'border-purple-500/25 hover:border-purple-400/70', iconBox: 'bg-purple-500/15 border-purple-400/35', badge: 'text-purple-300 border-purple-500/30 bg-purple-950/50', accent: 'text-purple-300' },
+                qr:     { img: '/images/cards/qr.svg', bg: 'from-cyan-950/75 via-slate-900/95 to-sky-950/50', border: 'border-cyan-500/25 hover:border-cyan-400/70', iconBox: 'bg-cyan-500/15 border-cyan-400/35', badge: 'text-cyan-300 border-cyan-500/30 bg-cyan-950/50', accent: 'text-cyan-300' },
+                cyber:  { img: '/images/cards/cyber.svg', bg: 'from-emerald-950/75 via-slate-900/95 to-teal-950/45', border: 'border-emerald-500/25 hover:border-emerald-400/70', iconBox: 'bg-emerald-500/15 border-emerald-400/35', badge: 'text-emerald-300 border-emerald-500/30 bg-emerald-950/50', accent: 'text-emerald-300' },
+                dev:    { img: '/images/cards/dev.svg', bg: 'from-blue-950/75 via-slate-900/95 to-indigo-950/50', border: 'border-blue-500/25 hover:border-blue-400/70', iconBox: 'bg-blue-500/15 border-blue-400/35', badge: 'text-blue-300 border-blue-500/30 bg-blue-950/50', accent: 'text-blue-300' },
+                cs:     { img: '/images/cards/dev.svg', bg: 'from-indigo-950/75 via-slate-900/95 to-violet-950/50', border: 'border-indigo-500/25 hover:border-indigo-400/70', iconBox: 'bg-indigo-500/15 border-indigo-400/35', badge: 'text-indigo-300 border-indigo-500/30 bg-indigo-950/50', accent: 'text-indigo-300' },
+                python: { img: '/images/cards/python.svg', bg: 'from-amber-950/65 via-slate-900/95 to-blue-950/50', border: 'border-amber-500/25 hover:border-amber-400/70', iconBox: 'bg-amber-500/15 border-amber-400/35', badge: 'text-amber-300 border-amber-500/30 bg-amber-950/50', accent: 'text-amber-300' },
+                mobile: { img: '/images/cards/mobile.svg', bg: 'from-sky-950/75 via-slate-900/95 to-cyan-950/50', border: 'border-sky-500/25 hover:border-sky-400/70', iconBox: 'bg-sky-500/15 border-sky-400/35', badge: 'text-sky-300 border-sky-500/30 bg-sky-950/50', accent: 'text-sky-300' },
+                video:  { img: '/images/cards/video.svg', bg: 'from-pink-950/75 via-slate-900/95 to-rose-950/45', border: 'border-pink-500/25 hover:border-pink-400/70', iconBox: 'bg-pink-500/15 border-pink-400/35', badge: 'text-pink-300 border-pink-500/30 bg-pink-950/50', accent: 'text-pink-300' },
+                calc:   { img: '/images/cards/calc.svg', bg: 'from-orange-950/70 via-slate-900/95 to-amber-950/45', border: 'border-orange-500/25 hover:border-orange-400/70', iconBox: 'bg-orange-500/15 border-orange-400/35', badge: 'text-orange-300 border-orange-500/30 bg-orange-950/50', accent: 'text-orange-300' },
+                text:   { img: '/images/cards/text.svg', bg: 'from-teal-950/75 via-slate-900/95 to-emerald-950/45', border: 'border-teal-500/25 hover:border-teal-400/70', iconBox: 'bg-teal-500/15 border-teal-400/35', badge: 'text-teal-300 border-teal-500/30 bg-teal-950/50', accent: 'text-teal-300' },
+                rto:    { img: '/images/cards/rto.jpg', bg: 'from-yellow-950/65 via-slate-900/95 to-amber-950/45', border: 'border-yellow-500/25 hover:border-yellow-400/70', iconBox: 'bg-yellow-500/15 border-yellow-400/35', badge: 'text-yellow-300 border-yellow-500/30 bg-yellow-950/50', accent: 'text-yellow-300' }
+            };
+            return map[cat] || { img: '/images/cards/dev.svg', bg: 'from-slate-900 via-slate-900/95 to-slate-950', border: 'border-slate-800 hover:border-cyan-400/60', iconBox: 'bg-slate-800/90 border-slate-700/80', badge: 'text-slate-400 border-slate-800 bg-slate-900', accent: 'text-cyan-400' };
+        }
+
         function renderToolsGrid(query = '') {
             const grid = document.getElementById('toolsGrid');
             const noRes = document.getElementById('noResults');
@@ -941,24 +963,27 @@
                 const displayTitle = (lang === 'ml' && t.titleMl) ? t.titleMl : t.title;
                 const displayDesc = (lang === 'ml' && t.descMl) ? t.descMl : t.desc;
                 const isFav = AnyTool.isFavorite(t.id);
+                const th = getToolCardTheme(t);
 
                 return `
-                    <div class="cyber-card group rounded-3xl p-6 flex flex-col justify-between relative">
-                        <button onclick="toggleFav('${t.id}', event)" class="absolute top-5 right-5 text-slate-500 hover:text-amber-400 transition" title="Bookmark">
+                    <div class="cyber-card group rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden bg-slate-950 border ${th.border} transition duration-300">
+                        <img src="${th.img}" alt="" loading="lazy" class="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-75 group-hover:scale-105 transition duration-500">
+                        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b14]/95 via-[#070b14]/80 to-[#070b14]/35"></div>
+                        <button onclick="toggleFav('${t.id}', event)" class="relative z-10 self-end -mb-6 text-slate-400 hover:text-amber-400 transition" title="Bookmark">
                             ${isFav ? '★' : '☆'}
                         </button>
-                        <div>
-                            <div class="w-12 h-12 rounded-2xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition duration-300">
+                        <div class="relative z-10">
+                            <div class="w-12 h-12 rounded-2xl ${th.iconBox} backdrop-blur-sm border flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition duration-300 shadow-lg">
                                 ${t.icon}
                             </div>
                             <div class="flex items-center justify-between mb-2">
-                                <h3 class="text-base font-bold text-white group-hover:text-cyan-400 transition">${displayTitle}</h3>
+                                <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition">${displayTitle}</h3>
                             </div>
-                            <p class="text-xs text-slate-400 leading-relaxed">${displayDesc}</p>
+                            <p class="text-xs text-slate-200/85 leading-relaxed">${displayDesc}</p>
                         </div>
-                        <div class="mt-6 pt-3 border-t border-slate-800/80 flex items-center justify-between">
-                            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-400 uppercase tracking-wider">${t.categoryLabel}</span>
-                            <a href="${t.url}" onclick="AnyTool.trackTool('${t.id}', '${t.title}', '${t.url}', '${t.icon}', '${t.category}')" class="text-xs font-bold text-cyan-400 group-hover:translate-x-1 transition duration-200 flex items-center space-x-1">
+                        <div class="relative z-10 mt-6 pt-3 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${th.badge} backdrop-blur-sm uppercase tracking-wider">${t.categoryLabel}</span>
+                            <a href="${t.url}" onclick="AnyTool.trackTool('${t.id}', '${t.title}', '${t.url}', '${t.icon}', '${t.category}')" class="text-xs font-bold ${th.accent} group-hover:translate-x-1 transition duration-200 flex items-center space-x-1">
                                 <span>Launch</span>
                                 <span>→</span>
                             </a>
