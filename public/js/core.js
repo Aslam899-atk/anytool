@@ -89,18 +89,18 @@ const AnyTool = {
   },
 
   initLanguage() {
-    this.applyLanguage(this.currentLang);
+    this.currentLang = 'en';
+    try { localStorage.setItem('anytool_lang', 'en'); } catch (_) {}
+    this.applyLanguage('en');
   },
 
-  setLanguage(lang) {
-    this.currentLang = lang;
-    localStorage.setItem('anytool_lang', lang);
-    this.applyLanguage(lang);
-    this.showToast(lang === 'ml' ? 'മലയാളം ഭാഷ തെരഞ്ഞെടുത്തു' : 'Switched to English', 'info');
+  setLanguage() {
+    this.currentLang = 'en';
+    this.applyLanguage('en');
   },
 
   toggleLanguage() {
-    this.setLanguage(this.currentLang === 'en' ? 'ml' : 'en');
+    this.setLanguage('en');
   },
 
   applyLanguage(lang) {

@@ -1,30 +1,42 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PDF to Image Converter Online Free - Convert PDF to JPG / PNG | AnyTool.io</title>
-    <meta name="description" content="Convert PDF documents to high-resolution JPG, PNG, or WebP images online for free. Preview every page, select individual pages or download all in a single ZIP file. 100% private.">
-    <meta name="keywords" content="pdf to image, pdf to jpg, pdf to png, convert pdf to images, free pdf to photo converter, extract images from pdf, anytool">
+    <meta name="description"
+        content="Convert PDF documents to high-resolution JPG, PNG, or WebP images online for free. Preview every page, select individual pages or download all in a single ZIP file. 100% private.">
+    <meta name="keywords"
+        content="pdf to image, pdf to jpg, pdf to png, convert pdf to images, free pdf to photo converter, extract images from pdf, anytool">
     <meta name="author" content="AnyTool.io">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://any-tools.onrender.com/pdf-to-image" />
 
-    <script src="https://cdn.tailwindcss.com" integrity="sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K" crossorigin="anonymous"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"
+        integrity="sha384-igm5BeiBt36UU4gqwWS7imYmelpTsZlQ45FZf+XBn9MuJbn4nQr7yx1yFydocC/K"
+        crossorigin="anonymous"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"
+        integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e"
+        crossorigin="anonymous"></script>
     <script>
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+        integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"
+        crossorigin="anonymous"></script>
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 </head>
+
 <body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-rose-500 selection:text-white">
 
     <!-- Navbar -->
@@ -32,14 +44,19 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
                 <a href="/" class="flex items-center space-x-3 group">
-                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
-                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-rose-400 via-pink-500 to-indigo-400 bg-clip-text text-transparent">AnyTool<span class="text-rose-500">.io</span></span>
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo"
+                        class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span
+                        class="text-2xl font-black tracking-tight bg-gradient-to-r from-rose-400 via-pink-500 to-indigo-400 bg-clip-text text-transparent">AnyTool<span
+                            class="text-rose-500">.io</span></span>
                 </a>
                 <div class="flex items-center space-x-2 sm:space-x-3">
-                    <button onclick="AnyTool.toggleTheme()" class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+                    <button onclick="AnyTool.toggleTheme()"
+                        class="theme-toggle-btn text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
                         <span>☀️</span><span class="hidden sm:inline">Light</span>
                     </button>
-                    <a href="/pdf-tools" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition hidden sm:inline-flex items-center space-x-1">
+                    <a href="/pdf-tools"
+                        class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition hidden sm:inline-flex items-center space-x-1">
                         <span>📄</span>
                         <span>All PDF Tools</span>
                     </a>
@@ -51,14 +68,18 @@
 
     <!-- Header -->
     <header class="pt-10 pb-6 px-4 text-center max-w-4xl mx-auto space-y-3">
-        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-rose-950/60 text-rose-300 rounded-full text-xs font-bold border border-rose-800/80 shadow-lg shadow-rose-950/40">
+        <div
+            class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-rose-950/60 text-rose-300 rounded-full text-xs font-bold border border-rose-800/80 shadow-lg shadow-rose-950/40">
             <span>🖼️ Live Page Previews • JPG, PNG &amp; WebP • Selective or Bulk ZIP</span>
         </div>
         <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
-            Convert <span class="bg-gradient-to-r from-rose-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">PDF to Images</span>
+            Convert <span
+                class="bg-gradient-to-r from-rose-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">PDF to
+                Images</span>
         </h1>
         <p class="text-slate-400 text-xs sm:text-base max-w-2xl mx-auto leading-relaxed">
-            See every page preview instantly, inspect pages in full size, and download individual pages or selected pages as a ZIP.
+            See every page preview instantly, inspect pages in full size, and download individual pages or selected
+            pages as a ZIP.
         </p>
     </header>
 
@@ -66,9 +87,12 @@
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full space-y-6">
 
         <!-- STEP 1: Upload Dropzone -->
-        <div id="dropzoneCard" class="cyber-card rounded-3xl p-8 sm:p-12 text-center border-2 border-dashed border-slate-700 hover:border-rose-500 transition duration-300 relative group cursor-pointer bg-slate-900/50">
-            <input type="file" id="pdfFileInput" accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 bg-rose-950/60 text-rose-400 border border-rose-800/80 rounded-3xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition duration-300 text-3xl sm:text-4xl shadow-xl">
+        <div id="dropzoneCard"
+            class="cyber-card rounded-3xl p-8 sm:p-12 text-center border-2 border-dashed border-slate-700 hover:border-rose-500 transition duration-300 relative group cursor-pointer bg-slate-900/50">
+            <input type="file" id="pdfFileInput" accept="application/pdf"
+                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+            <div
+                class="w-16 h-16 sm:w-20 sm:h-20 bg-rose-950/60 text-rose-400 border border-rose-800/80 rounded-3xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition duration-300 text-3xl sm:text-4xl shadow-xl">
                 🖼️
             </div>
             <h3 class="text-lg sm:text-2xl font-black text-white mb-2">
@@ -80,11 +104,14 @@
         </div>
 
         <!-- Encrypted PDF Friendly Notice -->
-        <div id="encryptedNotice" class="hidden cyber-card rounded-2xl p-5 bg-rose-950/40 border border-rose-700/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div id="encryptedNotice"
+            class="hidden cyber-card rounded-2xl p-5 bg-rose-950/40 border border-rose-700/60 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="text-xs sm:text-sm text-rose-200">
-                🔒 <b>This PDF is password-protected.</b> Please unlock it first or enter the password to view and convert pages.
+                🔒 <b>This PDF is password-protected.</b> Please unlock it first or enter the password to view and
+                convert pages.
             </div>
-            <a href="/unlock-pdf" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">
+            <a href="/unlock-pdf"
+                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition">
                 🔓 Go to Unlock PDF →
             </a>
         </div>
@@ -93,9 +120,11 @@
         <div id="exportSection" class="hidden space-y-5">
 
             <!-- Controls Bar -->
-            <div class="cyber-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-slate-900/90 border border-slate-700">
+            <div
+                class="cyber-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 bg-slate-900/90 border border-slate-700">
                 <div class="min-w-0">
-                    <h4 id="docTitle" class="text-sm sm:text-base font-bold text-white truncate max-w-xs sm:max-w-md">document.pdf</h4>
+                    <h4 id="docTitle" class="text-sm sm:text-base font-bold text-white truncate max-w-xs sm:max-w-md">
+                        document.pdf</h4>
                     <div class="flex flex-wrap items-center gap-2 mt-1">
                         <span id="pageStats" class="text-xs text-rose-400 font-mono font-bold">Total Pages: --</span>
                         <span class="text-slate-600">•</span>
@@ -105,42 +134,55 @@
 
                 <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
                     <!-- Format Switcher -->
-                    <div class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
-                        <button type="button" onclick="setFormat('jpeg')" id="btnFormatJpg" class="px-3 py-1.5 rounded-lg bg-rose-500 text-black transition">JPG</button>
-                        <button type="button" onclick="setFormat('png')" id="btnFormatPng" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">PNG</button>
-                        <button type="button" onclick="setFormat('webp')" id="btnFormatWebp" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">WebP</button>
+                    <div
+                        class="flex items-center bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+                        <button type="button" onclick="setFormat('jpeg')" id="btnFormatJpg"
+                            class="px-3 py-1.5 rounded-lg bg-rose-500 text-black transition">JPG</button>
+                        <button type="button" onclick="setFormat('png')" id="btnFormatPng"
+                            class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">PNG</button>
+                        <button type="button" onclick="setFormat('webp')" id="btnFormatWebp"
+                            class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">WebP</button>
                     </div>
 
                     <!-- Quality / DPI -->
-                    <select id="scaleSelect" onchange="renderAllPages()" class="bg-slate-950 border border-slate-800 text-slate-200 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
+                    <select id="scaleSelect" onchange="renderAllPages()"
+                        class="bg-slate-950 border border-slate-800 text-slate-200 text-xs font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-rose-500">
                         <option value="1.5">Standard (150 DPI)</option>
                         <option value="2.0" selected>High-Res (200 DPI)</option>
                         <option value="3.0">Ultra-Sharp (300 DPI)</option>
                     </select>
 
                     <!-- Selection Controls -->
-                    <button type="button" onclick="toggleSelectAll(true)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">Select All</button>
-                    <button type="button" onclick="toggleSelectAll(false)" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">Clear</button>
+                    <button type="button" onclick="toggleSelectAll(true)"
+                        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">Select
+                        All</button>
+                    <button type="button" onclick="toggleSelectAll(false)"
+                        class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">Clear</button>
 
                     <!-- Download Selected / All as ZIP -->
-                    <button type="button" id="downloadZipBtn" onclick="downloadSelectedAsZip()" class="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-black font-black px-4 py-2 rounded-xl text-xs transition flex items-center space-x-1.5 shadow-md">
+                    <button type="button" id="downloadZipBtn" onclick="downloadSelectedAsZip()"
+                        class="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-black font-black px-4 py-2 rounded-xl text-xs transition flex items-center space-x-1.5 shadow-md">
                         <span>📦 Download ZIP</span>
                     </button>
 
-                    <button type="button" onclick="resetConverter()" class="text-xs text-slate-400 hover:text-rose-400 font-bold px-2.5 py-2 rounded-xl bg-slate-800/70 border border-slate-800">
+                    <button type="button" onclick="resetConverter()"
+                        class="text-xs text-slate-400 hover:text-rose-400 font-bold px-2.5 py-2 rounded-xl bg-slate-800/70 border border-slate-800">
                         ✕ New PDF
                     </button>
                 </div>
             </div>
 
             <!-- Live Render Progress Bar -->
-            <div id="renderProgressWrap" class="hidden cyber-card rounded-2xl p-4 bg-slate-900/80 border border-slate-800 space-y-2">
+            <div id="renderProgressWrap"
+                class="hidden cyber-card rounded-2xl p-4 bg-slate-900/80 border border-slate-800 space-y-2">
                 <div class="flex justify-between text-xs font-mono text-rose-300">
                     <span id="renderProgressLabel">Rendering pages...</span>
                     <span id="renderProgressPct">0%</span>
                 </div>
                 <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                    <div id="renderProgressBar" class="h-full bg-gradient-to-r from-rose-500 to-pink-500 transition-all duration-150" style="width:0%"></div>
+                    <div id="renderProgressBar"
+                        class="h-full bg-gradient-to-r from-rose-500 to-pink-500 transition-all duration-150"
+                        style="width:0%"></div>
                 </div>
             </div>
 
@@ -151,17 +193,25 @@
     </main>
 
     <!-- Full-Size Page Preview Modal -->
-    <div id="previewModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closePreviewModal()">
-        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div id="previewModal"
+        class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+        onclick="if(event.target===this) closePreviewModal()">
+        <div
+            class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
                 <span id="modalTitle" class="text-sm font-bold text-white font-mono">Page Preview</span>
                 <div class="flex items-center gap-2">
-                    <a id="modalDownloadBtn" href="#" download class="px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-black text-xs font-black transition">⬇ Download Page</a>
-                    <button type="button" onclick="closePreviewModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕ Close</button>
+                    <a id="modalDownloadBtn" href="#" download
+                        class="px-3.5 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-black text-xs font-black transition">⬇
+                        Download Page</a>
+                    <button type="button" onclick="closePreviewModal()"
+                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">✕
+                        Close</button>
                 </div>
             </div>
             <div class="p-4 overflow-auto flex-1 flex items-center justify-center bg-slate-950">
-                <img id="modalImg" src="" alt="Full Page Preview" class="max-w-full max-h-[75vh] object-contain rounded-lg shadow-lg">
+                <img id="modalImg" src="" alt="Full Page Preview"
+                    class="max-w-full max-h-[75vh] object-contain rounded-lg shadow-lg">
             </div>
         </div>
     </div>
@@ -419,4 +469,5 @@
         }
     </script>
 </body>
+
 </html>
