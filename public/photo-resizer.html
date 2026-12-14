@@ -143,7 +143,7 @@
                 </div>
 
                 <!-- Dimensions & Target KB -->
-                <div class="grid grid-cols-3 gap-3 text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Width (px)</label>
                         <input id="wIn" type="number" value="150" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
@@ -151,6 +151,13 @@
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Height (px)</label>
                         <input id="hIn" type="number" value="200" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-400 mb-1">Quality Mode</label>
+                        <select id="qualityMode" onchange="processResize()" class="w-full bg-slate-950 border border-emerald-500/50 rounded-xl px-2.5 py-2.5 font-bold text-emerald-300">
+                            <option value="full" selected>💎 Full Quality (100%)</option>
+                            <option value="kb">🎯 Limit to Max KB</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Max Size (KB)</label>
@@ -753,36 +760,73 @@
             ctx.putImageData(imgData, 0, 0);
         }
 
+        function drawNoStretchImage(ctx, img, outW, outH, fitMode = 'cover') {
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, outW, outH);
+
+            if (fitMode === 'contain') {
+                const scale = Math.min(outW / img.width, outH / img.height);
+                const dw = img.width * scale;
+                const dh = img.height * scale;
+                const dx = (outW - dw) / 2;
+                const dy = (outH - dh) / 2;
+                ctx.drawImage(img, 0, 0, img.width, img.height, dx, dy, dw, dh);
+                return '✅ Fitted cleanly (Zero stretch)';
+            }
+            // 'cover': Center-crop without stretching
+            const scale = Math.max(outW / img.width, outH / img.height);
+            const sw = outW / scale;
+            const sh = outH / scale;
+            const sx = (img.width - sw) / 2;
+            const sy = (img.height - sh) / 2;
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+            return '✂️ Center-cropped (Zero stretch)';
+        }
+
+        function encodeCanvasJpeg(canvas) {
+            const qMode = document.getElementById('qualityMode').value;
+            if (qMode === 'full') {
+                return { dataUrl: canvas.toDataURL('image/jpeg', 1.0), q: 1.0 };
+            }
+            const targetBytes = (parseInt(document.getElementById('kbIn').value, 10) || 30) * 1024;
+            let q = 1.0;
+            let dataUrl = canvas.toDataURL('image/jpeg', q);
+            while (Math.round((dataUrl.length - 23) * 0.75) > targetBytes && q > 0.12) {
+                q = Math.max(0.1, +(q - 0.03).toFixed(2));
+                dataUrl = canvas.toDataURL('image/jpeg', q);
+            }
+            return { dataUrl, q };
+        }
+
         function processResize() {
             if (!loadedImg) return;
             const w = Math.max(20, parseInt(document.getElementById('wIn').value, 10) || 150);
             const h = Math.max(20, parseInt(document.getElementById('hIn').value, 10) || 200);
-            const targetBytes = (parseInt(document.getElementById('kbIn').value, 10) || 30) * 1024;
 
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, w, h);
 
-            let fillNote = 'Full image resized';
+            let fillNote = '';
             if (cropMode === 'face') {
                 fillNote = drawFramedStudentPhoto(ctx, loadedImg, w, h);
             } else {
-                ctx.drawImage(loadedImg, 0, 0, w, h);
+                const isSig = lastPresetName === 'Signature' || document.getElementById('sigCleanToggle').checked;
+                fillNote = drawNoStretchImage(ctx, loadedImg, w, h, isSig ? 'contain' : 'cover');
                 if (document.getElementById('sigCleanToggle').checked) {
                     cleanSignatureCanvas(ctx, w, h);
-                    fillNote = '✍️ Signature cleaned (White paper + crisp ink)';
+                    fillNote = '✍️ Signature cleaned (Zero stretch)';
                 }
             }
 
-            let q = 0.95;
-            let dataUrl = canvas.toDataURL('image/jpeg', q);
-            while (Math.round((dataUrl.length - 23) * 0.75) > targetBytes && q > 0.1) {
-                q -= 0.05;
-                dataUrl = canvas.toDataURL('image/jpeg', q);
-            }
+            const { dataUrl, q } = encodeCanvasJpeg(canvas);
             lastOutputDataUrl = dataUrl;
             const kbSize = (Math.round((dataUrl.length - 23) * 0.75) / 1024).toFixed(1);
             document.getElementById('outImg').src = dataUrl;
@@ -869,24 +913,22 @@
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
                     ctx.fillStyle = '#ffffff';
                     ctx.fillRect(0, 0, w, h);
 
                     if (cropMode === 'face') {
                         drawFramedStudentPhoto(ctx, img, w, h);
                     } else {
-                        ctx.drawImage(img, 0, 0, w, h);
+                        const isSig = lastPresetName === 'Signature' || document.getElementById('sigCleanToggle').checked;
+                        drawNoStretchImage(ctx, img, w, h, isSig ? 'contain' : 'cover');
                         if (document.getElementById('sigCleanToggle').checked) {
                             cleanSignatureCanvas(ctx, w, h);
                         }
                     }
 
-                    let q = 0.95;
-                    let dataUrl = canvas.toDataURL('image/jpeg', q);
-                    while (Math.round((dataUrl.length - 23) * 0.75) > targetBytes && q > 0.1) {
-                        q -= 0.05;
-                        dataUrl = canvas.toDataURL('image/jpeg', q);
-                    }
+                    const { dataUrl } = encodeCanvasJpeg(canvas);
                     const kb = (Math.round((dataUrl.length - 23) * 0.75) / 1024).toFixed(1);
                     const baseName = file.name.replace(/\.[^.]+$/, '') + `_${w}x${h}.jpg`;
                     bulkResults.push({ name: baseName, dataUrl, kb });
@@ -909,7 +951,8 @@
                 } catch (_) {}
             }
 
-            prog.textContent = `✅ Completed ${bulkResults.length} / ${bulkFiles.length} photos (${w}×${h}px, ≤${Math.round(targetBytes / 1024)}KB)`;
+            const qLabel = document.getElementById('qualityMode').value === 'full' ? '100% Full Quality' : `≤${Math.round(targetBytes / 1024)}KB`;
+            prog.textContent = `✅ Completed ${bulkResults.length} / ${bulkFiles.length} photos (${w}×${h}px, ${qLabel})`;
             zipBtn.disabled = bulkResults.length === 0;
             sheetBtn.disabled = bulkResults.length === 0;
         }
