@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Color Picker &amp; Image Eyedropper - HEX, RGB, HSL, Palette | AnyTool.io</title>
-    <meta name="description" content="Pick colors visually, use the screen eyedropper, or upload any image to extract exact pixel colors in HEX, RGB, HSL, and CMYK with WCAG contrast check.">
+    <title>Colour Picker - HEX, RGB, CMYK, HSV, HSL | AnyTool.io</title>
+    <meta name="description" content="Interactive Colour Picker with 2D saturation-brightness palette, rainbow hue slider, and instant HEX, RGB, CMYK, HSV, and HSL values.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://any-tools.onrender.com/color-picker" />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,132 +12,130 @@
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <style>
+        .hue-track {
+            background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+        }
+    </style>
 </head>
-<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white">
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-900">
     <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
                 <a href="/" class="flex items-center space-x-3 group">
                     <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
-                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">AnyTool<span class="text-pink-400">.io</span></span>
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">AnyTool<span class="text-cyan-400">.io</span></span>
                 </a>
-                <div class="flex items-center space-x-2">
-                    <a href="/color-converter" class="text-xs font-bold text-pink-300 hover:text-white bg-pink-950/60 px-3 py-1.5 rounded-xl border border-pink-800/80 transition">🎨 Color Converter</a>
-                    <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
-                </div>
+                <a href="/" class="text-xs font-bold text-slate-300 hover:text-white bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 transition">← All Tools</a>
             </div>
         </div>
     </nav>
 
-    <header class="pt-8 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
-        <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-pink-950/60 text-pink-300 rounded-full text-xs font-bold border border-pink-800/80">
-            <span>🎨 Visual Color Picker • Screen Eyedropper • Image Pixel Picker</span>
-        </div>
-        <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">Color Picker <span class="bg-gradient-to-r from-pink-400 to-cyan-400 bg-clip-text text-transparent">Studio</span></h1>
-        <p class="text-slate-400 text-xs sm:text-sm max-w-2xl mx-auto">Pick any color visually, sample from your screen with the Eyedropper, or upload an image to grab exact pixel colors and generate palettes.</p>
-    </header>
+    <main class="max-w-2xl mx-auto px-4 py-10 flex-grow w-full flex items-center justify-center">
+        <div class="w-full bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+                <h1 class="text-lg font-bold text-white">Colour picker</h1>
+                <button id="shareBtn" title="Copy shareable link" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                        <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
+                    </svg>
+                </button>
+            </div>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Left: Picker & Sliders -->
-            <div class="lg:col-span-5 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-5">
-                <div class="flex items-center gap-4">
-                    <input id="nativePicker" type="color" value="#06b6d4" class="w-20 h-20 rounded-2xl border-2 border-slate-700 bg-transparent cursor-pointer">
-                    <div class="flex-1 space-y-2">
-                        <div id="swatchPreview" class="h-12 rounded-2xl border border-slate-700 shadow-inner flex items-center justify-center text-xs font-mono font-bold" style="background-color:#06b6d4;color:#000000;">#06B6D4</div>
-                        <div class="flex gap-2">
-                            <button id="eyeDropperBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-2 px-3 rounded-xl transition">💧 Screen Eyedropper</button>
-                            <button id="saveSwatchBtn" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2 px-3 rounded-xl border border-slate-700 transition">＋ Save</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- HSL + Alpha Sliders -->
-                <div class="space-y-3 text-xs">
-                    <div>
-                        <div class="flex justify-between font-mono text-slate-300 mb-1"><span>Hue</span><span id="hueVal">189°</span></div>
-                        <input id="hueSlider" type="range" min="0" max="360" value="189" class="w-full accent-cyan-400">
-                    </div>
-                    <div>
-                        <div class="flex justify-between font-mono text-slate-300 mb-1"><span>Saturation</span><span id="satVal">94%</span></div>
-                        <input id="satSlider" type="range" min="0" max="100" value="94" class="w-full accent-cyan-400">
-                    </div>
-                    <div>
-                        <div class="flex justify-between font-mono text-slate-300 mb-1"><span>Lightness</span><span id="litVal">43%</span></div>
-                        <input id="litSlider" type="range" min="0" max="100" value="43" class="w-full accent-cyan-400">
-                    </div>
-                    <div>
-                        <div class="flex justify-between font-mono text-slate-300 mb-1"><span>Alpha (Opacity)</span><span id="alphaVal">100%</span></div>
-                        <input id="alphaSlider" type="range" min="0" max="100" value="100" class="w-full accent-pink-400">
-                    </div>
-                </div>
-
-                <!-- Copyable Formats -->
-                <div class="space-y-2 text-xs font-mono">
-                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-                        <span class="text-slate-400">HEX</span>
-                        <button onclick="copyFmt('outHex')" id="outHex" class="text-cyan-300 font-bold hover:underline">#06B6D4</button>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-                        <span class="text-slate-400">RGB / RGBA</span>
-                        <button onclick="copyFmt('outRgb')" id="outRgb" class="text-emerald-300 font-bold hover:underline">rgb(6, 182, 212)</button>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-                        <span class="text-slate-400">HSL</span>
-                        <button onclick="copyFmt('outHsl')" id="outHsl" class="text-indigo-300 font-bold hover:underline">hsl(189, 94%, 43%)</button>
-                    </div>
-                    <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
-                        <span class="text-slate-400">CMYK</span>
-                        <button onclick="copyFmt('outCmyk')" id="outCmyk" class="text-amber-300 font-bold hover:underline">97%, 14%, 0%, 17%</button>
-                    </div>
-                </div>
-
-                <!-- Contrast Check -->
-                <div class="grid grid-cols-2 gap-2 text-center text-xs">
-                    <div id="contrastWhite" class="p-2.5 rounded-xl border border-slate-700 font-bold">White Text: --</div>
-                    <div id="contrastBlack" class="p-2.5 rounded-xl border border-slate-700 font-bold">Black Text: --</div>
+            <!-- Swatch + 2D Saturation/Value Box -->
+            <div class="flex h-56 sm:h-64 select-none">
+                <div id="solidPreview" class="w-[30%] h-full transition-colors duration-75" style="background-color:#ff0000;"></div>
+                <div id="svArea" class="w-[70%] h-full relative cursor-crosshair" style="background-color:#ff0000;">
+                    <div class="absolute inset-0" style="background: linear-gradient(to right, #ffffff, rgba(255,255,255,0));"></div>
+                    <div class="absolute inset-0" style="background: linear-gradient(to top, #000000, rgba(0,0,0,0));"></div>
+                    <div id="svThumb" class="w-5 h-5 rounded-full border-2 border-white shadow-lg absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="left:100%;top:0%;background-color:#ff0000;"></div>
                 </div>
             </div>
 
-            <!-- Right: Image Color Picker -->
-            <div class="lg:col-span-7 bg-slate-900/80 border border-slate-800 rounded-3xl p-6 space-y-4 flex flex-col">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-sm font-bold text-white">🖼️ Pick Color From Image</h2>
-                        <p class="text-[11px] text-slate-400">Upload any image and click anywhere on it to sample the exact pixel color.</p>
+            <div class="p-5 space-y-5">
+                <!-- Rainbow Hue Slider -->
+                <div class="py-1">
+                    <div id="hueBar" class="hue-track h-2.5 rounded-full relative cursor-pointer select-none">
+                        <div id="hueThumb" class="w-5 h-5 rounded-full border-2 border-white shadow-md absolute top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none" style="left:0%;background-color:#ff0000;"></div>
                     </div>
-                    <label class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700 transition">
-                        Upload Image
-                        <input id="imgInput" type="file" accept="image/*" class="hidden">
-                    </label>
                 </div>
 
-                <div id="imgDropBox" class="flex-1 min-h-[280px] bg-slate-950 border-2 border-dashed border-slate-800 rounded-2xl flex items-center justify-center overflow-hidden relative p-2">
-                    <span id="imgPlaceholder" class="text-xs text-slate-500">Upload an image to sample colors</span>
-                    <canvas id="imgCanvas" class="hidden max-w-full max-h-[340px] cursor-crosshair rounded-xl"></canvas>
+                <!-- HEX Box -->
+                <div class="relative">
+                    <label class="absolute -top-2 left-1/2 -translate-x-1/2 bg-slate-900 px-2 text-[11px] font-semibold text-slate-400">HEX</label>
+                    <div class="flex items-center border border-slate-700 focus-within:border-cyan-400 rounded-xl bg-slate-950 px-3 py-2.5">
+                        <input id="hexInput" type="text" value="#ff0000" maxlength="7" class="w-full bg-transparent text-center font-mono text-sm font-bold text-white outline-none lowercase">
+                        <button id="copyHexBtn" title="Copy HEX" class="text-slate-400 hover:text-cyan-400 transition ml-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Saved Palette -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-slate-300">Saved Swatches (Click to Select)</span>
-                        <button id="clearSwatchesBtn" class="text-[11px] text-slate-400 hover:text-rose-400">Clear</button>
-                    </div>
-                    <div id="savedSwatches" class="flex flex-wrap gap-2"></div>
+                <!-- RGB, CMYK, HSV, HSL -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                    <button onclick="copyBox('outRgb')" class="relative border border-slate-700 hover:border-cyan-500 rounded-xl bg-slate-950 px-3 py-2.5 text-left transition">
+                        <span class="absolute -top-2 left-2.5 bg-slate-900 px-1.5 text-[10px] font-semibold text-slate-400">RGB</span>
+                        <div id="outRgb" class="font-mono text-xs text-slate-100 truncate">255, 0, 0</div>
+                    </button>
+                    <button onclick="copyBox('outCmyk')" class="relative border border-slate-700 hover:border-cyan-500 rounded-xl bg-slate-950 px-3 py-2.5 text-left transition">
+                        <span class="absolute -top-2 left-2.5 bg-slate-900 px-1.5 text-[10px] font-semibold text-slate-400">CMYK</span>
+                        <div id="outCmyk" class="font-mono text-xs text-slate-100 truncate">0%, 100%, 100%, 0%</div>
+                    </button>
+                    <button onclick="copyBox('outHsv')" class="relative border border-slate-700 hover:border-cyan-500 rounded-xl bg-slate-950 px-3 py-2.5 text-left transition">
+                        <span class="absolute -top-2 left-2.5 bg-slate-900 px-1.5 text-[10px] font-semibold text-slate-400">HSV</span>
+                        <div id="outHsv" class="font-mono text-xs text-slate-100 truncate">0°, 100%, 100%</div>
+                    </button>
+                    <button onclick="copyBox('outHsl')" class="relative border border-slate-700 hover:border-cyan-500 rounded-xl bg-slate-950 px-3 py-2.5 text-left transition">
+                        <span class="absolute -top-2 left-2.5 bg-slate-900 px-1.5 text-[10px] font-semibold text-slate-400">HSL</span>
+                        <div id="outHsl" class="font-mono text-xs text-slate-100 truncate">0°, 100%, 50%</div>
+                    </button>
                 </div>
             </div>
         </div>
     </main>
 
     <script>
-        let currentRgb = [6, 182, 212];
-        let currentAlpha = 1;
-        const swatches = JSON.parse(localStorage.getItem('anytool_swatches') || '["#06B6D4","#6366F1","#EC4899","#10B981","#F59E0B","#EF4444"]');
+        let hue = 0, sat = 100, val = 100;
 
-        function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+        const svArea = document.getElementById('svArea');
+        const svThumb = document.getElementById('svThumb');
+        const hueBar = document.getElementById('hueBar');
+        const hueThumb = document.getElementById('hueThumb');
+        const solidPreview = document.getElementById('solidPreview');
+        const hexInput = document.getElementById('hexInput');
 
-        function rgbToHex(r, g, b) {
-            return '#' + [r, g, b].map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+        function hsvToRgb(h, s, v) {
+            s /= 100; v /= 100;
+            const c = v * s;
+            const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+            const m = v - c;
+            let r = 0, g = 0, b = 0;
+            if (h < 60) { r = c; g = x; }
+            else if (h < 120) { r = x; g = c; }
+            else if (h < 180) { g = c; b = x; }
+            else if (h < 240) { g = x; b = c; }
+            else if (h < 300) { r = x; b = c; }
+            else { r = c; b = x; }
+            return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+        }
+
+        function rgbToHsv(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+            let h = 0;
+            if (d !== 0) {
+                if (max === r) h = 60 * (((g - b) / d) % 6);
+                else if (max === g) h = 60 * ((b - r) / d + 2);
+                else h = 60 * ((r - g) / d + 4);
+            }
+            if (h < 0) h += 360;
+            const s = max === 0 ? 0 : (d / max) * 100;
+            const v = max * 100;
+            return [Math.round(h), Math.round(s), Math.round(v)];
         }
 
         function rgbToHsl(r, g, b) {
@@ -155,175 +153,98 @@
             return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
         }
 
-        function hslToRgb(h, s, l) {
-            h /= 360; s /= 100; l /= 100;
-            if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
-            const hue2rgb = (p, q, t) => {
-                if (t < 0) t += 1; if (t > 1) t -= 1;
-                if (t < 1 / 6) return p + (q - p) * 6 * t;
-                if (t < 1 / 2) return q;
-                if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
-                return p;
-            };
-            const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-            const p = 2 * l - q;
-            return [
-                Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
-                Math.round(hue2rgb(p, q, h) * 255),
-                Math.round(hue2rgb(p, q, h - 1 / 3) * 255)
-            ];
+        function toHex(r, g, b) {
+            return '#' + [r, g, b].map(n => n.toString(16).padStart(2, '0')).join('');
         }
 
-        function relLum(r, g, b) {
-            const a = [r, g, b].map(v => {
-                v /= 255;
-                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-            });
-            return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
-        }
+        function render(updateHexField = true) {
+            const pureHueRgb = hsvToRgb(hue, 100, 100);
+            const pureHex = toHex(...pureHueRgb);
+            svArea.style.backgroundColor = pureHex;
+            hueThumb.style.backgroundColor = pureHex;
+            hueThumb.style.left = `${(hue / 360) * 100}%`;
 
-        function updateUI(fromHsl = false) {
-            const [r, g, b] = currentRgb;
-            const hex = rgbToHex(r, g, b);
-            const [h, s, l] = fromHsl
-                ? [Number(document.getElementById('hueSlider').value), Number(document.getElementById('satSlider').value), Number(document.getElementById('litSlider').value)]
-                : rgbToHsl(r, g, b);
+            const [r, g, b] = hsvToRgb(hue, sat, val);
+            const hex = toHex(r, g, b);
 
-            document.getElementById('nativePicker').value = hex;
-            document.getElementById('hueSlider').value = h;
-            document.getElementById('satSlider').value = s;
-            document.getElementById('litSlider').value = l;
-            document.getElementById('hueVal').textContent = `${h}°`;
-            document.getElementById('satVal').textContent = `${s}%`;
-            document.getElementById('litVal').textContent = `${l}%`;
-            document.getElementById('alphaVal').textContent = `${Math.round(currentAlpha * 100)}%`;
+            solidPreview.style.backgroundColor = hex;
+            svThumb.style.backgroundColor = hex;
+            svThumb.style.left = `${sat}%`;
+            svThumb.style.top = `${100 - val}%`;
 
-            const rgbaStr = currentAlpha < 1 ? `rgba(${r}, ${g}, ${b}, ${currentAlpha.toFixed(2)})` : `rgb(${r}, ${g}, ${b})`;
-            const swatch = document.getElementById('swatchPreview');
-            swatch.style.backgroundColor = rgbaStr;
-            const lum = relLum(r, g, b);
-            swatch.style.color = lum > 0.35 ? '#000000' : '#ffffff';
-            swatch.textContent = hex;
+            if (updateHexField) hexInput.value = hex;
 
-            document.getElementById('outHex').textContent = hex;
-            document.getElementById('outRgb').textContent = rgbaStr;
-            document.getElementById('outHsl').textContent = `hsl(${h}, ${s}%, ${l}%)`;
+            document.getElementById('outRgb').textContent = `${r}, ${g}, ${b}`;
 
             const rn = r / 255, gn = g / 255, bn = b / 255;
             const k = 1 - Math.max(rn, gn, bn);
-            const c = k < 1 ? (1 - rn - k) / (1 - k) : 0;
-            const m = k < 1 ? (1 - gn - k) / (1 - k) : 0;
-            const y = k < 1 ? (1 - bn - k) / (1 - k) : 0;
-            document.getElementById('outCmyk').textContent = `${Math.round(c * 100)}%, ${Math.round(m * 100)}%, ${Math.round(y * 100)}%, ${Math.round(k * 100)}%`;
+            const c = k < 1 ? Math.round(((1 - rn - k) / (1 - k)) * 100) : 0;
+            const m = k < 1 ? Math.round(((1 - gn - k) / (1 - k)) * 100) : 0;
+            const y = k < 1 ? Math.round(((1 - bn - k) / (1 - k)) * 100) : 0;
+            document.getElementById('outCmyk').textContent = `${c}%, ${m}%, ${y}%, ${Math.round(k * 100)}%`;
 
-            const cWhite = ((1 + 0.05) / (lum + 0.05)).toFixed(2);
-            const cBlack = ((lum + 0.05) / 0.05).toFixed(2);
-            const cw = document.getElementById('contrastWhite');
-            cw.style.backgroundColor = hex; cw.style.color = '#ffffff';
-            cw.textContent = `White: ${cWhite}:1 ${cWhite >= 4.5 ? '✓ AA' : ''}`;
-            const cb = document.getElementById('contrastBlack');
-            cb.style.backgroundColor = hex; cb.style.color = '#000000';
-            cb.textContent = `Black: ${cBlack}:1 ${cBlack >= 4.5 ? '✓ AA' : ''}`;
+            document.getElementById('outHsv').textContent = `${Math.round(hue)}°, ${Math.round(sat)}%, ${Math.round(val)}%`;
+            const [hl, sl, ll] = rgbToHsl(r, g, b);
+            document.getElementById('outHsl').textContent = `${hl}°, ${sl}%, ${ll}%`;
         }
 
-        function setHexColor(hex) {
-            const c = hex.replace('#', '');
-            if (c.length !== 6) return;
-            currentRgb = [parseInt(c.slice(0, 2), 16), parseInt(c.slice(2, 4), 16), parseInt(c.slice(4, 6), 16)];
-            updateUI(false);
+        function handleSvMove(clientX, clientY) {
+            const rect = svArea.getBoundingClientRect();
+            sat = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+            val = Math.max(0, Math.min(100, 100 - ((clientY - rect.top) / rect.height) * 100));
+            render();
         }
 
-        document.getElementById('nativePicker').addEventListener('input', (e) => setHexColor(e.target.value));
-        ['hueSlider', 'satSlider', 'litSlider'].forEach(id => {
-            document.getElementById(id).addEventListener('input', () => {
-                currentRgb = hslToRgb(
-                    Number(document.getElementById('hueSlider').value),
-                    Number(document.getElementById('satSlider').value),
-                    Number(document.getElementById('litSlider').value)
-                );
-                updateUI(true);
-            });
-        });
-        document.getElementById('alphaSlider').addEventListener('input', (e) => {
-            currentAlpha = Number(e.target.value) / 100;
-            updateUI(true);
-        });
-
-        document.getElementById('eyeDropperBtn').addEventListener('click', async () => {
-            if (!window.EyeDropper) {
-                alert('Screen Eyedropper is supported in Chrome / Edge desktop browsers. Try the Image Color Picker on the right!');
-                return;
-            }
-            try {
-                const eyeDropper = new EyeDropper();
-                const result = await eyeDropper.open();
-                setHexColor(result.sRGBHex);
-            } catch (_) {}
-        });
-
-        function renderSwatches() {
-            const box = document.getElementById('savedSwatches');
-            box.innerHTML = '';
-            swatches.forEach(hex => {
-                const b = document.createElement('button');
-                b.className = 'w-9 h-9 rounded-xl border border-slate-700 hover:scale-110 transition shadow';
-                b.style.backgroundColor = hex;
-                b.title = hex;
-                b.addEventListener('click', () => setHexColor(hex));
-                box.appendChild(b);
-            });
+        function handleHueMove(clientX) {
+            const rect = hueBar.getBoundingClientRect();
+            hue = Math.max(0, Math.min(360, ((clientX - rect.left) / rect.width) * 360));
+            render();
         }
 
-        document.getElementById('saveSwatchBtn').addEventListener('click', () => {
-            const hex = rgbToHex(...currentRgb);
-            if (!swatches.includes(hex)) {
-                swatches.unshift(hex);
-                if (swatches.length > 24) swatches.pop();
-                localStorage.setItem('anytool_swatches', JSON.stringify(swatches));
-                renderSwatches();
+        let dragMode = null;
+        svArea.addEventListener('mousedown', (e) => { dragMode = 'sv'; handleSvMove(e.clientX, e.clientY); });
+        hueBar.addEventListener('mousedown', (e) => { dragMode = 'hue'; handleHueMove(e.clientX); });
+        window.addEventListener('mousemove', (e) => {
+            if (dragMode === 'sv') handleSvMove(e.clientX, e.clientY);
+            else if (dragMode === 'hue') handleHueMove(e.clientX);
+        });
+        window.addEventListener('mouseup', () => { dragMode = null; });
+
+        svArea.addEventListener('touchstart', (e) => { dragMode = 'sv'; handleSvMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        hueBar.addEventListener('touchstart', (e) => { dragMode = 'hue'; handleHueMove(e.touches[0].clientX); }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+            if (dragMode === 'sv') handleSvMove(e.touches[0].clientX, e.touches[0].clientY);
+            else if (dragMode === 'hue') handleHueMove(e.touches[0].clientX);
+        }, { passive: true });
+        window.addEventListener('touchend', () => { dragMode = null; });
+
+        hexInput.addEventListener('input', () => {
+            const v = hexInput.value.trim().replace(/^#/, '');
+            if (/^[0-9a-fA-F]{6}$/.test(v)) {
+                const r = parseInt(v.slice(0, 2), 16), g = parseInt(v.slice(2, 4), 16), b = parseInt(v.slice(4, 6), 16);
+                [hue, sat, val] = rgbToHsv(r, g, b);
+                render(false);
             }
         });
-        document.getElementById('clearSwatchesBtn').addEventListener('click', () => {
-            swatches.length = 0;
-            localStorage.setItem('anytool_swatches', '[]');
-            renderSwatches();
-        });
 
-        function copyFmt(id) {
-            const txt = document.getElementById(id).textContent;
+        function copyText(txt) {
             navigator.clipboard.writeText(txt);
-            if (window.AnyTool && AnyTool.showToast) AnyTool.showToast('Copied ' + txt);
+            if (window.AnyTool && AnyTool.showToast) AnyTool.showToast('Copied: ' + txt);
         }
 
-        const imgCanvas = document.getElementById('imgCanvas');
-        const imgCtx = imgCanvas.getContext('2d', { willReadFrequently: true });
-        document.getElementById('imgInput').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const img = new Image();
-            img.onload = () => {
-                imgCanvas.width = img.naturalWidth;
-                imgCanvas.height = img.naturalHeight;
-                imgCtx.drawImage(img, 0, 0);
-                imgCanvas.classList.remove('hidden');
-                document.getElementById('imgPlaceholder').classList.add('hidden');
-            };
-            img.src = URL.createObjectURL(file);
+        function copyBox(id) { copyText(document.getElementById(id).textContent); }
+        document.getElementById('copyHexBtn').addEventListener('click', () => copyText(hexInput.value));
+        document.getElementById('shareBtn').addEventListener('click', () => {
+            const url = `${location.origin}${location.pathname}?c=${encodeURIComponent(hexInput.value)}`;
+            copyText(url);
         });
 
-        imgCanvas.addEventListener('click', (e) => {
-            const rect = imgCanvas.getBoundingClientRect();
-            const x = Math.floor((e.clientX - rect.left) * (imgCanvas.width / rect.width));
-            const y = Math.floor((e.clientY - rect.top) * (imgCanvas.height / rect.height));
-            const px = imgCtx.getImageData(x, y, 1, 1).data;
-            currentRgb = [px[0], px[1], px[2]];
-            currentAlpha = +(px[3] / 255).toFixed(2);
-            document.getElementById('alphaSlider').value = Math.round(currentAlpha * 100);
-            updateUI(false);
-        });
-
-        updateUI(false);
-        renderSwatches();
+        const initC = new URLSearchParams(location.search).get('c');
+        if (initC && /^#[0-9a-fA-F]{6}$/.test(initC)) {
+            const v = initC.slice(1);
+            [hue, sat, val] = rgbToHsv(parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16));
+        }
+        render();
     </script>
     <script src="/js/core.js"></script>
 </body>
