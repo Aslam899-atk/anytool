@@ -370,7 +370,80 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         const student = studentMap.get(key) || Array.from(studentMap.values()).find(s => String(s.id).toLowerCase() === key);
         if (!student) return res.status(404).json({ error: 'Student not found for this Chest No / ID' });
         const team = (fest.teams || []).find(t => t.id === student.teamId) || null;
-        res.json({ ok: true, student, team, festName: fest.name, festSlug: fest.slug });
+
+        const allRanked = Array.from(studentMap.values()).sort((a, b) => b.totalPoints - a.totalPoints);
+        const overallRank = allRanked.findIndex(s => s.id === student.id) + 1;
+        const ovLeader = allRanked[0] || student;
+        const isOverallChamp = student.totalPoints > 0 && student.totalPoints >= ovLeader.totalPoints;
+
+        const catRanked = allRanked.filter(s => (s.category || 'General') === (student.category || 'General'));
+        const categoryRank = catRanked.findIndex(s => s.id === student.id) + 1;
+        const catLeader = catRanked[0] || student;
+        const isCatChamp = student.totalPoints > 0 && student.totalPoints >= catLeader.totalPoints;
+
+        const allProgs = fest.programmes || [];
+        const regNames = Array.isArray(student.programmes) ? student.programmes : [];
+        const winProgNames = new Set((student.wins || []).map(w => String(w.programmeName || '').toLowerCase()));
+        const seenNames = new Set();
+        const registeredProgrammes = [];
+        for (const nm of regNames) {
+            const lk = String(nm || '').trim().toLowerCase();
+            if (!lk || seenNames.has(lk)) continue;
+            seenNames.add(lk);
+            const p = allProgs.find(x => String(x.name || '').trim().toLowerCase() === lk);
+            registeredProgrammes.push({
+                name: p ? p.name : nm,
+                category: p ? p.category : student.category,
+                type: p ? p.type : 'Individual',
+                stageType: p ? p.stageType : '',
+                resultsPublished: p ? !!p.resultsPublished : winProgNames.has(lk)
+            });
+        }
+        for (const w of (student.wins || [])) {
+            const lk = String(w.programmeName || '').trim().toLowerCase();
+            if (!lk || seenNames.has(lk)) continue;
+            seenNames.add(lk);
+            registeredProgrammes.push({
+                name: w.programmeName,
+                category: w.category,
+                type: w.type,
+                stageType: '',
+                resultsPublished: true
+            });
+        }
+        const pendingProgrammes = registeredProgrammes.filter(p => !p.resultsPublished);
+        const publishedProgCount = registeredProgrammes.filter(p => p.resultsPublished).length;
+
+        const dashboard = {
+            overallRank,
+            totalStudents: allRanked.length,
+            categoryRank,
+            categoryTotal: catRanked.length,
+            registeredCount: registeredProgrammes.length,
+            publishedCount: publishedProgCount,
+            pendingCount: pendingProgrammes.length,
+            registeredProgrammes,
+            pendingProgrammes,
+            overallChampion: {
+                name: ovLeader.name,
+                chestNo: ovLeader.chestNo,
+                points: ovLeader.totalPoints || 0,
+                isChampion: isOverallChamp,
+                gapToTie: Math.max(0, (ovLeader.totalPoints || 0) - (student.totalPoints || 0)),
+                gapToBeat: Math.max(0, (ovLeader.totalPoints || 0) - (student.totalPoints || 0) + (isOverallChamp ? 0 : 1))
+            },
+            categoryChampion: {
+                category: student.category || 'General',
+                name: catLeader.name,
+                chestNo: catLeader.chestNo,
+                points: catLeader.totalPoints || 0,
+                isChampion: isCatChamp,
+                gapToTie: Math.max(0, (catLeader.totalPoints || 0) - (student.totalPoints || 0)),
+                gapToBeat: Math.max(0, (catLeader.totalPoints || 0) - (student.totalPoints || 0) + (isCatChamp ? 0 : 1))
+            }
+        };
+
+        res.json({ ok: true, student, team, dashboard, festName: fest.name, festSlug: fest.slug });
     });
 
     // --- REAL-TIME SSE STREAM ---
