@@ -9,7 +9,7 @@
     <link rel="canonical" href="https://any-tools.onrender.com/typing-master">
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -35,6 +35,9 @@
         .ch-wrong { color: #fb7185; background: rgba(244, 63, 94, 0.22); border-radius: 3px; }
         .ch-cur { border-bottom: 3px solid #22d3ee; background: rgba(6, 182, 212, 0.18); color: #ffffff; border-radius: 3px; }
         .ch-todo { color: #64748b; }
+        .font-multilang {
+            font-family: 'JetBrains Mono', 'Noto Sans Malayalam', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans Arabic', 'Plus Jakarta Sans', sans-serif;
+        }
     </style>
 </head>
 <body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-cyan-500 selection:text-black">
@@ -71,24 +74,56 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- LEFT SIDEBAR: 30 Lessons Selector -->
+            <!-- LEFT SIDEBAR: Profile, Language & Lessons Selector -->
             <aside class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <h2 class="text-sm font-black text-white">📚 30 Typing Lessons</h2>
+                    <h2 id="lessonsHeading" class="text-sm font-black text-white">📚 Typing Lessons</h2>
                     <span id="completedBadge" class="text-[11px] font-mono text-emerald-400 font-bold">0 / 30 Done</span>
+                </div>
+
+                <!-- User Profile / Name Save -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">👤 Learner Profile</span>
+                        <span id="autoSaveBadge" class="text-[10px] font-mono text-emerald-400">💾 Auto-Save On</span>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <select id="profileSelect" onchange="switchProfile(this.value)" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200"></select>
+                        <button onclick="promptNewProfile()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 border border-slate-700" title="Add New Profile">+ New</button>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input id="profileNameInput" type="text" maxlength="24" placeholder="Enter your name..." class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500">
+                        <button onclick="saveProfileName()" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-black">Save</button>
+                    </div>
+                </div>
+
+                <!-- Language Selector -->
+                <div class="space-y-1.5">
+                    <label for="langSelect" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">🌐 Typing Language</label>
+                    <select id="langSelect" onchange="changeLanguage(this.value)" class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-2 text-xs font-bold text-cyan-300">
+                        <option value="en">🇬🇧 English (30 Lessons)</option>
+                        <option value="ml">🇮🇳 മലയാളം - Malayalam (20 Lessons)</option>
+                        <option value="hi">🇮🇳 हिन्दी - Hindi (20 Lessons)</option>
+                        <option value="ta">🇮🇳 தமிழ் - Tamil (20 Lessons)</option>
+                        <option value="ar">🇸🇦 العربية - Arabic (20 Lessons)</option>
+                        <option value="es">🇪🇸 Español - Spanish (20 Lessons)</option>
+                        <option value="fr">🇫🇷 Français - French (20 Lessons)</option>
+                        <option value="de">🇩🇪 Deutsch - German (20 Lessons)</option>
+                        <option value="ru">🇷🇺 Русский - Russian (20 Lessons)</option>
+                    </select>
                 </div>
 
                 <!-- Stage Filter -->
                 <select id="stageFilter" onchange="renderLessonList()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
-                    <option value="all">All 30 Lessons</option>
-                    <option value="1">Stage 1 (1–6): Home Row &amp; Fingers</option>
-                    <option value="2">Stage 2 (7–12): Top &amp; Bottom Rows</option>
-                    <option value="3">Stage 3 (13–18): Capitals, Numbers &amp; Symbols</option>
-                    <option value="4">Stage 4 (19–24): Words &amp; Sentences</option>
-                    <option value="5">Stage 5 (25–30): Paragraphs &amp; Speed</option>
+                    <option value="all">All Lessons</option>
+                    <option value="1">Stage 1: Basics &amp; Characters</option>
+                    <option value="2">Stage 2: Rows &amp; Combinations</option>
+                    <option value="3">Stage 3: Numbers &amp; Symbols</option>
+                    <option value="4">Stage 4: Words &amp; Sentences</option>
+                    <option value="5">Stage 5: Paragraphs &amp; Speed</option>
                 </select>
 
-                <div id="lessonList" class="space-y-1.5 max-h-[470px] overflow-y-auto pr-1"></div>
+                <div id="lessonList" class="space-y-1.5 max-h-[430px] overflow-y-auto pr-1"></div>
             </aside>
 
             <!-- RIGHT WORKSPACE: Stats, Typing Box & Visual Finger Keyboard -->
@@ -118,12 +153,16 @@
                 <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                         <div>
-                            <span id="lessonTag" class="text-[10px] font-mono font-bold uppercase text-cyan-400">LESSON 1</span>
-                            <h2 id="lessonTitle" class="text-lg font-black text-white">Home Row Basics</h2>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span id="lessonTag" class="text-[10px] font-mono font-bold uppercase text-cyan-400">LESSON 1</span>
+                                <span id="targetWpmBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">🎯 Target: 8 WPM</span>
+                                <span id="resumeBadge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">▶ Resumed</span>
+                            </div>
+                            <h2 id="lessonTitle" class="text-lg font-black text-white mt-0.5">Home Row Basics</h2>
                         </div>
                         <div class="flex items-center gap-2">
                             <button onclick="resetLesson()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">↺ Restart</button>
-                            <button onclick="nextLesson()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-xs font-bold text-cyan-300 border border-cyan-500/40">Next →</button>
+                            <button id="nextLessonBtn" onclick="nextLesson()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-xs font-bold text-cyan-300 border border-cyan-500/40 disabled:opacity-40 disabled:cursor-not-allowed">Next →</button>
                         </div>
                     </div>
 
@@ -134,22 +173,29 @@
                     </div>
 
                     <!-- Typing Text Display -->
-                    <div id="typingDisplay" tabindex="0" onclick="focusTyping()" class="bg-slate-950 border-2 border-slate-800 focus:border-cyan-500 rounded-2xl p-5 font-mono text-lg sm:text-xl leading-relaxed tracking-wide min-h-[135px] outline-none cursor-text select-none"></div>
-                    <input id="mobileInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="opacity-0 absolute -z-10 w-1 h-1" aria-label="Typing Input">
+                    <div id="typingDisplay" tabindex="0" onclick="focusTyping()" class="bg-slate-950 border-2 border-slate-800 focus:border-cyan-500 rounded-2xl p-5 font-multilang text-lg sm:text-xl leading-relaxed tracking-wide min-h-[135px] outline-none cursor-text select-none"></div>
+                    <input id="mobileInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="opacity-0 fixed top-0 left-0 -z-10 w-1 h-1" aria-label="Typing Input">
 
                     <div id="lessonCompleteBanner" class="hidden bg-emerald-950/60 border border-emerald-600/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                         <div class="text-xs sm:text-sm text-emerald-200 font-bold" id="completeSummary">🎉 Lesson Completed!</div>
-                        <button onclick="nextLesson()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-xl">Next Lesson →</button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetLesson()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-xl border border-slate-700">↺ Retry</button>
+                            <button id="bannerNextBtn" onclick="nextLesson()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-xl">Next Lesson →</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Interactive Visual QWERTY Keyboard -->
-                <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-2 hidden sm:block">
+                <!-- Interactive Visual Keyboard / Next Character Guide -->
+                <div id="visualKeyboardCard" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-2 hidden sm:block">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex justify-between">
-                        <span>Visual Keyboard Guide</span>
+                        <span id="kbdGuideTitle">Visual Keyboard Guide</span>
                         <span class="text-cyan-400">Highlighted key = Next key to press</span>
                     </div>
                     <div id="visualKeyboard" class="space-y-1.5 select-none"></div>
+                    <div id="imeGuideBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-2">
+                        <div class="text-xs text-slate-400">Switch your OS / Mobile keyboard to <b id="imeLangName" class="text-cyan-300">Malayalam</b> (InScript or Phonetic/Manglish) and type directly:</div>
+                        <div class="inline-flex items-center justify-center min-w-[72px] h-16 px-5 rounded-2xl bg-cyan-500/15 border-2 border-cyan-400 text-3xl font-bold text-white font-multilang" id="nextCharPreview">അ</div>
+                    </div>
                 </div>
 
             </section>
@@ -162,43 +208,266 @@
 
     <script src="/js/core.js"></script>
     <script>
-        const LESSONS = [
-            // Stage 1: Home Row (1-6)
-            { id: 1, stage: 1, title: "Home Row: F & J Anchor", text: "fff jjj fff jjj fjf jfj ff jj fj jf ffjj jjff" },
-            { id: 2, stage: 1, title: "Home Row: D & K Keys", text: "ddd kkk ddd kkk fdf jkj df jk fd kj dfjk kjfd" },
-            { id: 3, stage: 1, title: "Home Row: S & L Keys", text: "sss lll sss lll sdf jkl sl ls sd kl sldf jkl;" },
-            { id: 4, stage: 1, title: "Home Row: A & ; Pinkies", text: "aaa ;;; asdf jkl; a; s; d; f; asdf jkl; fdsa ;lkj" },
-            { id: 5, stage: 1, title: "Home Row: G & H Reach", text: "fgf jhj gh hg fgh jhg asdfg hjkl; glad half dash" },
-            { id: 6, stage: 1, title: "Home Row Words Practice", text: "ask all lad sad dad fall hall salad flash glass shall" },
-            // Stage 2: Top & Bottom Rows (7-12)
-            { id: 7, stage: 2, title: "Top Row: E, R, U, I", text: "ded kik frf juj red kid fire ride like user free" },
-            { id: 8, stage: 2, title: "Top Row: W, Q, O, P", text: "sws lol aqa ;p; work quit loop power word quiet" },
-            { id: 9, stage: 2, title: "Top Row: T & Y Center", text: "ftf jyj try type yet toy you two true your story" },
-            { id: 10, stage: 2, title: "Bottom Row: C, V, M, N", text: "dcd fvf jnj kmk can van man name come move seven" },
-            { id: 11, stage: 2, title: "Bottom Row: X, Z, B, Comma", text: "sxs aza fbf ,k, box zero back exam zone mix, next." },
-            { id: 12, stage: 2, title: "Full Alphabet Integration", text: "the quick brown fox jumps over the lazy dog near a river" },
-            // Stage 3: Capitals, Numbers & Symbols (13-18)
-            { id: 13, stage: 3, title: "Capital Letters (Shift Key)", text: "India Kerala Kochi Delhi London Tokyo Paris New York" },
-            { id: 14, stage: 3, title: "Number Row: 1 to 5", text: "123 451 234 512 10 25 34 45 5123 1947 2025 2026" },
-            { id: 15, stage: 3, title: "Number Row: 6 to 0", text: "678 906 789 067 60 75 89 90 100 2026 9876543210" },
-            { id: 16, stage: 3, title: "Dates, Prices & Phone Format", text: "Order #408 on 12/05/2026 costs $49.50 or Rs. 1,250!" },
-            { id: 17, stage: 3, title: "Email & Web Symbols", text: "user@anytool.io https://any-tools.onrender.com/rto-test" },
-            { id: 18, stage: 3, title: "Code & Bracket Symbols", text: "if (x > 10 && y != 0) { return [x + y]; }" },
-            // Stage 4: Words & Sentences (19-24)
-            { id: 19, stage: 4, title: "Top 25 Common English Words", text: "the and for are but not you all any can had her was one our out day get has him his how man new now" },
-            { id: 20, stage: 4, title: "Action Verbs & Speed Flow", text: "build create design focus learn practice write solve test check share start finish improve" },
-            { id: 21, stage: 4, title: "Daily Office Sentences", text: "Please review the attached report before the morning meeting at ten." },
-            { id: 22, stage: 4, title: "Technology & Web Sentences", text: "Modern web apps run smoothly inside your browser without storing personal data." },
-            { id: 23, stage: 4, title: "Kerala & Travel Sentences", text: "Driving safely on Kerala highways requires patience, focus, and following every traffic sign." },
-            { id: 24, stage: 4, title: "Punctuation & Dialogue", text: "\"Are you ready?\" asked Maya. \"Yes, let's begin right now!\" replied Arjun." },
-            // Stage 5: Paragraphs & Mastery (25-30)
-            { id: 25, stage: 5, title: "Paragraph 1: Good Habits", text: "Consistent daily practice for fifteen minutes builds strong muscle memory. Keep your wrists relaxed and look at the screen instead of the keyboard." },
-            { id: 26, stage: 5, title: "Paragraph 2: Digital Privacy", text: "Online privacy matters more than ever today. Browser-based utilities allow you to convert files, calculate numbers, and generate codes without uploading anything." },
-            { id: 27, stage: 5, title: "Paragraph 3: Python & Logic", text: "Learning to code teaches structured problem solving. Even a simple loop or turtle drawing helps students understand geometry, angles, and algorithms clearly." },
-            { id: 28, stage: 5, title: "Paragraph 4: Road Safety", text: "Every driver shares responsibility on the road. Checking mirrors, using indicators before turning, and obeying speed limits protect everyone on the street." },
-            { id: 29, stage: 5, title: "Paragraph 5: Long Endurance", text: "Speed comes naturally after accuracy. When you stop rushing and focus on hitting the right key with the right finger, your words per minute will climb steadily every single week." },
-            { id: 30, stage: 5, title: "Final Mastery Challenge", text: "Congratulations on reaching Lesson 30! Type this final paragraph cleanly at your best pace: AnyTool.io brings 2026 digital tools, typing practice, scientific math, and coding together in one fast place." }
-        ];
+        const COURSES = {
+            en: {
+                name: 'English',
+                rtl: false,
+                qwerty: true,
+                lessons: [
+                    // Stage 1: Home Row (1-6)
+                    { id: 1, stage: 1, minWpm: 8, title: "Home Row: F & J Anchor", text: "fff jjj fff jjj fjf jfj ff jj fj jf ffjj jjff" },
+                    { id: 2, stage: 1, minWpm: 10, title: "Home Row: D & K Keys", text: "ddd kkk ddd kkk fdf jkj df jk fd kj dfjk kjfd" },
+                    { id: 3, stage: 1, minWpm: 12, title: "Home Row: S & L Keys", text: "sss lll sss lll sdf jkl sl ls sd kl sldf jkl;" },
+                    { id: 4, stage: 1, minWpm: 14, title: "Home Row: A & ; Pinkies", text: "aaa ;;; asdf jkl; a; s; d; f; asdf jkl; fdsa ;lkj" },
+                    { id: 5, stage: 1, minWpm: 15, title: "Home Row: G & H Reach", text: "fgf jhj gh hg fgh jhg asdfg hjkl; glad half dash" },
+                    { id: 6, stage: 1, minWpm: 16, title: "Home Row Words Practice", text: "ask all lad sad dad fall hall salad flash glass shall" },
+                    // Stage 2: Top & Bottom Rows (7-12)
+                    { id: 7, stage: 2, minWpm: 18, title: "Top Row: E, R, U, I", text: "ded kik frf juj red kid fire ride like user free" },
+                    { id: 8, stage: 2, minWpm: 19, title: "Top Row: W, Q, O, P", text: "sws lol aqa ;p; work quit loop power word quiet" },
+                    { id: 9, stage: 2, minWpm: 20, title: "Top Row: T & Y Center", text: "ftf jyj try type yet toy you two true your story" },
+                    { id: 10, stage: 2, minWpm: 22, title: "Bottom Row: C, V, M, N", text: "dcd fvf jnj kmk can van man name come move seven" },
+                    { id: 11, stage: 2, minWpm: 24, title: "Bottom Row: X, Z, B, Comma", text: "sxs aza fbf ,k, box zero back exam zone mix, next." },
+                    { id: 12, stage: 2, minWpm: 25, title: "Full Alphabet Integration", text: "the quick brown fox jumps over the lazy dog near a river" },
+                    // Stage 3: Capitals, Numbers & Symbols (13-18)
+                    { id: 13, stage: 3, minWpm: 25, title: "Capital Letters (Shift Key)", text: "India Kerala Kochi Delhi London Tokyo Paris New York" },
+                    { id: 14, stage: 3, minWpm: 26, title: "Number Row: 1 to 5", text: "123 451 234 512 10 25 34 45 5123 1947 2025 2026" },
+                    { id: 15, stage: 3, minWpm: 27, title: "Number Row: 6 to 0", text: "678 906 789 067 60 75 89 90 100 2026 9876543210" },
+                    { id: 16, stage: 3, minWpm: 28, title: "Dates, Prices & Phone Format", text: "Order #408 on 12/05/2026 costs $49.50 or Rs. 1,250!" },
+                    { id: 17, stage: 3, minWpm: 29, title: "Email & Web Symbols", text: "user@anytool.io https://any-tools.onrender.com/rto-test" },
+                    { id: 18, stage: 3, minWpm: 30, title: "Code & Bracket Symbols", text: "if (x > 10 && y != 0) { return [x + y]; }" },
+                    // Stage 4: Words & Sentences (19-24)
+                    { id: 19, stage: 4, minWpm: 30, title: "Top 25 Common English Words", text: "the and for are but not you all any can had her was one our out day get has him his how man new now" },
+                    { id: 20, stage: 4, minWpm: 32, title: "Action Verbs & Speed Flow", text: "build create design focus learn practice write solve test check share start finish improve" },
+                    { id: 21, stage: 4, minWpm: 34, title: "Daily Office Sentences", text: "Please review the attached report before the morning meeting at ten." },
+                    { id: 22, stage: 4, minWpm: 35, title: "Technology & Web Sentences", text: "Modern web apps run smoothly inside your browser without storing personal data." },
+                    { id: 23, stage: 4, minWpm: 36, title: "Kerala & Travel Sentences", text: "Driving safely on Kerala highways requires patience, focus, and following every traffic sign." },
+                    { id: 24, stage: 4, minWpm: 38, title: "Punctuation & Dialogue", text: "\"Are you ready?\" asked Maya. \"Yes, let's begin right now!\" replied Arjun." },
+                    // Stage 5: Paragraphs & Mastery (25-30)
+                    { id: 25, stage: 5, minWpm: 38, title: "Paragraph 1: Good Habits", text: "Consistent daily practice for fifteen minutes builds strong muscle memory. Keep your wrists relaxed and look at the screen instead of the keyboard." },
+                    { id: 26, stage: 5, minWpm: 40, title: "Paragraph 2: Digital Privacy", text: "Online privacy matters more than ever today. Browser-based utilities allow you to convert files, calculate numbers, and generate codes without uploading anything." },
+                    { id: 27, stage: 5, minWpm: 42, title: "Paragraph 3: Python & Logic", text: "Learning to code teaches structured problem solving. Even a simple loop or turtle drawing helps students understand geometry, angles, and algorithms clearly." },
+                    { id: 28, stage: 5, minWpm: 44, title: "Paragraph 4: Road Safety", text: "Every driver shares responsibility on the road. Checking mirrors, using indicators before turning, and obeying speed limits protect everyone on the street." },
+                    { id: 29, stage: 5, minWpm: 46, title: "Paragraph 5: Long Endurance", text: "Speed comes naturally after accuracy. When you stop rushing and focus on hitting the right key with the right finger, your words per minute will climb steadily every single week." },
+                    { id: 30, stage: 5, minWpm: 50, title: "Final Mastery Challenge", text: "Congratulations on reaching Lesson 30! Type this final paragraph cleanly at your best pace: AnyTool.io brings 2026 digital tools, typing practice, scientific math, and coding together in one fast place." }
+                ]
+            },
+            ml: {
+                name: 'Malayalam (മലയാളം)',
+                rtl: false,
+                qwerty: false,
+                lessons: [
+                    { id: 1, stage: 1, minWpm: 6, title: "സ്വരാക്ഷരങ്ങൾ 1 (Vowels 1)", text: "അ ആ ഇ ഈ ഉ ഊ ഋ എ ഏ ഐ ഒ ഓ ഔ" },
+                    { id: 2, stage: 1, minWpm: 8, title: "വ്യഞ്ജനാക്ഷരങ്ങൾ 1 (ക-ണ)", text: "ക ഖ ഗ ഘ ങ ച ഛ ജ ഝ ഞ ട ഠ ഡ ഢ ണ" },
+                    { id: 3, stage: 1, minWpm: 10, title: "വ്യഞ്ജനാക്ഷരങ്ങൾ 2 (ത-മ)", text: "ത ഥ ദ ധ ന പ ഫ ബ ഭ മ" },
+                    { id: 4, stage: 1, minWpm: 12, title: "വ്യഞ്ജനാക്ഷരങ്ങൾ 3 (യ-റ)", text: "യ ര ല വ ശ ഷ സ ഹ ള ഴ റ" },
+                    { id: 5, stage: 2, minWpm: 14, title: "ചില്ലക്ഷരങ്ങൾ (Chillu Letters)", text: "ൻ ൽ ർ ൾ ൺ അവൻ കൽ ഏർ മകൾ തൂൺ" },
+                    { id: 6, stage: 2, minWpm: 15, title: "സ്വരചിഹ്നങ്ങൾ 1 (കാ-കൗ)", text: "ക കാ കി കീ കു കൂ കൃ കെ കേ കൈ കൊ കോ കൗ" },
+                    { id: 7, stage: 2, minWpm: 16, title: "സ്വരചിഹ്നങ്ങൾ 2 (മാ-മൗ)", text: "മ മാ മി മീ മു മൂ മെ മേ മൈ മൊ മോ മൗ" },
+                    { id: 8, stage: 2, minWpm: 18, title: "കൂട്ടക്ഷരങ്ങൾ (Conjuncts)", text: "ക്ക ങ്ങ ച്ച ഞ്ഞ ട്ട ണ്ണ ത്ത ന്ന പ്പ മ്മ ല്ല വ്വ" },
+                    { id: 9, stage: 3, minWpm: 18, title: "അക്കങ്ങളും ചിഹ്നങ്ങളും", text: "123 456 7890 കേരളം 2026 കൊച്ചി, തിരുവനന്തപുരം!" },
+                    { id: 10, stage: 3, minWpm: 20, title: "തീയതിയും സമയവും", text: "ഇന്ന് 14/12/2026 രാവിലെ 10:30 മണി, വില ₹250." },
+                    { id: 11, stage: 3, minWpm: 22, title: "പ്രകൃതി വാക്കുകൾ", text: "മരം പുഴ കാറ്റ് മഴ സൂര്യൻ ചന്ദ്രൻ കടൽ മല ആകാശം" },
+                    { id: 12, stage: 3, minWpm: 24, title: "നിത്യജീവിത വാക്കുകൾ", text: "നമസ്കാരം സുഖമാണോ നന്ദി പുസ്തകം സ്കൂൾ കമ്പ്യൂട്ടർ ഭാഷ" },
+                    { id: 13, stage: 4, minWpm: 25, title: "കുടുംബവും വീടും", text: "അമ്മ അച്ഛൻ സഹോദരൻ സഹോദരി വീട് മുറ്റം അടുക്കള" },
+                    { id: 14, stage: 4, minWpm: 26, title: "ചെറിയ വാക്യങ്ങൾ 1", text: "എന്റെ പേര് അരുൺ എന്നാണ്. ഞാൻ കേരളത്തിൽ നിന്നാണ് വരുന്നത്." },
+                    { id: 15, stage: 4, minWpm: 28, title: "ചെറിയ വാക്യങ്ങൾ 2", text: "രാവിലെ നേരത്തെ എഴുന്നേറ്റ് പഠിക്കുന്നത് നല്ല ശീലമാണ്." },
+                    { id: 16, stage: 4, minWpm: 30, title: "യാത്രയും ഗതാഗതവും", text: "റോഡിൽ വാഹനം ഓടിക്കുമ്പോൾ ഗതാഗത നിയമങ്ങൾ കൃത്യമായി പാലിക്കണം." },
+                    { id: 17, stage: 5, minWpm: 32, title: "ഖണ്ഡിക 1: മലയാള ഭാഷ", text: "മലയാളം നമ്മുടെ മാതൃഭാഷയാണ്. ദിവസവും അല്പസമയം പരിശീലിച്ചാൽ വേഗത്തിലും കൃത്യതയോടെയും ടൈപ്പ് ചെയ്യാൻ സാധിക്കും." },
+                    { id: 18, stage: 5, minWpm: 34, title: "ഖണ്ഡിക 2: കേരളം", text: "പച്ചപ്പും കായലുകളും മലനിരകളും നിറഞ്ഞ മനോഹരമായ നാടാണ് കേരളം. സാങ്കേതികവിദ്യയും വിദ്യാഭ്യാസവും ഇവിടെ വേഗത്തിൽ വളരുന്നു." },
+                    { id: 19, stage: 5, minWpm: 36, title: "ഖണ്ഡിക 3: ഡിജിറ്റൽ ലോകം", text: "കമ്പ്യൂട്ടറും ഇന്റർനെറ്റും നമ്മുടെ പഠനവും ജോലിയും വളരെ എളുപ്പമാക്കി മാറ്റിയിരിക്കുന്നു. എല്ലാ ഭാഷകളും ഇന്ന് ഡിജിറ്റലായി ഉപയോഗിക്കാം." },
+                    { id: 20, stage: 5, minWpm: 40, title: "മാസ്റ്ററി ചലഞ്ച് (Mastery)", text: "അഭിനന്ദനങ്ങൾ! ഇരുപതാം പാഠത്തിൽ എത്തിയതിൽ സന്തോഷം. തെറ്റുകളില്ലാതെ വേഗത്തിൽ മലയാളം ടൈപ്പ് ചെയ്യാൻ നിങ്ങൾ ഇപ്പോൾ പ്രാപ്തരാണ്." }
+                ]
+            },
+            hi: {
+                name: 'Hindi (हिन्दी)',
+                rtl: false,
+                qwerty: false,
+                lessons: [
+                    { id: 1, stage: 1, minWpm: 6, title: "स्वर (Vowels)", text: "अ आ इ ई उ ऊ ऋ ए ऐ ओ औ अं अः" },
+                    { id: 2, stage: 1, minWpm: 8, title: "व्यंजन भाग 1 (क-ण)", text: "क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण" },
+                    { id: 3, stage: 1, minWpm: 10, title: "व्यंजन भाग 2 (त-म)", text: "त थ द ध न प फ ब भ म" },
+                    { id: 4, stage: 1, minWpm: 12, title: "व्यंजन भाग 3 (य-ह)", text: "य र ल व श ष स ह क्ष त्र ज्ञ" },
+                    { id: 5, stage: 2, minWpm: 14, title: "मात्राएँ भाग 1 (क)", text: "का कि की कु कू कृ के कै को कौ कं कः" },
+                    { id: 6, stage: 2, minWpm: 15, title: "मात्राएँ भाग 2 (म)", text: "मा मि मी मु मू मे मै मो मौ मं मः" },
+                    { id: 7, stage: 2, minWpm: 16, title: "संयुक्ताक्षर (Conjuncts)", text: "क्या प्यार स्कूल मित्र पत्र शक्ति न्याय राज्य" },
+                    { id: 8, stage: 2, minWpm: 18, title: "दो अक्षर वाले शब्द", text: "कल चल जल फल घर मन धन वन रथ पथ" },
+                    { id: 9, stage: 3, minWpm: 18, title: "संख्या और विराम चिह्न", text: "123 456 7890 भारत 2026 दिल्ली, मुंबई!" },
+                    { id: 10, stage: 3, minWpm: 20, title: "तारीख और समय", text: "आज 14/12/2026 को सुबह 10:30 बजे बैठक है।" },
+                    { id: 11, stage: 3, minWpm: 22, title: "प्रकृति के शब्द", text: "नदी पहाड़ सूरज चाँद हवा बारिश पेड़ फूल आकाश" },
+                    { id: 12, stage: 3, minWpm: 24, title: "दैनिक शब्द", text: "नमस्ते धन्यवाद भारत भाषा समय पुस्तक विद्यालय मित्र" },
+                    { id: 13, stage: 4, minWpm: 25, title: "परिवार और घर", text: "माता पिता भाई बहन घर आँगन रसोई कमरा" },
+                    { id: 14, stage: 4, minWpm: 26, title: "सरल वाक्य 1", text: "मेरा नाम भारत है। मैं हर दिन टाइपिंग का अभ्यास करता हूँ।" },
+                    { id: 15, stage: 4, minWpm: 28, title: "सरल वाक्य 2", text: "सुबह जल्दी उठकर पढ़ाई करना एक बहुत अच्छी आदत है।" },
+                    { id: 16, stage: 4, minWpm: 30, title: "यात्रा और सुरक्षा", text: "सड़क पर चलते समय यातायात के नियमों का पालन हमेशा करें।" },
+                    { id: 17, stage: 5, minWpm: 32, title: "अनुच्छेद 1: नियमित अभ्यास", text: "नियमित अभ्यास से टाइपिंग की गति और सटीकता दोनों बढ़ती हैं। कीबोर्ड पर उंगलियों की सही स्थिति बहुत जरूरी है।" },
+                    { id: 18, stage: 5, minWpm: 34, title: "अनुच्छेद 2: आधुनिक तकनीक", text: "आधुनिक तकनीक ने सीखने और काम करने के तरीकों को बहुत आसान बना दिया है। अब हर भाषा में डिजिटल काम संभव है।" },
+                    { id: 19, stage: 5, minWpm: 36, title: "अनुच्छेद 3: शिक्षा और ज्ञान", text: "ज्ञान सबसे बड़ा धन है। इंटरनेट और कंप्यूटर की मदद से विद्यार्थी घर बैठे नई भाषाएँ और कौशल सीख सकते हैं।" },
+                    { id: 20, stage: 5, minWpm: 40, title: "मास्टरी चुनौती (Mastery)", text: "बधाई हो! आपने बीसवाँ पाठ पूरा कर लिया है। अब आप आत्मविश्वास के साथ तेज और शुद्ध हिन्दी टाइप कर सकते हैं।" }
+                ]
+            },
+            ta: {
+                name: 'Tamil (தமிழ்)',
+                rtl: false,
+                qwerty: false,
+                lessons: [
+                    { id: 1, stage: 1, minWpm: 6, title: "உயிரெழுத்துக்கள் (Vowels)", text: "அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ ஃ" },
+                    { id: 2, stage: 1, minWpm: 8, title: "மெய்யெழுத்துக்கள் 1", text: "க் ங் ச் ஞ் ட் ண் த் ந் ப் ம்" },
+                    { id: 3, stage: 1, minWpm: 10, title: "மெய்யெழுத்துக்கள் 2", text: "ய் ர் ல் வ் ழ் ள் ற் ன்" },
+                    { id: 4, stage: 1, minWpm: 12, title: "வடமொழி எழுத்துக்கள்", text: "ஜ ஷ ஸ ஹ க்ஷ ஸ்ரீ" },
+                    { id: 5, stage: 2, minWpm: 14, title: "உயிர்மெய் எழுத்துக்கள் 1 (க)", text: "க கா கி கீ கு கூ கெ கே கை கொ கோ கௌ" },
+                    { id: 6, stage: 2, minWpm: 15, title: "உயிர்மெய் எழுத்துக்கள் 2 (த)", text: "த தா தி தீ து தூ தெ தே தை தொ தோ தௌ" },
+                    { id: 7, stage: 2, minWpm: 16, title: "உயிர்மெய் எழுத்துக்கள் 3 (ம)", text: "ம மா மி மீ மு மூ மெ மே மை மொ மோ மௌ" },
+                    { id: 8, stage: 2, minWpm: 18, title: "எளிய இரு எழுத்து சொற்கள்", text: "கல் பல் வில் மண் கண் பெண் பொன்" },
+                    { id: 9, stage: 3, minWpm: 18, title: "எண்கள் மற்றும் குறியீடுகள்", text: "123 456 7890 தமிழ்நாடு 2026 சென்னை, மதுரை!" },
+                    { id: 10, stage: 3, minWpm: 20, title: "தேதி மற்றும் நேரம்", text: "இன்று 14/12/2026 காலை 10:30 மணி, விலை ₹500." },
+                    { id: 11, stage: 3, minWpm: 22, title: "இயற்கை சொற்கள்", text: "மரம் மழை நிலா சூரியன் கடல் மலை காற்று வானம்" },
+                    { id: 12, stage: 3, minWpm: 24, title: "தினசரி சொற்கள்", text: "வணக்கம் நன்றி புத்தகம் பள்ளி கணினி மொழி நேரம்" },
+                    { id: 13, stage: 4, minWpm: 25, title: "குடும்பம் மற்றும் வீடு", text: "அம்மா அப்பா அண்ணன் தங்கை வீடு தோட்டம் அறை" },
+                    { id: 14, stage: 4, minWpm: 26, title: "சிறிய வாக்கியங்கள் 1", text: "வணக்கம், நான் தினமும் தமிழ் தட்டச்சு பயிற்சி செய்கிறேன்." },
+                    { id: 15, stage: 4, minWpm: 28, title: "சிறிய வாக்கியங்கள் 2", text: "காலையில் எழுந்து படிப்பது மிகவும் நல்ல பழக்கமாகும்." },
+                    { id: 16, stage: 4, minWpm: 30, title: "பயணம் மற்றும் பாதுகாப்பு", text: "சாலையில் செல்லும்போது போக்குவரத்து விதிகளைப் பின்பற்ற வேண்டும்." },
+                    { id: 17, stage: 5, minWpm: 32, title: "பத்தி 1: தமிழ் மொழி", text: "தமிழ் மிகவும் தொன்மையான மற்றும் இனிமையான மொழியாகும். தினசரி பயிற்சி செய்தால் வேகமாக தட்டச்சு செய்யலாம்." },
+                    { id: 18, stage: 5, minWpm: 34, title: "பத்தி 2: தொழில்நுட்பம்", text: "இன்றைய டிஜிட்டல் உலகில் கணினி மற்றும் இணையம் மூலம் அனைத்து மொழிகளிலும் எளிதாக பணியாற்ற முடிகிறது." },
+                    { id: 19, stage: 5, minWpm: 36, title: "பத்தி 3: கல்வி", text: "கல்வி மனிதனின் வாழ்க்கையை உயர்த்துகிறது. இணையத்தின் உதவியுடன் மாணவர்கள் பல புதிய திறன்களைக் கற்றுக்கொள்ளலாம்." },
+                    { id: 20, stage: 5, minWpm: 40, title: "சாதனைப் பாடம் (Mastery)", text: "வாழ்த்துக்கள்! நீங்கள் இருபதாவது பாடத்தை அடைந்துவிட்டீர்கள். இப்போது பிழையின்றி வேகமாக தமிழ் தட்டச்சு செய்ய முடியும்." }
+                ]
+            },
+            ar: {
+                name: 'Arabic (العربية)',
+                rtl: true,
+                qwerty: false,
+                lessons: [
+                    { id: 1, stage: 1, minWpm: 6, title: "الحروف الأساسية ١", text: "ا ب ت ث ج ح خ د ذ ر ز س ش" },
+                    { id: 2, stage: 1, minWpm: 8, title: "الحروف الأساسية ٢", text: "ص ض ط ظ ع غ ف ق ك ل م ن ه و ي" },
+                    { id: 3, stage: 1, minWpm: 10, title: "الهمزات والألف", text: "أ إ آ ؤ ئ ء ة ى" },
+                    { id: 4, stage: 1, minWpm: 12, title: "صف الارتكاز (Home Row)", text: "ش س ي ب ل ا ت ن م ك ط" },
+                    { id: 5, stage: 2, minWpm: 14, title: "مقاطع بالمدود ١", text: "با بي بو تا تي تو جا جي جو" },
+                    { id: 6, stage: 2, minWpm: 15, title: "مقاطع بالمدود ٢", text: "ما مي مو لا لي لو سا سي سو" },
+                    { id: 7, stage: 2, minWpm: 16, title: "الحركات والتشكيل", text: "كَتَبَ قَرَأَ دَرَسَ عِلْمٌ نُورٌ" },
+                    { id: 8, stage: 2, minWpm: 18, title: "كلمات ثلاثية بسيطة", text: "بيت باب قلم شمس قمر بحر نهر" },
+                    { id: 9, stage: 3, minWpm: 18, title: "الأرقام والرموز", text: "123 456 7890 عام 2026 أهلاً وسهلاً!" },
+                    { id: 10, stage: 3, minWpm: 20, title: "التاريخ والوقت", text: "اليوم 14/12/2026 الساعة 10:30 صباحاً." },
+                    { id: 11, stage: 3, minWpm: 22, title: "كلمات الطبيعة", text: "سماء أرض مطر ريح شجرة زهرة جبل" },
+                    { id: 12, stage: 3, minWpm: 24, title: "كلمات يومية", text: "مرحبا شكرا صباح الخير مدرسة حاسوب لغة وقت" },
+                    { id: 13, stage: 4, minWpm: 25, title: "الأسرة والمنزل", text: "أب أم أخ أخت بيت حديقة غرفة مكتب" },
+                    { id: 14, stage: 4, minWpm: 26, title: "جمل قصيرة ١", text: "السلام عليكم، أنا أتدرب على الكتابة السريعة باللغة العربية." },
+                    { id: 15, stage: 4, minWpm: 28, title: "جمل قصيرة ٢", text: "القراءة كل يوم تنمي العقل وتزيد من المعرفة." },
+                    { id: 16, stage: 4, minWpm: 30, title: "السفر والطريق", text: "الالتزام بقواعد المرور يحافظ على سلامة الجميع في الطريق." },
+                    { id: 17, stage: 5, minWpm: 32, title: "فقرة ١: أهمية التدريب", text: "التدريب اليومي المستمر يساعد على تحسين سرعة الكتابة ودقتها بشكل ملحوظ دون النظر إلى لوحة المفاتيح." },
+                    { id: 18, stage: 5, minWpm: 34, title: "فقرة ٢: التكنولوجيا", text: "توفر الأدوات الرقمية الحديثة تجربة سهلة وسريعة للعمل والدراسة عبر المتصفح في كل مكان." },
+                    { id: 19, stage: 5, minWpm: 36, title: "فقرة ٣: التعليم الرقمي", text: "أصبح التعلم عبر الإنترنت وسيلة فعالة لاكتساب مهارات جديدة وتطوير القدرات في مختلف المجالات." },
+                    { id: 20, stage: 5, minWpm: 40, title: "تحدي الإتقان (Mastery)", text: "مبارك لك الوصول إلى الدرس العشرين! يمكنك الآن الكتابة باللغة العربية بسرعة عالية ودقة ممتازة." }
+                ]
+            },
+            es: {
+                name: 'Spanish (Español)',
+                rtl: false,
+                qwerty: true,
+                lessons: [
+                    { id: 1, stage: 1, minWpm: 8, title: "Fila Base (Home Row)", text: "asdf jklñ asdf jklñ fdsa ñlkj a s d f j k l ñ" },
+                    { id: 2, stage: 1, minWpm: 10, title: "Vocales y Acentos", text: "á é í ó ú ü áéíóú café árbol canción corazón" },
+                    { id: 3, stage: 1, minWpm: 12, title: "Fila Superior", text: "qwer uiop qwer uiop quiero tiempo poder puerto" },
+                    { id: 4, stage: 1, minWpm: 14, title: "Fila Inferior", text: "zxcv bnm, zxcv bnm. nunca blanco cambio zona" },
+                    { id: 5, stage: 2, minWpm: 15, title: "Letra Ñ y Signos", text: "niño mañana español año ¡Hola! ¿Cómo estás?" },
+                    { id: 6, stage: 2, minWpm: 16, title: "Mayúsculas", text: "Madrid Barcelona México Lima Bogotá Buenos Aires" },
+                    { id: 7, stage: 2, minWpm: 18, title: "Sílabas Comunes", text: "ma me mi mo mu pa pe pi po pu la le li lo lu" },
+                    { id: 8, stage: 2, minWpm: 20, title: "Palabras Cortas", text: "sol mar luz pan sal voz paz flor tren" },
+                    { id: 9, stage: 3, minWpm: 20, title: "Números y Fechas", text: "Hoy es 14/12/2026 y son las 10:30 de la mañana." },
+                    { id: 10, stage: 3, minWpm: 22, title: "Precios y Correos", text: "El libro cuesta €24.50; escribe a info@anytool.io" },
+                    { id: 11, stage: 3, minWpm: 24, title: "Naturaleza", text: "montaña río bosque lluvia viento cielo estrella" },
+                    { id: 12, stage: 3, minWpm: 25, title: "Palabras Comunes", text: "casa agua libro amigo tiempo trabajo escuela vida" },
+                    { id: 13, stage: 4, minWpm: 26, title: "Verbos en Español", text: "hablar comer vivir aprender escribir leer pensar crear" },
+                    { id: 14, stage: 4, minWpm: 28, title: "Frases Diarias 1", text: "Buenos días, por favor revisa el documento antes de salir." },
+                    { id: 15, stage: 4, minWpm: 30, title: "Frases Diarias 2", text: "Me gusta practicar mecanografía diez minutos cada mañana." },
+                    { id: 16, stage: 4, minWpm: 32, title: "Diálogo y Puntuación", text: "\"¿Estás listo?\" preguntó Ana. \"¡Sí, empecemos ahora!\" dijo Luis." },
+                    { id: 17, stage: 5, minWpm: 34, title: "Párrafo 1: Práctica Diaria", text: "Practicar mecanografía quince minutos al día mejora la velocidad y reduce los errores al escribir." },
+                    { id: 18, stage: 5, minWpm: 36, title: "Párrafo 2: Tecnología", text: "Las aplicaciones web modernas funcionan directamente en el navegador de forma rápida y segura." },
+                    { id: 19, stage: 5, minWpm: 38, title: "Párrafo 3: Aprendizaje", text: "Aprender nuevas habilidades digitales abre muchas puertas en el mundo profesional y académico." },
+                    { id: 20, stage: 5, minWpm: 42, title: "Desafío Final (Mastery)", text: "¡Felicidades por llegar a la lección 20! Ahora puedes escribir en español con gran fluidez y precisión." }
+                ]
+            },
+            fr: {
+                name: 'French (Français)',
+                rtl: false,
+                qwerty: true,
+                lessons: [
+                    { id: 1, stage: 1, minWpm: 8, title: "Touches de Base", text: "asdf jklm fdsa mlkj qwer uiop azerty qsdf" },
+                    { id: 2, stage: 1, minWpm: 10, title: "Accents Français", text: "é è ê ë à â ç î ï ô û ù café frère fenêtre garçon" },
+                    { id: 3, stage: 1, minWpm: 12, title: "Rangée Supérieure", text: "azerty uiop qsdf ghjk wxcv bnn," },
+                    { id: 4, stage: 1, minWpm: 14, title: "Mots Courts", text: "le la un une et ou est dans pour avec sur" },
+                    { id: 5, stage: 2, minWpm: 15, title: "Mots avec Accents", text: "être déjà très bientôt français école été Noël" },
+                    { id: 6, stage: 2, minWpm: 16, title: "Majuscules", text: "Paris Lyon Marseille Nice Bordeaux Strasbourg" },
+                    { id: 7, stage: 2, minWpm: 18, title: "Syllabes Fréquentes", text: "tion ment eur ant oir eux age ure" },
+                    { id: 8, stage: 2, minWpm: 20, title: "Nature et Saisons", text: "soleil pluie neige vent printemps été automne hiver" },
+                    { id: 9, stage: 3, minWpm: 20, title: "Chiffres et Ponctuation", text: "Le 14/12/2026, il fait 20°C à Paris ! Super ?" },
+                    { id: 10, stage: 3, minWpm: 22, title: "Prix et Emails", text: "Ce billet coûte 45,50 € ; contact : aide@anytool.io" },
+                    { id: 11, stage: 3, minWpm: 24, title: "Vocabulaire Quotidien", text: "bonjour merci maison livre temps travail ami soleil" },
+                    { id: 12, stage: 3, minWpm: 25, title: "Famille et Objets", text: "mère père frère sœur table chaise porte fenêtre" },
+                    { id: 13, stage: 4, minWpm: 26, title: "Verbes Utiles", text: "parler écrire lire apprendre comprendre créer partager" },
+                    { id: 14, stage: 4, minWpm: 28, title: "Phrases Simples 1", text: "Bonjour, je m'entraîne à taper plus vite en français." },
+                    { id: 15, stage: 4, minWpm: 30, title: "Phrases Simples 2", text: "Merci de vérifier le rapport avant la réunion de dix heures." },
+                    { id: 16, stage: 4, minWpm: 32, title: "Dialogue", text: "« Es-tu prêt ? » demanda Claire. « Oui, allons-y ! » répondit Paul." },
+                    { id: 17, stage: 5, minWpm: 34, title: "Paragraphe 1: Régularité", text: "La régularité est la clé pour progresser en dactylographie. Gardez les mains détendues sur le clavier." },
+                    { id: 18, stage: 5, minWpm: 36, title: "Paragraphe 2: Numérique", text: "Les outils en ligne permettent de travailler efficacement depuis n'importe quel ordinateur ou téléphone." },
+                    { id: 19, stage: 5, minWpm: 38, title: "Paragraphe 3: Apprentissage", text: "Maîtriser le clavier sans le regarder économise du temps précieux chaque jour au travail et aux études." },
+                    { id: 20, stage: 5, minWpm: 42, title: "Défi Final (Mastery)", text: "Félicitations pour cette vingtième leçon ! Vous tapez maintenant en français avec vitesse et précision." }
+                ]
+            },
+            de: {
+                name: 'German (Deutsch)',
+                rtl: false,
+                qwerty: true,
+                lessons: [
+                    { id: 1, stage: 1, minWpm: 8, title: "Grundreihe (Home Row)", text: "asdf jklö asdf jklö fdsa ölkj aa ss dd ff" },
+                    { id: 2, stage: 1, minWpm: 10, title: "Umlaute & Eszett", text: "ä ö ü ß Ä Ö Ü Straße Größe Bär München Köln" },
+                    { id: 3, stage: 1, minWpm: 12, title: "Oberreihe", text: "qwert zuiop qwert zuiop zeit welt heute wort" },
+                    { id: 4, stage: 1, minWpm: 14, title: "Unterreihe", text: "yxcvb nmm, yxcvb nmm. buch nacht voll klein" },
+                    { id: 5, stage: 2, minWpm: 15, title: "Großschreibung (Nomen)", text: "Der Hund, die Katze, das Haus, der Baum, die Stadt" },
+                    { id: 6, stage: 2, minWpm: 16, title: "Städte und Länder", text: "Berlin Hamburg Frankfurt Wien Zürich Deutschland" },
+                    { id: 7, stage: 2, minWpm: 18, title: "Häufige Endungen", text: "ung keit heit schaft lich igkeit" },
+                    { id: 8, stage: 2, minWpm: 20, title: "Häufige Wörter", text: "und der die das ich wir sie mit für auf von" },
+                    { id: 9, stage: 3, minWpm: 20, title: "Zahlen und Zeichen", text: "Am 14.12.2026 kostet das Ticket 49,50 €!" },
+                    { id: 10, stage: 3, minWpm: 22, title: "Uhrzeit und Mail", text: "Treffen um 10:30 Uhr; Kontakt: hallo@anytool.io" },
+                    { id: 11, stage: 3, minWpm: 24, title: "Natur und Wetter", text: "Sonne Regen Schnee Wind Berg Fluss Wald Himmel" },
+                    { id: 12, stage: 3, minWpm: 25, title: "Alltagswörter", text: "Guten Morgen, Danke, Bitte, Arbeit, Schule, Freund" },
+                    { id: 13, stage: 4, minWpm: 26, title: "Wichtige Verben", text: "machen gehen sehen lernen schreiben lesen arbeiten" },
+                    { id: 14, stage: 4, minWpm: 28, title: "Kurze Sätze 1", text: "Ich lerne jeden Tag zehn Minuten am Computer zu schreiben." },
+                    { id: 15, stage: 4, minWpm: 30, title: "Kurze Sätze 2", text: "Bitte prüfen Sie den Bericht vor dem Meeting um zehn Uhr." },
+                    { id: 16, stage: 4, minWpm: 32, title: "Dialog und Zeichen", text: "„Bist du bereit?“ fragte Lena. „Ja, fangen wir an!“ sagte Max." },
+                    { id: 17, stage: 5, minWpm: 34, title: "Absatz 1: Übung", text: "Schnelles Tippen lernt man durch tägliche Übung. Achte zuerst auf Genauigkeit, dann kommt die Geschwindigkeit von selbst." },
+                    { id: 18, stage: 5, minWpm: 36, title: "Absatz 2: Web-Tools", text: "Moderne Browser-Werkzeuge helfen uns dabei, Aufgaben schnell, sicher und ohne Installation zu erledigen." },
+                    { id: 19, stage: 5, minWpm: 38, title: "Absatz 3: Konzentration", text: "Mit ruhigen Händen und regelmäßigem Training verbessert sich deine Tippgeschwindigkeit Woche für Woche spürbar." },
+                    { id: 20, stage: 5, minWpm: 42, title: "Meisterprüfung (Mastery)", text: "Herzlichen Glückwunsch zur zwanzigsten Lektion! Du beherrschst das deutsche Zehnfingersystem jetzt sicher und schnell." }
+                ]
+            },
+            ru: {
+                name: 'Russian (Русский)',
+                rtl: false,
+                qwerty: false,
+                lessons: [
+                    { id: 1, stage: 1, minWpm: 6, title: "Основная позиция (Home Row)", text: "фыва олдж фыва олдж авыф ждло" },
+                    { id: 2, stage: 1, minWpm: 8, title: "Гласные буквы (Vowels)", text: "а е ё и о у ы э ю я" },
+                    { id: 3, stage: 1, minWpm: 10, title: "Верхний ряд", text: "йцукен гшщзхъ йцукен гшщзхъ" },
+                    { id: 4, stage: 1, minWpm: 12, title: "Нижний ряд", text: "ячсмит ьбю. ячсмит ьбю." },
+                    { id: 5, stage: 2, minWpm: 14, title: "Простые слоги", text: "ма па ра ла са та ка да на ва" },
+                    { id: 6, stage: 2, minWpm: 15, title: "Согласные пары", text: "бп вф гк дт жш зс" },
+                    { id: 7, stage: 2, minWpm: 16, title: "Заглавные буквы", text: "Москва Санкт-Петербург Казань Сочи Россия" },
+                    { id: 8, stage: 2, minWpm: 18, title: "Короткие слова", text: "дом мир лес сад сон год день ночь" },
+                    { id: 9, stage: 3, minWpm: 18, title: "Цифры и знаки", text: "123 456 7890 Москва 2026, Привет!" },
+                    { id: 10, stage: 3, minWpm: 20, title: "Дата и время", text: "Сегодня 14.12.2026, сейчас 10:30 утра." },
+                    { id: 11, stage: 3, minWpm: 22, title: "Природа", text: "река море гора небо ветер дождь солнце луна" },
+                    { id: 12, stage: 3, minWpm: 24, title: "Частые слова", text: "привет спасибо хорошо время работа школа друг" },
+                    { id: 13, stage: 4, minWpm: 25, title: "Глаголы действия", text: "читать писать учить думать делать знать играть" },
+                    { id: 14, stage: 4, minWpm: 26, title: "Короткие предложения 1", text: "Привет! Я учусь быстро печатать на русском языке." },
+                    { id: 15, stage: 4, minWpm: 28, title: "Короткие предложения 2", text: "Каждое утро я тренируюсь десять минут за компьютером." },
+                    { id: 16, stage: 4, minWpm: 30, title: "Диалог", text: "«Ты готов?» — спросила Анна. «Да, начинаем!» — ответил Иван." },
+                    { id: 17, stage: 5, minWpm: 32, title: "Абзац 1: Практика", text: "Ежедневная практика по пятнадцать минут помогает развить мышечную память и печатать без ошибок." },
+                    { id: 18, stage: 5, minWpm: 34, title: "Абзац 2: Технологии", text: "Современные веб-приложения работают прямо в браузере и делают обучение удобным на любом устройстве." },
+                    { id: 19, stage: 5, minWpm: 36, title: "Абзац 3: Навыки", text: "Слепая печать экономит много времени при работе с документами, кодом и электронными письмами." },
+                    { id: 20, stage: 5, minWpm: 40, title: "Финальный тест (Mastery)", text: "Поздравляем с двадцатым уроком! Теперь вы уверенно и быстро печатаете по-русски почти без ошибок." }
+                ]
+            }
+        };
 
         const FINGER_MAP = {
             'a':'Left Pinky','q':'Left Pinky','z':'Left Pinky','1':'Left Pinky',
@@ -220,17 +489,145 @@
             [' ']
         ];
 
+        // Profile Store: { activeProfile: 'Guest', profiles: { Guest: { progress: {}, drafts: {} } } }
+        let store = JSON.parse(localStorage.getItem('anytool_typing_profiles') || 'null');
+        if (!store || !store.profiles) {
+            const legacyProgress = JSON.parse(localStorage.getItem('anytool_typing_progress') || '{}');
+            const migrated = {};
+            Object.keys(legacyProgress).forEach(k => {
+                const key = /^\d+$/.test(k) ? `en_${k}` : k;
+                const val = legacyProgress[k];
+                migrated[key] = { ...val, passed: val.passed !== undefined ? val.passed : true };
+            });
+            store = {
+                activeProfile: 'Guest',
+                profiles: { Guest: { progress: migrated, drafts: {} } }
+            };
+            localStorage.setItem('anytool_typing_profiles', JSON.stringify(store));
+        }
+
+        function getProfile() {
+            if (!store.profiles[store.activeProfile]) {
+                store.profiles[store.activeProfile] = { progress: {}, drafts: {} };
+            }
+            return store.profiles[store.activeProfile];
+        }
+
+        function persistStore() {
+            localStorage.setItem('anytool_typing_profiles', JSON.stringify(store));
+        }
+
+        let curLang = localStorage.getItem('anytool_typing_lang') || 'en';
+        if (!COURSES[curLang]) curLang = 'en';
         let curIdx = 0;
         let pos = 0;
         let errors = 0;
+        let resumedElapsedSec = 0;
         let startTime = null;
         let timerId = null;
-        let progressData = JSON.parse(localStorage.getItem('anytool_typing_progress') || '{}');
+        let isComposing = false;
+
+        function getLessons() {
+            return COURSES[curLang].lessons;
+        }
+
+        function isLessonUnlocked(idx) {
+            if (idx === 0) return true;
+            const lessons = getLessons();
+            const prev = lessons[idx - 1];
+            const prevRec = getProfile().progress[`${curLang}_${prev.id}`];
+            return !!(prevRec && prevRec.passed);
+        }
+
+        function getHighestUnlockedIdx() {
+            const lessons = getLessons();
+            let last = 0;
+            for (let i = 0; i < lessons.length; i++) {
+                if (isLessonUnlocked(i)) last = i;
+                else break;
+            }
+            return last;
+        }
+
+        function renderProfileUI() {
+            const sel = document.getElementById('profileSelect');
+            const names = Object.keys(store.profiles);
+            sel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === store.activeProfile ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+            document.getElementById('profileNameInput').value = store.activeProfile === 'Guest' ? '' : store.activeProfile;
+        }
+
+        function saveProfileName() {
+            const raw = document.getElementById('profileNameInput').value.trim();
+            if (!raw) return;
+            const oldName = store.activeProfile;
+            if (raw === oldName) return;
+
+            if (oldName === 'Guest' && !store.profiles[raw]) {
+                store.profiles[raw] = store.profiles['Guest'];
+                delete store.profiles['Guest'];
+            } else if (!store.profiles[raw]) {
+                store.profiles[raw] = { progress: {}, drafts: {} };
+            }
+            store.activeProfile = raw;
+            persistStore();
+            renderProfileUI();
+            renderLessonList();
+            loadLesson(getHighestUnlockedIdx());
+        }
+
+        function promptNewProfile() {
+            const name = prompt('Enter new learner name:');
+            if (!name || !name.trim()) return;
+            const clean = name.trim().slice(0, 24);
+            if (!store.profiles[clean]) {
+                store.profiles[clean] = { progress: {}, drafts: {} };
+            }
+            store.activeProfile = clean;
+            persistStore();
+            renderProfileUI();
+            renderLessonList();
+            loadLesson(getHighestUnlockedIdx());
+        }
+
+        function switchProfile(name) {
+            if (!store.profiles[name]) return;
+            saveDraft();
+            store.activeProfile = name;
+            persistStore();
+            renderProfileUI();
+            renderLessonList();
+            loadLesson(getHighestUnlockedIdx());
+        }
 
         function init() {
+            renderProfileUI();
             renderKeyboard();
+            applyLanguageUI();
             renderLessonList();
-            loadLesson(0);
+            loadLesson(getHighestUnlockedIdx());
+        }
+
+        function changeLanguage(lang) {
+            if (!COURSES[lang]) return;
+            saveDraft();
+            curLang = lang;
+            localStorage.setItem('anytool_typing_lang', curLang);
+            document.getElementById('stageFilter').value = 'all';
+            applyLanguageUI();
+            loadLesson(getHighestUnlockedIdx());
+        }
+
+        function applyLanguageUI() {
+            const course = COURSES[curLang];
+            const display = document.getElementById('typingDisplay');
+            display.setAttribute('dir', course.rtl ? 'rtl' : 'ltr');
+            display.classList.toggle('text-right', course.rtl);
+
+            document.getElementById('lessonsHeading').textContent = `📚 ${course.name} (${course.lessons.length})`;
+            document.getElementById('visualKeyboard').classList.toggle('hidden', !course.qwerty);
+            document.getElementById('imeGuideBox').classList.toggle('hidden', course.qwerty);
+            document.getElementById('imeLangName').textContent = course.name;
+            document.getElementById('kbdGuideTitle').textContent = course.qwerty ? 'Visual Keyboard Guide' : `${course.name} Input Guide`;
         }
 
         function renderKeyboard() {
@@ -248,29 +645,65 @@
 
         function renderLessonList() {
             const stage = document.getElementById('stageFilter').value;
-            const list = LESSONS.filter(l => stage === 'all' || String(l.stage) === stage);
-            const doneCount = Object.keys(progressData).length;
-            document.getElementById('completedBadge').textContent = `${doneCount} / 30 Done`;
+            const lessons = getLessons();
+            const prof = getProfile();
+            const list = lessons.filter(l => stage === 'all' || String(l.stage) === stage);
+            const doneCount = lessons.filter(l => prof.progress[`${curLang}_${l.id}`]?.passed).length;
+            document.getElementById('completedBadge').textContent = `${doneCount} / ${lessons.length} Passed`;
 
             document.getElementById('lessonList').innerHTML = list.map(l => {
                 const idx = l.id - 1;
-                const best = progressData[l.id];
+                const unlocked = isLessonUnlocked(idx);
+                const best = prof.progress[`${curLang}_${l.id}`];
+                const draft = prof.drafts[`${curLang}_${l.id}`];
                 const active = idx === curIdx;
+
+                let statusHtml = `<span class="text-[10px] font-mono text-slate-400 flex-shrink-0">🎯 ${l.minWpm} WPM</span>`;
+                if (!unlocked) {
+                    const prev = lessons[idx - 1];
+                    statusHtml = `<span class="text-[10px] font-mono text-slate-500 flex-shrink-0">🔒 ${prev.minWpm} WPM</span>`;
+                } else if (best?.passed) {
+                    statusHtml = `<span class="text-[10px] font-mono text-emerald-400 font-bold flex-shrink-0">✓ ${best.wpm} WPM</span>`;
+                } else if (draft && draft.pos > 0) {
+                    statusHtml = `<span class="text-[10px] font-mono text-amber-300 font-bold flex-shrink-0">⏸ ${Math.round((draft.pos / l.text.length) * 100)}%</span>`;
+                }
+
                 return `
-                    <button onclick="loadLesson(${idx})" class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${active ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300'}">
+                    <button onclick="${unlocked ? `loadLesson(${idx})` : ''}" ${!unlocked ? 'disabled' : ''} class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${!unlocked ? 'bg-slate-950/60 border-slate-900 text-slate-600 opacity-60 cursor-not-allowed' : active ? 'bg-cyan-500/15 border-cyan-400 text-white' : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-300'}">
                         <div class="min-w-0">
-                            <div class="text-xs font-bold truncate">${l.id}. ${l.title}</div>
-                            <div class="text-[10px] text-slate-500 font-mono truncate">${l.text.slice(0, 32)}...</div>
+                            <div class="text-xs font-bold truncate">${!unlocked ? '🔒 ' : ''}${l.id}. ${l.title}</div>
+                            <div class="text-[10px] text-slate-500 font-multilang truncate">${escapeHtml(l.text.slice(0, 32))}...</div>
                         </div>
-                        ${best ? `<span class="text-[10px] font-mono text-emerald-400 font-bold flex-shrink-0">✓ ${best.wpm} WPM</span>` : ''}
+                        ${statusHtml}
                     </button>
                 `;
             }).join('');
         }
 
         function loadLesson(idx) {
+            if (!isLessonUnlocked(idx)) return;
             curIdx = idx;
-            resetLesson();
+            const lessons = getLessons();
+            const l = lessons[curIdx];
+            const draft = getProfile().drafts[`${curLang}_${l.id}`];
+
+            clearInterval(timerId);
+            startTime = null;
+
+            if (draft && draft.pos > 0 && draft.pos < l.text.length) {
+                pos = draft.pos;
+                errors = draft.errors || 0;
+                resumedElapsedSec = draft.elapsedSec || 0;
+                document.getElementById('resumeBadge').classList.remove('hidden');
+                document.getElementById('resumeBadge').textContent = `▶ Resumed (${pos}/${l.text.length})`;
+            } else {
+                pos = 0;
+                errors = 0;
+                resumedElapsedSec = 0;
+                document.getElementById('resumeBadge').classList.add('hidden');
+            }
+
+            setupLessonUI();
             renderLessonList();
         }
 
@@ -278,21 +711,55 @@
             clearInterval(timerId);
             pos = 0;
             errors = 0;
+            resumedElapsedSec = 0;
             startTime = null;
-            const l = LESSONS[curIdx];
-            document.getElementById('lessonTag').textContent = `LESSON ${l.id} OF 30`;
+            const l = getLessons()[curIdx];
+            delete getProfile().drafts[`${curLang}_${l.id}`];
+            persistStore();
+            document.getElementById('resumeBadge').classList.add('hidden');
+            setupLessonUI();
+            renderLessonList();
+        }
+
+        function setupLessonUI() {
+            const lessons = getLessons();
+            const l = lessons[curIdx];
+            document.getElementById('lessonTag').textContent = `${COURSES[curLang].name.toUpperCase()} • LESSON ${l.id} OF ${lessons.length}`;
+            document.getElementById('targetWpmBadge').textContent = `🎯 Target: ${l.minWpm} WPM`;
             document.getElementById('lessonTitle').textContent = l.title;
-            document.getElementById('statWpm').innerHTML = `0 <span class="text-xs font-normal">WPM</span>`;
-            document.getElementById('statAcc').textContent = '100%';
-            document.getElementById('statErr').textContent = '0';
-            document.getElementById('statTime').textContent = '0s';
             document.getElementById('lessonCompleteBanner').classList.add('hidden');
+            document.getElementById('mobileInput').value = '';
+            updateNextButtonState();
+            updateLiveStats();
             renderTypingText();
             focusTyping();
         }
 
+        function updateNextButtonState() {
+            const lessons = getLessons();
+            const hasNext = curIdx + 1 < lessons.length;
+            const nextUnlocked = hasNext && isLessonUnlocked(curIdx + 1);
+            document.getElementById('nextLessonBtn').disabled = !nextUnlocked;
+        }
+
+        function saveDraft() {
+            const lessons = getLessons();
+            const l = lessons[curIdx];
+            if (!l) return;
+            if (pos > 0 && pos < l.text.length) {
+                const elapsed = resumedElapsedSec + (startTime ? Math.floor((Date.now() - startTime) / 1000) : 0);
+                getProfile().drafts[`${curLang}_${l.id}`] = {
+                    pos,
+                    errors,
+                    elapsedSec: elapsed,
+                    updatedAt: Date.now()
+                };
+                persistStore();
+            }
+        }
+
         function renderTypingText() {
-            const text = LESSONS[curIdx].text;
+            const text = getLessons()[curIdx].text;
             let html = '';
             for (let i = 0; i < text.length; i++) {
                 const ch = text[i] === ' ' ? '&nbsp;' : escapeHtml(text[i]);
@@ -303,10 +770,18 @@
             document.getElementById('typingDisplay').innerHTML = html;
             document.getElementById('progressText').textContent = `${pos} / ${text.length} chars`;
 
-            const nextChar = text[pos] ? text[pos].toLowerCase() : '';
-            document.getElementById('fingerHint').textContent = nextChar
-                ? `Press "${text[pos] === ' ' ? 'SPACE' : text[pos]}" with ${FINGER_MAP[nextChar] || 'Nearest Finger'}`
-                : 'Lesson Complete!';
+            const nextRaw = text[pos] || '';
+            const nextChar = nextRaw.toLowerCase();
+            if (COURSES[curLang].qwerty) {
+                document.getElementById('fingerHint').textContent = nextChar
+                    ? `Press "${nextRaw === ' ' ? 'SPACE' : nextRaw}" with ${FINGER_MAP[nextChar] || 'Nearest Finger'}`
+                    : 'Lesson Complete!';
+            } else {
+                document.getElementById('fingerHint').textContent = nextRaw
+                    ? `Next character: "${nextRaw === ' ' ? 'SPACE' : nextRaw}"`
+                    : 'Lesson Complete!';
+                document.getElementById('nextCharPreview').textContent = nextRaw === ' ' ? 'SPACE' : (nextRaw || '✓');
+            }
 
             document.querySelectorAll('#visualKeyboard .key-cap').forEach(el => {
                 el.classList.toggle('key-target', el.dataset.key === nextChar);
@@ -314,22 +789,31 @@
         }
 
         function escapeHtml(s) {
-            return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
         }
 
         function focusTyping() {
-            const mob = document.getElementById('mobileInput');
-            if (window.innerWidth < 768) mob.focus();
-            else document.getElementById('typingDisplay').focus();
+            document.getElementById('mobileInput').focus({ preventScroll: true });
+        }
+
+        function handleInputText(str) {
+            for (const ch of str) {
+                handleKeyChar(ch);
+            }
         }
 
         function handleKeyChar(ch) {
-            const text = LESSONS[curIdx].text;
+            const lessons = getLessons();
+            const l = lessons[curIdx];
+            const text = l.text;
             if (pos >= text.length) return;
 
             if (!startTime) {
                 startTime = Date.now();
-                timerId = setInterval(updateLiveStats, 300);
+                timerId = setInterval(() => {
+                    updateLiveStats();
+                    saveDraft();
+                }, 1000);
             }
 
             if (ch === text[pos]) {
@@ -345,22 +829,51 @@
 
             updateLiveStats();
             renderTypingText();
+            saveDraft();
 
             if (pos >= text.length) {
                 clearInterval(timerId);
                 const wpm = updateLiveStats();
-                progressData[LESSONS[curIdx].id] = { wpm, date: new Date().toISOString() };
-                localStorage.setItem('anytool_typing_progress', JSON.stringify(progressData));
+                const passed = wpm >= l.minWpm && wpm > 0;
+                const prof = getProfile();
+                const key = `${curLang}_${l.id}`;
+                const prev = prof.progress[key];
+
+                delete prof.drafts[key];
+                prof.progress[key] = {
+                    wpm: prev ? Math.max(prev.wpm, wpm) : wpm,
+                    passed: !!(prev?.passed || passed),
+                    date: new Date().toISOString()
+                };
+                persistStore();
                 renderLessonList();
-                document.getElementById('completeSummary').textContent = `🎉 Lesson ${LESSONS[curIdx].id} Complete! Speed: ${wpm} WPM • Errors: ${errors}`;
-                document.getElementById('lessonCompleteBanner').classList.remove('hidden');
+                updateNextButtonState();
+
+                const banner = document.getElementById('lessonCompleteBanner');
+                const summary = document.getElementById('completeSummary');
+                const bannerNext = document.getElementById('bannerNextBtn');
+                banner.classList.remove('hidden');
+
+                if (passed) {
+                    banner.className = 'bg-emerald-950/60 border border-emerald-600/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3';
+                    summary.className = 'text-xs sm:text-sm text-emerald-200 font-bold';
+                    summary.textContent = `🎉 Lesson ${l.id} Passed! Speed: ${wpm} WPM (Required: ${l.minWpm} WPM) • Errors: ${errors}`;
+                    bannerNext.classList.toggle('hidden', curIdx + 1 >= lessons.length);
+                } else {
+                    banner.className = 'bg-rose-950/60 border border-rose-600/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3';
+                    summary.className = 'text-xs sm:text-sm text-rose-200 font-bold';
+                    summary.textContent = `🔒 Speed too low (${wpm} WPM)! Need at least ${l.minWpm} WPM to unlock Lesson ${l.id + 1}. Retry!`;
+                    bannerNext.classList.add('hidden');
+                }
             }
         }
 
         function updateLiveStats() {
-            const elapsedSec = startTime ? Math.max(1, Math.floor((Date.now() - startTime) / 1000)) : 0;
-            const mins = elapsedSec / 60 || 1 / 60;
-            const wpm = startTime ? Math.round((pos / 5) / mins) : 0;
+            const activeSec = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
+            const elapsedSec = resumedElapsedSec + activeSec;
+            const effectiveSec = (pos > 0 && elapsedSec === 0) ? 1 : elapsedSec;
+            const mins = effectiveSec / 60;
+            const wpm = (pos > 0 && mins > 0) ? Math.round((pos / 5) / mins) : 0;
             const totalTyped = pos + errors;
             const acc = totalTyped > 0 ? Math.max(0, Math.round((pos / totalTyped) * 100)) : 100;
 
@@ -372,30 +885,49 @@
         }
 
         function nextLesson() {
-            loadLesson((curIdx + 1) % LESSONS.length);
+            const nextIdx = curIdx + 1;
+            if (nextIdx < getLessons().length && isLessonUnlocked(nextIdx)) {
+                loadLesson(nextIdx);
+            }
         }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON')) return;
-            if (e.ctrlKey || e.metaKey || e.altKey) return;
-            if (e.key === 'Backspace') {
-                if (pos > 0) { pos--; renderTypingText(); }
-                e.preventDefault();
-                return;
-            }
-            if (e.key.length === 1) {
-                e.preventDefault();
-                handleKeyChar(e.key);
-            }
+        const mobInput = document.getElementById('mobileInput');
+
+        mobInput.addEventListener('compositionstart', () => {
+            isComposing = true;
         });
 
-        document.getElementById('mobileInput').addEventListener('input', (e) => {
+        mobInput.addEventListener('compositionend', (e) => {
+            isComposing = false;
             const v = e.target.value;
             if (v) {
-                handleKeyChar(v.slice(-1));
+                handleInputText(v);
                 e.target.value = '';
             }
         });
+
+        mobInput.addEventListener('input', (e) => {
+            if (isComposing) return;
+            const v = e.target.value;
+            if (v) {
+                handleInputText(v);
+                e.target.value = '';
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON' || e.target.id === 'profileNameInput')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (document.activeElement !== mobInput) {
+                focusTyping();
+            }
+            if (e.key === 'Backspace' && !isComposing && mobInput.value === '') {
+                if (pos > 0) { pos--; renderTypingText(); saveDraft(); }
+                e.preventDefault();
+            }
+        });
+
+        window.addEventListener('beforeunload', saveDraft);
 
         init();
     </script>
