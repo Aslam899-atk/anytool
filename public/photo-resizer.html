@@ -76,7 +76,7 @@
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Select Size Mode</div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="applyPreset(413,531,50,'face',100,34,'auto','Student Standard (413×531)')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-xs font-black text-emerald-300">🪪 Student Standard (413×531)</button>
-                        <button type="button" onclick="applyPreset(413,531,50,'face',158,19,'auto','Passport Close-Up (413×531)')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold text-slate-200">📸 Passport Close-Up (413×531)</button>
+                        <button type="button" onclick="applyPreset(413,531,50,'face',132,28,'auto','Passport Close-Up (413×531)')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold text-slate-200">📸 Passport Close-Up (413×531)</button>
                         <button type="button" onclick="applyPreset(0,0,500,'face',100,34,'auto','HD Full Res (Original)')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold text-slate-200">💎 HD Full Res (Crop Only)</button>
                         <button type="button" onclick="focusCustomSize()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-cyan-900/50 border border-cyan-500/40 text-xs font-bold text-cyan-300">⚙️ Custom Size</button>
                     </div>
@@ -128,7 +128,7 @@
                                 <span>✨ Auto Studio Lighting &amp; Clarity</span>
                             </label>
                             <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
-                                <input id="autoStraightenToggle" type="checkbox" checked onchange="processResize()" class="accent-emerald-400 rounded">
+                                <input id="autoStraightenToggle" type="checkbox" onchange="processResize()" class="accent-emerald-400 rounded">
                                 <span>📐 Auto Straighten Face</span>
                             </label>
                         </div>
@@ -740,6 +740,10 @@
             document.getElementById('wIn').value = w;
             document.getElementById('hIn').value = h;
             document.getElementById('kbIn').value = kb;
+            if (loadedImg && faceAnalysis && faceAnalysis.hasCapOrTallCrown) {
+                const safeHeadroom = Math.min(48, Math.round((faceAnalysis.crownRatio * 0.31 * (zoom / 100) + 0.08) * 100));
+                headroom = Math.max(headroom, safeHeadroom);
+            }
             document.getElementById('zoomRange').value = zoom;
             document.getElementById('headroomRange').value = headroom;
             document.getElementById('xShiftRange').value = 0;
