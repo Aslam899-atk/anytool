@@ -384,8 +384,11 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         if (!fest) return res.status(404).json({ error: 'Fest not found' });
         if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
 
-        const { id, name, color, captain, viceCaptain, members } = req.body || {};
+        const { id, name, color, captain, viceCaptain, captains, viceCaptains, members } = req.body || {};
         if (!name) return res.status(400).json({ error: 'Team name required' });
+
+        const capList = Array.isArray(captains) ? captains.filter(c => c && (c.name || c.chestNo)) : [];
+        const vcList = Array.isArray(viceCaptains) ? viceCaptains.filter(c => c && (c.name || c.chestNo)) : [];
 
         const teamObj = {
             id: id || 'tm_' + Date.now().toString(36),
@@ -393,6 +396,8 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             color: color || '#06b6d4',
             captain: String(captain || '').trim(),
             viceCaptain: String(viceCaptain || '').trim(),
+            captains: capList,
+            viceCaptains: vcList,
             members: Array.isArray(members) ? members : String(members || '').split(',').map(s => s.trim()).filter(Boolean)
         };
         const idx = (fest.teams || []).findIndex(t => t.id === teamObj.id);

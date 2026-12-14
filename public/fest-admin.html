@@ -70,12 +70,33 @@
                 <h3 class="text-sm font-black text-white">Add / Edit Team</h3>
                 <input id="tmId" type="hidden">
                 <div><label class="text-slate-400">Team Name *</label><input id="tmName" required class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-2 gap-2 items-end">
                     <div><label class="text-slate-400">Badge Color</label><input id="tmColor" type="color" value="#06b6d4" class="w-full mt-1 h-9 bg-slate-950 border border-slate-700 rounded-xl cursor-pointer"></div>
-                    <div><label class="text-slate-400">Captain</label><input id="tmCap" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                    <div class="flex flex-wrap gap-1 justify-end">
+                        <button type="button" onclick="addTeamRoleRow('captain')" class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-bold text-[10px]">+ Captain</button>
+                        <button type="button" onclick="addTeamRoleRow('vice')" class="px-2.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 font-bold text-[10px]">+ Vice-Cap</button>
+                    </div>
                 </div>
-                <div><label class="text-slate-400">Vice-Captain</label><input id="tmVice" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
-                <div><label class="text-slate-400">Members (comma-separated)</label><textarea id="tmMembers" rows="2" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></textarea></div>
+                <div id="tmRoleRows" class="space-y-1.5"></div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label class="text-slate-400 font-bold">Members Sheet (Chest No | Name)</label>
+                        <button type="button" onclick="addMemberRow()" class="text-[10px] font-bold text-cyan-400 hover:underline">+ Add Row</button>
+                    </div>
+                    <div class="border border-slate-700 rounded-xl overflow-hidden bg-slate-950">
+                        <table class="w-full text-[11px] border-collapse">
+                            <thead class="bg-slate-900 text-slate-400">
+                                <tr>
+                                    <th class="text-left px-2 py-1.5 border-b border-r border-slate-800 w-24">Chest No</th>
+                                    <th class="text-left px-2 py-1.5 border-b border-slate-800">Name</th>
+                                    <th class="w-7 border-b border-slate-800"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tmMembersBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="text-[10px] text-slate-500">Captain / Vice-Captain entries auto-sync into Members.</p>
+                </div>
                 <div class="flex gap-2">
                     <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-500 text-black font-black">Save Team</button>
                     <button type="button" onclick="clearTeamForm()" class="px-3 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold">Clear</button>
@@ -319,17 +340,109 @@
                 </div>`).join('') : '<div class="text-xs text-slate-500">No teams yet. Add your teams on the left!</div>';
         }
 
+        let tmRoles = []; // [{ role: 'captain'|'vice', chestNo, name, uid }]
+        let tmExtraMembers = []; // [{ chestNo, name }]
+        let tmUidSeq = 1;
+
+        function parseMemberEntry(str) {
+            const s = String(str || '').trim();
+            if (!s) return { chestNo: '', name: '' };
+            const m = s.match(/^([^–\-|]+?)\s*[-–|]\s*(.+)$/);
+            if (m) return { chestNo: m[1].trim(), name: m[2].trim() };
+            return { chestNo: '', name: s };
+        }
+        function formatMemberEntry(chestNo, name) {
+            const c = String(chestNo || '').trim();
+            const n = String(name || '').trim();
+            if (c && n) return `${c} - ${n}`;
+            return n || c;
+        }
+        function addTeamRoleRow(role, data) {
+            tmRoles.push({ uid: 'r' + (tmUidSeq++), role, chestNo: data?.chestNo || '', name: data?.name || '' });
+            renderTeamFormRows();
+        }
+        function removeTeamRoleRow(uid) {
+            tmRoles = tmRoles.filter(r => r.uid !== uid);
+            renderTeamFormRows();
+        }
+        function updateTeamRole(uid, field, val) {
+            const r = tmRoles.find(x => x.uid === uid);
+            if (!r) return;
+            r[field] = val;
+            renderMembersSheetOnly();
+        }
+        function addMemberRow(data) {
+            tmExtraMembers.push({ chestNo: data?.chestNo || '', name: data?.name || '' });
+            renderMembersSheetOnly();
+        }
+        function removeMemberRow(idx) {
+            tmExtraMembers.splice(idx, 1);
+            renderMembersSheetOnly();
+        }
+        function updateMemberRow(idx, field, val) {
+            if (!tmExtraMembers[idx]) return;
+            tmExtraMembers[idx][field] = val;
+        }
+        function renderTeamFormRows() {
+            const box = document.getElementById('tmRoleRows');
+            if (box) {
+                box.innerHTML = tmRoles.map(r => {
+                    const isCap = r.role === 'captain';
+                    const badge = isCap
+                        ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black">CAP</span>'
+                        : '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-black">VC</span>';
+                    return `<div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl p-1.5">
+                        ${badge}
+                        <input value="${esc(r.chestNo)}" oninput="updateTeamRole('${r.uid}','chestNo',this.value)" placeholder="Chest" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-cyan-300 outline-none">
+                        <input value="${esc(r.name)}" oninput="updateTeamRole('${r.uid}','name',this.value)" placeholder="${isCap ? 'Captain Name' : 'Vice-Cap Name'}" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white outline-none">
+                        <button type="button" onclick="removeTeamRoleRow('${r.uid}')" class="text-rose-400 px-1.5 font-bold">✕</button>
+                    </div>`;
+                }).join('');
+            }
+            renderMembersSheetOnly();
+        }
+        function renderMembersSheetOnly() {
+            const tbody = document.getElementById('tmMembersBody');
+            if (!tbody) return;
+            const autoRows = tmRoles.filter(r => r.chestNo.trim() || r.name.trim()).map(r => `
+                <tr class="bg-slate-900/50">
+                    <td class="border-t border-r border-slate-800 px-2 py-1 font-mono text-cyan-300">${esc(r.chestNo)}</td>
+                    <td class="border-t border-slate-800 px-2 py-1 text-white">${esc(r.name)} <span class="ml-1 text-[9px] font-black ${r.role === 'captain' ? 'text-amber-300' : 'text-indigo-300'}">${r.role === 'captain' ? 'CAP' : 'VC'}</span></td>
+                    <td class="border-t border-slate-800 text-center text-[10px] text-slate-500">🔒</td>
+                </tr>`).join('');
+            const extraRows = tmExtraMembers.map((m, idx) => `
+                <tr>
+                    <td class="border-t border-r border-slate-800 p-0"><input value="${esc(m.chestNo)}" oninput="updateMemberRow(${idx},'chestNo',this.value)" placeholder="101" class="w-full bg-transparent px-2 py-1.5 font-mono text-cyan-300 outline-none focus:bg-slate-900"></td>
+                    <td class="border-t border-slate-800 p-0"><input value="${esc(m.name)}" oninput="updateMemberRow(${idx},'name',this.value)" placeholder="Member Name" class="w-full bg-transparent px-2 py-1.5 text-white outline-none focus:bg-slate-900"></td>
+                    <td class="border-t border-slate-800 text-center"><button type="button" onclick="removeMemberRow(${idx})" class="text-rose-400 font-bold px-1">✕</button></td>
+                </tr>`).join('');
+            tbody.innerHTML = autoRows + extraRows || `<tr><td colspan="3" class="px-2 py-3 text-center text-slate-500">No members yet. Click "+ Add Row".</td></tr>`;
+        }
+
         async function saveTeam(e) {
             e.preventDefault();
+            const captains = tmRoles.filter(r => r.role === 'captain' && (r.chestNo.trim() || r.name.trim())).map(r => ({ chestNo: r.chestNo.trim(), name: r.name.trim() }));
+            const viceCaptains = tmRoles.filter(r => r.role === 'vice' && (r.chestNo.trim() || r.name.trim())).map(r => ({ chestNo: r.chestNo.trim(), name: r.name.trim() }));
+            const seen = new Set();
+            const members = [];
+            [...captains, ...viceCaptains, ...tmExtraMembers].forEach(m => {
+                const entry = formatMemberEntry(m.chestNo, m.name);
+                if (entry && !seen.has(entry.toLowerCase())) {
+                    seen.add(entry.toLowerCase());
+                    members.push(entry);
+                }
+            });
             await fetch(`/api/fest/${slug}/teams`, {
                 method: 'POST', headers: getHeaders(),
                 body: JSON.stringify({
                     id: document.getElementById('tmId').value || undefined,
                     name: document.getElementById('tmName').value,
                     color: document.getElementById('tmColor').value,
-                    captain: document.getElementById('tmCap').value,
-                    viceCaptain: document.getElementById('tmVice').value,
-                    members: document.getElementById('tmMembers').value
+                    captain: captains.map(c => c.name || c.chestNo).join(', '),
+                    viceCaptain: viceCaptains.map(c => c.name || c.chestNo).join(', '),
+                    captains,
+                    viceCaptains,
+                    members
                 })
             });
             clearTeamForm();
@@ -341,11 +454,28 @@
             document.getElementById('tmId').value = t.id;
             document.getElementById('tmName').value = t.name;
             document.getElementById('tmColor').value = t.color || '#06b6d4';
-            document.getElementById('tmCap').value = t.captain || '';
-            document.getElementById('tmVice').value = t.viceCaptain || '';
-            document.getElementById('tmMembers').value = (t.members || []).join(', ');
+            tmRoles = [];
+            const capArr = Array.isArray(t.captains) && t.captains.length ? t.captains : (t.captain ? t.captain.split(',').map(s => parseMemberEntry(s)).filter(x => x.name || x.chestNo) : []);
+            const vcArr = Array.isArray(t.viceCaptains) && t.viceCaptains.length ? t.viceCaptains : (t.viceCaptain ? t.viceCaptain.split(',').map(s => parseMemberEntry(s)).filter(x => x.name || x.chestNo) : []);
+            capArr.forEach(c => tmRoles.push({ uid: 'r' + (tmUidSeq++), role: 'captain', chestNo: c.chestNo || '', name: c.name || '' }));
+            vcArr.forEach(c => tmRoles.push({ uid: 'r' + (tmUidSeq++), role: 'vice', chestNo: c.chestNo || '', name: c.name || '' }));
+            const roleKeys = new Set([...capArr, ...vcArr].map(m => formatMemberEntry(m.chestNo, m.name).toLowerCase()));
+            tmExtraMembers = (t.members || [])
+                .map(s => parseMemberEntry(s))
+                .filter(m => {
+                    const k = formatMemberEntry(m.chestNo, m.name).toLowerCase();
+                    return k && !roleKeys.has(k);
+                });
+            if (!tmExtraMembers.length) tmExtraMembers.push({ chestNo: '', name: '' });
+            renderTeamFormRows();
         }
-        function clearTeamForm() { ['tmId','tmName','tmCap','tmVice','tmMembers'].forEach(i => document.getElementById(i).value = ''); }
+        function clearTeamForm() {
+            document.getElementById('tmId').value = '';
+            document.getElementById('tmName').value = '';
+            tmRoles = [];
+            tmExtraMembers = [{ chestNo: '', name: '' }];
+            renderTeamFormRows();
+        }
         async function deleteTeam(id) { await fetch(`/api/fest/${slug}/teams/${id}`, { method: 'DELETE', headers: getHeaders() }); loadAdminFest(); }
 
         function readStuPhoto(e) {
@@ -389,9 +519,12 @@
             document.getElementById('stuCount').textContent = list.length;
             document.getElementById('studentsTable').innerHTML = list.map(s => {
                 const tm = (festData.teams || []).find(t => t.id === s.teamId);
+                const avatar = s.photoUrl
+                    ? `<img src="${esc(s.photoUrl)}" alt="${esc(s.name)}" class="w-8 h-8 rounded-full object-cover border border-cyan-500/40 flex-shrink-0">`
+                    : `<div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-bold text-[11px] flex items-center justify-center flex-shrink-0">${esc((s.name || '?').charAt(0).toUpperCase())}</div>`;
                 return `<tr>
                     <td class="p-2.5 font-mono text-cyan-300 font-bold">${esc(s.chestNo)}</td>
-                    <td class="p-2.5 font-bold text-white">${esc(s.name)}</td>
+                    <td class="p-2.5 font-bold text-white"><div class="flex items-center gap-2">${avatar}<span>${esc(s.name)}</span></div></td>
                     <td class="p-2.5 text-slate-300">${esc(tm ? tm.name : '-')}</td>
                     <td class="p-2.5 text-slate-400">${esc(s.category)}</td>
                     <td class="p-2.5 text-right space-x-2 whitespace-nowrap">
@@ -620,7 +753,7 @@
 
         function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
-        window.addEventListener('DOMContentLoaded', () => { setTimeout(loadAdminFest, 300); });
+        window.addEventListener('DOMContentLoaded', () => { clearTeamForm(); setTimeout(loadAdminFest, 300); });
     </script>
 </body>
 </html>
