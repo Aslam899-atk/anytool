@@ -77,6 +77,7 @@
             <button onclick="switchTab('programmes')" data-tab="programmes" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🎭 Programmes</button>
             <button onclick="switchTab('results')" data-tab="results" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🏆 Results &amp; Publish</button>
             <button onclick="switchTab('idcards'); renderIdCards();" data-tab="idcards" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🪪 ID Cards</button>
+            <button onclick="switchTab('gallery'); renderAdminGallery();" data-tab="gallery" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🖼️ Gallery</button>
             <button onclick="switchTab('appeals')" data-tab="appeals" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">📝 Appeals &amp; Inbox <span id="appealsBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
             <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">⚙️ Settings &amp; Contact</button>
         </div>
@@ -292,11 +293,47 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-2 text-[11px]">
-                    <button type="button" onclick="clearIdBgs()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">↺ Reset Custom BGs</button>
+                    <button type="button" onclick="clearIdBgs()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700" title="Reset Custom Backgrounds">↺ BGs</button>
                     <span id="idCardCountInfo" class="text-slate-400 py-1 font-mono"></span>
+                </div>
+
+                <!-- AI PROMPT COPY + CUSTOM TEMPLATE CODE PASTE (1-MODEL SMART ENGINE) -->
+                <div class="bg-slate-950 border border-fuchsia-500/30 rounded-2xl p-4 space-y-3 text-xs">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="font-black text-fuchsia-300">✨ AI ID Card Designer (Copy Prompt → ChatGPT / Gemini → Paste Code)</div>
+                            <div class="text-[10px] text-slate-400">Copy the prompt below, attach your event poster in ChatGPT/Gemini, then paste the returned JSON template code here.</div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="copyAiIdPrompt('student')" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 font-bold" title="Copy Student ID Card Prompt">📋 Student Prompt</button>
+                            <button type="button" onclick="copyAiIdPrompt('role')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold" title="Copy Guest/Judge/Media/Volunteer/Official Prompt">📋 Role Pass Prompt</button>
+                        </div>
+                    </div>
+                    <textarea id="aiIdTemplateInput" rows="3" placeholder='Paste JSON code returned by ChatGPT/Gemini here: { "twoSided": true, "frontHtml": "...", "backHtml": "..." }' class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 font-mono text-[11px] text-cyan-200 outline-none focus:border-fuchsia-400"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applyCustomIdTemplate()" class="px-4 py-2 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-black font-black" title="Apply & Save Template">✅ Apply &amp; Save</button>
+                        <button type="button" onclick="resetCustomIdTemplate()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 border border-slate-700 font-bold" title="Reset to Default Template">↺ Default</button>
+                        <span id="aiTplStatus" class="text-[11px] text-emerald-400 self-center font-bold"></span>
+                    </div>
                 </div>
             </div>
             <div id="idCardsPreview" class="flex flex-wrap gap-4 justify-center"></div>
+        </section>
+
+        <!-- TAB: BULK PHOTO GALLERY -->
+        <section id="tab-gallery" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-base font-black text-white">🖼️ Event Gallery (<span id="galCount">0</span>)</h3>
+                    <p class="text-[11px] text-slate-400">Upload photos in bulk. Visitors can find themselves with Face Scan &amp; Advanced Multi-Angle Scan!</p>
+                </div>
+                <label class="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-xs cursor-pointer">
+                    📤 Bulk Upload Photos
+                    <input type="file" accept="image/*" multiple onchange="uploadGalleryPhotos(event)" class="hidden">
+                </label>
+            </div>
+            <div id="galUploadStatus" class="hidden text-xs text-amber-300 font-bold"></div>
+            <div id="adminGalleryGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
         </section>
 
         <!-- TAB 6: APPEALS & CONTACT MESSAGES -->
@@ -336,7 +373,15 @@
                         <label class="text-slate-300 font-bold block">School / Fest Logo</label>
                         <input type="file" accept="image/*" onchange="uploadFestLogo(event)" class="w-full mt-1 text-[11px] text-slate-400">
                     </div>
-                    <button type="button" onclick="clearFestLogo()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 font-bold text-[11px]">Remove</button>
+                    <button type="button" onclick="clearFestLogo()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 font-bold text-[11px]" title="Remove Logo">🗑️</button>
+                </div>
+                <div class="sm:col-span-2 bg-slate-950 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center gap-3">
+                    <img id="setBannerPreview" src="" alt="Banner" class="hidden w-24 h-12 rounded-xl object-cover border border-slate-700">
+                    <div class="flex-1 min-w-[180px]">
+                        <label class="text-slate-300 font-bold block">Home Page Banner (Optional)</label>
+                        <input type="file" accept="image/*" onchange="uploadFestBanner(event)" class="w-full mt-1 text-[11px] text-slate-400">
+                    </div>
+                    <button type="button" onclick="clearFestBanner()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-rose-300 font-bold text-[11px]" title="Remove Banner">🗑️</button>
                 </div>
             </div>
 
@@ -445,9 +490,179 @@
             renderStudents();
             renderProgrammes();
             renderResultsSelector();
+            renderAdminGallery();
             renderAppeals();
             renderMessages();
             populateSettings();
+        }
+
+        function compressImageFile(file, maxW = 1100, quality = 0.78) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxW / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = () => resolve(reader.result);
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadGalleryPhotos(e) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const st = document.getElementById('galUploadStatus');
+            st.classList.remove('hidden');
+            st.textContent = `Compressing & uploading ${files.length} photo(s)...`;
+            const photos = [];
+            for (const f of files) {
+                const url = await compressImageFile(f, 1024, 0.78);
+                photos.push({ url, caption: '' });
+            }
+            const res = await fetch(`/api/fest/${slug}/gallery`, {
+                method: 'POST', headers: getHeaders(),
+                body: JSON.stringify({ photos })
+            });
+            st.classList.add('hidden');
+            e.target.value = '';
+            if (res.ok) {
+                AnyTool.showToast(`${photos.length} photo(s) uploaded!`, 'success');
+                loadAdminFest();
+            } else {
+                const d = await res.json().catch(() => ({}));
+                AnyTool.showToast(d.error || 'Upload failed', 'error');
+            }
+        }
+        function renderAdminGallery() {
+            const list = festData?.gallery || [];
+            const cnt = document.getElementById('galCount');
+            if (cnt) cnt.textContent = list.length;
+            const grid = document.getElementById('adminGalleryGrid');
+            if (!grid) return;
+            grid.innerHTML = list.length ? list.map(g => `
+                <div class="relative group rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 aspect-square">
+                    <img src="${esc(g.url)}" class="w-full h-full object-cover" loading="lazy">
+                    <button type="button" onclick="deleteGalleryPhoto('${g.id}')" title="Delete Photo" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/75 hover:bg-rose-600 text-white text-xs flex items-center justify-center opacity-90">🗑️</button>
+                </div>`).join('') : '<div class="col-span-full text-xs text-slate-500 text-center py-8">No gallery photos yet. Click Bulk Upload Photos!</div>';
+        }
+        async function deleteGalleryPhoto(id) {
+            await fetch(`/api/fest/${slug}/gallery/${id}`, { method: 'DELETE', headers: getHeaders() });
+            loadAdminFest();
+        }
+
+        async function uploadFestBanner(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const url = await compressImageFile(f, 1400, 0.82);
+            const prev = document.getElementById('setBannerPreview');
+            prev.src = url; prev.classList.remove('hidden');
+            const res = await fetch(`/api/fest/${slug}/settings`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify({ bannerUrl: url }) });
+            if (res.ok) { festData.bannerUrl = url; AnyTool.showToast('Home banner saved!', 'success'); }
+        }
+        async function clearFestBanner() {
+            const prev = document.getElementById('setBannerPreview');
+            prev.classList.add('hidden'); prev.src = '';
+            const res = await fetch(`/api/fest/${slug}/settings`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify({ bannerUrl: '' }) });
+            if (res.ok) { festData.bannerUrl = ''; AnyTool.showToast('Banner removed.', 'info'); }
+        }
+
+        function copyAiIdPrompt(kind) {
+            const festName = festData?.name || 'Arts Fest';
+            const orgName = festData?.orgName || 'School / College';
+            const isStu = kind === 'student';
+            const promptText = isStu ? `Design a professional printable Student ID Card for "${festName}" (${orgName}).
+1) First generate/show a clear preview image of the ID card matching the colors & theme of my attached poster (if I attach one).
+2) Below the image, give me ONLY a valid JSON code block in this EXACT format so I can paste it directly into my website:
+
+\`\`\`json
+{
+  "twoSided": true,
+  "frontHtml": "<div style=\\"width:54mm;height:85.6mm;box-sizing:border-box;...\\">...</div>",
+  "backHtml": "<div style=\\"width:54mm;height:85.6mm;box-sizing:border-box;...\\">...</div>"
+}
+\`\`\`
+
+Rules:
+- Exact CR80 vertical size: width:54mm; height:85.6mm; overflow:hidden; box-sizing:border-box; (DO NOT stretch).
+- Use ONLY inline CSS styles inside frontHtml and backHtml.
+- Available placeholders you MUST use:
+  {{ORG_NAME}}, {{FEST_NAME}}, {{YEAR}}, {{LOGO_URL}}, {{PHOTO_URL}}, {{NAME}}, {{CHEST_NO}}, {{CATEGORY}}, {{TEAM_NAME}}, {{TEAM_COLOR}}, {{PROGRAMMES_HTML}}, {{QR_CODE}}, {{PHONE}}, {{VENUE}}
+- If twoSided is true: put Team sidebar/color + Photo + Name + Chest No + {{PROGRAMMES_HTML}} on frontHtml, and {{QR_CODE}} + contact info on backHtml.
+- If twoSided is false (1-sided): set "backHtml": "" and include Photo + Name + Chest No + {{QR_CODE}} on frontHtml.`
+            : `Design a professional printable 1-Sided Role Pass ID Card (Guest / Judge / Media / Volunteer / Official) for "${festName}" (${orgName}).
+1) First show a preview image matching my attached poster colors (if I attach one).
+2) Below the image, give me ONLY a valid JSON code block:
+
+\`\`\`json
+{
+  "twoSided": false,
+  "frontHtml": "<div style=\\"width:54mm;height:85.6mm;box-sizing:border-box;...\\">...</div>",
+  "backHtml": ""
+}
+\`\`\`
+
+Rules:
+- Exact CR80 vertical size: width:54mm; height:85.6mm; overflow:hidden; box-sizing:border-box;
+- Use ONLY inline CSS styles.
+- NO QR code and NO programmes list.
+- Include a curved role badge at the bottom using {{ROLE_LABEL}} and {{ROLE_COLOR}}.
+- Available placeholders: {{ORG_NAME}}, {{FEST_NAME}}, {{YEAR}}, {{LOGO_URL}}, {{PHOTO_URL}}, {{NAME}}, {{ROLE_LABEL}}, {{ROLE_NOTE}}, {{ROLE_COLOR}}`;
+            navigator.clipboard.writeText(promptText)
+                .then(() => AnyTool.showToast(`${isStu ? 'Student' : 'Role Pass'} AI Prompt copied! Paste into ChatGPT/Gemini.`, 'success'))
+                .catch(() => prompt('Copy this AI prompt:', promptText));
+        }
+
+        function fillTpl(tpl, map) {
+            let out = String(tpl || '');
+            for (const [k, v] of Object.entries(map)) {
+                out = out.split(`{{${k}}}`).join(v == null ? '' : String(v));
+            }
+            return out;
+        }
+
+        async function applyCustomIdTemplate() {
+            const raw = document.getElementById('aiIdTemplateInput').value.trim();
+            if (!raw) return;
+            const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+            let parsed;
+            try {
+                parsed = JSON.parse(cleaned);
+            } catch (e) {
+                parsed = { twoSided: false, frontHtml: cleaned, backHtml: '' };
+            }
+            if (!parsed.frontHtml) {
+                AnyTool.showToast('Template needs frontHtml!', 'error');
+                return;
+            }
+            const key = activeIdPassType === 'student' ? 'student' : 'role';
+            if (!festData.idCardTemplates) festData.idCardTemplates = {};
+            festData.idCardTemplates[key] = parsed;
+            await fetch(`/api/fest/${slug}/settings`, {
+                method: 'PUT', headers: getHeaders(),
+                body: JSON.stringify({ idCardTemplates: { [key]: parsed } })
+            });
+            document.getElementById('aiTplStatus').textContent = `✓ Custom ${key} template active`;
+            AnyTool.showToast('Custom AI ID Card template saved!', 'success');
+            renderIdCards();
+        }
+        async function resetCustomIdTemplate() {
+            const key = activeIdPassType === 'student' ? 'student' : 'role';
+            if (festData?.idCardTemplates) delete festData.idCardTemplates[key];
+            await fetch(`/api/fest/${slug}/settings`, {
+                method: 'PUT', headers: getHeaders(),
+                body: JSON.stringify({ idCardTemplates: { [key]: null } })
+            });
+            document.getElementById('aiIdTemplateInput').value = '';
+            document.getElementById('aiTplStatus').textContent = '';
+            AnyTool.showToast('Reset to default card design.', 'info');
+            renderIdCards();
         }
 
         function renderMessages() {
@@ -637,9 +852,20 @@
             if (activeIdPassType !== 'student') {
                 const rm = ROLE_META[activeIdPassType];
                 const list = specialPasses[activeIdPassType] || [];
+                const customRoleTpl = festData.idCardTemplates?.role;
+                const stEl = document.getElementById('aiTplStatus');
+                if (stEl) stEl.textContent = customRoleTpl ? '✓ Custom role template active' : '';
                 document.getElementById('idCardCountInfo').textContent = `${list.length} ${rm.title} Pass(es) • 1-Sided (No QR)`;
                 if (!list.length) { wrap.innerHTML = `<div class="text-xs text-slate-500 py-8">No ${rm.title} passes added yet. Use the form above to add one!</div>`; return; }
                 wrap.innerHTML = list.map(p => {
+                    if (customRoleTpl && customRoleTpl.frontHtml) {
+                        const html = fillTpl(customRoleTpl.frontHtml, {
+                            ORG_NAME: esc(festData.orgName || ''), FEST_NAME: esc(festData.name), YEAR: esc(festData.year || '2026'),
+                            LOGO_URL: esc(festData.logoUrl || ''), PHOTO_URL: esc(p.photoUrl || ''),
+                            NAME: esc(p.name), ROLE_LABEL: rm.label, ROLE_NOTE: esc(p.roleNote), ROLE_COLOR: rm.color
+                        });
+                        return `<div class="id-card-pair flex p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${html}</div>`;
+                    }
                     const front = `<div class="id-card-box flex flex-col justify-between text-center" style="${frontStyle}color:${tpl.text};box-shadow:0 12px 30px rgba(0,0,0,0.45);">
                         <div class="px-4 pt-4 flex flex-col items-center gap-1.5">
                             <div style="width:38px;height:5px;border-radius:99px;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.2);margin-bottom:4px;"></div>
@@ -662,7 +888,10 @@
 
             const filterTeam = tmSel?.value || 'all';
             const students = (festData.students || []).filter(s => filterTeam === 'all' || s.teamId === filterTeam);
-            document.getElementById('idCardCountInfo').textContent = `${students.length} Participant(s) • ${tpl.two ? '2-Sided (Front: Photo+Progs+Sidebar | Back: QR)' : '1-Sided (Photo+Name+Chest+QR, No Progs)'}`;
+            const customStuTpl = festData.idCardTemplates?.student;
+            const stEl2 = document.getElementById('aiTplStatus');
+            if (stEl2) stEl2.textContent = customStuTpl ? '✓ Custom student template active' : '';
+            document.getElementById('idCardCountInfo').textContent = `${students.length} Participant(s) • ${customStuTpl ? 'Custom AI Template' : (tpl.two ? '2-Sided (Front: Photo+Progs+Sidebar | Back: QR)' : '1-Sided (Photo+Name+Chest+QR, No Progs)')}`;
             if (!students.length) { wrap.innerHTML = '<div class="text-xs text-slate-500 py-8">No students added yet.</div>'; return; }
 
             wrap.innerHTML = students.map(s => {
@@ -670,6 +899,21 @@
                 const teamColor = tm?.color || tpl.accent;
                 const progs = Array.isArray(s.programmes) ? s.programmes.filter(Boolean) : [];
                 const stuUrl = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(s.chestNo)}`;
+                if (customStuTpl && customStuTpl.frontHtml) {
+                    const pHtml = progs.length ? progs.map(p => `<div style="font-size:8px;line-height:1.25;">• ${esc(p)}</div>`).join('') : '<div style="font-size:8px;opacity:0.65;">No programmes</div>';
+                    const qrPlaceholder = `<span class="id-qr-wrap" data-url="${esc(stuUrl)}" data-size="76" style="background:#fff;padding:4px;border-radius:8px;display:inline-flex;"></span>`;
+                    const map = {
+                        ORG_NAME: esc(festData.orgName || ''), FEST_NAME: esc(festData.name), YEAR: esc(festData.year || '2026'),
+                        LOGO_URL: esc(festData.logoUrl || ''), PHOTO_URL: esc(s.photoUrl || ''),
+                        NAME: esc(s.name), CHEST_NO: esc(s.chestNo), CATEGORY: esc(s.category),
+                        TEAM_NAME: esc(tm?.name || 'TEAM'), TEAM_COLOR: teamColor,
+                        PROGRAMMES_HTML: pHtml, QR_CODE: qrPlaceholder,
+                        PHONE: esc(festData.contacts?.phone || ''), VENUE: esc(festData.contacts?.venue || '')
+                    };
+                    const fh = fillTpl(customStuTpl.frontHtml, map);
+                    const bh = (customStuTpl.twoSided && customStuTpl.backHtml) ? fillTpl(customStuTpl.backHtml, map) : '';
+                    return `<div class="id-card-pair flex gap-2 p-1.5 rounded-2xl border border-slate-800 bg-slate-950/60">${fh}${bh}</div>`;
+                }
 
                 if (tpl.two) {
                     // TWO-SIDED: Front = Team Sidebar (with color) + Logo + Photo + Name & Chest below photo + Programmes list | Back = Big QR
@@ -1371,6 +1615,11 @@
             document.getElementById('setVenue').value = festData.contacts?.venue || '';
             logoTempUrl = null;
             document.getElementById('setLogoPreview').src = festData.logoUrl || '/favicon-32x32.png';
+            const banPrev = document.getElementById('setBannerPreview');
+            if (banPrev) {
+                if (festData.bannerUrl) { banPrev.src = festData.bannerUrl; banPrev.classList.remove('hidden'); }
+                else { banPrev.classList.add('hidden'); }
+            }
             const r = festData.scoringRules || {};
             document.getElementById('setInd1').value = r.ind1 ?? 5;
             document.getElementById('setInd2').value = r.ind2 ?? 3;

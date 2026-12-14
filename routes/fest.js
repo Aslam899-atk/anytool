@@ -205,25 +205,53 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
             return b.firsts - a.firsts;
         });
-        standings.forEach((t, idx) => { t.rank = idx + 1; });
+        // True tie-aware ranking (equal totalScore gets equal rank!)
+        let prevScore = null;
+        let currentRank = 0;
+        standings.forEach((t, idx) => {
+            if (prevScore === null || t.totalScore !== prevScore) {
+                currentRank = idx + 1;
+                prevScore = t.totalScore;
+            }
+            t.rank = currentRank;
+            t.isTied = standings.filter(x => x.totalScore === t.totalScore).length > 1;
+        });
 
+        // Tie-aware student ranking
         const rankedStudents = Array.from(studentMap.values())
             .filter(s => s.totalPoints > 0)
             .sort((a, b) => b.totalPoints - a.totalPoints);
+        let prevPts = null;
+        let stuRank = 0;
+        rankedStudents.forEach((s, idx) => {
+            if (prevPts === null || s.totalPoints !== prevPts) {
+                stuRank = idx + 1;
+                prevPts = s.totalPoints;
+            }
+            s.rank = stuRank;
+        });
         const topStudents = rankedStudents.slice(0, 10);
+        const overallTop3 = rankedStudents.filter(s => s.rank <= 3);
         const overallChampion = rankedStudents[0] || null;
 
         const categoryChampions = {};
-        for (const s of rankedStudents) {
-            const cat = s.category || 'General';
-            if (!categoryChampions[cat]) categoryChampions[cat] = s;
+        const categoryTop3 = {};
+        for (const cat of (fest.categories || ['Senior', 'Junior', 'Sub Junior'])) {
+            const catList = rankedStudents.filter(s => (s.category || 'General') === cat);
+            let cp = null, cr = 0;
+            catList.forEach((s, idx) => {
+                if (cp === null || s.totalPoints !== cp) { cr = idx + 1; cp = s.totalPoints; }
+                s.catRank = cr;
+            });
+            if (catList[0]) categoryChampions[cat] = catList[0];
+            categoryTop3[cat] = catList.filter(s => s.catRank <= 3);
         }
 
-        return { standings, publishedProgrammes, studentMap, topStudents, overallChampion, categoryChampions };
+        return { standings, publishedProgrammes, studentMap, topStudents, overallTop3, overallChampion, categoryChampions, categoryTop3 };
     }
 
     function sanitizeFestPublic(fest) {
-        const { standings, publishedProgrammes, topStudents, overallChampion, categoryChampions } = computeFestStandings(fest);
+        const { standings, publishedProgrammes, topStudents, overallTop3, overallChampion, categoryChampions, categoryTop3 } = computeFestStandings(fest);
         return {
             slug: fest.slug,
             orgName: fest.orgName || '',
@@ -232,13 +260,17 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             year: fest.year || '2026',
             visibility: fest.visibility === 'private' ? 'private' : 'public',
             logoUrl: fest.logoUrl || '',
+            bannerUrl: fest.bannerUrl || '',
             categories: fest.categories || ['Senior', 'Junior', 'Sub Junior'],
             scoringRules: fest.scoringRules || {},
             contacts: fest.contacts || {},
             teams: standings,
             topStudents,
+            overallTop3,
             overallChampion,
             categoryChampions,
+            categoryTop3,
+            gallery: (fest.gallery || []).map(g => ({ id: g.id, url: g.url, caption: g.caption || '', createdAt: g.createdAt })),
             studentCount: (fest.students || []).length,
             totalProgrammes: (fest.programmes || []).length,
             programmesList: (fest.programmes || []).map(p => ({ id: p.id, name: p.name, category: p.category, type: p.type })),
@@ -488,13 +520,14 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         if (!fest) return res.status(404).json({ error: 'Fest not found' });
         if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
 
-        const { orgName, name, motto, year, visibility, logoUrl, categories, scoringRules, contacts, adminPin, durationMonths, idCardConfig } = req.body || {};
+        const { orgName, name, motto, year, visibility, logoUrl, bannerUrl, categories, scoringRules, contacts, adminPin, durationMonths, idCardConfig, idCardTemplates } = req.body || {};
         if (orgName !== undefined) fest.orgName = String(orgName).trim().slice(0, 100);
         if (name) fest.name = String(name).trim().slice(0, 80);
         if (motto !== undefined) fest.motto = String(motto).trim().slice(0, 140);
         if (year) fest.year = String(year).trim().slice(0, 10);
         if (visibility === 'public' || visibility === 'private') fest.visibility = visibility;
         if (logoUrl !== undefined) fest.logoUrl = String(logoUrl).trim();
+        if (bannerUrl !== undefined) fest.bannerUrl = String(bannerUrl).trim();
         if (Array.isArray(categories) && categories.length) fest.categories = categories;
         if (scoringRules) fest.scoringRules = { ...(fest.scoringRules || {}), ...scoringRules };
         if (contacts) fest.contacts = { ...(fest.contacts || {}), ...contacts };
@@ -506,6 +539,7 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             fest.expiresAt = new Date(baseTs + months * 30 * 24 * 60 * 60 * 1000).toISOString();
         }
         if (idCardConfig && typeof idCardConfig === 'object') fest.idCardConfig = idCardConfig;
+        if (idCardTemplates && typeof idCardTemplates === 'object') fest.idCardTemplates = { ...(fest.idCardTemplates || {}), ...idCardTemplates };
 
         await saveFestAsync(fest);
         res.json({ ok: true });
@@ -726,6 +760,41 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         res.json({ ok: true, message: msg });
     });
 
+    // --- BULK PHOTO GALLERY (Admin Upload/Delete) ---
+    router.post('/:slug/gallery', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        const { photos } = req.body || {};
+        if (!Array.isArray(photos) || !photos.length) return res.status(400).json({ error: 'No photos provided' });
+
+        if (!Array.isArray(fest.gallery)) fest.gallery = [];
+        const added = [];
+        for (const item of photos) {
+            const url = typeof item === 'string' ? item : item?.url;
+            if (!url) continue;
+            const entry = {
+                id: 'gal_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                url,
+                caption: typeof item === 'object' ? String(item.caption || '').trim().slice(0, 120) : '',
+                createdAt: new Date().toISOString()
+            };
+            fest.gallery.unshift(entry);
+            added.push(entry);
+        }
+        await saveFestAsync(fest);
+        res.json({ ok: true, added, total: fest.gallery.length });
+    });
+
+    router.delete('/:slug/gallery/:id', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        fest.gallery = (fest.gallery || []).filter(g => g.id !== req.params.id);
+        await saveFestAsync(fest);
+        res.json({ ok: true });
+    });
+
     router.delete('/:slug/messages/:id', async (req, res) => {
         const fest = await getFestAsync(req.params.slug);
         if (!fest) return res.status(404).json({ error: 'Fest not found' });
@@ -932,6 +1001,41 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         fest.messages.unshift(msg);
         await saveFestAsync(fest);
         res.json({ ok: true, message: msg });
+    });
+
+    // --- BULK PHOTO GALLERY (Admin Upload/Delete) ---
+    router.post('/:slug/gallery', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        const { photos } = req.body || {};
+        if (!Array.isArray(photos) || !photos.length) return res.status(400).json({ error: 'No photos provided' });
+
+        if (!Array.isArray(fest.gallery)) fest.gallery = [];
+        const added = [];
+        for (const item of photos) {
+            const url = typeof item === 'string' ? item : item?.url;
+            if (!url) continue;
+            const entry = {
+                id: 'gal_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                url,
+                caption: typeof item === 'object' ? String(item.caption || '').trim().slice(0, 120) : '',
+                createdAt: new Date().toISOString()
+            };
+            fest.gallery.unshift(entry);
+            added.push(entry);
+        }
+        await saveFestAsync(fest);
+        res.json({ ok: true, added, total: fest.gallery.length });
+    });
+
+    router.delete('/:slug/gallery/:id', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        fest.gallery = (fest.gallery || []).filter(g => g.id !== req.params.id);
+        await saveFestAsync(fest);
+        res.json({ ok: true });
     });
 
     router.delete('/:slug/messages/:id', async (req, res) => {

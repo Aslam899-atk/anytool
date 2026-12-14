@@ -938,7 +938,7 @@ app.get('/fest/:slug/admin', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'fest-admin.html'));
 });
 
-app.get(['/fest/:slug', '/fest/:slug/results', '/fest/:slug/appeal', '/fest/:slug/slide', '/fest/:slug/contact', '/fest/:slug/register/:token'], (req, res) => {
+app.get(['/fest/:slug', '/fest/:slug/results', '/fest/:slug/gallery', '/fest/:slug/appeal', '/fest/:slug/slide', '/fest/:slug/contact', '/fest/:slug/register/:token'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'fest-app.html'));
 });
 

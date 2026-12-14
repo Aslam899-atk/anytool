@@ -35,6 +35,7 @@
             <div class="hidden md:flex items-center gap-2 text-xs font-bold">
                 <a id="nHome" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200">Home</a>
                 <a id="nResults" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-emerald-300">Results</a>
+                <a id="nGallery" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-cyan-300">Gallery</a>
                 <a id="nAppeal" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-amber-300">Appeal</a>
                 <a id="nContact" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200">Contact</a>
                 <button onclick="openQrScanner()" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40" title="Scan Student ID QR" aria-label="Scan Student ID QR">📷 QR</button>
@@ -51,6 +52,7 @@
         <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-3 space-y-2 text-xs font-bold">
             <a id="mHome" href="#" class="block py-1.5 text-slate-200">🏠 Home</a>
             <a id="mResults" href="#" class="block py-1.5 text-emerald-300">🏆 Results</a>
+            <a id="mGallery" href="#" class="block py-1.5 text-cyan-300">🖼️ Gallery</a>
             <a id="mAppeal" href="#" class="block py-1.5 text-amber-300">📝 Appeal</a>
             <a id="mContact" href="#" class="block py-1.5 text-slate-200">📞 Contact</a>
         </div>
@@ -58,21 +60,26 @@
 
     <!-- VIEW: OVERVIEW / HOME -->
     <main id="view-home" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-8">
-        <!-- 1. TOP: TEAM RANKING -->
+        <!-- OPTIONAL ADMIN BANNER -->
+        <div id="homeBannerWrap" class="hidden rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
+            <img id="homeBannerImg" src="" alt="Fest Banner" class="w-full max-h-72 object-cover">
+        </div>
+
+        <!-- 1. TOP: TEAM RANKING (5-BAR STEPPED PODIUM + TIES) -->
         <section class="space-y-3">
             <h2 class="text-lg font-black text-white">🏆 Team Ranking</h2>
-            <div id="homeStandings" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            <div id="homeStandings" class="w-full"></div>
         </section>
 
-        <!-- 2. OVERALL CHAMPION -->
+        <!-- 2. OVERALL CHAMPIONS (TOP 3) -->
         <section id="overallChampSection" class="hidden space-y-3">
-            <h2 class="text-lg font-black text-amber-300">👑 Overall Champion</h2>
+            <h2 class="text-lg font-black text-amber-300">👑 Overall Champions (Top 3)</h2>
             <div id="overallChampCard"></div>
         </section>
 
-        <!-- 3. CATEGORY CHAMPIONS -->
+        <!-- 3. CATEGORY CHAMPIONS (TOP 3 PER CATEGORY) -->
         <section id="categoryChampsSection" class="hidden space-y-3">
-            <h2 class="text-lg font-black text-cyan-300">🥇 Category Champions</h2>
+            <h2 class="text-lg font-black text-cyan-300">🥇 Category Champions (Top 3)</h2>
             <div id="categoryChampsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
@@ -153,6 +160,32 @@
             <span id="slideFestFooter"></span>
             <span id="slideCounter">Slide 1 / 1</span>
         </div>
+    </main>
+
+    <!-- VIEW: GALLERY + FACE SCAN (NORMAL & ADVANCED MULTI-ANGLE) -->
+    <main id="view-gallery" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-6">
+        <div class="bg-slate-900/90 border border-cyan-500/30 rounded-3xl p-5 space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h1 class="text-2xl font-black text-white">🖼️ Event Gallery</h1>
+                    <p class="text-xs text-slate-400">Find your photos instantly in the browser using AI Face Scan (Normal or Advanced Multi-Angle).</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <label class="px-4 py-2.5 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black cursor-pointer font-black">
+                        📸 Scan with Your Face
+                        <input type="file" accept="image/*" capture="user" onchange="runGalleryFaceScan(event, false)" class="hidden">
+                    </label>
+                    <label class="px-4 py-2.5 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-black cursor-pointer font-black">
+                        🔬 Advanced Scan (Multi-Angle)
+                        <input type="file" accept="image/*" multiple onchange="runGalleryFaceScan(event, true)" class="hidden">
+                    </label>
+                    <button type="button" onclick="resetGalleryFilter()" id="galResetBtn" class="hidden px-3 py-2.5 rounded-2xl bg-slate-800 text-slate-200 border border-slate-700">↺ Show All</button>
+                </div>
+            </div>
+            <div id="galScanStatus" class="hidden text-xs font-bold text-amber-300 bg-slate-950 border border-amber-500/30 rounded-2xl px-4 py-2.5"></div>
+            <p class="text-[10px] text-slate-500">💡 <b>Normal Scan:</b> upload/take 1 front selfie. <b>Advanced Scan:</b> upload 1–3 photos (front + left/right side angles) for side-profile &amp; stage matching!</p>
+        </div>
+        <div id="publicGalleryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
     </main>
 
     <!-- VIEW: APPEAL -->
@@ -296,6 +329,7 @@
             ['n','m'].forEach(p => {
                 document.getElementById(p+'Home').href = base;
                 document.getElementById(p+'Results').href = `${base}/results`;
+                const gEl = document.getElementById(p+'Gallery'); if (gEl) gEl.href = `${base}/gallery`;
                 document.getElementById(p+'Appeal').href = `${base}/appeal`;
                 document.getElementById(p+'Contact').href = `${base}/contact`;
             });
@@ -307,7 +341,10 @@
         }
 
         function renderActiveView() {
-            ['home','results','appeal','register','slide','contact'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+            ['home','results','gallery','appeal','register','slide','contact'].forEach(v => {
+                const el = document.getElementById('view-'+v);
+                if (el) el.classList.add('hidden');
+            });
             if (subView === 'slide') {
                 document.getElementById('mainNav').classList.add('hidden');
                 document.getElementById('view-slide').classList.remove('hidden');
@@ -316,6 +353,9 @@
             } else if (subView === 'register') {
                 document.getElementById('view-register').classList.remove('hidden');
                 loadRegisterView();
+            } else if (subView === 'gallery') {
+                document.getElementById('view-gallery').classList.remove('hidden');
+                renderPublicGallery();
             } else if (subView === 'results') {
                 document.getElementById('view-results').classList.remove('hidden');
                 populateCatFilter();
@@ -354,32 +394,53 @@
         function podiumHtml(teams) {
             const list = teams || [];
             if (!list.length) return '<div class="text-xs text-slate-500 text-center py-4">No teams yet.</div>';
-            const t1 = list[0], t2 = list[1], t3 = list[2];
-            const rest = list.slice(3);
-            const block = (t, rank, hClass, badgeCls, medal) => {
-                if (!t) return '';
-                return `<div class="flex flex-col items-center justify-end flex-1 max-w-[220px]">
-                    <div class="text-center mb-2 px-1">
-                        <div class="text-xl sm:text-2xl leading-none">${medal}</div>
-                        <div class="text-xs sm:text-sm font-black text-white truncate max-w-[140px] sm:max-w-[190px] mt-1">${esc(t.name)}</div>
-                        <div class="text-sm sm:text-lg font-black font-mono text-cyan-300">${t.totalScore} <span class="text-[9px] text-slate-400">PTS</span></div>
-                    </div>
-                    <div class="w-full ${hClass} rounded-t-3xl border border-b-0 flex flex-col items-center justify-center shadow-2xl relative overflow-hidden ${badgeCls}" style="border-top:5px solid ${t.color || '#06b6d4'}">
-                        <span class="text-4xl sm:text-5xl font-black opacity-90">${rank}</span>
-                        <span class="text-[10px] font-bold opacity-75 mt-1">1st:${t.firsts} • A:${t.gradeA}</span>
-                    </div>
-                </div>`;
+            // Arrange 5-bar stepped podium: [#4 outer-left, #2 left, #1 center, #3 right, #5 outer-right]
+            const top5 = list.slice(0, 5);
+            const rest = list.slice(5);
+            const order = [top5[3], top5[1], top5[0], top5[2], top5[4]].filter(Boolean);
+            const heightForRank = (r) => {
+                if (r === 1) return 'h-48 sm:h-56';
+                if (r === 2) return 'h-36 sm:h-44';
+                if (r === 3) return 'h-28 sm:h-36';
+                if (r === 4) return 'h-20 sm:h-24';
+                return 'h-16 sm:h-20';
             };
-            const podium = `<div class="flex items-end justify-center gap-2 sm:gap-4 pt-2 pb-1">
-                ${block(t2, 2, 'h-32 sm:h-36', 'bg-slate-800/90 border-slate-600 text-slate-200', '🥈')}
-                ${block(t1, 1, 'h-44 sm:h-52', 'bg-gradient-to-b from-amber-500/30 to-slate-900 border-amber-400/60 text-amber-300', '🥇')}
-                ${block(t3, 3, 'h-24 sm:h-28', 'bg-orange-950/60 border-orange-500/40 text-orange-300', '🥉')}
+            const styleForRank = (r) => {
+                if (r === 1) return 'bg-gradient-to-b from-amber-500/35 to-slate-900 border-amber-400/60 text-amber-300';
+                if (r === 2) return 'bg-slate-800/90 border-slate-500 text-slate-200';
+                if (r === 3) return 'bg-orange-950/60 border-orange-500/40 text-orange-300';
+                return 'bg-slate-900/90 border-slate-700 text-slate-300';
+            };
+            const medalForRank = (r) => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '🏅';
+            const podium = `<div class="flex items-end justify-center gap-1.5 sm:gap-3 pt-2 pb-1 overflow-x-auto">
+                ${order.map(t => {
+                    const r = Number(t.rank) || 1;
+                    const rankLabel = t.isTied ? `=${r}` : `${r}`;
+                    return `<div class="flex flex-col items-center justify-end flex-1 min-w-[68px] max-w-[190px]">
+                        <div class="text-center mb-1.5 px-0.5">
+                            <div class="text-lg sm:text-2xl leading-none">${medalForRank(r)}</div>
+                            <div class="text-[11px] sm:text-sm font-black text-white truncate max-w-[78px] sm:max-w-[160px] mt-1">${esc(t.name)}</div>
+                            <div class="text-xs sm:text-base font-black font-mono text-cyan-300">${t.totalScore} <span class="text-[8px] text-slate-400">PTS</span></div>
+                            ${t.isTied ? `<div class="text-[9px] font-black text-amber-300">TIE</div>` : ''}
+                        </div>
+                        <div class="w-full ${heightForRank(r)} rounded-t-2xl sm:rounded-t-3xl border border-b-0 flex flex-col items-center justify-center shadow-2xl relative overflow-hidden ${styleForRank(r)}" style="border-top:5px solid ${t.color || '#06b6d4'}">
+                            <span class="text-2xl sm:text-4xl font-black opacity-90">${rankLabel}</span>
+                            <span class="text-[9px] font-bold opacity-75 hidden sm:inline mt-0.5">1st:${t.firsts} • A:${t.gradeA}</span>
+                        </div>
+                    </div>`;
+                }).join('')}
             </div>`;
             const restHtml = rest.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">${standingsCardsHtml(rest)}</div>` : '';
             return podium + restHtml;
         }
 
         function renderHomeView() {
+            const banWrap = document.getElementById('homeBannerWrap');
+            const banImg = document.getElementById('homeBannerImg');
+            if (banWrap && banImg) {
+                if (fest.bannerUrl) { banImg.src = fest.bannerUrl; banWrap.classList.remove('hidden'); }
+                else banWrap.classList.add('hidden');
+            }
             document.getElementById('heroOrgName').textContent = fest.orgName || '';
             document.getElementById('heroName').textContent = fest.name;
             document.getElementById('heroMotto').textContent = fest.motto || `Season ${fest.year}`;
@@ -390,56 +451,152 @@
             hs.className = 'w-full';
             hs.innerHTML = podiumHtml(fest.teams);
 
-            const oc = fest.overallChampion;
+            const ocList = fest.overallTop3 || (fest.overallChampion ? [fest.overallChampion] : []);
             const ocSec = document.getElementById('overallChampSection');
             ocSec.classList.remove('hidden');
-            if (oc) {
-                document.getElementById('overallChampCard').innerHTML = `
-                    <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/40 rounded-3xl p-5 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-4 min-w-0">
-                            ${champAvatar(oc)}
+            if (ocList.length) {
+                document.getElementById('overallChampCard').innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${ocList.map(s => {
+                    const r = s.rank || 1;
+                    const med = r === 1 ? '🥇' : r === 2 ? '🥈' : '🥉';
+                    return `<div class="bg-gradient-to-br from-amber-950/50 via-slate-900 to-slate-900 border ${r===1?'border-amber-400/60':'border-slate-800'} rounded-3xl p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${champAvatar(s)}
                             <div class="min-w-0">
-                                <div class="text-[10px] font-black uppercase text-amber-300">👑 Overall Champion</div>
-                                <div class="text-lg font-black text-white truncate">${esc(oc.name)}</div>
-                                <div class="text-xs text-slate-400 font-mono">#${esc(oc.chestNo)} • ${esc(oc.category)}</div>
+                                <div class="text-[10px] font-black uppercase text-amber-300">${med} #${r} Overall</div>
+                                <div class="text-sm font-black text-white truncate">${esc(s.name)}</div>
+                                <div class="text-[11px] text-slate-400 font-mono">#${esc(s.chestNo)} • ${esc(s.category)}</div>
                             </div>
                         </div>
-                        <div class="text-right flex-shrink-0">
-                            <div class="text-2xl font-black font-mono text-amber-300">${oc.totalPoints}</div>
-                            <div class="text-[10px] text-slate-400 uppercase">Points</div>
-                        </div>
+                        <div class="text-right flex-shrink-0"><div class="text-xl font-black font-mono text-amber-300">${s.totalPoints}</div><div class="text-[9px] text-slate-400">PTS</div></div>
                     </div>`;
+                }).join('')}</div>`;
             } else {
-                document.getElementById('overallChampCard').innerHTML = `
-                    <div class="bg-slate-900/70 border border-amber-500/20 rounded-3xl p-4 text-center text-xs text-slate-400">
-                        👑 Overall Champion will appear automatically once results are published.
-                    </div>`;
+                document.getElementById('overallChampCard').innerHTML = `<div class="bg-slate-900/70 border border-amber-500/20 rounded-3xl p-4 text-center text-xs text-slate-400">👑 Overall Champions (Top 3) will appear automatically once results are published.</div>`;
             }
 
-            const cc = fest.categoryChampions || {};
-            const cats = fest.categories || Object.keys(cc);
+            const cc3 = fest.categoryTop3 || {};
+            const cats = fest.categories || Object.keys(cc3);
             const ccSec = document.getElementById('categoryChampsSection');
             ccSec.classList.toggle('hidden', !cats.length);
             document.getElementById('categoryChampsGrid').innerHTML = cats.map(cat => {
-                const s = cc[cat];
-                if (!s) {
+                const list = cc3[cat] || [];
+                if (!list.length) {
                     return `<div class="bg-slate-900/70 border border-slate-800 rounded-3xl p-4 text-xs">
                         <div class="text-[10px] font-black uppercase text-cyan-300 truncate">${esc(cat)}</div>
                         <div class="text-slate-500 mt-1">Awaiting published results</div>
                     </div>`;
                 }
-                return `<div class="bg-slate-900 border border-cyan-500/30 rounded-3xl p-4 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        ${champAvatar(s)}
-                        <div class="min-w-0">
-                            <div class="text-[10px] font-black uppercase text-cyan-300 truncate">${esc(cat)}</div>
-                            <div class="text-sm font-black text-white truncate">${esc(s.name)}</div>
-                            <div class="text-[11px] text-slate-400 font-mono">#${esc(s.chestNo)}</div>
-                        </div>
-                    </div>
-                    <div class="text-right flex-shrink-0"><div class="text-lg font-black font-mono text-cyan-300">${s.totalPoints}</div><div class="text-[9px] text-slate-400">PTS</div></div>
+                return `<div class="bg-slate-900 border border-cyan-500/30 rounded-3xl p-4 space-y-2.5">
+                    <div class="text-[11px] font-black uppercase text-cyan-300 border-b border-slate-800 pb-1.5">🥇 ${esc(cat)}</div>
+                    ${list.map(s => {
+                        const r = s.catRank || s.rank || 1;
+                        const med = r === 1 ? '🥇' : r === 2 ? '🥈' : '🥉';
+                        const av = s.photoUrl
+                            ? `<img src="${esc(s.photoUrl)}" class="w-8 h-8 rounded-full object-cover border border-cyan-500/40 flex-shrink-0">`
+                            : `<div class="w-8 h-8 rounded-full bg-cyan-500/15 text-cyan-300 font-black text-xs flex items-center justify-center flex-shrink-0">${esc((s.name||'?').charAt(0).toUpperCase())}</div>`;
+                        return `<div class="flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">${av}<div class="min-w-0"><div class="font-bold text-white truncate">${med} ${esc(s.name)}</div><div class="text-[10px] font-mono text-slate-400">#${esc(s.chestNo)}</div></div></div>
+                            <span class="font-mono font-black text-cyan-300 flex-shrink-0">${s.totalPoints}</span>
+                        </div>`;
+                    }).join('')}
                 </div>`;
             }).join('');
+        }
+
+        // --- PUBLIC GALLERY & AI FACE SCAN (Normal + Advanced Multi-Angle) ---
+        let faceApiLoaded = false;
+        let faceModelsLoaded = false;
+        function renderPublicGallery(filteredList) {
+            const list = filteredList !== undefined ? filteredList : (fest?.gallery || []);
+            const grid = document.getElementById('publicGalleryGrid');
+            if (!grid) return;
+            grid.innerHTML = list.length ? list.map(g => `
+                <div class="relative rounded-2xl overflow-hidden border border-slate-800 bg-slate-900 aspect-square group">
+                    <img src="${esc(g.url)}" class="w-full h-full object-cover" loading="lazy">
+                    <a href="${esc(g.url)}" download="fest_photo.jpg" title="Download Photo" class="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-cyan-500 hover:text-black text-white flex items-center justify-center text-xs">⬇️</a>
+                </div>`).join('') : '<div class="col-span-full text-xs text-slate-500 text-center py-10">No matching photos found.</div>';
+        }
+        function resetGalleryFilter() {
+            document.getElementById('galResetBtn').classList.add('hidden');
+            document.getElementById('galScanStatus').classList.add('hidden');
+            renderPublicGallery();
+        }
+        function loadScriptOnce(src) {
+            return new Promise((res, rej) => {
+                if (document.querySelector(`script[src="${src}"]`)) return res();
+                const s = document.createElement('script');
+                s.src = src; s.onload = res; s.onerror = rej;
+                document.head.appendChild(s);
+            });
+        }
+        async function ensureFaceApi(advanced) {
+            const st = document.getElementById('galScanStatus');
+            st.classList.remove('hidden');
+            if (!faceApiLoaded) {
+                st.textContent = '⏳ Loading AI Face Scan engine...';
+                await loadScriptOnce('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/dist/face-api.js');
+                faceApiLoaded = true;
+            }
+            const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+            if (!faceModelsLoaded) {
+                st.textContent = '⏳ Downloading lightweight face models (first time only)...';
+                await Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+                    faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+                ]);
+                faceModelsLoaded = true;
+            }
+            return advanced
+                ? new faceapi.SsdMobilenetv1Options({ minConfidence: 0.28 })
+                : new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 });
+        }
+        function loadImgEl(src) {
+            return new Promise((res, rej) => {
+                const img = new Image(); img.crossOrigin = 'anonymous';
+                img.onload = () => res(img); img.onerror = rej; img.src = src;
+            });
+        }
+        async function runGalleryFaceScan(e, advanced) {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            const st = document.getElementById('galScanStatus');
+            const gallery = fest?.gallery || [];
+            if (!gallery.length) { st.classList.remove('hidden'); st.textContent = 'No gallery photos uploaded by admin yet.'; return; }
+            try {
+                const opts = await ensureFaceApi(advanced);
+                st.textContent = `🔍 Analyzing your ${files.length} selfie(s)...`;
+                const refDescriptors = [];
+                for (const f of files) {
+                    const url = URL.createObjectURL(f);
+                    const img = await loadImgEl(url);
+                    const det = await faceapi.detectAllFaces(img, opts).withFaceLandmarks().withFaceDescriptors();
+                    det.forEach(d => refDescriptors.push(d.descriptor));
+                    URL.revokeObjectURL(url);
+                }
+                if (!refDescriptors.length) {
+                    st.textContent = '⚠️ Could not detect a face in your selfie. Try clearer lighting or Advanced Scan.';
+                    return;
+                }
+                const threshold = advanced ? 0.62 : 0.52;
+                const matched = [];
+                for (let i = 0; i < gallery.length; i++) {
+                    st.textContent = `🔎 Scanning gallery photo ${i + 1} / ${gallery.length} (${advanced ? 'Advanced Multi-Angle' : 'Normal'})...`;
+                    try {
+                        const img = await loadImgEl(gallery[i].url);
+                        const dets = await faceapi.detectAllFaces(img, opts).withFaceLandmarks().withFaceDescriptors();
+                        const hit = dets.some(d => refDescriptors.some(ref => faceapi.euclideanDistance(ref, d.descriptor) <= threshold));
+                        if (hit) matched.push(gallery[i]);
+                    } catch (_) {}
+                }
+                st.textContent = matched.length ? `✅ Found ${matched.length} matching photo(s)!` : 'No matching photos found. Try Advanced Scan with side-angle selfies!';
+                document.getElementById('galResetBtn').classList.remove('hidden');
+                renderPublicGallery(matched);
+            } catch (err) {
+                st.textContent = 'Face scan engine failed to load. Check internet connection.';
+            }
+            e.target.value = '';
         }
 
         function populateCatFilter() {
