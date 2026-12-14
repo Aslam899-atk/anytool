@@ -1615,14 +1615,59 @@
             }
         };
 
+        function extractChangingTokens(lines) {
+            if (lines.length === 1) {
+                const s = lines[0];
+                const eqIdx = s.lastIndexOf('=');
+                if (eqIdx !== -1 && eqIdx < s.length - 1) return [s.slice(eqIdx + 1)];
+                const seg = s.split('/').filter(Boolean).pop();
+                return [seg || s];
+            }
+            let prefix = lines[0];
+            for (let i = 1; i < lines.length; i++) {
+                while (prefix && !lines[i].startsWith(prefix)) {
+                    prefix = prefix.slice(0, -1);
+                }
+            }
+            // Back up prefix to a non-alphanumeric boundary so numbers/words aren't split (e.g. keep 125 instead of 5)
+            const lastDelim = Math.max(
+                prefix.lastIndexOf('='), prefix.lastIndexOf('/'), prefix.lastIndexOf('?'),
+                prefix.lastIndexOf('&'), prefix.lastIndexOf('-'), prefix.lastIndexOf('_'),
+                prefix.lastIndexOf(':'), prefix.lastIndexOf(' ')
+            );
+            if (lastDelim >= 0) prefix = prefix.slice(0, lastDelim + 1);
+            else if (/[a-zA-Z0-9]$/.test(prefix) && lines.some(l => /^[a-zA-Z0-9]/.test(l.slice(prefix.length)))) {
+                prefix = '';
+            }
+
+            let suffix = lines[0].slice(prefix.length);
+            for (let i = 1; i < lines.length; i++) {
+                const tail = lines[i].slice(prefix.length);
+                while (suffix && !tail.endsWith(suffix)) {
+                    suffix = suffix.slice(1);
+                }
+            }
+            if (suffix && /^[a-zA-Z0-9]/.test(suffix)) {
+                const m = suffix.match(/[^a-zA-Z0-9].*$/);
+                suffix = m ? m[0] : '';
+            }
+
+            return lines.map((line, idx) => {
+                const endIdx = suffix ? line.length - suffix.length : line.length;
+                const diff = line.slice(prefix.length, Math.max(prefix.length, endIdx)).trim();
+                return diff || `Item_${idx + 1}`;
+            });
+        }
+
         function buildBulkValues() {
             if (bulkInputMode === 'list') {
-                return document.getElementById('bulkCustomList').value
+                const lines = document.getElementById('bulkCustomList').value
                     .split(/\r?\n/)
                     .map(s => s.trim())
                     .filter(Boolean)
-                    .slice(0, 100)
-                    .map((text, idx) => ({ label: `Item ${idx + 1}`, text }));
+                    .slice(0, 100);
+                const tokens = extractChangingTokens(lines);
+                return lines.map((text, idx) => ({ label: tokens[idx], text }));
             }
 
             const tpl = document.getElementById('bulkTemplate').value.trim() || 'https://anytool.io/{i}';
