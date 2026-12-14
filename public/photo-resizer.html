@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Passport &amp; Exam Photo / Signature Resizer (KB Target) | AnyTool.io</title>
-    <meta name="description" content="Resize and compress Passport Photo & Signature to exact KB size (20KB, 30KB, 50KB, 100KB) and dimensions for Kerala PSC, UPSC, SSC, Passport, and online exams.">
+    <title>Pro Passport &amp; Exam Photo / Signature KB Resizer | AnyTool.io</title>
+    <meta name="description" content="Pro AI Face-Detect Passport & Exam Photo Resizer: auto-crop student photos, auto-extend cut-off backgrounds, add Name/Date stamp, Signature clean-up, and compress to exact KB.">
     <link rel="canonical" href="https://any-tools.onrender.com/photo-resizer">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -30,53 +30,75 @@
         </div>
     </nav>
 
-    <header class="pt-8 pb-4 px-4 text-center max-w-3xl mx-auto space-y-2">
+    <header class="pt-7 pb-4 px-4 text-center max-w-4xl mx-auto space-y-2">
         <div class="inline-flex items-center px-3 py-1 bg-emerald-950/70 text-emerald-300 rounded-full text-xs font-bold border border-emerald-800/70">
-            🪪 Kerala PSC • Passport • Exam Photo &amp; Signature KB Resizer
+            🪪 Pro AI Face-Detect • Auto Headroom &amp; Background Fill • Exact KB Target
         </div>
-        <h1 class="text-3xl sm:text-4xl font-black text-white">Photo &amp; Signature <span class="text-emerald-400">KB Resizer</span></h1>
-        <p class="text-xs sm:text-sm text-slate-400">Compress and resize any photo or signature to exact dimensions &amp; target KB size 100% in-browser.</p>
+        <h1 class="text-3xl sm:text-4xl font-black text-white">Photo &amp; Signature <span class="text-emerald-400">KB Resizer Pro</span></h1>
+        <p class="text-xs sm:text-sm text-slate-400">Upload student photos for automatic face detection, standard passport framing, seamless cut-off background generation, and exact KB compression.</p>
     </header>
 
-    <main class="max-w-4xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
-        <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-xl">
-            <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-2xl p-8 text-center cursor-pointer bg-slate-950/60 transition">
-                <input type="file" accept="image/*" onchange="loadImg(this.files[0])" class="hidden">
-                <div class="text-3xl mb-2">📷</div>
-                <div class="text-sm font-bold text-white">Select Photo or Signature Image</div>
-                <div class="text-xs text-slate-400 mt-1">JPG, PNG, WebP supported</div>
-            </label>
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
+        <!-- Upload / Drop Zone -->
+        <div id="dropZone" class="bg-slate-900/90 border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-3xl p-6 text-center cursor-pointer transition shadow-xl">
+            <input id="fileInput" type="file" accept="image/*" onchange="loadImg(this.files[0])" class="hidden">
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <div class="text-3xl">📷</div>
+                <div class="text-left">
+                    <div class="text-sm font-bold text-white">Click to Upload, Drag &amp; Drop, or Press <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[11px] text-cyan-300">Ctrl+V</kbd></div>
+                    <div class="text-xs text-slate-400">Supports Student Photos &amp; Signatures (JPG, PNG, WebP) — 100% Client-Side</div>
+                </div>
+            </div>
+        </div>
 
-            <div id="workArea" class="hidden space-y-5">
-                <!-- Mode & Presets -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+        <div id="workArea" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- LEFT: Controls -->
+            <section class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
+                <!-- Mode & Status -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
                     <div class="flex items-center gap-2">
                         <button id="modeAutoFaceBtn" type="button" onclick="setCropMode('face')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-black transition">🪪 Student Auto-Face Crop</button>
-                        <button id="modeFullBtn" type="button" onclick="setCropMode('full')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition">✂️ Full Image / Signature</button>
+                        <button id="modeFullBtn" type="button" onclick="setCropMode('full')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition">✍️ Full Image / Signature</button>
                     </div>
                     <span id="faceStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">Ready</span>
                 </div>
 
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="applyPreset(150,200,30,'face')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC Photo (150×200, 30KB)</button>
-                    <button onclick="applyPreset(150,100,20,'full')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Signature (150×100, 20KB)</button>
-                    <button onclick="applyPreset(413,531,50,'face')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport (35×45mm, 50KB)</button>
+                <!-- Exam & Passport Presets -->
+                <div class="space-y-2">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Official Presets (Auto Rule)</div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applyPreset(150,200,30,'face',100,24,'auto','Kerala PSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC (150×200, 30KB)</button>
+                        <button type="button" onclick="applyPreset(413,531,50,'face',112,19,'auto','Indian Passport')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport 35×45mm (413×531, 50KB)</button>
+                        <button type="button" onclick="applyPreset(300,385,50,'face',105,22,'auto','SSC / UPSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">SSC / UPSC (300×385, 50KB)</button>
+                        <button type="button" onclick="applyPreset(350,450,100,'face',115,18,'#ffffff','NEET / JEE')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">NEET / JEE (350×450, 100KB)</button>
+                        <button type="button" onclick="applyPreset(600,600,200,'face',105,20,'#ffffff','US Visa / OCI')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">US Visa 2×2" (600×600, 200KB)</button>
+                        <button type="button" onclick="applyPreset(213,213,50,'face',105,20,'#ffffff','PAN Card')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">PAN Card (213×213, 50KB)</button>
+                        <button type="button" onclick="applyPreset(150,100,20,'full',100,24,'#ffffff','Signature')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-cyan-900/50 border border-cyan-500/40 text-xs font-bold text-cyan-200">✍️ Signature (150×100, 20KB)</button>
+                    </div>
                 </div>
 
                 <!-- Auto-Face Framing & Background Fill Controls -->
-                <div id="faceControls" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div id="faceControls" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-bold text-emerald-300">✨ Smart Framing &amp; Auto Background Fill</span>
-                        <button type="button" onclick="reDetectFace()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700">🎯 Re-Detect Face</button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="resetFramingSliders()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 border border-slate-700">↺ Reset</button>
+                            <button type="button" onclick="reDetectFace()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700">🎯 Re-Detect Face</button>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div>
-                            <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Face Zoom</span><span id="zoomVal" class="font-mono text-cyan-300">100%</span></label>
+                            <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Face Zoom (Size)</span><span id="zoomVal" class="font-mono text-cyan-300">100%</span></label>
                             <input id="zoomRange" type="range" min="70" max="140" value="100" oninput="onFramingChange()" class="w-full accent-emerald-400">
                         </div>
                         <div>
                             <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Top Headroom</span><span id="headroomVal" class="font-mono text-cyan-300">24%</span></label>
                             <input id="headroomRange" type="range" min="10" max="42" value="24" oninput="onFramingChange()" class="w-full accent-emerald-400">
+                        </div>
+                        <div>
+                            <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Horizontal Shift (L/R)</span><span id="xShiftVal" class="font-mono text-cyan-300">0%</span></label>
+                            <input id="xShiftRange" type="range" min="-25" max="25" value="0" oninput="onFramingChange()" class="w-full accent-cyan-400">
                         </div>
                         <div>
                             <label class="block font-bold text-slate-400 mb-1">Cut-Off Background Fill</label>
@@ -88,9 +110,31 @@
                             </select>
                         </div>
                     </div>
+
+                    <!-- Optional Name & Date Stamp -->
+                    <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                        <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-300 cursor-pointer">
+                            <input id="stampToggle" type="checkbox" onchange="toggleStampInputs()" class="accent-emerald-400 rounded">
+                            <span>🏷️ Add Name &amp; Date Strip (Bottom)</span>
+                        </label>
+                        <div id="stampInputs" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input id="stampName" type="text" maxlength="32" placeholder="Student Name (e.g. ARUN KUMAR)" oninput="processResize()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500">
+                            <input id="stampDate" type="text" maxlength="16" placeholder="Date (e.g. 14-12-2026)" oninput="processResize()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500">
+                        </div>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <!-- Signature Clean-Up (Shown in Full/Signature Mode) -->
+                <div id="sigControls" class="hidden bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-cyan-300 cursor-pointer">
+                        <input id="sigCleanToggle" type="checkbox" onchange="processResize()" class="accent-cyan-400 rounded">
+                        <span>✍️ Signature Clean-Up (Bright White Paper + Crisp Ink)</span>
+                    </label>
+                    <p class="text-[11px] text-slate-400">Removes grey paper shadows from mobile camera photos of signatures.</p>
+                </div>
+
+                <!-- Dimensions & Target KB -->
+                <div class="grid grid-cols-3 gap-3 text-xs">
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Width (px)</label>
                         <input id="wIn" type="number" value="150" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
@@ -105,37 +149,114 @@
                     </div>
                 </div>
 
-                <button onclick="processResize()" class="w-full py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-black font-black text-sm rounded-2xl shadow-lg">
-                    ⚡ Resize &amp; Compress to Target KB
+                <button type="button" onclick="processResize()" class="w-full py-3 bg-gradient-to-r from-emerald-400 to-cyan-400 text-black font-black text-sm rounded-2xl shadow-lg hover:brightness-110 transition">
+                    ⚡ Update &amp; Compress to Target KB
                 </button>
+            </section>
 
-                <div id="outBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div class="flex items-center gap-4">
-                        <img id="origThumb" src="" alt="Original" class="max-h-24 rounded-xl border border-slate-800 opacity-75 hidden sm:block">
-                        <span class="text-slate-500 text-lg hidden sm:inline">→</span>
-                        <img id="outImg" src="" alt="Preview" class="max-h-36 rounded-xl border border-emerald-500/60 bg-white shadow-lg">
-                        <div class="text-xs font-mono space-y-1">
-                            <div id="outDims" class="text-white font-bold"></div>
-                            <div id="outSize" class="text-emerald-400 font-bold"></div>
-                            <div id="outFillInfo" class="text-[11px] text-cyan-300 font-sans"></div>
+            <!-- RIGHT: Live Pro Preview & Download -->
+            <section class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl lg:sticky lg:top-20">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-black text-white uppercase tracking-wider">Live Pro Preview</h2>
+                    <label id="guideToggleWrap" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-300 cursor-pointer">
+                        <input id="guideOverlayToggle" type="checkbox" checked onchange="toggleGuideOverlay()" class="accent-emerald-400">
+                        <span>Rule Guide</span>
+                    </label>
+                </div>
+
+                <!-- Preview Stage -->
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col items-center justify-center gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="text-center space-y-1 hidden sm:block">
+                            <div class="text-[10px] font-bold uppercase text-slate-500">Original</div>
+                            <img id="origThumb" src="" alt="Original" class="max-h-28 max-w-[100px] rounded-xl border border-slate-800 opacity-80 object-contain">
+                        </div>
+                        <span class="text-slate-600 text-lg hidden sm:inline">→</span>
+                        <div class="text-center space-y-1">
+                            <div id="presetLabel" class="text-[10px] font-bold uppercase text-emerald-400">Kerala PSC</div>
+                            <div class="relative inline-block rounded-xl overflow-hidden border-2 border-emerald-500/60 bg-white shadow-xl">
+                                <img id="outImg" src="" alt="Preview" class="max-h-60 object-contain block">
+                                <!-- Non-destructive Passport Rule Guide Overlay -->
+                                <div id="ruleGuideOverlay" class="pointer-events-none absolute inset-0">
+                                    <div class="absolute inset-y-0 left-1/2 border-l border-dashed border-cyan-400/70"></div>
+                                    <div class="absolute inset-x-0 top-[10%] border-t border-dashed border-amber-400/70"></div>
+                                    <div class="absolute inset-x-0 top-[42%] border-t border-dashed border-emerald-400/80"></div>
+                                    <div class="absolute inset-x-0 top-[68%] border-t border-dashed border-emerald-400/80"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <a id="outDl" href="#" download="resized_photo.jpg" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-xl">⬇ Download JPG</a>
+
+                    <div id="outFillInfo" class="text-xs font-semibold text-cyan-300 text-center"></div>
                 </div>
-            </div>
+
+                <!-- Output Metrics -->
+                <div class="grid grid-cols-3 gap-2 text-center bg-slate-950 border border-slate-800 rounded-2xl p-3 text-xs font-mono">
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-sans">DIMENSIONS</div>
+                        <div id="outDims" class="text-white font-bold mt-0.5">-</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-sans">FILE SIZE</div>
+                        <div id="outSize" class="text-emerald-400 font-bold mt-0.5">-</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-slate-500 font-sans">QUALITY</div>
+                        <div id="outQual" class="text-cyan-300 font-bold mt-0.5">-</div>
+                    </div>
+                </div>
+
+                <!-- Downloads -->
+                <div class="space-y-2.5">
+                    <a id="outDl" href="#" download="student_photo.jpg" class="block w-full text-center py-3 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-2xl shadow-lg transition">
+                        ⬇ Download Resized JPG
+                    </a>
+                    <button id="printSheetBtn" type="button" onclick="downloadPrintSheet()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs rounded-2xl border border-slate-700 transition">
+                        🖨️ Download 4×6" Print Sheet (8 Photos)
+                    </button>
+                </div>
+            </section>
         </div>
     </main>
 
     <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
-        <p>© 2026 AnyTool.io • 100% Client-Side Image Resizer</p>
+        <p>© 2026 AnyTool.io • 100% Client-Side Pro Photo &amp; Signature KB Resizer</p>
     </footer>
 
     <script src="/js/core.js"></script>
     <script>
         let loadedImg = null;
         let cropMode = 'face'; // 'face' | 'full'
-        let detectedFace = null; // { x, y, width, height, method }
+        let detectedFace = null;
         let faceModelLoaded = false;
+        let lastOutputDataUrl = '';
+        let lastPresetName = 'Kerala PSC';
+
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-emerald-400', 'bg-emerald-500/10');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+        });
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-emerald-400', 'bg-emerald-500/10');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) loadImg(e.dataTransfer.files[0]);
+        });
+        window.addEventListener('paste', (e) => {
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    loadImg(item.getAsFile());
+                    break;
+                }
+            }
+        });
 
         async function ensureFaceModel() {
             if (faceModelLoaded || !window.faceapi) return faceModelLoaded;
@@ -170,7 +291,29 @@
                 ? 'px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-black transition'
                 : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition';
             document.getElementById('faceControls').classList.toggle('hidden', !isFace);
+            document.getElementById('sigControls').classList.toggle('hidden', isFace);
+            document.getElementById('guideToggleWrap').classList.toggle('hidden', !isFace);
+            document.getElementById('printSheetBtn').classList.toggle('hidden', !isFace);
+            toggleGuideOverlay();
             if (loadedImg) processResize();
+        }
+
+        function toggleGuideOverlay() {
+            const show = cropMode === 'face' && document.getElementById('guideOverlayToggle').checked;
+            document.getElementById('ruleGuideOverlay').classList.toggle('hidden', !show);
+        }
+
+        function toggleStampInputs() {
+            const on = document.getElementById('stampToggle').checked;
+            document.getElementById('stampInputs').classList.toggle('hidden', !on);
+            processResize();
+        }
+
+        function resetFramingSliders() {
+            document.getElementById('zoomRange').value = 100;
+            document.getElementById('headroomRange').value = 24;
+            document.getElementById('xShiftRange').value = 0;
+            onFramingChange();
         }
 
         async function loadImg(file) {
@@ -181,10 +324,6 @@
                 loadedImg = img;
                 document.getElementById('origThumb').src = url;
                 document.getElementById('workArea').classList.remove('hidden');
-                // Default to Student Passport 150x200 if current inputs are unset
-                if (!document.getElementById('wIn').value) document.getElementById('wIn').value = 150;
-                if (!document.getElementById('hIn').value) document.getElementById('hIn').value = 200;
-
                 if (cropMode === 'face') {
                     await detectFaceInImage(img);
                 }
@@ -203,7 +342,6 @@
             setFaceStatus('🔍 Detecting face...', 'cyan');
             detectedFace = null;
 
-            // 1. Browser native FaceDetector API (Chrome/Edge when enabled)
             if ('FaceDetector' in window) {
                 try {
                     const fd = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 3 });
@@ -218,7 +356,6 @@
                 } catch (_) {}
             }
 
-            // 2. face-api.js TinyFaceDetector (accurate client-side neural net)
             try {
                 const ok = await ensureFaceModel();
                 if (ok && window.faceapi) {
@@ -244,7 +381,6 @@
                 }
             } catch (_) {}
 
-            // 3. Smart fallback: skin-tone + upper-center portrait heuristic
             detectedFace = heuristicPortraitFace(img);
             setFaceStatus(detectedFace.method === 'Portrait Auto' ? '⚠️ Auto Portrait Framing' : '✅ Smart Face Framing', 'amber');
         }
@@ -264,7 +400,6 @@
                 for (let x = Math.floor(sw * 0.15); x < Math.floor(sw * 0.85); x++) {
                     const idx = (y * sw + x) * 4;
                     const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-                    // YCbCr-inspired broad skin-tone check
                     const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
                     const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
                     if (r > 60 && g > 40 && b > 20 && r > g && r > b && cb >= 77 && cb <= 127 && cr >= 133 && cr <= 175) {
@@ -299,13 +434,24 @@
         function onFramingChange() {
             document.getElementById('zoomVal').textContent = document.getElementById('zoomRange').value + '%';
             document.getElementById('headroomVal').textContent = document.getElementById('headroomRange').value + '%';
+            const xs = parseInt(document.getElementById('xShiftRange').value, 10) || 0;
+            document.getElementById('xShiftVal').textContent = (xs > 0 ? '+' : '') + xs + '%';
             processResize();
         }
 
-        function applyPreset(w, h, kb, mode) {
+        function applyPreset(w, h, kb, mode, zoom = 100, headroom = 24, bg = 'auto', label = 'Custom') {
+            lastPresetName = label;
+            document.getElementById('presetLabel').textContent = label;
             document.getElementById('wIn').value = w;
             document.getElementById('hIn').value = h;
             document.getElementById('kbIn').value = kb;
+            document.getElementById('zoomRange').value = zoom;
+            document.getElementById('headroomRange').value = headroom;
+            document.getElementById('xShiftRange').value = 0;
+            document.getElementById('bgFillMode').value = bg;
+            document.getElementById('zoomVal').textContent = zoom + '%';
+            document.getElementById('headroomVal').textContent = headroom + '%';
+            document.getElementById('xShiftVal').textContent = '0%';
             if (mode && mode !== cropMode) {
                 setCropMode(mode);
             } else {
@@ -346,17 +492,16 @@
             const face = detectedFace || heuristicPortraitFace(img);
             const zoom = (parseInt(document.getElementById('zoomRange').value, 10) || 100) / 100;
             const headroomPct = (parseInt(document.getElementById('headroomRange').value, 10) || 24) / 100;
+            const xShiftPct = (parseInt(document.getElementById('xShiftRange').value, 10) || 0) / 100;
             const bgMode = document.getElementById('bgFillMode').value;
 
             const aspect = outW / outH;
-            // Face height should be ~44% of standard passport photo height (adjusted by zoom)
             const cropH = (face.height / (0.44 * zoom));
             const cropW = cropH * aspect;
             const faceCx = face.x + face.width / 2;
-            const cropX = faceCx - cropW / 2;
+            const cropX = faceCx - cropW / 2 - (xShiftPct * cropW);
             const cropY = face.y - headroomPct * cropH;
 
-            // Map source crop rect onto destination canvas (handling out-of-bounds extension!)
             const scaleX = outW / cropW;
             const scaleY = outH / cropH;
             const destX = -cropX * scaleX;
@@ -368,7 +513,6 @@
             const needsSideExtend = destX > 0.5 || (destX + destW) < (outW - 0.5);
             const needsBottomExtend = (destY + destH) < (outH - 0.5);
 
-            // 1. Fill background (Auto Smart Match or Studio Preset)
             const edges = sampleEdgeColors(img);
             if (bgMode === 'auto') {
                 const grad = ctx.createLinearGradient(0, 0, outW, 0);
@@ -382,10 +526,8 @@
                 ctx.fillRect(0, 0, outW, outH);
             }
 
-            // 2. If top or sides extend past original image in auto mode, stretch edge background strips smoothly
             if (bgMode === 'auto') {
                 if (needsTopExtend) {
-                    // Extend top strip from top 3px of original image + soft blend
                     ctx.save();
                     ctx.drawImage(img, 0, 0, img.width, Math.min(4, img.height), destX, 0, destW, destY + 2);
                     const fade = ctx.createLinearGradient(0, 0, 0, destY + 4);
@@ -404,19 +546,43 @@
                 }
             }
 
-            // 3. Draw the actual photo
             ctx.drawImage(img, 0, 0, img.width, img.height, destX, destY, destW, destH);
 
-            // 4. Soften seam at top edge if top was cut off & auto-extended
-            if (needsTopExtend) {
+            if (needsTopExtend && bgMode === 'auto') {
                 const seamH = Math.max(6, Math.min(18, outH * 0.06));
-                const bgRgb = bgMode === 'auto' ? edges.topAvg : null;
-                if (bgRgb) {
-                    const seamGrad = ctx.createLinearGradient(0, destY - seamH / 2, 0, destY + seamH);
-                    seamGrad.addColorStop(0, `rgba(${bgRgb.join(',')}, 0.55)`);
-                    seamGrad.addColorStop(1, `rgba(${bgRgb.join(',')}, 0)`);
-                    ctx.fillStyle = seamGrad;
-                    ctx.fillRect(0, Math.max(0, destY - seamH / 2), outW, seamH * 1.5);
+                const seamGrad = ctx.createLinearGradient(0, destY - seamH / 2, 0, destY + seamH);
+                seamGrad.addColorStop(0, `rgba(${edges.topAvg.join(',')}, 0.55)`);
+                seamGrad.addColorStop(1, `rgba(${edges.topAvg.join(',')}, 0)`);
+                ctx.fillStyle = seamGrad;
+                ctx.fillRect(0, Math.max(0, destY - seamH / 2), outW, seamH * 1.5);
+            }
+
+            // Optional Name & Date Strip
+            if (document.getElementById('stampToggle').checked) {
+                const name = (document.getElementById('stampName').value || '').trim();
+                const date = (document.getElementById('stampDate').value || '').trim();
+                if (name || date) {
+                    const barH = Math.max(18, Math.round(outH * 0.14));
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, outH - barH, outW, barH);
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(0, outH - barH);
+                    ctx.lineTo(outW, outH - barH);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#0f172a';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const fontSize = Math.max(8, Math.floor(barH * (name && date ? 0.36 : 0.48)));
+                    ctx.font = `bold ${fontSize}px sans-serif`;
+                    if (name && date) {
+                        ctx.fillText(name.toUpperCase(), outW / 2, outH - barH * 0.68, outW - 8);
+                        ctx.fillText(date, outW / 2, outH - barH * 0.28, outW - 8);
+                    } else {
+                        ctx.fillText((name || date).toUpperCase(), outW / 2, outH - barH / 2, outW - 8);
+                    }
                 }
             }
 
@@ -425,6 +591,21 @@
             if (needsSideExtend) notes.push('Sides auto-filled');
             if (needsBottomExtend) notes.push('Bottom auto-filled');
             return notes.length ? `✨ ${notes.join(' • ')}` : '✅ Framed cleanly from photo';
+        }
+
+        function cleanSignatureCanvas(ctx, w, h) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                if (lum > 175) {
+                    d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
+                } else {
+                    const dark = Math.max(0, Math.round(lum * 0.65));
+                    d[i] = dark; d[i + 1] = dark; d[i + 2] = dark;
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
         }
 
         function processResize() {
@@ -436,7 +617,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = w;
             canvas.height = h;
-            const ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, w, h);
 
@@ -445,6 +626,10 @@
                 fillNote = drawFramedStudentPhoto(ctx, loadedImg, w, h);
             } else {
                 ctx.drawImage(loadedImg, 0, 0, w, h);
+                if (document.getElementById('sigCleanToggle').checked) {
+                    cleanSignatureCanvas(ctx, w, h);
+                    fillNote = '✍️ Signature cleaned (White paper + crisp ink)';
+                }
             }
 
             let q = 0.95;
@@ -453,13 +638,56 @@
                 q -= 0.05;
                 dataUrl = canvas.toDataURL('image/jpeg', q);
             }
+            lastOutputDataUrl = dataUrl;
             const kbSize = (Math.round((dataUrl.length - 23) * 0.75) / 1024).toFixed(1);
             document.getElementById('outImg').src = dataUrl;
             document.getElementById('outDims').textContent = `${w} × ${h} px`;
-            document.getElementById('outSize').textContent = `Size: ${kbSize} KB`;
+            document.getElementById('outSize').textContent = `${kbSize} KB`;
+            document.getElementById('outQual').textContent = `${Math.round(q * 100)}%`;
             document.getElementById('outFillInfo').textContent = fillNote;
             document.getElementById('outDl').href = dataUrl;
-            document.getElementById('outBox').classList.remove('hidden');
+            document.getElementById('outDl').download = `${lastPresetName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_${w}x${h}.jpg`;
+        }
+
+        function downloadPrintSheet() {
+            if (!lastOutputDataUrl) return;
+            const photo = new Image();
+            photo.onload = () => {
+                // 4x6 inch @ 300 DPI = 1800 x 1200 px (landscape 4 cols x 2 rows = 8 photos)
+                const sheet = document.createElement('canvas');
+                sheet.width = 1800;
+                sheet.height = 1200;
+                const ctx = sheet.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, 1800, 1200);
+
+                const cols = 4, rows = 2;
+                const padX = 60, padY = 60, gapX = 36, gapY = 48;
+                const cellW = (1800 - padX * 2 - gapX * (cols - 1)) / cols;
+                const cellH = (1200 - padY * 2 - gapY * (rows - 1)) / rows;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const x = padX + c * (cellW + gapX);
+                        const y = padY + r * (cellH + gapY);
+                        const scale = Math.min(cellW / photo.width, cellH / photo.height);
+                        const dw = photo.width * scale;
+                        const dh = photo.height * scale;
+                        const dx = x + (cellW - dw) / 2;
+                        const dy = y + (cellH - dh) / 2;
+                        ctx.drawImage(photo, dx, dy, dw, dh);
+                        ctx.strokeStyle = '#cbd5e1';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(dx, dy, dw, dh);
+                    }
+                }
+
+                const a = document.createElement('a');
+                a.href = sheet.toDataURL('image/jpeg', 0.96);
+                a.download = 'passport_print_sheet_4x6_8photos.jpg';
+                a.click();
+            };
+            photo.src = lastOutputDataUrl;
         }
     </script>
 </body>
