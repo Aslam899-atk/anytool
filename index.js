@@ -50,8 +50,8 @@ app.use((req, res, next) => {
     next();
 });
 
-// Serve static files from the "public" directory
-app.use(express.static(path.join(__dirname, 'public')));
+// Serve static files from the "public" directory (with clean .html extension resolution)
+app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 
 // Configure Multer to store files in memory (zero disk storage, 100% privacy)
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
@@ -697,6 +697,20 @@ app.post('/api/auth/mode', (req, res) => {
         res.json({ success: true, mode });
     } catch (err) {
         res.status(500).json({ error: 'Failed to update mode' });
+    }
+});
+
+// Public avatar-only stack endpoint (no emails or private user details)
+app.get('/api/auth/avatars', async (req, res) => {
+    try {
+        const users = await getUsersAsync();
+        const avatars = users.map(u => ({
+            picture: u.picture || '',
+            initial: (u.given_name || u.name || 'U').trim().charAt(0).toUpperCase()
+        }));
+        res.json({ success: true, total: avatars.length, avatars });
+    } catch (err) {
+        res.status(500).json({ error: 'Failed to fetch avatars' });
     }
 });
 
