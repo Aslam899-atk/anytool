@@ -58,6 +58,24 @@
 
     <!-- VIEW: OVERVIEW / HOME -->
     <main id="view-home" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-8">
+        <!-- 1. TOP: TEAM RANKING -->
+        <section class="space-y-3">
+            <h2 class="text-lg font-black text-white">🏆 Team Ranking</h2>
+            <div id="homeStandings" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- 2. OVERALL CHAMPION -->
+        <section id="overallChampSection" class="hidden space-y-3">
+            <h2 class="text-lg font-black text-amber-300">👑 Overall Champion</h2>
+            <div id="overallChampCard"></div>
+        </section>
+
+        <!-- 3. CATEGORY CHAMPIONS -->
+        <section id="categoryChampsSection" class="hidden space-y-3">
+            <h2 class="text-lg font-black text-cyan-300">🥇 Category Champions</h2>
+            <div id="categoryChampsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
         <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/40 border border-slate-800 rounded-3xl p-6 sm:p-10 text-center space-y-4">
             <img id="heroLogo" src="/favicon-32x32.png" class="w-16 h-16 rounded-2xl mx-auto object-cover border border-slate-700 shadow-lg">
             <div id="heroOrgName" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-amber-300"></div>
@@ -85,12 +103,6 @@
                 <input id="chestLookupInput" placeholder="Chest No (e.g. 101)" class="flex-1 sm:w-48 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
                 <button onclick="lookupStudent(document.getElementById('chestLookupInput').value)" class="px-4 py-2 rounded-xl bg-cyan-500 text-black font-black text-xs">Check</button>
             </div>
-        </section>
-
-        <!-- Standings Snapshot -->
-        <section class="space-y-3">
-            <h2 class="text-lg font-black text-white">🏆 Team Standings</h2>
-            <div id="homeStandings" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
         </section>
     </main>
 
@@ -144,13 +156,52 @@
     </main>
 
     <!-- VIEW: APPEAL -->
-    <main id="view-appeal" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-grow w-full">
+    <main id="view-appeal" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-grow w-full space-y-6">
         <div class="bg-slate-900 border border-amber-500/30 rounded-3xl p-6 sm:p-8 space-y-5">
             <div>
-                <h1 class="text-2xl font-black text-white">📝 Result Appeal</h1>
-                <p class="text-xs text-slate-400 mt-1">Need to raise an appeal or correction request for a published result? Reach the Fest Organizer directly.</p>
+                <h1 class="text-2xl font-black text-white">📝 Submit Result Appeal</h1>
+                <p class="text-xs text-slate-400 mt-1">Your appeal goes straight to the Fest Admin Dashboard for review.</p>
             </div>
-            <div id="appealBody" class="space-y-3 text-sm text-slate-300"></div>
+            <form onsubmit="submitAppeal(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="text-slate-400 font-bold">Your Name *</label><input id="aplName" required class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></div>
+                    <div><label class="text-slate-400 font-bold">Chest No (Optional)</label><input id="aplChest" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white font-mono"></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="text-slate-400 font-bold">Programme</label><select id="aplProg" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></select></div>
+                    <div><label class="text-slate-400 font-bold">Phone (Optional)</label><input id="aplPhone" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></div>
+                </div>
+                <div><label class="text-slate-400 font-bold">Appeal Reason / Details *</label><textarea id="aplReason" required rows="3" placeholder="Describe the issue clearly..." class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></textarea></div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black font-black text-sm">📤 Send Appeal to Admin</button>
+            </form>
+            <div id="appealBody" class="space-y-3 text-sm text-slate-300 pt-4 border-t border-slate-800"></div>
+        </div>
+    </main>
+
+    <!-- VIEW: TEAM PARTICIPANT REGISTRATION (SHARED LINK FOR CAPTAIN / VICE-CAPTAIN) -->
+    <main id="view-register" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8 flex-grow w-full space-y-6">
+        <div id="regHeader" class="bg-slate-900 border border-cyan-500/30 rounded-3xl p-6 space-y-1"></div>
+        <div id="regClosedBanner" class="hidden bg-rose-950/50 border border-rose-500/40 rounded-3xl p-5 text-center text-sm font-bold text-rose-200">
+            🔒 Admin has stopped participant registration for this team.
+        </div>
+        <form id="regForm" onsubmit="submitTeamMember(event)" class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4 text-xs">
+            <h2 class="text-base font-black text-white">➕ Add Team Participant (Member / Captain / Vice-Captain)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div><label class="text-slate-400">Chest No *</label><input id="regChest" required placeholder="101" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono"></div>
+                <div><label class="text-slate-400">Full Name *</label><input id="regName" required class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
+                <div><label class="text-slate-400">Category *</label><select id="regCat" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white"></select></div>
+                <div><label class="text-slate-400">Role</label><select id="regRole" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-amber-300 font-bold"><option value="member">Member</option><option value="captain">Captain</option><option value="vice">Vice-Captain</option></select></div>
+            </div>
+            <div><label class="text-slate-400">Photo (Optional)</label><input type="file" accept="image/*" onchange="readRegPhoto(event)" class="w-full mt-1 text-[11px] text-slate-400"></div>
+            <div class="space-y-1.5">
+                <label class="text-slate-400 font-bold">Assign Programmes (Optional — leave unchecked if none)</label>
+                <div id="regProgsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-56 overflow-y-auto p-2 bg-slate-950 border border-slate-800 rounded-2xl"></div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-sm">💾 Save Participant</button>
+        </form>
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
+            <h3 class="text-sm font-black text-white">👥 Registered Team Participants (<span id="regStuCount">0</span>)</h3>
+            <div id="regStudentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
         </div>
     </main>
 
@@ -188,9 +239,11 @@
 
     <script src="/js/core.js"></script>
     <script>
-        const parts = window.location.pathname.split('/').filter(Boolean); // ['fest', slug, sub?]
+        const parts = window.location.pathname.split('/').filter(Boolean); // ['fest', slug, sub?, token?]
         const slug = parts[1];
         const subView = parts[2] || 'home';
+        const regToken = subView === 'register' ? parts[3] : '';
+        let regPhotoTemp = '';
         let fest = null;
         let slideIdx = 0;
         let slidePaused = false;
@@ -235,12 +288,15 @@
         }
 
         function renderActiveView() {
-            ['home','results','appeal','slide','contact'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+            ['home','results','appeal','register','slide','contact'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
             if (subView === 'slide') {
                 document.getElementById('mainNav').classList.add('hidden');
                 document.getElementById('view-slide').classList.remove('hidden');
                 renderSlide();
                 if (!slideTimer) slideTimer = setInterval(() => { if (!slidePaused) nextSlide(); }, 6000);
+            } else if (subView === 'register') {
+                document.getElementById('view-register').classList.remove('hidden');
+                loadRegisterView();
             } else if (subView === 'results') {
                 document.getElementById('view-results').classList.remove('hidden');
                 populateCatFilter();
@@ -270,6 +326,12 @@
                 </div>`).join('');
         }
 
+        function champAvatar(s) {
+            return s.photoUrl
+                ? `<img src="${esc(s.photoUrl)}" class="w-12 h-12 rounded-2xl object-cover border border-amber-400/50 flex-shrink-0">`
+                : `<div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-lg flex items-center justify-center flex-shrink-0">${esc((s.name || '?').charAt(0).toUpperCase())}</div>`;
+        }
+
         function renderHomeView() {
             document.getElementById('heroOrgName').textContent = fest.orgName || '';
             document.getElementById('heroName').textContent = fest.name;
@@ -277,7 +339,49 @@
             document.getElementById('stTeams').textContent = (fest.teams || []).length;
             document.getElementById('stStudents').textContent = fest.studentCount || 0;
             document.getElementById('stPub').textContent = fest.publishedCount || 0;
-            document.getElementById('homeStandings').innerHTML = standingsCardsHtml(fest.teams);
+            document.getElementById('homeStandings').innerHTML = standingsCardsHtml(fest.teams) || '<div class="text-xs text-slate-500 col-span-full">No teams yet.</div>';
+
+            const oc = fest.overallChampion;
+            const ocSec = document.getElementById('overallChampSection');
+            if (oc) {
+                ocSec.classList.remove('hidden');
+                document.getElementById('overallChampCard').innerHTML = `
+                    <div class="bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 border border-amber-500/40 rounded-3xl p-5 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-4 min-w-0">
+                            ${champAvatar(oc)}
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-black uppercase text-amber-300">👑 Overall Champion</div>
+                                <div class="text-lg font-black text-white truncate">${esc(oc.name)}</div>
+                                <div class="text-xs text-slate-400 font-mono">#${esc(oc.chestNo)} • ${esc(oc.category)}</div>
+                            </div>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <div class="text-2xl font-black font-mono text-amber-300">${oc.totalPoints}</div>
+                            <div class="text-[10px] text-slate-400 uppercase">Points</div>
+                        </div>
+                    </div>`;
+            } else ocSec.classList.add('hidden');
+
+            const cc = fest.categoryChampions || {};
+            const ccKeys = Object.keys(cc);
+            const ccSec = document.getElementById('categoryChampsSection');
+            if (ccKeys.length) {
+                ccSec.classList.remove('hidden');
+                document.getElementById('categoryChampsGrid').innerHTML = ccKeys.map(cat => {
+                    const s = cc[cat];
+                    return `<div class="bg-slate-900 border border-cyan-500/30 rounded-3xl p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${champAvatar(s)}
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-black uppercase text-cyan-300 truncate">${esc(cat)}</div>
+                                <div class="text-sm font-black text-white truncate">${esc(s.name)}</div>
+                                <div class="text-[11px] text-slate-400 font-mono">#${esc(s.chestNo)}</div>
+                            </div>
+                        </div>
+                        <div class="text-right flex-shrink-0"><div class="text-lg font-black font-mono text-cyan-300">${s.totalPoints}</div><div class="text-[9px] text-slate-400">PTS</div></div>
+                    </div>`;
+                }).join('');
+            } else ccSec.classList.add('hidden');
         }
 
         function populateCatFilter() {
@@ -412,15 +516,93 @@
             const c = fest.contacts || {};
             const phone = c.whatsapp || c.phone || '';
             const cleanPhone = String(phone).replace(/[^0-9]/g, '');
+            const sel = document.getElementById('aplProg');
+            if (sel) {
+                sel.innerHTML = `<option value="">-- General / Select Programme --</option>` + (fest.programmesList || []).map(p => `<option value="${esc(p.name)}">${esc(p.name)} (${esc(p.category)})</option>`).join('');
+            }
             document.getElementById('appealBody').innerHTML = `
-                <div><b>Fest:</b> ${esc(fest.name)} (${esc(fest.year)})</div>
-                <div><b>Organizer:</b> ${esc(c.organizer || '-')}</div>
-                <div><b>Phone / WhatsApp:</b> ${esc(phone || '-')}</div>
-                <div><b>Email:</b> ${esc(c.email || '-')}</div>
-                <div class="pt-2 flex flex-wrap gap-2">
-                    ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello, I would like to submit a result appeal for ' + fest.name)}" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-500 text-black font-black text-xs">💬 Appeal on WhatsApp</a>` : ''}
-                    ${c.email ? `<a href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Result Appeal - ' + fest.name)}" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold text-xs">✉️ Appeal via Email</a>` : ''}
+                <div class="text-xs text-slate-400">Direct Organizer Contact: <b>${esc(c.organizer || '-')}</b> ${phone ? `• ${esc(phone)}` : ''} ${c.email ? `• ${esc(c.email)}` : ''}</div>
+                <div class="pt-1 flex flex-wrap gap-2">
+                    ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello, I would like to submit a result appeal for ' + fest.name)}" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold text-xs">💬 WhatsApp</a>` : ''}
+                    ${c.email ? `<a href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Result Appeal - ' + fest.name)}" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold text-xs">✉️ Email</a>` : ''}
                 </div>`;
+        }
+        async function submitAppeal(e) {
+            e.preventDefault();
+            const res = await fetch(`/api/fest/${slug}/appeals`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('aplName').value,
+                    chestNo: document.getElementById('aplChest').value,
+                    programme: document.getElementById('aplProg').value,
+                    phone: document.getElementById('aplPhone').value,
+                    reason: document.getElementById('aplReason').value
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) { AnyTool.showToast(data.error || 'Failed to submit appeal', 'error'); return; }
+            AnyTool.showToast('Appeal submitted to Admin Dashboard!', 'success');
+            e.target.reset();
+        }
+
+        function readRegPhoto(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader(); r.onload = () => { regPhotoTemp = r.result; }; r.readAsDataURL(f);
+        }
+        async function loadRegisterView() {
+            const res = await fetch(`/api/fest/${slug}/register/${regToken}`);
+            const data = await res.json();
+            if (!res.ok) {
+                document.getElementById('regHeader').innerHTML = `<div class="text-rose-400 font-bold">${esc(data.error || 'Invalid registration link')}</div>`;
+                document.getElementById('regForm').classList.add('hidden');
+                return;
+            }
+            const t = data.team;
+            document.getElementById('regHeader').innerHTML = `
+                <div class="text-xs font-bold uppercase text-cyan-400">${esc(data.fest.name)}</div>
+                <h1 class="text-2xl font-black text-white flex items-center gap-2"><span class="w-4 h-4 rounded-full" style="background:${t.color || '#06b6d4'}"></span>${esc(t.name)} — Participant Registration</h1>
+                <p class="text-xs text-slate-400">Team Captains &amp; Vice-Captains can add participants (and themselves) with optional programmes.</p>`;
+            document.getElementById('regClosedBanner').classList.toggle('hidden', t.registrationOpen);
+            document.getElementById('regForm').classList.toggle('hidden', !t.registrationOpen);
+            document.getElementById('regCat').innerHTML = (data.fest.categories || ['General']).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            document.getElementById('regProgsList').innerHTML = (data.programmes || []).length
+                ? data.programmes.map(p => `<label class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-2 cursor-pointer text-[11px]"><input type="checkbox" name="regProgChk" value="${esc(p.name)}" class="accent-cyan-400"><span class="truncate text-slate-200">${esc(p.name)} <span class="text-slate-500">(${esc(p.category)})</span></span></label>`).join('')
+                : '<div class="text-slate-500 text-[11px] p-2">No programmes added by admin yet.</div>';
+            document.getElementById('regStuCount').textContent = (data.students || []).length;
+            document.getElementById('regStudentsList').innerHTML = (data.students || []).map(s => {
+                const av = s.photoUrl ? `<img src="${esc(s.photoUrl)}" class="w-8 h-8 rounded-full object-cover border border-cyan-500/40">` : `<div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center">${esc((s.name || '?').charAt(0).toUpperCase())}</div>`;
+                const roleTag = s.role === 'captain' ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-black">CAP</span>' : s.role === 'vice' ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-black">VC</span>' : '';
+                return `<div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 flex items-center gap-3">
+                    ${av}
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-white truncate">${esc(s.name)} ${roleTag}</div>
+                        <div class="text-[11px] font-mono text-slate-400">#${esc(s.chestNo)} • ${esc(s.category)} • ${(s.programmes || []).length} prog(s)</div>
+                    </div>
+                </div>`;
+            }).join('') || '<div class="text-slate-500 text-xs">No participants registered yet.</div>';
+        }
+        async function submitTeamMember(e) {
+            e.preventDefault();
+            const progs = Array.from(document.querySelectorAll('input[name="regProgChk"]:checked')).map(c => c.value);
+            const res = await fetch(`/api/fest/${slug}/register/${regToken}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chestNo: document.getElementById('regChest').value,
+                    name: document.getElementById('regName').value,
+                    category: document.getElementById('regCat').value,
+                    role: document.getElementById('regRole').value,
+                    programmes: progs,
+                    photoUrl: regPhotoTemp
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) { AnyTool.showToast(data.error || 'Failed to add participant', 'error'); return; }
+            AnyTool.showToast('Participant saved!', 'success');
+            regPhotoTemp = '';
+            e.target.reset();
+            loadRegisterView();
         }
 
         function renderContactView() {
