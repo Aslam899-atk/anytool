@@ -33,7 +33,30 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         fs.writeFileSync(festsFile, JSON.stringify(fests, null, 2), 'utf8');
     }
 
+    function isFestExpired(f) {
+        if (!f || !f.expiresAt) return false;
+        const ts = new Date(f.expiresAt).getTime();
+        return Number.isFinite(ts) && ts <= Date.now();
+    }
+
+    async function purgeExpiredFestsAsync() {
+        const db = getMongoDb();
+        const nowIso = new Date().toISOString();
+        if (db) {
+            try {
+                await db.collection('fests').deleteMany({ expiresAt: { $lte: nowIso } });
+            } catch (_) {}
+        }
+        const local = readLocalFests();
+        const kept = local.filter(f => !isFestExpired(f));
+        if (kept.length !== local.length) writeLocalFests(kept);
+    }
+
+    // Periodic cleanup every hour
+    setInterval(() => { purgeExpiredFestsAsync().catch(() => {}); }, 60 * 60 * 1000).unref?.();
+
     async function listFestsAsync() {
+        await purgeExpiredFestsAsync();
         const db = getMongoDb();
         if (db) {
             try {
@@ -46,13 +69,19 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
     async function getFestAsync(slug) {
         const cleanSlug = String(slug || '').toLowerCase().trim();
         const db = getMongoDb();
+        let found = null;
         if (db) {
             try {
                 const doc = await db.collection('fests').findOne({ slug: cleanSlug }, { projection: { _id: 0 } });
-                if (doc) return doc;
+                if (doc) found = doc;
             } catch (_) {}
         }
-        return readLocalFests().find(f => f.slug === cleanSlug) || null;
+        if (!found) found = readLocalFests().find(f => f.slug === cleanSlug) || null;
+        if (found && isFestExpired(found)) {
+            await purgeExpiredFestsAsync();
+            return null;
+        }
+        return found;
     }
 
     async function saveFestAsync(fest) {
@@ -238,6 +267,7 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
                 teamCount: (f.teams || []).length,
                 studentCount: (f.students || []).length,
                 publishedCount: (f.programmes || []).filter(p => p.resultsPublished).length,
+                expiresAt: f.expiresAt || null,
                 updatedAt: f.updatedAt
             }));
         res.json({ ok: true, fests: list });
@@ -258,6 +288,8 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             teamCount: (f.teams || []).length,
             studentCount: (f.students || []).length,
             programmeCount: (f.programmes || []).length,
+            expiresAt: f.expiresAt || null,
+            durationMonths: f.durationMonths || 6,
             updatedAt: f.updatedAt
         }));
         res.json({ ok: true, fests: mine });
@@ -268,7 +300,7 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         const email = getTokenEmail(req.headers.authorization);
         if (!email) return res.status(401).json({ error: 'Google Sign-In is required to create a fest.' });
 
-        const { orgName, name, motto, year, visibility, logoUrl, slug, categories, scoringRules, adminPin, contacts } = req.body || {};
+        const { orgName, name, motto, year, visibility, logoUrl, slug, categories, scoringRules, adminPin, contacts, durationMonths } = req.body || {};
         const cleanSlug = String(slug || name || '')
             .toLowerCase()
             .replace(/[^a-z0-9-]+/g, '-')
@@ -287,6 +319,9 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             return res.status(409).json({ error: `Slug "${cleanSlug}" is already taken. Try another.` });
         }
 
+        const months = Math.min(6, Math.max(1, Number(durationMonths) || 6));
+        const expiresAt = new Date(Date.now() + months * 30 * 24 * 60 * 60 * 1000).toISOString();
+
         const newFest = {
             slug: cleanSlug,
             orgName: String(orgName || '').trim().slice(0, 100),
@@ -294,6 +329,8 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             motto: String(motto || '').trim().slice(0, 140),
             year: String(year || new Date().getFullYear()).trim().slice(0, 10),
             visibility: visibility === 'private' ? 'private' : 'public',
+            durationMonths: months,
+            expiresAt,
             logoUrl: String(logoUrl || '').trim(),
             ownerEmail: email,
             adminPin: String(adminPin || '').trim().slice(0, 20),
@@ -308,6 +345,8 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
             teams: [],
             students: [],
             programmes: [],
+            appeals: [],
+            messages: [],
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString()
         };
@@ -372,7 +411,7 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         if (!fest) return res.status(404).json({ error: 'Fest not found' });
         if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
 
-        const { orgName, name, motto, year, visibility, logoUrl, categories, scoringRules, contacts, adminPin } = req.body || {};
+        const { orgName, name, motto, year, visibility, logoUrl, categories, scoringRules, contacts, adminPin, durationMonths, idCardConfig } = req.body || {};
         if (orgName !== undefined) fest.orgName = String(orgName).trim().slice(0, 100);
         if (name) fest.name = String(name).trim().slice(0, 80);
         if (motto !== undefined) fest.motto = String(motto).trim().slice(0, 140);
@@ -383,6 +422,13 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         if (scoringRules) fest.scoringRules = { ...(fest.scoringRules || {}), ...scoringRules };
         if (contacts) fest.contacts = { ...(fest.contacts || {}), ...contacts };
         if (adminPin !== undefined && adminPin !== '••••') fest.adminPin = String(adminPin).trim();
+        if (durationMonths !== undefined) {
+            const months = Math.min(6, Math.max(1, Number(durationMonths) || 6));
+            const baseTs = fest.createdAt ? new Date(fest.createdAt).getTime() : Date.now();
+            fest.durationMonths = months;
+            fest.expiresAt = new Date(baseTs + months * 30 * 24 * 60 * 60 * 1000).toISOString();
+        }
+        if (idCardConfig && typeof idCardConfig === 'object') fest.idCardConfig = idCardConfig;
 
         await saveFestAsync(fest);
         res.json({ ok: true });
@@ -567,6 +613,36 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         res.json({ ok: true });
     });
 
+    // --- CONTACT MESSAGES (Public Send + Admin Manage) ---
+    router.post('/:slug/messages', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        const { name, contact, subject, message } = req.body || {};
+        if (!name || !message) return res.status(400).json({ error: 'Name and message are required' });
+
+        if (!Array.isArray(fest.messages)) fest.messages = [];
+        const msg = {
+            id: 'msg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            name: String(name).trim().slice(0, 80),
+            contact: String(contact || '').trim().slice(0, 80),
+            subject: String(subject || '').trim().slice(0, 120),
+            message: String(message).trim().slice(0, 1000),
+            createdAt: new Date().toISOString()
+        };
+        fest.messages.unshift(msg);
+        await saveFestAsync(fest);
+        res.json({ ok: true, message: msg });
+    });
+
+    router.delete('/:slug/messages/:id', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        fest.messages = (fest.messages || []).filter(x => x.id !== req.params.id);
+        await saveFestAsync(fest);
+        res.json({ ok: true });
+    });
+
     // --- TEAM SHAREABLE REGISTRATION LINK (Captain / Vice-Captain Self-Add) ---
     router.post('/:slug/teams/:id/toggle-reg', async (req, res) => {
         const fest = await getFestAsync(req.params.slug);
@@ -741,6 +817,36 @@ function createFestRouter({ getMongoDb, verifySyncToken, dataDir }) {
         if (!fest) return res.status(404).json({ error: 'Fest not found' });
         if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
         fest.appeals = (fest.appeals || []).filter(x => x.id !== req.params.id);
+        await saveFestAsync(fest);
+        res.json({ ok: true });
+    });
+
+    // --- CONTACT MESSAGES (Public Send + Admin Manage) ---
+    router.post('/:slug/messages', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        const { name, contact, subject, message } = req.body || {};
+        if (!name || !message) return res.status(400).json({ error: 'Name and message are required' });
+
+        if (!Array.isArray(fest.messages)) fest.messages = [];
+        const msg = {
+            id: 'msg_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            name: String(name).trim().slice(0, 80),
+            contact: String(contact || '').trim().slice(0, 80),
+            subject: String(subject || '').trim().slice(0, 120),
+            message: String(message).trim().slice(0, 1000),
+            createdAt: new Date().toISOString()
+        };
+        fest.messages.unshift(msg);
+        await saveFestAsync(fest);
+        res.json({ ok: true, message: msg });
+    });
+
+    router.delete('/:slug/messages/:id', async (req, res) => {
+        const fest = await getFestAsync(req.params.slug);
+        if (!fest) return res.status(404).json({ error: 'Fest not found' });
+        if (!isAuthorizedForFest(req, fest)) return res.status(401).json({ error: 'Unauthorized' });
+        fest.messages = (fest.messages || []).filter(x => x.id !== req.params.id);
         await saveFestAsync(fest);
         res.json({ ok: true });
     });

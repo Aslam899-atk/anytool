@@ -210,6 +210,16 @@
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
             <h1 class="text-2xl font-black text-white">📞 Organizer Contact &amp; Venue</h1>
             <div id="contactBody" class="space-y-3 text-sm text-slate-300"></div>
+            <form onsubmit="submitContactMessage(event)" class="space-y-3 pt-4 border-t border-slate-800 text-xs">
+                <h2 class="text-sm font-black text-cyan-300">✉️ Send a Message to Organizer</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="text-slate-400 font-bold">Your Name *</label><input id="cntName" required class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></div>
+                    <div><label class="text-slate-400 font-bold">Phone / Email</label><input id="cntContact" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></div>
+                </div>
+                <div><label class="text-slate-400 font-bold">Subject</label><input id="cntSubject" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></div>
+                <div><label class="text-slate-400 font-bold">Message *</label><textarea id="cntMsg" required rows="3" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white"></textarea></div>
+                <button type="submit" class="w-full py-3 rounded-2xl bg-cyan-500 hover:bg-cyan-400 text-black font-black text-sm">📤 Send Message</button>
+            </form>
         </div>
     </main>
 
@@ -613,6 +623,23 @@
                 <div><b>Phone / WhatsApp:</b> ${esc(c.phone || '-')}</div>
                 <div><b>Email:</b> ${esc(c.email || '-')}</div>
                 <div><b>Venue:</b> ${esc(c.venue || '-')}</div>`;
+        }
+        async function submitContactMessage(e) {
+            e.preventDefault();
+            const res = await fetch(`/api/fest/${slug}/messages`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('cntName').value,
+                    contact: document.getElementById('cntContact').value,
+                    subject: document.getElementById('cntSubject').value,
+                    message: document.getElementById('cntMsg').value
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) { AnyTool.showToast(data.error || 'Failed to send message', 'error'); return; }
+            AnyTool.showToast('Message sent to organizer!', 'success');
+            e.target.reset();
         }
 
         // Student Lookup & QR Scanner

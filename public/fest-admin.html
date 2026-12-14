@@ -10,7 +10,19 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <style>body { font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif; }</style>
+    <style>
+        body { font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif; }
+        .id-card-box { width: 220px; height: 340px; border-radius: 16px; overflow: hidden; position: relative; box-sizing: border-box; flex-shrink: 0; }
+        @media print {
+            body { background: #fff !important; color: #000 !important; }
+            nav, #authGateBox, .no-print, #adminMain > div:first-child, #adminMain > div:nth-child(2), .tab-panel:not(#tab-idcards), #idCardControls { display: none !important; }
+            #adminMain { display: block !important; max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            #tab-idcards { display: block !important; background: transparent !important; border: none !important; padding: 0 !important; }
+            #idCardsPreview { display: flex !important; flex-wrap: wrap !important; gap: 10px !important; justify-content: flex-start !important; }
+            .id-card-pair { break-inside: avoid; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .id-card-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; border: 1px solid #cbd5e1 !important; }
+        }
+    </style>
 </head>
 <body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col">
 
@@ -61,7 +73,8 @@
             <button onclick="switchTab('students')" data-tab="students" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🎓 Students &amp; QR</button>
             <button onclick="switchTab('programmes')" data-tab="programmes" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🎭 Programmes</button>
             <button onclick="switchTab('results')" data-tab="results" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🏆 Results &amp; Publish</button>
-            <button onclick="switchTab('appeals')" data-tab="appeals" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">📝 Appeals <span id="appealsBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
+            <button onclick="switchTab('idcards'); renderIdCards();" data-tab="idcards" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">🪪 ID Cards</button>
+            <button onclick="switchTab('appeals')" data-tab="appeals" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">📝 Appeals &amp; Inbox <span id="appealsBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">0</span></button>
             <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn px-4 py-2 rounded-2xl text-xs font-bold bg-slate-900 text-slate-300 border border-slate-800">⚙️ Settings &amp; Contact</button>
         </div>
 
@@ -195,13 +208,72 @@
             </div>
         </section>
 
-        <!-- TAB 6: APPEALS -->
-        <section id="tab-appeals" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 class="text-sm font-black text-white">📝 Submitted Appeals</h3>
-                <button onclick="loadAdminFest()" class="text-xs font-bold text-cyan-400 hover:underline">↻ Refresh</button>
+        <!-- TAB: BULK STUDENT ID CARDS (10 DEFAULT MODELS: 5 ONE-SIDE + 5 TWO-SIDE + CUSTOM BG) -->
+        <section id="tab-idcards" class="tab-panel hidden bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-5">
+            <div id="idCardControls" class="space-y-4 no-print">
+                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-800 pb-3">
+                    <div>
+                        <h3 class="text-base font-black text-white">🪪 Bulk Student ID Cards (Print All)</h3>
+                        <p class="text-[11px] text-slate-400">10 default models (5 One-Side + 5 Two-Side Front &amp; Back) + Custom Background upload</p>
+                    </div>
+                    <button onclick="window.print()" class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs">🖨️ Print All ID Cards</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div>
+                        <label class="text-slate-400 font-bold">Card Model (10 Defaults)</label>
+                        <select id="idCardModel" onchange="renderIdCards()" class="w-full mt-1 bg-slate-950 border border-cyan-500/40 rounded-xl px-3 py-2 text-cyan-300 font-bold">
+                            <optgroup label="One-Side Only (5 Models)">
+                                <option value="1s-1">1S-1: Royal Gradient</option>
+                                <option value="1s-2">1S-2: Minimal White</option>
+                                <option value="1s-3">1S-3: Gold Festive</option>
+                                <option value="1s-4">1S-4: Emerald Wave</option>
+                                <option value="1s-5">1S-5: Sunset Neon</option>
+                            </optgroup>
+                            <optgroup label="Two-Sided Front + Back (5 Models)">
+                                <option value="2s-1">2S-1: Executive Navy (Front+Back)</option>
+                                <option value="2s-2">2S-2: Academic Classic (Front+Back)</option>
+                                <option value="2s-3">2S-3: Royal Gold (Front+Back)</option>
+                                <option value="2s-4">2S-4: Vibrant Teal (Front+Back)</option>
+                                <option value="2s-5">2S-5: Crimson Stage (Front+Back)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-bold">Filter Team</label>
+                        <select id="idCardTeamFilter" onchange="renderIdCards()" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></select>
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-bold">Custom Front BG (Optional)</label>
+                        <input type="file" accept="image/*" onchange="uploadIdBg(event,'front')" class="w-full mt-1 text-[10px] text-slate-400">
+                    </div>
+                    <div>
+                        <label class="text-slate-400 font-bold">Custom Back BG (Optional)</label>
+                        <input type="file" accept="image/*" onchange="uploadIdBg(event,'back')" class="w-full mt-1 text-[10px] text-slate-400">
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2 text-[11px]">
+                    <button type="button" onclick="clearIdBgs()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 border border-slate-700">↺ Reset Custom BGs</button>
+                    <span id="idCardCountInfo" class="text-slate-400 py-1 font-mono"></span>
+                </div>
             </div>
-            <div id="appealsList" class="space-y-3"></div>
+            <div id="idCardsPreview" class="flex flex-wrap gap-4 justify-center"></div>
+        </section>
+
+        <!-- TAB 6: APPEALS & CONTACT MESSAGES -->
+        <section id="tab-appeals" class="tab-panel hidden space-y-5">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h3 class="text-sm font-black text-white">📝 Submitted Appeals</h3>
+                    <button onclick="loadAdminFest()" class="text-xs font-bold text-cyan-400 hover:underline">↻ Refresh</button>
+                </div>
+                <div id="appealsList" class="space-y-3"></div>
+            </div>
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                    <h3 class="text-sm font-black text-cyan-300">✉️ Contact Page Messages (<span id="msgCount">0</span>)</h3>
+                </div>
+                <div id="messagesList" class="space-y-3"></div>
+            </div>
         </section>
 
         <!-- TAB 5: SETTINGS, SCORING MARKS & CONTACT -->
@@ -211,6 +283,7 @@
                 <div><label class="text-slate-400">School / College / Dars Name</label><input id="setOrgName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Fest Name</label><input id="setName" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Visibility</label><select id="setVisibility" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-cyan-300 font-bold"><option value="public">🌐 Public</option><option value="private">🔒 Private</option></select></div>
+                <div><label class="text-slate-400">Auto-Delete Duration</label><select id="setDuration" class="w-full mt-1 bg-slate-950 border border-amber-500/40 rounded-xl px-3 py-2 text-amber-300 font-bold"><option value="6">6 Months (Max)</option><option value="3">3 Months</option><option value="2">2 Months</option><option value="1">1 Month</option></select><div id="setExpiresInfo" class="text-[10px] text-slate-500 mt-1"></div></div>
                 <div><label class="text-slate-400">Motto / Tagline</label><input id="setMotto" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Categories (comma-separated)</label><input id="setCats" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
                 <div><label class="text-slate-400">Admin PIN (Optional)</label><input id="setPin" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white"></div>
@@ -321,7 +394,116 @@
             renderProgrammes();
             renderResultsSelector();
             renderAppeals();
+            renderMessages();
             populateSettings();
+        }
+
+        function renderMessages() {
+            const list = festData.messages || [];
+            const cnt = document.getElementById('msgCount');
+            if (cnt) cnt.textContent = list.length;
+            const box = document.getElementById('messagesList');
+            if (!box) return;
+            if (!list.length) {
+                box.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">No contact messages yet.</div>';
+                return;
+            }
+            box.innerHTML = list.map(m => `
+                <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-1.5 text-xs">
+                    <div class="flex justify-between items-center gap-2">
+                        <div class="font-black text-white">${esc(m.name)} ${m.contact ? `<span class="text-cyan-300 font-mono text-[11px]">• ${esc(m.contact)}</span>` : ''}</div>
+                        <button onclick="deleteMessage('${m.id}')" class="px-2 py-0.5 rounded-lg bg-slate-800 text-rose-400 font-bold">✕</button>
+                    </div>
+                    ${m.subject ? `<div class="text-amber-300 font-bold text-[11px]">${esc(m.subject)}</div>` : ''}
+                    <div class="text-slate-300 leading-relaxed">${esc(m.message)}</div>
+                    <div class="text-[10px] text-slate-500">${m.createdAt ? new Date(m.createdAt).toLocaleString() : ''}</div>
+                </div>`).join('');
+        }
+        async function deleteMessage(id) {
+            await fetch(`/api/fest/${slug}/messages/${id}`, { method: 'DELETE', headers: getHeaders() });
+            loadAdminFest();
+        }
+
+        let idCustomFrontBg = '';
+        let idCustomBackBg = '';
+        const ID_TEMPLATES = {
+            '1s-1': { two: false, bg: 'linear-gradient(145deg,#0f172a,#0e7490,#1e1b4b)', text: '#ffffff', sub: '#67e8f9', accent: '#06b6d4', badgeBg: 'rgba(6,182,212,0.2)' },
+            '1s-2': { two: false, bg: 'linear-gradient(160deg,#ffffff,#e0e7ff)', text: '#0f172a', sub: '#4338ca', accent: '#4f46e5', badgeBg: '#e0e7ff' },
+            '1s-3': { two: false, bg: 'linear-gradient(155deg,#09090b,#292524,#78350f)', text: '#fef3c7', sub: '#fbbf24', accent: '#f59e0b', badgeBg: 'rgba(245,158,11,0.2)' },
+            '1s-4': { two: false, bg: 'linear-gradient(150deg,#022c22,#065f46,#0f766e)', text: '#ecfdf5', sub: '#6ee7b7', accent: '#10b981', badgeBg: 'rgba(16,185,129,0.2)' },
+            '1s-5': { two: false, bg: 'linear-gradient(150deg,#2e1065,#831843,#9a3412)', text: '#fff7ed', sub: '#f9a8d4', accent: '#ec4899', badgeBg: 'rgba(236,72,153,0.25)' },
+            '2s-1': { two: true, bg: 'linear-gradient(155deg,#0b1120,#1e3a8a)', text: '#ffffff', sub: '#93c5fd', accent: '#3b82f6', badgeBg: 'rgba(59,130,246,0.25)' },
+            '2s-2': { two: true, bg: 'linear-gradient(160deg,#f8fafc,#dbeafe)', text: '#0f172a', sub: '#1d4ed8', accent: '#2563eb', badgeBg: '#dbeafe' },
+            '2s-3': { two: true, bg: 'linear-gradient(155deg,#111827,#451a03)', text: '#fef3c7', sub: '#fcd34d', accent: '#f59e0b', badgeBg: 'rgba(245,158,11,0.2)' },
+            '2s-4': { two: true, bg: 'linear-gradient(155deg,#042f2e,#115e59)', text: '#f0fdfa', sub: '#5eead4', accent: '#14b8a6', badgeBg: 'rgba(20,184,166,0.2)' },
+            '2s-5': { two: true, bg: 'linear-gradient(155deg,#1f1014,#7f1d1d)', text: '#fef2f2', sub: '#fca5a5', accent: '#ef4444', badgeBg: 'rgba(239,68,68,0.25)' }
+        };
+        function uploadIdBg(e, side) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+                if (side === 'front') idCustomFrontBg = r.result;
+                else idCustomBackBg = r.result;
+                renderIdCards();
+            };
+            r.readAsDataURL(f);
+        }
+        function clearIdBgs() { idCustomFrontBg = ''; idCustomBackBg = ''; renderIdCards(); }
+        async function renderIdCards() {
+            if (!festData) return;
+            const tmSel = document.getElementById('idCardTeamFilter');
+            if (tmSel && tmSel.options.length <= 1) {
+                tmSel.innerHTML = `<option value="all">All Teams</option>` + (festData.teams || []).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
+            }
+            const modelKey = document.getElementById('idCardModel')?.value || '1s-1';
+            const tpl = ID_TEMPLATES[modelKey] || ID_TEMPLATES['1s-1'];
+            const filterTeam = tmSel?.value || 'all';
+            const students = (festData.students || []).filter(s => filterTeam === 'all' || s.teamId === filterTeam);
+            document.getElementById('idCardCountInfo').textContent = `${students.length} Student(s) • ${tpl.two ? '2-Sided (Front+Back)' : '1-Sided'}`;
+            const wrap = document.getElementById('idCardsPreview');
+            if (!students.length) { wrap.innerHTML = '<div class="text-xs text-slate-500 py-8">No students added yet.</div>'; return; }
+
+            const frontStyle = idCustomFrontBg ? `background-image:url('${idCustomFrontBg}');background-size:cover;background-position:center;` : `background:${tpl.bg};`;
+            const backStyle = idCustomBackBg ? `background-image:url('${idCustomBackBg}');background-size:cover;background-position:center;` : `background:${tpl.bg};`;
+
+            wrap.innerHTML = students.map(s => {
+                const tm = (festData.teams || []).find(t => t.id === s.teamId);
+                const photoHtml = s.photoUrl
+                    ? `<img src="${esc(s.photoUrl)}" style="width:74px;height:74px;border-radius:16px;object-fit:cover;border:3px solid ${tm?.color || tpl.accent};margin:0 auto;">`
+                    : `<div style="width:74px;height:74px;border-radius:16px;background:${tpl.badgeBg};border:2px solid ${tm?.color || tpl.accent};color:${tpl.text};display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;margin:0 auto;">${esc((s.name || '?').charAt(0).toUpperCase())}</div>`;
+                const front = `<div class="id-card-box p-3 flex flex-col justify-between text-center" style="${frontStyle}color:${tpl.text};">
+                    <div>
+                        <div style="height:5px;background:${tm?.color || tpl.accent};border-radius:99px;margin-bottom:8px;"></div>
+                        <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;color:${tpl.sub};text-transform:uppercase;">${esc(festData.orgName || '')}</div>
+                        <div style="font-size:13px;font-weight:900;line-height:1.15;">${esc(festData.name)}</div>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${photoHtml}
+                        <div style="font-size:14px;font-weight:900;line-height:1.15;">${esc(s.name)}</div>
+                        <div style="display:inline-block;padding:2px 10px;border-radius:99px;background:${tpl.badgeBg};color:${tpl.sub};font-size:11px;font-weight:800;font-family:monospace;">CHEST #${esc(s.chestNo)}</div>
+                        <div style="font-size:10px;font-weight:700;">${esc(s.category)} • ${esc(tm?.name || 'No Team')}</div>
+                    </div>
+                    ${tpl.two ? `<div style="font-size:9px;color:${tpl.sub};opacity:0.85;">PARTICIPANT PASS</div>` : `<div style="background:#fff;padding:4px;border-radius:8px;display:inline-block;margin:0 auto;"><canvas class="id-qr" data-chest="${esc(s.chestNo)}" data-size="56"></canvas></div>`}
+                </div>`;
+                const back = tpl.two ? `<div class="id-card-box p-4 flex flex-col justify-between text-center" style="${backStyle}color:${tpl.text};">
+                    <div style="font-size:11px;font-weight:900;color:${tpl.sub};text-transform:uppercase;">${esc(festData.name)}</div>
+                    <div style="background:#fff;padding:8px;border-radius:14px;display:inline-block;margin:0 auto;"><canvas class="id-qr" data-chest="${esc(s.chestNo)}" data-size="112"></canvas></div>
+                    <div style="font-size:9px;line-height:1.4;opacity:0.9;">
+                        <div><b>Scan QR</b> for live results &amp; profile</div>
+                        ${festData.contacts?.phone ? `<div>Helpline: <b>${esc(festData.contacts.phone)}</b></div>` : ''}
+                        ${festData.contacts?.venue ? `<div>Venue: ${esc(festData.contacts.venue)}</div>` : ''}
+                        <div style="margin-top:6px;opacity:0.7;">Keep this ID card during all programmes.</div>
+                    </div>
+                </div>` : '';
+                return `<div class="id-card-pair flex gap-2 p-1 rounded-2xl border border-slate-800 bg-slate-950/60">${front}${back}</div>`;
+            }).join('');
+
+            if (window.QRCode) {
+                for (const c of wrap.querySelectorAll('canvas.id-qr')) {
+                    const url = `${window.location.origin}/fest/${slug}?chest=${encodeURIComponent(c.dataset.chest)}`;
+                    await QRCode.toCanvas(c, url, { width: Number(c.dataset.size) || 64, margin: 0 });
+                }
+            }
         }
 
         function renderAppeals() {
@@ -761,6 +943,10 @@
             document.getElementById('setOrgName').value = festData.orgName || '';
             document.getElementById('setName').value = festData.name || '';
             document.getElementById('setVisibility').value = festData.visibility === 'private' ? 'private' : 'public';
+            const durEl = document.getElementById('setDuration');
+            if (durEl) durEl.value = String(festData.durationMonths || 6);
+            const expEl = document.getElementById('setExpiresInfo');
+            if (expEl) expEl.textContent = festData.expiresAt ? `Auto-deletes on: ${new Date(festData.expiresAt).toLocaleDateString()}` : '';
             document.getElementById('setMotto').value = festData.motto || '';
             document.getElementById('setCats').value = (festData.categories || []).join(', ');
             document.getElementById('setOrg').value = festData.contacts?.organizer || '';
@@ -785,6 +971,7 @@
                     orgName: document.getElementById('setOrgName').value,
                     name: document.getElementById('setName').value,
                     visibility: document.getElementById('setVisibility').value,
+                    durationMonths: Number(document.getElementById('setDuration')?.value) || 6,
                     motto: document.getElementById('setMotto').value,
                     categories: document.getElementById('setCats').value.split(',').map(s => s.trim()).filter(Boolean),
                     adminPin: document.getElementById('setPin').value || undefined,

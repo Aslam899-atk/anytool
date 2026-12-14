@@ -6,6 +6,7 @@
     <title>Fest &amp; Cultural Competition Platform | AnyTool.io</title>
     <meta name="description" content="Public multi-tenant Arts, Cultural & School Fest management platform. Create your fest with custom categories, scoring rules, live results, projector slides, and student ID QR lookup.">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -72,6 +73,16 @@
                         </select>
                     </div>
 
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-300 mb-1">Auto-Delete After (Duration) *</label>
+                        <select id="fDuration" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3.5 py-3 text-amber-300 font-bold outline-none">
+                            <option value="6" selected>⏳ 6 Months (Default — auto delete after)</option>
+                            <option value="3">⏳ 3 Months</option>
+                            <option value="2">⏳ 2 Months</option>
+                            <option value="1">⏳ 1 Month</option>
+                        </select>
+                    </div>
+
                     <p class="text-[11px] text-slate-400 leading-relaxed">
                         💡 After creating, you will go straight to the <b>Admin Dashboard</b> to set Categories, 1st/2nd/3rd &amp; A/B/C Grade Marks, Teams, Students, and Programmes.
                     </p>
@@ -108,6 +119,25 @@
     <footer class="bg-slate-950 border-t border-slate-900 py-8 px-4 text-center text-xs text-slate-500">
         <p>© 2026 AnyTool.io • Multi-Tenant Fest Management Platform</p>
     </footer>
+
+    <!-- SHARE QR + LINK MODAL -->
+    <div id="shareFestModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-cyan-500/40 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+                <h3 id="shareModalTitle" class="text-sm font-black text-white truncate">Share Fest</h3>
+                <button onclick="document.getElementById('shareFestModal').classList.add('hidden')" class="text-slate-400 hover:text-white font-bold">✕</button>
+            </div>
+            <div class="bg-white rounded-2xl p-3 inline-block mx-auto">
+                <canvas id="shareQrCanvas"></canvas>
+            </div>
+            <div id="shareUrlText" class="text-[11px] font-mono text-cyan-300 break-all bg-slate-950 border border-slate-800 rounded-xl px-3 py-2"></div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <button onclick="copyShareModalUrl()" class="py-2.5 rounded-xl bg-cyan-500 text-black">📋 Copy Link</button>
+                <button onclick="downloadShareQr()" class="py-2.5 rounded-xl bg-slate-800 text-white border border-slate-700">⬇ Save QR</button>
+            </div>
+            <button onclick="nativeShareFest()" class="w-full py-2.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">📲 Share QR Link</button>
+        </div>
+    </div>
 
     <script src="/js/core.js"></script>
     <script>
@@ -156,6 +186,7 @@
                 orgName: document.getElementById('fOrgName').value.trim(),
                 name: nameVal,
                 visibility: document.getElementById('fVisibility').value,
+                durationMonths: Number(document.getElementById('fDuration').value) || 6,
                 slug: autoSlugVal,
                 year: String(new Date().getFullYear()),
                 contacts: {
@@ -216,11 +247,12 @@
                         <div class="min-w-0">
                             <div class="text-[11px] text-slate-400 truncate">${escapeHtml(f.orgName || '')}</div>
                             <div class="text-sm font-black text-white truncate">${escapeHtml(f.name)} <span class="text-xs text-cyan-400 font-mono">(${escapeHtml(f.year)})</span> <span class="text-[10px] px-2 py-0.5 rounded-full ${f.visibility === 'private' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${f.visibility === 'private' ? '🔒 Private' : '🌐 Public'}</span></div>
-                            <div class="text-[11px] text-slate-400 font-mono">/fest/${escapeHtml(f.slug)} • ${f.teamCount} Teams • ${f.studentCount} Students</div>
+                            <div class="text-[11px] text-slate-400 font-mono">/fest/${escapeHtml(f.slug)} • ${f.teamCount} Teams • ${f.studentCount} Students${f.expiresAt ? ` • ⏳ ${new Date(f.expiresAt).toLocaleDateString()}` : ''}</div>
                         </div>
                         <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
                             <a href="/fest/${f.slug}/admin" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-black">⚙️ Admin</a>
                             <a href="/fest/${f.slug}" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700">👁️ View</a>
+                            <button onclick="openShareModal('${escapeHtml(f.slug)}', '${escapeHtml(f.name).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">📤 Share</button>
                         </div>
                     </div>
                 `).join('');
@@ -252,12 +284,42 @@
                         </div>
                         <div class="flex gap-1.5 pt-1 text-[11px] font-bold">
                             <a href="/fest/${f.slug}" class="flex-1 text-center py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30">👁️ View</a>
+                            <button onclick="openShareModal('${escapeHtml(f.slug)}', '${escapeHtml(f.name).replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30">📤 Share</button>
                         </div>
                     </div>
                 `).join('');
             } catch (_) {
                 list.innerHTML = '<div class="text-xs text-rose-400 col-span-full py-6 text-center">Failed to load fests.</div>';
             }
+        }
+
+        let currentShareUrl = '';
+        let currentShareName = '';
+        async function openShareModal(slug, name) {
+            currentShareUrl = `${window.location.origin}/fest/${slug}`;
+            currentShareName = name || 'Fest Portal';
+            document.getElementById('shareModalTitle').textContent = `Share: ${currentShareName}`;
+            document.getElementById('shareUrlText').textContent = currentShareUrl;
+            document.getElementById('shareFestModal').classList.remove('hidden');
+            if (window.QRCode) {
+                await QRCode.toCanvas(document.getElementById('shareQrCanvas'), currentShareUrl, { width: 190, margin: 1 });
+            }
+        }
+        async function copyShareModalUrl() {
+            try { await navigator.clipboard.writeText(currentShareUrl); AnyTool.showToast('Fest link copied!', 'success'); }
+            catch (_) { prompt('Copy link:', currentShareUrl); }
+        }
+        function downloadShareQr() {
+            const a = document.createElement('a');
+            a.download = `${currentShareName.replace(/[^a-z0-9]+/gi, '_')}_QR.png`;
+            a.href = document.getElementById('shareQrCanvas').toDataURL('image/png');
+            a.click();
+        }
+        async function nativeShareFest() {
+            if (navigator.share) {
+                try { await navigator.share({ title: currentShareName, text: `Live Fest Portal: ${currentShareName}`, url: currentShareUrl }); return; } catch (_) {}
+            }
+            window.open(`https://wa.me/?text=${encodeURIComponent(currentShareName + ' — Live Fest Portal:\n' + currentShareUrl)}`, '_blank');
         }
 
         function escapeHtml(s) {
