@@ -7,6 +7,17 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
+const { MongoClient } = require('mongodb');
+
+let mongoDb = null;
+if (process.env.MONGODB_URI) {
+    MongoClient.connect(process.env.MONGODB_URI)
+        .then(client => {
+            mongoDb = client.db('anytool');
+            console.log('[MongoDB] Connected successfully!');
+        })
+        .catch(err => console.error('[MongoDB] Connection error:', err.message));
+}
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -289,6 +300,34 @@ app.get('/api/ir-bundle/:code', (req, res) => {
     res.json({ success: true, code, bundle: bundles[code] });
 });
 
+async function getUsersAsync() {
+    if (mongoDb) {
+        try {
+            return await mongoDb.collection('users').find({}).sort({ lastLogin: -1 }).toArray();
+        } catch (e) { console.error('[MongoDB] getUsers error:', e.message); }
+    }
+    return getUsers();
+}
+
+async function upsertUserAsync(user) {
+    if (mongoDb) {
+        try {
+            const { _id, ...doc } = user;
+            await mongoDb.collection('users').updateOne(
+                { email: doc.email },
+                { $set: doc },
+                { upsert: true }
+            );
+            return;
+        } catch (e) { console.error('[MongoDB] upsertUser error:', e.message); }
+    }
+    const users = getUsers();
+    const idx = users.findIndex(u => u.email === user.email || (user.sub && u.sub === user.sub));
+    if (idx !== -1) users[idx] = user;
+    else users.unshift(user);
+    saveUsers(users);
+}
+
 // Google Sign-In / User Registration Endpoint
 app.post('/api/auth/google', async (req, res) => {
     try {
@@ -297,7 +336,7 @@ app.post('/api/auth/google', async (req, res) => {
             return res.status(400).json({ error: 'Valid user profile required' });
         }
 
-        const users = getUsers();
+        const users = await getUsersAsync();
         const userEmail = (email || '').toLowerCase().trim();
         const existingIdx = users.findIndex(u => (userEmail && u.email === userEmail) || (sub && u.sub === sub));
 
@@ -349,7 +388,7 @@ app.post('/api/auth/google', async (req, res) => {
             }
         }
 
-        saveUsers(users);
+        await upsertUserAsync(user);
         res.json({ success: true, user });
     } catch (err) {
         console.error('Google Auth Error:', err);
@@ -377,9 +416,9 @@ app.post('/api/auth/mode', (req, res) => {
 });
 
 // List all active users ("ആരൊക്കെയാണ് യൂസർമാർ")
-app.get('/api/auth/users', (req, res) => {
+app.get('/api/auth/users', async (req, res) => {
     try {
-        const users = getUsers();
+        const users = await getUsersAsync();
         // Return sanitized user list with role, mode, and activity
         const sanitized = users.map(u => ({
             id: u.id,
