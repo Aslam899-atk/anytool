@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="g" cx="78%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <g transform="translate(345,42)">
+    <rect x="15" y="45" width="85" height="120" rx="10" fill="#0f172a" stroke="#f43f5e" stroke-width="3"/>
+    <text x="57" y="112" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="900" fill="#fda4af">PDF</text>
+    <path d="M108 105 H138 M128 95 L138 105 L128 115" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+    <rect x="148" y="45" width="90" height="120" rx="10" fill="#0f172a" stroke="#c084fc" stroke-width="3"/>
+    <circle cx="172" cy="76" r="10" fill="#fbbf24"/>
+    <polygon points="156,152 185,108 205,134 218,118 232,152" fill="#a855f7"/></g>
+</svg>

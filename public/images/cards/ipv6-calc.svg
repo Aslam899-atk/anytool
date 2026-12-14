@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="g" cx="78%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <g transform="translate(345,42)">
+    <circle cx="125" cy="110" r="78" fill="#0f172a" stroke="#818cf8" stroke-width="3"/>
+    <ellipse cx="125" cy="110" rx="38" ry="78" fill="none" stroke="#6366f1" stroke-width="2"/>
+    <line x1="47" y1="110" x2="203" y2="110" stroke="#6366f1" stroke-width="2"/>
+    <line x1="58" y1="70" x2="192" y2="70" stroke="#4f46e5" stroke-width="1.5"/>
+    <line x1="58" y1="150" x2="192" y2="150" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="125" y="226" text-anchor="middle" font-family="monospace" font-size="18" font-weight="bold" fill="#a5b4fc">2001:0db8::/32</text></g>
+</svg>

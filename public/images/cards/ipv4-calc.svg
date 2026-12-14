@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="g" cx="78%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#g)"/>
+  <g transform="translate(345,42)">
+    <circle cx="125" cy="60" r="24" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
+    <circle cx="55" cy="180" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="195" cy="180" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+    <line x1="112" y1="80" x2="66" y2="160" stroke="#22d3ee" stroke-width="3"/>
+    <line x1="138" y1="80" x2="184" y2="160" stroke="#22d3ee" stroke-width="3"/>
+    <line x1="77" y1="180" x2="173" y2="180" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <text x="125" y="232" text-anchor="middle" font-family="monospace" font-size="20" font-weight="bold" fill="#67e8f9">192.168.1.0/24</text></g>
+</svg>
