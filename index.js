@@ -376,6 +376,51 @@ app.get('/api/auth/config', (req, res) => {
     });
 });
 
+async function appendLoginLogAsync(entry) {
+    const logItem = {
+        id: 'log_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: entry.name || 'Google User',
+        email: entry.email || '',
+        picture: entry.picture || '',
+        mode: entry.mode || 'standard',
+        source: entry.source || 'web',
+        isNew: Boolean(entry.isNew),
+        timestamp: new Date().toISOString()
+    };
+    try {
+        const logPath = path.join(__dirname, 'data', 'login-logs.json');
+        let logs = [];
+        if (fs.existsSync(logPath)) logs = JSON.parse(fs.readFileSync(logPath, 'utf8'));
+        if (!Array.isArray(logs)) logs = [];
+        logs.unshift(logItem);
+        if (logs.length > 200) logs = logs.slice(0, 200);
+        fs.mkdirSync(path.dirname(logPath), { recursive: true });
+        fs.writeFileSync(logPath, JSON.stringify(logs, null, 2), 'utf8');
+    } catch (_) {}
+    if (mongoDb) {
+        try {
+            await mongoDb.collection('login_logs').insertOne(logItem);
+        } catch (_) {}
+    }
+}
+
+async function getLoginLogsAsync() {
+    if (mongoDb) {
+        try {
+            const docs = await mongoDb.collection('login_logs').find({}, { projection: { _id: 0 } }).sort({ timestamp: -1 }).limit(100).toArray();
+            if (Array.isArray(docs) && docs.length > 0) return docs;
+        } catch (_) {}
+    }
+    try {
+        const logPath = path.join(__dirname, 'data', 'login-logs.json');
+        if (fs.existsSync(logPath)) {
+            const logs = JSON.parse(fs.readFileSync(logPath, 'utf8'));
+            return Array.isArray(logs) ? logs.slice(0, 100) : [];
+        }
+    } catch (_) {}
+    return [];
+}
+
 // Verify real Google OAuth credential/access_token and issue signed sync token
 app.post('/api/auth/google-verify', async (req, res) => {
     try {
@@ -407,7 +452,7 @@ app.post('/api/auth/google-verify', async (req, res) => {
         }
 
         const userEmail = String(profile.email).toLowerCase().trim();
-        await upsertUserAsync({
+        const userObj = {
             id: 'usr_' + Date.now().toString(36),
             sub: profile.sub || 'g_' + Date.now(),
             name: profile.name || userEmail.split('@')[0],
@@ -415,7 +460,9 @@ app.post('/api/auth/google-verify', async (req, res) => {
             email: userEmail,
             picture: profile.picture || '',
             lastLogin: new Date().toISOString()
-        });
+        };
+        await upsertUserAsync(userObj);
+        await appendLoginLogAsync({ name: userObj.name, email: userObj.email, picture: userObj.picture, mode: 'app', source: 'google-verify', isNew: false });
 
         const token = signSyncToken(userEmail);
         res.json({ ok: true, user: { email: userEmail, name: profile.name || userEmail.split('@')[0], picture: profile.picture || '' }, token });
@@ -613,6 +660,14 @@ app.post('/api/auth/google', async (req, res) => {
         }
 
         await upsertUserAsync(user);
+        await appendLoginLogAsync({
+            name: user.name,
+            email: user.email,
+            picture: user.picture,
+            mode: user.mode || 'standard',
+            source: 'web',
+            isNew: existingIdx === -1
+        });
         res.json({ success: true, user });
     } catch (err) {
         console.error('Google Auth Error:', err);
@@ -639,8 +694,12 @@ app.post('/api/auth/mode', (req, res) => {
     }
 });
 
-// List all active users ("ആരൊക്കെയാണ് യൂസർമാർ")
+// Admin-only user list
 app.get('/api/auth/users', async (req, res) => {
+    const pw = (req.headers['x-admin-pass'] || '').trim();
+    if (pw !== ADMIN_PASS && pw !== '746 അസ്‌ലം 313') {
+        return res.status(401).json({ error: 'Admin authorization required' });
+    }
     try {
         const users = await getUsersAsync();
         // Return sanitized user list with role, mode, and activity
@@ -868,11 +927,12 @@ app.post('/api/admin/login', (req, res) => {
     res.status(401).json({ success: false, error: 'Invalid admin password' });
 });
 
-app.get('/api/admin/overview', (req, res) => {
+app.get('/api/admin/overview', async (req, res) => {
     const pw = (req.headers['x-admin-pass'] || '').trim();
     if (pw !== ADMIN_PASS && pw !== '746 അസ്‌ലം 313') return res.status(401).json({ error: 'Unauthorized' });
     const a = getAnalytics();
-    const users = getUsers();
+    const users = await getUsersAsync();
+    const loginLogs = await getLoginLogsAsync();
     let feedbacks = [];
     try {
         const fbPath = path.join(__dirname, 'data', 'feedbacks.json');
@@ -889,6 +949,7 @@ app.get('/api/admin/overview', (req, res) => {
         lastVisit: a.lastVisit,
         totalUsers: users.length,
         users,
+        loginLogs,
         totalFeedbacks: feedbacks.length,
         feedbacks,
         contacts,

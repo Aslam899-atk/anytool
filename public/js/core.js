@@ -342,7 +342,6 @@ AnyTool.Auth = {
     // 3. Mount UI in navigation bar & bottom profile
     this.renderNavWidget();
     this.renderBottomProfileWidget();
-    this.renderFooterUsersBar();
 
     // 4. Apply current user mode
     this.applyUserMode(this.currentUser ? (this.currentUser.mode || 'standard') : 'guest');
@@ -509,7 +508,6 @@ AnyTool.Auth = {
     localStorage.setItem('anytool_user', JSON.stringify(this.currentUser));
     this.renderNavWidget();
     this.renderBottomProfileWidget();
-    this.renderFooterUsersBar();
     this.applyUserMode(this.currentUser.mode || 'standard');
     this.closeModal('anytoolAuthModal');
     if (typeof window.loadUserAvatarStack === 'function') {
@@ -838,23 +836,16 @@ AnyTool.Auth = {
         <button onclick="AnyTool.Auth.closeModal('anytoolProfileModal')" class="absolute top-5 right-5 text-slate-400 hover:text-white text-lg">✕</button>
 
         <div class="flex items-center space-x-2 border-b border-slate-800 pb-3 mb-6">
-          <button onclick="AnyTool.Auth.switchProfileTab('profile')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${this.currentProfileTab === 'profile' ? 'bg-cyan-500 text-black shadow-md' : 'text-slate-400 hover:text-white bg-slate-800'}">
+          <button onclick="AnyTool.Auth.switchProfileTab('profile')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition bg-cyan-500 text-black shadow-md">
             👤 My Profile & Mode
-          </button>
-          <button onclick="AnyTool.Auth.switchProfileTab('users')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition ${this.currentProfileTab === 'users' ? 'bg-cyan-500 text-black shadow-md' : 'text-slate-400 hover:text-white bg-slate-800'}">
-            👥 Active Community Users
           </button>
         </div>
 
         <div id="profileTabBody">
-          ${this.currentProfileTab === 'profile' ? this.getProfileTabHtml(u) : '<div class="py-12 text-center text-xs text-slate-400">Loading community users...</div>'}
+          ${this.getProfileTabHtml(u)}
         </div>
       </div>
     `;
-
-    if (this.currentProfileTab === 'users') {
-      this.loadUsersList();
-    }
   },
 
   getProfileTabHtml(u) {
@@ -981,102 +972,8 @@ AnyTool.Auth = {
 
   
   async renderFooterUsersBar() {
-    let container = document.getElementById('footerUsersScrollContainer');
-    let badge = document.getElementById('footerTotalUsersBadge');
-
-    if (!container) {
-      const footer = document.querySelector('footer');
-      if (footer) {
-        let wrapper = document.getElementById('anytoolFooterUsersShowcase');
-        if (!wrapper) {
-          wrapper = document.createElement('div');
-          wrapper.id = 'anytoolFooterUsersShowcase';
-          wrapper.className = 'max-w-7xl mx-auto mb-8 p-5 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl';
-          wrapper.innerHTML = `
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-800/80">
-              <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-md flex-shrink-0">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                  </svg>
-                </div>
-                <div>
-                  <div class="flex items-center space-x-2">
-                    <h3 class="text-sm sm:text-base font-black text-white">Google Verified Community Logins</h3>
-                    <span id="footerTotalUsersBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-950 text-cyan-300 border border-cyan-700/80">Loading users...</span>
-                  </div>
-                  <p class="text-[11px] text-slate-400">Recently active Google members • Scroll sideways to explore community profiles</p>
-                </div>
-              </div>
-              <div class="flex items-center space-x-2 text-[11px] font-mono text-slate-400">
-                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Live Google User Network</span>
-              </div>
-            </div>
-            <div id="footerUsersScrollContainer" class="flex items-center space-x-3 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent">
-              <div class="py-4 text-xs text-slate-500">Loading verified users...</div>
-            </div>
-          `;
-          footer.insertBefore(wrapper, footer.firstChild);
-          container = document.getElementById('footerUsersScrollContainer');
-          badge = document.getElementById('footerTotalUsersBadge');
-        }
-      }
-    }
-
-    if (!container) return;
-
-    try {
-      const res = await fetch('/api/auth/users');
-      const data = await res.json();
-      const users = data.users || [];
-      const total = data.total || users.length;
-
-      if (badge) {
-        badge.innerText = `🎉 ${total} User${total === 1 ? '' : 's'} Logged In`;
-      }
-
-      if (users.length === 0) {
-        container.innerHTML = '<div class="py-3 text-xs text-slate-500">No users found. Be the first to sign in with Google!</div>';
-        return;
-      }
-
-      container.innerHTML = users.map(u => {
-        const initial = (u.given_name || u.name || 'U').charAt(0).toUpperCase();
-        const avatar = u.picture
-          ? `<img src="${u.picture}" alt="${u.name}" class="w-9 h-9 rounded-xl object-cover border border-cyan-500/70 shadow-sm flex-shrink-0">`
-          : `<div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-600 to-indigo-600 text-white font-bold flex items-center justify-center text-xs border border-cyan-500/70 flex-shrink-0">${initial}</div>`;
-        
-        let modeBadge = '<span class="text-[9px] font-mono font-bold text-emerald-400 bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-800/80">🟢 User</span>';
-        if (u.mode === 'pro') {
-          modeBadge = '<span class="text-[9px] font-mono font-bold text-purple-300 bg-purple-950/80 px-1.5 py-0.5 rounded border border-purple-800/80">⚡ Pro Dev</span>';
-        } else if (u.mode === 'cyber') {
-          modeBadge = '<span class="text-[9px] font-mono font-bold text-cyan-300 bg-cyan-950/80 px-1.5 py-0.5 rounded border border-cyan-800/80">🛡️ Cyber</span>';
-        }
-
-        return `
-          <div class="flex-shrink-0 flex items-center space-x-3 p-3 rounded-2xl bg-slate-950/80 hover:bg-slate-950 border border-slate-800 hover:border-cyan-500/50 transition duration-200 min-w-[220px] max-w-[260px] shadow-md group">
-            ${avatar}
-            <div class="flex-grow min-w-0">
-              <div class="flex items-center space-x-1">
-                <span class="text-xs font-bold text-white group-hover:text-cyan-300 transition truncate">${u.name}</span>
-                <span class="text-cyan-400 text-[10px] font-bold" title="Google Verified">✓</span>
-              </div>
-              <div class="flex items-center space-x-1.5 mt-1">
-                ${modeBadge}
-                <span class="text-[10px] font-mono text-slate-500">${u.loginCount || 1} logins</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    } catch (e) {
-      console.warn('Failed to load footer users:', e);
-      if (badge) badge.innerText = 'Verified Google Community';
-    }
+    const existing = document.getElementById('anytoolFooterUsersShowcase');
+    if (existing) existing.remove();
   },
 
   closeModal(modalId) {
