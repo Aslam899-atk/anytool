@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program — AI Event Face Photo Finder | AnyTool</title>
+    <meta name="description" content="Find all your event and program photos instantly using AI face scan (supports front, speaking, and side-profile photos). Public &amp; private events, admin bulk upload, Google sign-in required.">
+    <link rel="canonical" href="https://any-tools.onrender.com/program">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css">
+
+    <!-- face-api (@vladmandic/face-api) for high-accuracy 128-d face recognition (front, speaking & side angles) -->
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js"></script>
+    <!-- JSZip for bulk photo download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+    <!-- QRCode for shareable event QR -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="theme-color" content="#ec4899">
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        .prog-tab.active {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: #ffffff;
+            font-weight: 800;
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.35);
+        }
+    </style>
+</head>
+<body class="bg-[#0a0e17] text-slate-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white">
+
+    <!-- Navbar -->
+    <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <a href="/" class="flex items-center space-x-2.5 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">AnyTool<span class="text-pink-500">.io</span></span>
+                </a>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <a href="/" class="text-xs font-semibold text-slate-300 hover:text-white bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700 transition">
+                        &larr; All Tools
+                    </a>
+                    <div id="anytoolAuthContainer" class="flex items-center"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="pt-8 pb-5 px-4 text-center max-w-4xl mx-auto space-y-3">
+        <div class="inline-flex items-center space-x-2 px-3.5 py-1 bg-pink-950/60 text-pink-300 rounded-full text-xs font-bold border border-pink-800/60">
+            <span>📸 AI Face Recognition • Public &amp; Private Programs • Side-Profile Ready</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+            Program <span class="bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Photo Finder</span>
+        </h1>
+        <p class="text-slate-400 text-xs sm:text-base max-w-2xl mx-auto">
+            Upload bulk event photos as Admin, then let attendees scan their face (front + optional left/right side angles) to instantly find &amp; download every photo they appear in — even on stage or speaking.
+        </p>
+    </header>
+
+    <!-- LOGIN GATE (Mandatory Google / Email Login) -->
+    <main id="authGate" class="max-w-lg mx-auto px-4 py-12 flex-grow w-full">
+        <div class="bg-slate-900/90 border border-pink-500/30 rounded-3xl p-8 text-center shadow-2xl space-y-5">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-pink-500/20 to-purple-500/20 border border-pink-400/40 flex items-center justify-center text-3xl">
+                🔐
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Sign In Required</h2>
+            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                For event privacy, please sign in with your Google / email account to browse programs, scan your face for photos, or manage events as an Admin.
+            </p>
+            <button type="button" onclick="triggerLogin()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-extrabold text-sm shadow-lg shadow-pink-500/25 transition flex items-center justify-center gap-2">
+                <span>🔑</span>
+                <span>Sign in with Google Account</span>
+            </button>
+            <p class="text-[11px] text-slate-500">Your face selfie is analyzed locally inside your browser — we never store your selfie image.</p>
+        </div>
+    </main>
+
+    <!-- AUTHENTICATED APP -->
+    <main id="programApp" class="hidden max-w-6xl mx-auto px-4 sm:px-6 pb-14 flex-grow w-full space-y-6">
+        <!-- User Bar + Tabs -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-3">
+            <div class="flex flex-wrap gap-1.5">
+                <button id="tabScanBtn" onclick="switchTab('scan')" class="prog-tab active px-4 py-2 rounded-xl text-xs sm:text-sm transition">
+                    🔍 Find My Photos
+                </button>
+                <button id="tabBrowseBtn" onclick="switchTab('browse')" class="prog-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+                    🗂️ Programs
+                </button>
+                <button id="tabAdminBtn" onclick="switchTab('admin')" class="prog-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+                    ⚙️ Admin Studio
+                </button>
+            </div>
+            <div class="flex items-center gap-2 text-xs px-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span id="signedInEmail" class="font-mono text-slate-300 truncate max-w-[220px]"></span>
+            </div>
+        </div>
+
+        <!-- AI Model Status Banner -->
+        <div id="aiModelBanner" class="hidden bg-slate-900/80 border border-purple-500/30 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2.5">
+                <div class="w-4 h-4 border-2 border-purple-400 border-t-transparent rounded-full animate-spin"></div>
+                <span id="aiModelText" class="text-purple-200 font-semibold">Loading AI Face Recognition models (one-time)...</span>
+            </div>
+            <span class="font-mono text-[10px] text-slate-400">In-Browser SSD + 128d</span>
+        </div>
+
+        <!-- TAB 1: FIND MY PHOTOS (FACE SCANNER) -->
+        <section id="panelScan" class="space-y-6">
+            <!-- Step 1: Select Program -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-full bg-pink-500 text-white text-xs font-black flex items-center justify-center">1</span>
+                    <h2 class="text-base sm:text-lg font-bold text-white">Select Program / Event</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <div class="md:col-span-6">
+                        <select id="scanProgramSelect" onchange="onScanProgramChange()" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-4 py-3 text-sm font-bold focus:outline-none focus:border-pink-500">
+                            <option value="">-- Choose a Public or Your Private Program --</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <input id="scanSlugInput" type="text" placeholder="Or Private Event ID" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3.5 py-3 text-xs font-mono focus:outline-none focus:border-pink-500">
+                    </div>
+                    <div class="md:col-span-3 flex gap-2">
+                        <input id="scanCodeInput" type="text" placeholder="Access Code" class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-3.5 py-3 text-xs font-mono uppercase focus:outline-none focus:border-pink-500">
+                        <button type="button" onclick="joinPrivateProgram()" class="px-4 rounded-xl bg-slate-800 hover:bg-pink-600 text-white font-bold text-xs border border-slate-700 transition shrink-0">Join</button>
+                    </div>
+                </div>
+                <div id="selectedProgramInfo" class="hidden text-xs bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"></div>
+            </div>
+
+            <!-- Step 2: Multi-Angle Face Scan -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-full bg-purple-500 text-white text-xs font-black flex items-center justify-center">2</span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-white">Scan Your Face (Multi-Angle)</h2>
+                            <p class="text-[11px] text-slate-400">Add Front face (required) + optional Left/Right side profile to catch stage &amp; speaking photos!</p>
+                        </div>
+                    </div>
+                    <span id="anglesReadyBadge" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">0/3 angles ready</span>
+                </div>
+
+                <!-- 3 Angle Slots -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" id="angleSlotsGrid"></div>
+
+                <!-- Match Sensitivity + Action Button -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-800">
+                    <div class="space-y-1 flex-1 max-w-md">
+                        <label class="flex justify-between text-xs font-bold text-slate-300">
+                            <span>Match Sensitivity</span>
+                            <span id="sensitivityLabel" class="font-mono text-pink-300">Balanced (0.55)</span>
+                        </label>
+                        <input id="sensitivitySlider" type="range" min="0.42" max="0.66" step="0.01" value="0.55" oninput="updateSensitivityLabel()" class="w-full accent-pink-500">
+                        <div class="flex justify-between text-[10px] text-slate-500">
+                            <span>Strict (Exact Front)</span>
+                            <span>Balanced</span>
+                            <span>Wide (Side Profile)</span>
+                        </div>
+                    </div>
+                    <button id="findPhotosBtn" type="button" onclick="findMyPhotos()" class="py-3.5 px-8 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-black text-sm shadow-lg shadow-pink-500/25 transition flex items-center justify-center gap-2">
+                        <span>✨ Find My Photos</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Results -->
+            <div id="resultsSection" class="hidden bg-slate-900/80 border border-emerald-700/50 rounded-3xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                    <div>
+                        <h3 id="resultsTitle" class="text-base sm:text-lg font-black text-emerald-300">Found 0 matching photos</h3>
+                        <p id="resultsMeta" class="text-[11px] font-mono text-slate-400"></p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="toggleSelectAllMatches()" id="selectAllBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Select All</button>
+                        <button type="button" onclick="downloadSelectedZip()" class="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">📦 Download ZIP</button>
+                    </div>
+                </div>
+                <div id="resultsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: BROWSE PROGRAMS -->
+        <section id="panelBrowse" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-black text-white">Available Programs</h2>
+                <button type="button" onclick="loadPrograms()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">↻ Refresh</button>
+            </div>
+            <div id="programsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- TAB 3: ADMIN STUDIO -->
+        <section id="panelAdmin" class="hidden space-y-6">
+            <!-- Create New Program -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-4">
+                <h2 class="text-lg font-black text-white">➕ Create New Program</h2>
+                <form id="createProgramForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <input id="cpName" required type="text" placeholder="Program Name (e.g. Annual Day 2026)" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-semibold sm:col-span-2">
+                    <input id="cpDate" type="date" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white">
+                    <input id="cpLocation" type="text" placeholder="Location / Venue (optional)" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white">
+                    <textarea id="cpDesc" rows="2" placeholder="Short description (optional)" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white sm:col-span-2"></textarea>
+                    <select id="cpVisibility" onchange="document.getElementById('cpPrivateFields').classList.toggle('hidden', this.value !== 'private')" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold">
+                        <option value="public">🌍 Public (Any logged-in user can scan)</option>
+                        <option value="private">🔒 Private (Access Code / Allowed Emails only)</option>
+                    </select>
+                    <button type="submit" class="py-2.5 px-5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 text-white font-extrabold text-xs shadow transition">Create Program</button>
+                    <div id="cpPrivateFields" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <input id="cpCode" type="text" placeholder="Custom Access Code (blank = auto)" class="bg-slate-950 border border-pink-700/60 rounded-xl px-3.5 py-2.5 text-white font-mono uppercase">
+                        <input id="cpEmails" type="text" placeholder="Allowed Emails (comma separated, optional)" class="bg-slate-950 border border-pink-700/60 rounded-xl px-3.5 py-2.5 text-white">
+                    </div>
+                </form>
+            </div>
+
+            <!-- Manage Existing Owned Program -->
+            <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                    <h2 class="text-lg font-black text-white">📸 Bulk Upload &amp; Manage</h2>
+                    <select id="adminProgramSelect" onchange="loadAdminProgram()" class="bg-slate-950 border border-slate-700 text-white rounded-xl px-3.5 py-2 text-xs font-bold min-w-[220px]">
+                        <option value="">-- Select Your Program --</option>
+                    </select>
+                </div>
+
+                <div id="adminWorkspace" class="hidden space-y-5">
+                    <!-- Program Controls & Share -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 text-xs">
+                        <div class="lg:col-span-2 space-y-2.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="admVisBadge" class="px-2.5 py-0.5 rounded-full font-bold text-[10px]"></span>
+                                <span id="admStatsBadge" class="font-mono text-slate-400"></span>
+                            </div>
+                            <div id="admCodeRow" class="hidden flex flex-wrap items-center gap-2">
+                                <span class="text-slate-400">Access Code:</span>
+                                <code id="admCodeText" class="px-2.5 py-1 rounded-lg bg-pink-950/70 border border-pink-700/60 text-pink-300 font-mono font-bold"></code>
+                            </div>
+                            <div class="flex flex-wrap gap-2 pt-1">
+                                <button type="button" onclick="toggleAdminVisibility()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-white">Toggle Public / Private</button>
+                                <button type="button" onclick="copyShareLink()" class="px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 font-bold text-cyan-300">🔗 Copy Share Link</button>
+                                <button type="button" onclick="reindexUnscannedPhotos()" class="px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/40 font-bold text-purple-300">🤖 Re-Index Unscanned</button>
+                                <button type="button" onclick="deleteActiveAdminProgram()" class="px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-700/60 font-bold text-rose-300">🗑️ Delete Program</button>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center justify-center bg-white rounded-xl p-2.5 w-32 h-32 mx-auto lg:ml-auto lg:mr-0">
+                            <canvas id="admQrCanvas" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Bulk Dropzone -->
+                    <div id="bulkDropzone" onclick="document.getElementById('bulkPhotoInput').click()" class="border-2 border-dashed border-slate-700 hover:border-pink-400 hover:bg-pink-950/15 rounded-2xl p-8 text-center cursor-pointer transition bg-slate-950/40 space-y-2">
+                        <div class="text-3xl">📤</div>
+                        <p class="text-sm font-bold text-white">Bulk Upload Program Photos (up to 40 per batch)</p>
+                        <p class="text-xs text-slate-400">AI automatically detects &amp; indexes every face (front, stage, speaking &amp; side angles) while uploading!</p>
+                        <input id="bulkPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden">
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div id="uploadProgressBox" class="hidden bg-slate-950 border border-purple-700/50 rounded-2xl p-4 space-y-2">
+                        <div class="flex justify-between text-xs">
+                            <span id="uploadProgressText" class="font-bold text-purple-200">Preparing...</span>
+                            <span id="uploadProgressPct" class="font-mono text-pink-300">0%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="uploadProgressBar" class="h-full bg-gradient-to-r from-pink-500 to-purple-500 transition-all duration-200" style="width:0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Gallery -->
+                    <div id="adminPhotosGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Camera Capture Modal -->
+    <div id="cameraModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 text-center shadow-2xl">
+            <h3 id="camModalTitle" class="text-base font-black text-white">Capture Selfie</h3>
+            <p id="camModalHint" class="text-xs text-slate-400"></p>
+            <div class="rounded-2xl overflow-hidden bg-black aspect-[4/3] relative">
+                <video id="camVideo" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+            </div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeCameraModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">Cancel</button>
+                <button type="button" onclick="captureCameraFrame()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-extrabold text-xs">📸 Capture</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal -->
+    <div id="lightboxModal" onclick="if(event.target===this)this.classList.add('hidden')" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-4xl w-full space-y-3 text-center">
+            <img id="lightboxImg" src="" alt="" class="max-h-[78vh] mx-auto rounded-2xl border border-slate-700 shadow-2xl object-contain">
+            <div class="flex items-center justify-center gap-3">
+                <a id="lightboxDlBtn" href="#" download class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">⬇️ Download Photo</a>
+                <button type="button" onclick="document.getElementById('lightboxModal').classList.add('hidden')" class="px-5 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs border border-slate-700">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-slate-950 border-t border-slate-800 py-8 px-4 text-center text-slate-500 text-xs">
+        <p>&copy; 2026 AnyTool.io &bull; Program AI Photo Finder &bull; Private &amp; Secure</p>
+    </footer>
+
+    <script src="/js/core.js"></script>
+    <script>
+        // === STATE ===
+        const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
+        let modelsLoaded = false;
+        let modelsLoadingPromise = null;
+        let allPrograms = [];
+        let activeAdminSlug = '';
+        let activeAdminPhotos = [];
+        let activeAdminProgram = null;
+        let activeScanSlug = '';
+        let activeScanCode = '';
+        let lastMatches = [];
+        let selectedMatchIds = new Set();
+
+        const ANGLE_SLOTS = [
+            { key: 'front', label: 'Front Face', hint: 'Look straight at camera (Required)', required: true },
+            { key: 'left',  label: 'Left Side Profile', hint: 'Turn slightly left (Boosts side-angle matches)', required: false },
+            { key: 'right', label: 'Right Side Profile', hint: 'Turn slightly right (Boosts speaking photos)', required: false }
+        ];
+        const angleState = { front: null, left: null, right: null }; // { previewUrl, descriptor }
+        let camStream = null;
+        let camActiveSlot = null;
+
+        // === AUTH HELPERS ===
+        function getUser() {
+            try {
+                if (window.AnyTool && AnyTool.auth && AnyTool.auth.currentUser) return AnyTool.auth.currentUser;
+                const raw = localStorage.getItem('anytool_user');
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) { return null; }
+        }
+
+        function authHeaders(extra = {}) {
+            const u = getUser();
+            const h = { ...extra };
+            if (u && u.token) h['Authorization'] = `Bearer ${u.token}`;
+            if (activeScanCode) h['x-access-code'] = activeScanCode;
+            return h;
+        }
+
+        function triggerLogin() {
+            if (window.AnyTool && AnyTool.auth && typeof AnyTool.auth.openAuthModal === 'function') {
+                AnyTool.auth.openAuthModal();
+            } else if (window.AnyTool && AnyTool.auth && typeof AnyTool.auth.promptSignIn === 'function') {
+                AnyTool.auth.promptSignIn();
+            } else {
+                const btn = document.querySelector('#anytoolAuthContainer button');
+                if (btn) btn.click();
+                else alert('Please click Sign In at the top right corner.');
+            }
+        }
+
+        function syncAuthUI() {
+            const u = getUser();
+            const loggedIn = !!(u && u.email && u.token);
+            document.getElementById('authGate').classList.toggle('hidden', loggedIn);
+            document.getElementById('programApp').classList.toggle('hidden', !loggedIn);
+            if (loggedIn) {
+                document.getElementById('signedInEmail').textContent = u.email;
+                if (!allPrograms.length) loadPrograms();
+            }
+        }
+
+        // Poll briefly so if user logs in via core.js modal, UI unlocks automatically
+        setInterval(syncAuthUI, 1000);
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAngleSlots();
+            syncAuthUI();
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('event')) {
+                document.getElementById('scanSlugInput').value = params.get('event');
+                activeScanSlug = params.get('event');
+            }
+            if (params.get('code')) {
+                document.getElementById('scanCodeInput').value = params.get('code');
+                activeScanCode = params.get('code');
+            }
+        });
+
+        // === FACE-API LOADER ===
+        async function ensureModelsLoaded() {
+            if (modelsLoaded) return;
+            if (modelsLoadingPromise) return modelsLoadingPromise;
+            const banner = document.getElementById('aiModelBanner');
+            const text = document.getElementById('aiModelText');
+            banner.classList.remove('hidden');
+            text.textContent = 'Loading AI Face Recognition models (one-time ~6MB)...';
+            modelsLoadingPromise = (async () => {
+                await Promise.all([
+                    faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+                ]);
+                modelsLoaded = true;
+                banner.classList.add('hidden');
+            })().catch(err => {
+                modelsLoadingPromise = null;
+                text.textContent = 'Failed to load AI models: ' + err.message;
+                throw err;
+            });
+            return modelsLoadingPromise;
+        }
+
+        async function detectAllFacesInImage(imgEl, minConfidence = 0.35) {
+            await ensureModelsLoaded();
+            const opts = new faceapi.SsdMobilenetv1Options({ minConfidence });
+            const dets = await faceapi.detectAllFaces(imgEl, opts).withFaceLandmarks().withFaceDescriptors();
+            return dets.map(d => Array.from(d.descriptor));
+        }
+
+        function loadImageElement(srcOrFile) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                let objUrl = null;
+                img.onload = () => {
+                    if (objUrl) URL.revokeObjectURL(objUrl);
+                    resolve(img);
+                };
+                img.onerror = (e) => {
+                    if (objUrl) URL.revokeObjectURL(objUrl);
+                    reject(e);
+                };
+                if (typeof srcOrFile === 'string') {
+                    img.src = srcOrFile;
+                } else {
+                    objUrl = URL.createObjectURL(srcOrFile);
+                    img.src = objUrl;
+                }
+            });
+        }
+
+        // === TABS ===
+        window.switchTab = function(tab) {
+            ['scan', 'browse', 'admin'].forEach(t => {
+                document.getElementById('panel' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById('tab' + t[0].toUpperCase() + t.slice(1) + 'Btn');
+                btn.classList.toggle('active', t === tab);
+                btn.classList.toggle('text-slate-300', t !== tab);
+            });
+            if (tab === 'browse' || tab === 'admin') loadPrograms();
+        };
+
+        // === PROGRAMS API ===
+        async function loadPrograms() {
+            try {
+                const res = await fetch('/api/program/list', { headers: authHeaders() });
+                const data = await res.json();
+                if (!res.ok) return;
+                allPrograms = data.programs || [];
+                renderProgramSelects();
+                renderBrowseGrid();
+                // Auto-select from URL ?event=
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('event') && !activeScanSlug) {
+                    activeScanSlug = params.get('event');
+                }
+                if (activeScanSlug) {
+                    const sel = document.getElementById('scanProgramSelect');
+                    if ([...sel.options].some(o => o.value === activeScanSlug)) {
+                        sel.value = activeScanSlug;
+                        onScanProgramChange();
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function renderProgramSelects() {
+            const scanSel = document.getElementById('scanProgramSelect');
+            const prevScan = scanSel.value || activeScanSlug;
+            scanSel.innerHTML = '<option value="">-- Choose a Public or Your Private Program --</option>' +
+                allPrograms.map(p => `<option value="${esc(p.slug)}">${p.visibility === 'private' ? '🔒' : '🌍'} ${esc(p.name)} (${p.photoCount} photos, ${p.totalFaces} faces)</option>`).join('');
+            if (prevScan && allPrograms.some(p => p.slug === prevScan)) scanSel.value = prevScan;
+
+            const admSel = document.getElementById('adminProgramSelect');
+            const prevAdm = admSel.value || activeAdminSlug;
+            const owned = allPrograms.filter(p => p.isOwner);
+            admSel.innerHTML = '<option value="">-- Select Your Program --</option>' +
+                owned.map(p => `<option value="${esc(p.slug)}">${p.visibility === 'private' ? '🔒' : '🌍'} ${esc(p.name)} (${p.photoCount} photos)</option>`).join('');
+            if (prevAdm && owned.some(p => p.slug === prevAdm)) admSel.value = prevAdm;
+        }
+
+        function renderBrowseGrid() {
+            const grid = document.getElementById('programsGrid');
+            if (!allPrograms.length) {
+                grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 bg-slate-900/60 border border-slate-800 rounded-3xl p-10 text-center space-y-2">
+                    <div class="text-3xl">📭</div>
+                    <p class="text-sm font-bold text-slate-300">No programs yet</p>
+                    <p class="text-xs text-slate-500">Create one in Admin Studio or enter a Private Event Code in Find My Photos.</p>
+                </div>`;
+                return;
+            }
+            grid.innerHTML = allPrograms.map(p => `
+                <div class="bg-slate-900/80 border border-slate-800 hover:border-pink-500/40 rounded-3xl overflow-hidden flex flex-col transition">
+                    <div class="h-36 bg-gradient-to-br from-pink-950/60 via-slate-900 to-purple-950/60 relative flex items-center justify-center">
+                        ${p.coverUrl ? `<img src="${esc(p.coverUrl)}" class="w-full h-full object-cover opacity-75">` : `<span class="text-4xl">📸</span>`}
+                        <span class="absolute top-3 left-3 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${p.visibility === 'private' ? 'bg-amber-950/90 text-amber-300 border border-amber-700/60' : 'bg-emerald-950/90 text-emerald-300 border border-emerald-700/60'}">
+                            ${p.visibility === 'private' ? '🔒 PRIVATE' : '🌍 PUBLIC'}
+                        </span>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                            <h3 class="font-bold text-white text-base truncate">${esc(p.name)}</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${esc(p.date || '')}${p.location ? ' • ' + esc(p.location) : ''}</p>
+                            <p class="text-[11px] font-mono text-pink-300 mt-2">${p.photoCount} photos • ${p.totalFaces} faces indexed</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="openForScan('${esc(p.slug)}')" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white font-extrabold text-xs">Scan Face</button>
+                            ${p.isOwner ? `<button type="button" onclick="openForAdmin('${esc(p.slug)}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs">Manage</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openForScan = function(slug) {
+            activeScanSlug = slug;
+            document.getElementById('scanProgramSelect').value = slug;
+            onScanProgramChange();
+            switchTab('scan');
+        };
+
+        window.openForAdmin = function(slug) {
+            activeAdminSlug = slug;
+            switchTab('admin');
+            document.getElementById('adminProgramSelect').value = slug;
+            loadAdminProgram();
+        };
+
+        window.onScanProgramChange = function() {
+            const slug = document.getElementById('scanProgramSelect').value;
+            activeScanSlug = slug;
+            const info = document.getElementById('selectedProgramInfo');
+            const p = allPrograms.find(x => x.slug === slug);
+            if (!p) { info.classList.add('hidden'); return; }
+            info.classList.remove('hidden');
+            info.innerHTML = `<span class="font-bold text-white">${p.visibility === 'private' ? '🔒' : '🌍'} ${esc(p.name)}</span>
+                <span class="font-mono text-cyan-300">${p.photoCount} photos • ${p.totalFaces} faces ready to match</span>`;
+        };
+
+        window.joinPrivateProgram = async function() {
+            const slug = document.getElementById('scanSlugInput').value.trim();
+            const code = document.getElementById('scanCodeInput').value.trim().toUpperCase();
+            if (!slug || !code) return alert('Enter both Private Event ID and Access Code.');
+            activeScanSlug = slug;
+            activeScanCode = code;
+            const res = await fetch(`/api/program/${encodeURIComponent(slug)}?code=${encodeURIComponent(code)}`, { headers: authHeaders() });
+            const data = await res.json();
+            if (!res.ok || !data.program) return alert(data.error || 'Could not find private program.');
+            if (!data.program.hasAccess) return alert('Invalid access code for this private program.');
+            const info = document.getElementById('selectedProgramInfo');
+            info.classList.remove('hidden');
+            info.innerHTML = `<span class="font-bold text-emerald-300">🔓 Unlocked: ${esc(data.program.name)}</span>
+                <span class="font-mono text-cyan-300">${data.program.photoCount} photos • ${data.program.totalFaces} faces</span>`;
+        };
+
+        // === MULTI-ANGLE FACE SLOTS ===
+        function renderAngleSlots() {
+            const grid = document.getElementById('angleSlotsGrid');
+            grid.innerHTML = ANGLE_SLOTS.map(s => {
+                const st = angleState[s.key];
+                return `
+                <div class="bg-slate-950/70 border ${st ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-4 flex flex-col justify-between gap-3 text-center">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold ${s.required ? 'text-pink-300' : 'text-slate-300'}">${esc(s.label)}</span>
+                        <span class="font-mono ${st ? 'text-emerald-400' : 'text-slate-500'}">${st ? '✓ Ready' : (s.required ? 'Required' : 'Optional')}</span>
+                    </div>
+                    <div class="h-32 rounded-xl bg-slate-900 border border-dashed border-slate-700 overflow-hidden flex items-center justify-center">
+                        ${st ? `<img src="${st.previewUrl}" class="w-full h-full object-cover">` : `<span class="text-xs text-slate-500 px-3">${esc(s.hint)}</span>`}
+                    </div>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="openCameraModal('${s.key}')" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-pink-600 text-white font-bold text-[11px] transition">📷 Camera</button>
+                        <label class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-purple-600 text-white font-bold text-[11px] transition cursor-pointer">
+                            📁 Upload
+                            <input type="file" accept="image/*" class="hidden" onchange="handleAngleFile('${s.key}', this)">
+                        </label>
+                        ${st ? `<button type="button" onclick="clearAngle('${s.key}')" class="px-2.5 py-2 rounded-xl bg-rose-950/70 text-rose-300 font-bold text-[11px]">✕</button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+            const count = Object.values(angleState).filter(Boolean).length;
+            document.getElementById('anglesReadyBadge').textContent = `${count}/3 angles ready`;
+        }
+
+        window.clearAngle = function(slot) {
+            angleState[slot] = null;
+            renderAngleSlots();
+        };
+
+        window.handleAngleFile = async function(slot, input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            input.value = '';
+            try {
+                const img = await loadImageElement(file);
+                const descs = await detectAllFacesInImage(img, 0.35);
+                if (!descs.length) {
+                    alert('No face detected in this photo. Please use a clearer photo showing your face.');
+                    return;
+                }
+                const previewUrl = URL.createObjectURL(file);
+                angleState[slot] = { previewUrl, descriptor: descs[0] };
+                renderAngleSlots();
+            } catch (err) {
+                alert('Face detection failed: ' + err.message);
+            }
+        };
+
+        window.openCameraModal = async function(slot) {
+            camActiveSlot = slot;
+            const meta = ANGLE_SLOTS.find(s => s.key === slot);
+            document.getElementById('camModalTitle').textContent = `Capture ${meta.label}`;
+            document.getElementById('camModalHint').textContent = meta.hint;
+            document.getElementById('cameraModal').classList.remove('hidden');
+            try {
+                camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
+                document.getElementById('camVideo').srcObject = camStream;
+            } catch (err) {
+                alert('Camera access denied or unavailable.');
+                closeCameraModal();
+            }
+        };
+
+        window.closeCameraModal = function() {
+            if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+            document.getElementById('cameraModal').classList.add('hidden');
+        };
+
+        window.captureCameraFrame = async function() {
+            const video = document.getElementById('camVideo');
+            if (!video.videoWidth) return;
+            const c = document.createElement('canvas');
+            c.width = video.videoWidth;
+            c.height = video.videoHeight;
+            c.getContext('2d').drawImage(video, 0, 0);
+            const dataUrl = c.toDataURL('image/jpeg', 0.9);
+            closeCameraModal();
+            try {
+                const img = await loadImageElement(dataUrl);
+                const descs = await detectAllFacesInImage(img, 0.35);
+                if (!descs.length) {
+                    alert('No face detected. Try facing the camera with good lighting.');
+                    return;
+                }
+                angleState[camActiveSlot] = { previewUrl: dataUrl, descriptor: descs[0] };
+                renderAngleSlots();
+            } catch (err) {
+                alert('Face capture error: ' + err.message);
+            }
+        };
+
+        window.updateSensitivityLabel = function() {
+            const v = Number(document.getElementById('sensitivitySlider').value);
+            const tag = v <= 0.48 ? 'Strict' : (v >= 0.60 ? 'Wide / Side-Angle' : 'Balanced');
+            document.getElementById('sensitivityLabel').textContent = `${tag} (${v.toFixed(2)})`;
+        };
+
+        // === MATCH MY PHOTOS ===
+        window.findMyPhotos = async function() {
+            const slug = activeScanSlug || document.getElementById('scanProgramSelect').value || document.getElementById('scanSlugInput').value.trim();
+            if (!slug) return alert('Please select a program or enter a private event ID + code first.');
+            const descriptors = Object.values(angleState).filter(Boolean).map(a => a.descriptor);
+            if (!descriptors.length) return alert('Please scan or upload at least your Front Face photo.');
+
+            const btn = document.getElementById('findPhotosBtn');
+            btn.disabled = true;
+            btn.textContent = 'Scanning event photos...';
+            try {
+                const codeVal = document.getElementById('scanCodeInput').value.trim().toUpperCase();
+                if (codeVal) activeScanCode = codeVal;
+                const threshold = Number(document.getElementById('sensitivitySlider').value);
+                const res = await fetch(`/api/program/${encodeURIComponent(slug)}/match`, {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ descriptors, threshold })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.error || 'Match failed.');
+                lastMatches = data.matches || [];
+                selectedMatchIds = new Set(lastMatches.map(m => m.id));
+                renderMatchResults(data);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '✨ Find My Photos';
+            }
+        };
+
+        function renderMatchResults(data) {
+            const sec = document.getElementById('resultsSection');
+            sec.classList.remove('hidden');
+            document.getElementById('resultsTitle').textContent = `Found ${data.matches.length} Matching Photo${data.matches.length === 1 ? '' : 's'}!`;
+            document.getElementById('resultsMeta').textContent = `Searched ${data.scannedFaces} faces across ${data.totalPhotos} photos • Threshold ${data.threshold}`;
+            const grid = document.getElementById('resultsGrid');
+            if (!data.matches.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">
+                    No matches found at this sensitivity. Try adding a <strong>Left/Right Side Profile</strong> shot or moving the slider toward <strong>Wide (Side Profile)</strong>.
+                </div>`;
+                return;
+            }
+            grid.innerHTML = data.matches.map(m => {
+                const checked = selectedMatchIds.has(m.id);
+                return `
+                <div class="group relative bg-slate-950 border ${checked ? 'border-emerald-400/70' : 'border-slate-800'} rounded-2xl overflow-hidden shadow-lg">
+                    <img src="${esc(m.url)}" onclick="openLightbox('${esc(m.url)}', '${esc(m.filename)}')" class="w-full h-44 object-cover cursor-pointer group-hover:scale-105 transition duration-300">
+                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMatchSelect('${esc(m.id)}', this.checked)" class="absolute top-2.5 left-2.5 w-4 h-4 accent-emerald-500 cursor-pointer">
+                    <span class="absolute top-2.5 right-2.5 text-[10px] font-mono font-black px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/50">${m.matchPercent}%</span>
+                    <div class="p-2.5 flex items-center justify-between gap-2 text-[11px]">
+                        <span class="text-slate-400 truncate">${esc(m.filename)}</span>
+                        <a href="${esc(m.url)}" download="${esc(m.filename)}" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold">⬇️</a>
+                    </div>
+                </div>`;
+            }).join('');
+            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        window.toggleMatchSelect = function(id, on) {
+            if (on) selectedMatchIds.add(id); else selectedMatchIds.delete(id);
+        };
+
+        window.toggleSelectAllMatches = function() {
+            if (selectedMatchIds.size === lastMatches.length) selectedMatchIds.clear();
+            else selectedMatchIds = new Set(lastMatches.map(m => m.id));
+            renderMatchResults({ matches: lastMatches, scannedFaces: lastMatches.length, totalPhotos: lastMatches.length, threshold: Number(document.getElementById('sensitivitySlider').value) });
+        };
+
+        window.downloadSelectedZip = async function() {
+            const chosen = lastMatches.filter(m => selectedMatchIds.has(m.id));
+            if (!chosen.length) return alert('Select at least one photo to download.');
+            const zip = new JSZip();
+            for (let i = 0; i < chosen.length; i++) {
+                try {
+                    const resp = await fetch(chosen[i].url);
+                    const blob = await resp.blob();
+                    zip.file(`${i + 1}_${chosen[i].filename || 'photo.jpg'}`, blob);
+                } catch (_) {}
+            }
+            const out = await zip.generateAsync({ type: 'blob' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(out);
+            a.download = `my_program_photos_${chosen.length}.zip`;
+            a.click();
+        };
+
+        window.openLightbox = function(url, filename) {
+            document.getElementById('lightboxImg').src = url;
+            const dl = document.getElementById('lightboxDlBtn');
+            dl.href = url;
+            dl.download = filename || 'photo.jpg';
+            document.getElementById('lightboxModal').classList.remove('hidden');
+        };
+
+        // === ADMIN STUDIO ===
+        document.getElementById('createProgramForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('cpName').value.trim(),
+                date: document.getElementById('cpDate').value,
+                location: document.getElementById('cpLocation').value.trim(),
+                description: document.getElementById('cpDesc').value.trim(),
+                visibility: document.getElementById('cpVisibility').value,
+                accessCode: document.getElementById('cpCode').value.trim(),
+                allowedEmails: document.getElementById('cpEmails').value.trim()
+            };
+            const res = await fetch('/api/program/create', {
+                method: 'POST',
+                headers: authHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok) return alert(data.error || 'Failed to create program.');
+            e.target.reset();
+            document.getElementById('cpPrivateFields').classList.add('hidden');
+            activeAdminSlug = data.program.slug;
+            await loadPrograms();
+            document.getElementById('adminProgramSelect').value = activeAdminSlug;
+            loadAdminProgram();
+            if (window.AnyTool && AnyTool.showToast) AnyTool.showToast(`Created "${data.program.name}"!`, 'success');
+        });
+
+        window.loadAdminProgram = async function() {
+            const slug = document.getElementById('adminProgramSelect').value;
+            activeAdminSlug = slug;
+            const ws = document.getElementById('adminWorkspace');
+            if (!slug) { ws.classList.add('hidden'); return; }
+            const [pRes, phRes] = await Promise.all([
+                fetch(`/api/program/${encodeURIComponent(slug)}`, { headers: authHeaders() }),
+                fetch(`/api/program/${encodeURIComponent(slug)}/photos`, { headers: authHeaders() })
+            ]);
+            const pData = await pRes.json();
+            const phData = await phRes.json();
+            if (!pRes.ok) { ws.classList.add('hidden'); return; }
+            activeAdminProgram = pData.program;
+            activeAdminPhotos = phData.photos || [];
+            ws.classList.remove('hidden');
+
+            const vb = document.getElementById('admVisBadge');
+            const isPriv = activeAdminProgram.visibility === 'private';
+            vb.className = `px-2.5 py-0.5 rounded-full font-bold text-[10px] ${isPriv ? 'bg-amber-950 text-amber-300 border border-amber-700/60' : 'bg-emerald-950 text-emerald-300 border border-emerald-700/60'}`;
+            vb.textContent = isPriv ? '🔒 PRIVATE' : '🌍 PUBLIC';
+            document.getElementById('admStatsBadge').textContent = `${activeAdminProgram.photoCount} photos • ${activeAdminProgram.totalFaces} faces indexed`;
+
+            const codeRow = document.getElementById('admCodeRow');
+            codeRow.classList.toggle('hidden', !isPriv);
+            if (isPriv) document.getElementById('admCodeText').textContent = activeAdminProgram.accessCode || '';
+
+            const shareUrl = `${window.location.origin}/program?event=${activeAdminProgram.slug}${isPriv && activeAdminProgram.accessCode ? '&code=' + activeAdminProgram.accessCode : ''}`;
+            if (typeof QRCode !== 'undefined') {
+                QRCode.toCanvas(document.getElementById('admQrCanvas'), shareUrl, { width: 108, margin: 1 });
+            }
+
+            renderAdminGallery();
+        };
+
+        function renderAdminGallery() {
+            const g = document.getElementById('adminPhotosGrid');
+            if (!activeAdminPhotos.length) {
+                g.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-500">No photos uploaded yet. Use the bulk uploader above!</div>`;
+                return;
+            }
+            g.innerHTML = activeAdminPhotos.map(p => `
+                <div class="relative bg-slate-950 border border-slate-800 rounded-xl overflow-hidden group">
+                    <img src="${esc(p.url)}" onclick="openLightbox('${esc(p.url)}','${esc(p.filename)}')" class="w-full h-32 object-cover cursor-pointer">
+                    <span class="absolute top-1.5 left-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/75 ${p.faceCount > 0 ? 'text-emerald-300' : 'text-amber-300'}">👤 ${p.faceCount}</span>
+                    <button type="button" onclick="deleteAdminPhoto('${esc(p.id)}')" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-600/90 text-white text-[10px] font-bold opacity-0 group-hover:opacity-100 transition">✕</button>
+                </div>
+            `).join('');
+        }
+
+        window.toggleAdminVisibility = async function() {
+            if (!activeAdminProgram) return;
+            const next = activeAdminProgram.visibility === 'private' ? 'public' : 'private';
+            await fetch(`/api/program/${encodeURIComponent(activeAdminProgram.slug)}`, {
+                method: 'PUT',
+                headers: authHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ visibility: next })
+            });
+            await loadPrograms();
+            loadAdminProgram();
+        };
+
+        window.copyShareLink = function() {
+            if (!activeAdminProgram) return;
+            const isPriv = activeAdminProgram.visibility === 'private';
+            const url = `${window.location.origin}/program?event=${activeAdminProgram.slug}${isPriv && activeAdminProgram.accessCode ? '&code=' + activeAdminProgram.accessCode : ''}`;
+            navigator.clipboard.writeText(url);
+            if (window.AnyTool && AnyTool.showToast) AnyTool.showToast('Share link copied!', 'success');
+            else alert('Copied: ' + url);
+        };
+
+        window.deleteAdminPhoto = async function(photoId) {
+            if (!activeAdminSlug || !confirm('Delete this photo?')) return;
+            await fetch(`/api/program/${encodeURIComponent(activeAdminSlug)}/photos/${encodeURIComponent(photoId)}`, {
+                method: 'DELETE',
+                headers: authHeaders()
+            });
+            loadAdminProgram();
+        };
+
+        window.deleteActiveAdminProgram = async function() {
+            if (!activeAdminSlug || !confirm('Delete this entire program and all its photos?')) return;
+            await fetch(`/api/program/${encodeURIComponent(activeAdminSlug)}`, {
+                method: 'DELETE',
+                headers: authHeaders()
+            });
+            activeAdminSlug = '';
+            await loadPrograms();
+            document.getElementById('adminWorkspace').classList.add('hidden');
+        };
+
+        // Bulk Photo Upload + AI Face Indexing
+        const bulkDropzone = document.getElementById('bulkDropzone');
+        ['dragenter', 'dragover'].forEach(ev => bulkDropzone.addEventListener(ev, e => { e.preventDefault(); bulkDropzone.classList.add('border-pink-400'); }));
+        ['dragleave', 'drop'].forEach(ev => bulkDropzone.addEventListener(ev, e => { e.preventDefault(); bulkDropzone.classList.remove('border-pink-400'); }));
+        bulkDropzone.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleBulkUpload(e.dataTransfer.files); });
+        document.getElementById('bulkPhotoInput').addEventListener('change', e => {
+            if (e.target.files.length) handleBulkUpload(e.target.files);
+            e.target.value = '';
+        });
+
+        async function handleBulkUpload(fileList) {
+            if (!activeAdminSlug) return alert('Select a program first.');
+            const files = Array.from(fileList).filter(f => /^image\/(jpeg|png|webp)$/i.test(f.type)).slice(0, 40);
+            if (!files.length) return;
+
+            const box = document.getElementById('uploadProgressBox');
+            const text = document.getElementById('uploadProgressText');
+            const pct = document.getElementById('uploadProgressPct');
+            const bar = document.getElementById('uploadProgressBar');
+            box.classList.remove('hidden');
+
+            try {
+                await ensureModelsLoaded();
+                const facesMeta = [];
+                const formData = new FormData();
+
+                for (let i = 0; i < files.length; i++) {
+                    const p = Math.round(((i) / files.length) * 80);
+                    text.textContent = `Indexing faces in photo ${i + 1} / ${files.length}: ${files[i].name}`;
+                    pct.textContent = p + '%';
+                    bar.style.width = p + '%';
+                    let descs = [];
+                    try {
+                        const img = await loadImageElement(files[i]);
+                        descs = await detectAllFacesInImage(img, 0.35);
+                    } catch (_) {}
+                    facesMeta.push(descs);
+                    formData.append('photos', files[i]);
+                }
+
+                text.textContent = 'Uploading photos & face index to server...';
+                pct.textContent = '90%';
+                bar.style.width = '90%';
+                formData.append('facesMeta', JSON.stringify(facesMeta));
+
+                const res = await fetch(`/api/program/${encodeURIComponent(activeAdminSlug)}/photos`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Upload failed');
+
+                pct.textContent = '100%';
+                bar.style.width = '100%';
+                text.textContent = `Done! Uploaded ${data.added.length} photos (${data.program.totalFaces} total faces indexed).`;
+                await loadPrograms();
+                loadAdminProgram();
+            } catch (err) {
+                alert('Bulk upload error: ' + err.message);
+                box.classList.add('hidden');
+            }
+        }
+
+        window.reindexUnscannedPhotos = async function() {
+            if (!activeAdminSlug) return;
+            const unscanned = activeAdminPhotos.filter(p => p.faceCount === 0);
+            if (!unscanned.length) return alert('All photos already have faces indexed!');
+            await ensureModelsLoaded();
+            let done = 0;
+            for (const ph of unscanned) {
+                try {
+                    const img = await loadImageElement(ph.url);
+                    const faces = await detectAllFacesInImage(img, 0.30);
+                    await fetch(`/api/program/${encodeURIComponent(activeAdminSlug)}/photos/${encodeURIComponent(ph.id)}/faces`, {
+                        method: 'POST',
+                        headers: authHeaders({ 'Content-Type': 'application/json' }),
+                        body: JSON.stringify({ faces })
+                    });
+                    done++;
+                } catch (_) {}
+            }
+            alert(`Re-indexed ${done}/${unscanned.length} photos.`);
+            loadAdminProgram();
+        };
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

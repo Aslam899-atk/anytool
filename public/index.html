@@ -450,6 +450,17 @@
         const toolsCatalog = [
             // Smart Remote & Digital Attendance Standalone Apps
             {
+                id: "program-photos",
+                title: "Program AI Photo Finder",
+                titleMl: "പ്രോഗ്രാം AI ഫോട്ടോ ഫൈൻഡർ",
+                desc: "Event photo portal with AI face scan (front, speaking & side profile). Public/Private programs, Admin bulk upload & instant ZIP download.",
+                descMl: "പരിപാടി ഫോട്ടോകളിൽ നിന്ന് സ്വന്തം ഫേസ് സ്കാൻ ചെയ്ത് (സൈഡ് ആംഗിൾ സഹിതം) നിങ്ങളുടെ ഫോട്ടോകൾ മാത്രം ഡൗൺലോഡ് ചെയ്യാം. പബ്ലിക്/പ്രൈവറ്റ് & അഡ്മിൻ ബൾക്ക് അപ്‌ലോഡ്.",
+                category: "image",
+                categoryLabel: "AI Event Photos",
+                icon: "📸",
+                url: "/program"
+            },
+            {
                 id: "smart-remote",
                 title: "Smart Remote App",
                 titleMl: "സ്മാർട്ട് റിമോട്ട് ആപ്പ്",
@@ -691,12 +702,12 @@
             },
             {
                 id: "barcode-studio",
-                title: "Barcode Studio & Scanner",
-                titleMl: "ബാർകോഡ് സ്റ്റുഡിയോ & സ്കാനർ",
-                desc: "Generate CODE128, EAN-13, UPC-A, CODE39 barcodes and scan barcodes via camera or images.",
-                descMl: "എല്ലാത്തരം ബാർകോഡുകളും ജനറേറ്റ് ചെയ്യാനും സ്കാൻ ചെയ്യാനും.",
+                title: "All-in-One Barcode Studio & Multi-Scanner",
+                titleMl: "ഓൾ-ഇൻ-വൺ ബാർകോഡ് സ്റ്റുഡിയോ & മൾട്ടി-സ്കാനർ",
+                desc: "Generate 15+ 1D & 2D barcodes (CODE128, EAN-13/8, UPC, CODE39/93, Codabar, ITF-14, MSI, GS1 DataBar, PDF417, Aztec, Data Matrix) + scan multiple barcodes from one image.",
+                descMl: "15+ ബാർകോഡുകൾ (1D & 2D) നിർമ്മിക്കാനും ഒരേ ചിത്രത്തിലെ ഒന്നിലധികം ബാർകോഡുകൾ ഒരുമിച്ച് സ്കാൻ ചെയ്യാനും.",
                 category: "qr",
-                categoryLabel: "QR & Barcode",
+                categoryLabel: "1D & 2D Barcode",
                 icon: "🏷️",
                 url: "/barcode-tools"
             },
@@ -1093,138 +1104,6 @@
                 url: "/data-storage-converter"
             },
             {
-                id: "ean-13",
-                title: "EAN-13 / EAN-8 Barcode Studio",
-                titleMl: "EAN-13 ബാർകോഡ് സ്റ്റുഡിയോ",
-                desc: "Generate and scan EAN-13 & EAN-8 retail barcodes with PNG & SVG download.",
-                descMl: "EAN-13, EAN-8 ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "🏷️",
-                url: "/ean-13"
-            },
-            {
-                id: "upc-barcode",
-                title: "UPC-A / UPC-E Barcode Studio",
-                titleMl: "UPC-A ബാർകോഡ് സ്റ്റുഡിയോ",
-                desc: "Generate and scan UPC-A & UPC-E product barcodes with custom styling.",
-                descMl: "UPC-A, UPC-E ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "🛒",
-                url: "/upc-barcode"
-            },
-            {
-                id: "code-128",
-                title: "Code 128 Barcode Studio",
-                titleMl: "Code 128 ബാർകോഡ് സ്റ്റുഡിയോ",
-                desc: "Generate and scan high-density Code 128 alphanumeric barcodes.",
-                descMl: "Code 128 ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "📦",
-                url: "/code-128"
-            },
-            {
-                id: "code-39",
-                title: "Code 39 Barcode Studio",
-                titleMl: "Code 39 ബാർകോഡ് സ്റ്റുഡിയോ",
-                desc: "Generate and scan Code 39 industrial & ID barcodes.",
-                descMl: "Code 39 ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "🏭",
-                url: "/code-39"
-            },
-            {
-                id: "code-93",
-                title: "Code 93 Barcode Studio",
-                titleMl: "Code 93 ബാർകോഡ് സ്റ്റുഡിയോ",
-                desc: "Generate and scan compact Code 93 logistics barcodes.",
-                descMl: "Code 93 ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "🚚",
-                url: "/code-93"
-            },
-            {
-                id: "codabar",
-                title: "Codabar (NW-7) Barcode Studio",
-                titleMl: "Codabar ബാർകോഡ് സ്റ്റുഡിയോ",
-                desc: "Generate and scan Codabar barcodes used in libraries and blood banks.",
-                descMl: "Codabar ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "📚",
-                url: "/codabar"
-            },
-            {
-                id: "itf-barcode",
-                title: "ITF / ITF-14 Barcode Studio",
-                titleMl: "ITF-14 ബാർകോഡ് സ്റ്റുഡിയോ",
-                desc: "Generate and scan Interleaved 2 of 5 (ITF-14) carton barcodes.",
-                descMl: "ITF / ITF-14 ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "📦",
-                url: "/itf-barcode"
-            },
-            {
-                id: "msi-plessey",
-                title: "MSI Plessey Barcode Studio",
-                titleMl: "MSI Plessey ബാർകോഡ്",
-                desc: "Generate and scan MSI Plessey inventory & warehouse shelf barcodes.",
-                descMl: "MSI Plessey ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "🏬",
-                url: "/msi-plessey"
-            },
-            {
-                id: "databar",
-                title: "GS1 DataBar Barcode Studio",
-                titleMl: "GS1 DataBar ബാർകോഡ്",
-                desc: "Generate and scan GS1 DataBar coupons and fresh food barcodes.",
-                descMl: "GS1 DataBar ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "Barcode",
-                icon: "🍎",
-                url: "/databar"
-            },
-            {
-                id: "pdf417",
-                title: "PDF417 2D Barcode Studio",
-                titleMl: "PDF417 2D ബാർകോഡ്",
-                desc: "Generate and scan PDF417 stacked 2D barcodes for IDs and boarding passes.",
-                descMl: "PDF417 2D ബാർകോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "2D Barcode",
-                icon: "🪪",
-                url: "/pdf417"
-            },
-            {
-                id: "aztec-code",
-                title: "Aztec Code 2D Studio",
-                titleMl: "Aztec Code 2D സ്റ്റുഡിയോ",
-                desc: "Generate and scan Aztec 2D codes used in rail & flight tickets.",
-                descMl: "Aztec 2D കോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "2D Barcode",
-                icon: "✈️",
-                url: "/aztec-code"
-            },
-            {
-                id: "data-matrix",
-                title: "Data Matrix 2D Code Studio",
-                titleMl: "Data Matrix 2D സ്റ്റുഡിയോ",
-                desc: "Generate and scan high-density Data Matrix 2D codes.",
-                descMl: "Data Matrix 2D കോഡുകൾ നിർമ്മിക്കാനും സ്കാൻ ചെയ്യാനും.",
-                category: "qr",
-                categoryLabel: "2D Barcode",
-                icon: "⬛",
-                url: "/data-matrix"
-            },
-            {
                 id: "joystick",
                 title: "Wireless Game Boy & Joystick App",
                 titleMl: "വയർലെസ് ഗെയിം ജോയ്സ്റ്റിക് ആപ്പ്",
@@ -1256,39 +1135,6 @@
                 categoryLabel: "Calculators",
                 icon: "🧮",
                 url: "/calc-tools"
-            },
-            {
-                id: "json-formatter",
-                title: "JSON / SQL Formatter & UUID Generator",
-                titleMl: "JSON / SQL ഫോർമാറ്റർ & UUID",
-                desc: "Beautify, validate, and minify JSON or SQL queries, generate UUID v4, and preview Markdown.",
-                descMl: "JSON, SQL എന്നിവ ഫോർമാറ്റ് ചെയ്യാനും UUID ഉണ്ടാക്കാനും.",
-                category: "dev",
-                categoryLabel: "JSON / SQL",
-                icon: "🧾",
-                url: "/developer-tools"
-            },
-            {
-                id: "jwt-aes",
-                title: "JWT Decoder, AES-256 & Password Generator",
-                titleMl: "JWT ഡീകോഡർ, AES-256 & പാസ്‌വേഡ്",
-                desc: "Decode JWT tokens, encrypt/decrypt text with AES-256, and generate strong random passwords.",
-                descMl: "JWT ടോക്കൺ ഡീകോഡ് ചെയ്യാനും AES-256 എൻക്രിപ്ഷനും പാസ്‌വേഡ് ജനറേറ്ററും.",
-                category: "cyber",
-                categoryLabel: "JWT / AES",
-                icon: "🔐",
-                url: "/cyber-tools"
-            },
-            {
-                id: "word-counter-csv",
-                title: "Word Counter, Case Converter & CSV to JSON",
-                titleMl: "വേഡ് കൗണ്ടർ, കേസ് കൺവെർട്ടർ & CSV",
-                desc: "Count words/characters, convert camelCase/snake_case, remove duplicate lines, and convert CSV to JSON.",
-                descMl: "വാക്കുകൾ എണ്ണാനും, കേസ് മാറ്റാനും, CSV-യെ JSON ആക്കാനും.",
-                category: "text",
-                categoryLabel: "Word Counter",
-                icon: "📊",
-                url: "/text-tools"
             },
             // RTO Test
             {
@@ -1409,7 +1255,7 @@
 
                 return `
                     <div class="cyber-card group rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden bg-slate-950 border ${th.border} transition duration-300">
-                        <img src="${th.img}" alt="" loading="lazy" class="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-75 group-hover:scale-105 transition duration-500">
+                        <img src="${th.img}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/images/cards/${t.category}.svg';" class="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-55 group-hover:opacity-75 group-hover:scale-105 transition duration-500">
                         <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#070b14]/95 via-[#070b14]/80 to-[#070b14]/35"></div>
                         <button onclick="toggleFav('${t.id}', event)" class="relative z-10 self-end -mb-6 text-slate-400 hover:text-amber-400 transition" title="Bookmark">
                             ${isFav ? '★' : '☆'}

@@ -924,11 +924,24 @@ app.post('/api/joystick/send/:room', (req, res) => {
     res.json({ ok: true, listeners: clients ? clients.size : 0 });
 });
 
+const { createProgramRouter } = require('./routes/program');
+
 app.use('/api/fest', createFestRouter({
     getMongoDb: () => mongoDb,
     verifySyncToken,
     dataDir: path.join(__dirname, 'data')
 }));
+
+app.use('/api/program', createProgramRouter({
+    getMongoDb: () => mongoDb,
+    verifySyncToken,
+    dataDir: path.join(__dirname, 'data'),
+    uploadsBaseDir: path.join(__dirname, 'public', 'uploads')
+}));
+
+app.get('/program', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'program.html'));
+});
 
 app.get('/fest', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'fest.html'));

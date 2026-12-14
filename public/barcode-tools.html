@@ -3,23 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Free Barcode Generator &amp; Scanner Online - Create &amp; Read Barcodes | AnyTool</title>
-    <meta name="description" content="Generate and scan barcodes online for free. Supports CODE128, EAN-13, UPC-A, CODE39, ITF-14, MSI barcodes. Camera and image scanning with instant decode.">
-    <meta name="keywords" content="barcode generator, barcode scanner online, free barcode maker, CODE128, EAN-13, UPC barcode, barcode reader camera, scan barcode from image">
+    <title>All-in-One Barcode Studio - Generate &amp; Multi-Scan Barcodes | AnyTool</title>
+    <meta name="description" content="Generate and scan all 1D &amp; 2D barcodes in one page: CODE128, EAN-13, EAN-8, UPC-A, UPC-E, CODE39, CODE93, Codabar, ITF-14, MSI Plessey, GS1 DataBar, PDF417, Aztec, Data Matrix. Multi-barcode image scanner included.">
+    <meta name="keywords" content="barcode generator, multi barcode scanner, scan multiple barcodes in one image, CODE128, EAN-13, UPC-A, CODE39, CODE93, Codabar, ITF-14, MSI Plessey, GS1 DataBar, PDF417, Aztec Code, Data Matrix">
     <link rel="canonical" href="https://any-tools.onrender.com/barcode-tools">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://any-tools.onrender.com/barcode-tools">
-    <meta property="og:title" content="Free Barcode Generator &amp; Scanner | AnyTool">
-    <meta property="og:description" content="Generate custom barcodes in CODE128, EAN-13, UPC-A, CODE39, ITF-14 formats and scan barcodes from camera or image. 100% free.">
+    <meta property="og:title" content="All-in-One Barcode Studio - Generator &amp; Multi-Barcode Scanner | AnyTool">
+    <meta property="og:description" content="Generate 15+ 1D &amp; 2D barcode formats and scan multiple barcodes from a single image or live camera. 100% free &amp; private.">
 
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "AnyTool Barcode Studio",
+      "name": "AnyTool All-in-One Barcode Studio",
       "url": "https://any-tools.onrender.com/barcode-tools",
-      "description": "Free barcode generator and scanner supporting CODE128, EAN-13, UPC-A, CODE39, ITF-14 and more.",
+      "description": "Free all-in-one barcode generator (15+ 1D & 2D formats), bulk generator, and multi-barcode image & camera scanner.",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "All",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -27,12 +27,15 @@
     </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    
-    <!-- JsBarcode for generation -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- bwip-js for REAL 1D & 2D barcode generation (Code93, GS1 DataBar, PDF417, Aztec, DataMatrix, EAN, UPC, etc.) -->
+    <script src="https://cdn.jsdelivr.net/npm/bwip-js@4.5.1/dist/bwip-js-min.js"></script>
+    <!-- JsBarcode for crisp SVG export on standard 1D formats -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" integrity="sha384-tOUygabpHGzWXpKv3qJM5f9tSgU6p5f4ooCayrNDwzm3/3/CDMzgHMLQZiMMGghV" crossorigin="anonymous"></script>
-    <!-- html5-qrcode for barcode scanning -->
+    <!-- html5-qrcode for universal barcode/QR scanning fallback -->
     <script src="https://unpkg.com/html5-qrcode" integrity="sha384-8GEJdirt7OvFgxhruTRoBm/DjHR65UAExCYejP7ePTa5Pk+iF2/UNJdpS4sZvmLj" crossorigin="anonymous"></script>
+    <!-- JSZip for bulk ZIP export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -40,15 +43,28 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#06b6d4">
 
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-mono { font-family: 'JetBrains Mono', monospace; }
         .mode-tab.active {
-            background-color: #ffffff;
-            color: #4338ca;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: #020617;
+            font-weight: 800;
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+        }
+        .fmt-pill.active {
+            background-color: #06b6d4;
+            color: #020617;
+            border-color: #06b6d4;
+            font-weight: 800;
+        }
+        @media print {
+            nav, header, footer, .no-print { display: none !important; }
+            #bulkSection { display: block !important; max-width: 100% !important; }
+            #bcBulkGrid { grid-template-columns: repeat(3, 1fr) !important; }
+            body { background: white !important; color: black !important; }
         }
     </style>
     <link rel="stylesheet" href="/css/theme.css">
@@ -59,16 +75,16 @@
     <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
-                <a href="/" class="flex items-center space-x-2.5">
-                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg shadow-sm border border-slate-200/80 hover:scale-105 transition">
-                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">AnyTool<span class="text-slate-800">.io</span></span>
+                <a href="/" class="flex items-center space-x-2.5 group">
+                    <img src="/favicon-32x32.png" alt="AnyTool Logo" class="w-8 h-8 rounded-lg shadow-sm border border-slate-700 group-hover:scale-105 transition">
+                    <span class="text-2xl font-black tracking-tight bg-gradient-to-r from-cyan-400 to-teal-300 bg-clip-text text-transparent">AnyTool<span class="text-pink-500">.io</span></span>
                 </a>
-                <div class="flex items-center space-x-3 sm:space-x-5">
-                    <a href="/qr-tools" class="text-xs sm:text-sm font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-200 transition flex items-center space-x-1.5">
-                        <span>⚡</span>
-                        <span>QR Code Studio &rarr;</span>
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <a href="/qr-tools" class="text-xs font-bold text-cyan-300 hover:text-cyan-200 bg-cyan-950/60 px-3 py-1.5 rounded-xl border border-cyan-800/60 transition flex items-center space-x-1.5">
+                        <span>📱</span>
+                        <span class="hidden sm:inline">QR Code Studio</span>
                     </a>
-                    <a href="/" class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-teal-600 transition">
+                    <a href="/" class="text-xs font-semibold text-slate-300 hover:text-cyan-400 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700 transition">
                         &larr; All Tools
                     </a>
                 </div>
@@ -77,424 +93,983 @@
     </nav>
 
     <!-- Hero Header -->
-    <header class="bg-gradient-to-b from-teal-50/60 via-white to-transparent py-8 px-4 text-center">
-        <div class="max-w-4xl mx-auto">
-            <div class="inline-flex items-center space-x-2 px-3 py-1 bg-teal-50 text-teal-700 rounded-full text-xs font-bold mb-3 border border-teal-200">
-                <span>📊 Barcode Studio &bull; Generator &amp; Scanner</span>
+    <header class="pt-8 pb-5 px-4 text-center">
+        <div class="max-w-4xl mx-auto space-y-3">
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1 bg-cyan-950/60 text-cyan-300 rounded-full text-xs font-bold border border-cyan-800/60">
+                <span>🏷️ All 15+ Formats (1D &amp; 2D) • Multi-Barcode Image Scanner • 100% Free</span>
             </div>
-            <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight mb-3">
-                Barcode <span class="bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">Studio</span>
+            <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight">
+                Barcode <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 bg-clip-text text-transparent">Studio</span>
             </h1>
-            <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mb-6">
-                Generate professional barcodes in CODE128, EAN-13, UPC-A, CODE39, ITF-14, and more. Or scan barcodes from camera &amp; image files.
+            <p class="text-slate-400 text-xs sm:text-base max-w-2xl mx-auto">
+                One unified page for every barcode format: generate CODE128, EAN-13/8, UPC-A/E, CODE39, CODE93, Codabar, ITF-14, MSI, GS1 DataBar, PDF417, Aztec &amp; Data Matrix — or <strong class="text-cyan-300">scan multiple barcodes in a single image</strong>!
             </p>
 
             <!-- Mode Switcher -->
-            <div class="inline-flex flex-wrap sm:flex-nowrap p-1.5 bg-slate-200/70 rounded-2xl shadow-inner max-w-xl w-full justify-center gap-1">
-                <button id="modeGenBtn" onclick="switchBcMode('gen')" class="mode-tab active flex-1 py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-1.5">
+            <div class="inline-flex flex-wrap sm:flex-nowrap p-1.5 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl max-w-xl w-full justify-center gap-1 mt-2">
+                <button id="modeGenBtn" onclick="switchBcMode('gen')" class="mode-tab active flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-1.5">
                     <span>🏷️ Generate</span>
                 </button>
-                <button id="modeScanBtn" onclick="switchBcMode('scan')" class="mode-tab flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-1.5">
-                    <span>📷 Scan</span>
+                <button id="modeScanBtn" onclick="switchBcMode('scan')" class="mode-tab flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition-all duration-200 flex items-center justify-center space-x-1.5">
+                    <span>📷 Multi-Scan</span>
                 </button>
-                <button id="modeBulkBtn" onclick="switchBcMode('bulk')" class="mode-tab flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-1.5">
-                    <span>📦 Bulk Generate</span>
+                <button id="modeBulkBtn" onclick="switchBcMode('bulk')" class="mode-tab flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition-all duration-200 flex items-center justify-center space-x-1.5">
+                    <span>📦 Bulk Studio</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- SECTION 1: BARCODE GENERATOR -->
-    <main id="generatorSection" class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <main id="generatorSection" class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full">
+        <!-- Quick Format Selector Pills -->
+        <div class="mb-6 bg-slate-900/70 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Select Format (1D &amp; 2D)</span>
+                <span id="fmtCategoryBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950/60 text-cyan-300 border border-cyan-800/60">1D Universal</span>
+            </div>
+            <div id="formatPills" class="flex flex-wrap gap-1.5"></div>
+        </div>
 
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <!-- LEFT: Options -->
             <div class="lg:col-span-7 space-y-6">
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
-                    <div class="flex items-center space-x-3 mb-2">
-                        <span class="w-8 h-8 rounded-full bg-teal-600 text-white font-extrabold flex items-center justify-center text-sm shadow">1</span>
-                        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Configure Barcode</h2>
+                <div class="bg-slate-900/80 rounded-3xl p-6 sm:p-7 border border-slate-800 shadow-xl space-y-5">
+                    <div class="flex items-center space-x-3 border-b border-slate-800 pb-3">
+                        <span class="w-7 h-7 rounded-full bg-cyan-500 text-slate-950 font-black flex items-center justify-center text-xs shadow">1</span>
+                        <h2 class="text-base sm:text-lg font-bold text-white">Configure Barcode</h2>
                     </div>
 
-                    <!-- Barcode Format -->
+                    <!-- Format Dropdown -->
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Barcode Format</label>
-                        <select id="bcFormat" class="w-full bg-slate-800 border border-slate-700 text-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                            <option value="CODE128" selected>CODE128 (Universal)</option>
-                            <option value="EAN13">EAN-13 (13-digit)</option>
-                            <option value="UPC">UPC-A (12-digit)</option>
-                            <option value="CODE39">CODE39 (Alphanumeric)</option>
-                            <option value="ITF14">ITF-14 (14-digit)</option>
-                            <option value="MSI">MSI (Numeric)</option>
-                            <option value="pharmacode">Pharmacode (Pharmaceutical)</option>
-                            <option value="codabar">Codabar (Libraries/Blood Banks)</option>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Barcode Format</label>
+                        <select id="bcFormat" class="w-full bg-slate-950 border border-slate-700 text-slate-100 rounded-xl px-4 py-3 text-sm font-bold focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                            <optgroup label="1D Linear — Retail &amp; Universal">
+                                <option value="CODE128" selected>CODE 128 (Universal Alphanumeric)</option>
+                                <option value="EAN13">EAN-13 (13-digit Retail)</option>
+                                <option value="EAN8">EAN-8 (8-digit Small Retail)</option>
+                                <option value="UPC">UPC-A (12-digit North America Retail)</option>
+                                <option value="UPCE">UPC-E (8-digit Compact UPC)</option>
+                            </optgroup>
+                            <optgroup label="1D Linear — Logistics, Industrial &amp; Special">
+                                <option value="CODE39">CODE 39 (Industrial / ID)</option>
+                                <option value="CODE93">CODE 93 (High-Density Alphanumeric)</option>
+                                <option value="CODABAR">Codabar / NW-7 (Libraries / Blood Banks)</option>
+                                <option value="ITF14">ITF-14 (14-digit Carton)</option>
+                                <option value="ITF">ITF (Interleaved 2 of 5)</option>
+                                <option value="MSI">MSI Plessey (Warehouse / Inventory)</option>
+                                <option value="DATABAR">GS1 DataBar (Fresh Food / Coupons)</option>
+                                <option value="PHARMACODE">Pharmacode (Pharmaceutical)</option>
+                            </optgroup>
+                            <optgroup label="2D Stacked &amp; Matrix Codes">
+                                <option value="PDF417">PDF417 (ID Cards / Boarding Passes)</option>
+                                <option value="AZTEC">Aztec Code (Rail / Flight Tickets)</option>
+                                <option value="DATAMATRIX">Data Matrix (Electronics / Pharma)</option>
+                            </optgroup>
                         </select>
-                        <p id="bcFormatHint" class="text-[11px] text-slate-500 mt-1.5">CODE128 accepts any text/number, most versatile barcode format.</p>
+                        <p id="bcFormatHint" class="text-[11px] text-cyan-300/80 mt-1.5 font-medium"></p>
                     </div>
 
                     <!-- Barcode Value -->
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">Barcode Value / Data</label>
-                        <input id="bcValue" type="text" value="AnyTool-2026" placeholder="Enter barcode data..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm font-mono focus:ring-2 focus:ring-teal-500 focus:outline-none">
-                        <p class="text-[11px] text-slate-500 mt-1">This text/number is encoded into the barcode.</p>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Barcode Value / Data</label>
+                        <textarea id="bcValue" rows="2" placeholder="Enter barcode data..." class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl px-4 py-3 text-sm font-mono focus:ring-2 focus:ring-cyan-500 focus:outline-none resize-y">AnyTool-2026</textarea>
+                        <p class="text-[11px] text-slate-500 mt-1">Updates live as you type. Multi-line text works for PDF417, Aztec &amp; Data Matrix.</p>
                     </div>
 
-                    <!-- Customization Grid -->
+                    <!-- Sliders -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Bar Height</label>
-                            <input id="bcHeight" type="range" min="30" max="150" value="80" class="w-full accent-teal-600">
-                            <span id="bcHeightVal" class="text-[11px] font-mono text-slate-500">80px</span>
+                        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <label class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+                                <span>Scale / Size</span>
+                                <span id="bcScaleVal" class="font-mono text-cyan-400">3x</span>
+                            </label>
+                            <input id="bcScale" type="range" min="1" max="6" step="1" value="3" class="w-full accent-cyan-500">
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Bar Width</label>
-                            <input id="bcWidth" type="range" min="1" max="4" step="0.5" value="2" class="w-full accent-teal-600">
-                            <span id="bcWidthVal" class="text-[11px] font-mono text-slate-500">2x</span>
+                        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <label class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+                                <span>Bar Height</span>
+                                <span id="bcHeightVal" class="font-mono text-cyan-400">14mm</span>
+                            </label>
+                            <input id="bcHeight" type="range" min="5" max="40" value="14" class="w-full accent-cyan-500">
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">Margin</label>
-                            <input id="bcMargin" type="range" min="0" max="30" value="10" class="w-full accent-teal-600">
-                            <span id="bcMarginVal" class="text-[11px] font-mono text-slate-500">10px</span>
+                        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                            <label class="flex justify-between text-xs font-bold text-slate-300 mb-1">
+                                <span>Padding</span>
+                                <span id="bcPaddingVal" class="font-mono text-cyan-400">10px</span>
+                            </label>
+                            <input id="bcPadding" type="range" min="0" max="24" value="10" class="w-full accent-cyan-500">
                         </div>
                     </div>
 
                     <!-- Colors & Display Text -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-800/60 p-4 rounded-2xl border border-slate-700">
-                        <div>
-                            <span class="block text-xs font-semibold text-slate-600 mb-1">Line Color</span>
-                            <input id="bcLineColor" type="color" value="#000000" class="w-12 h-10 p-0.5 border border-slate-300 rounded-lg cursor-pointer">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                        <div class="flex items-center justify-between sm:block">
+                            <span class="block text-xs font-semibold text-slate-400 mb-1">Bar Color</span>
+                            <input id="bcLineColor" type="color" value="#000000" class="w-12 h-9 p-0.5 bg-slate-900 border border-slate-700 rounded-lg cursor-pointer">
                         </div>
-                        <div>
-                            <span class="block text-xs font-semibold text-slate-600 mb-1">Background</span>
-                            <input id="bcBgColor" type="color" value="#ffffff" class="w-12 h-10 p-0.5 border border-slate-300 rounded-lg cursor-pointer">
+                        <div class="flex items-center justify-between sm:block">
+                            <span class="block text-xs font-semibold text-slate-400 mb-1">Background</span>
+                            <input id="bcBgColor" type="color" value="#ffffff" class="w-12 h-9 p-0.5 bg-slate-900 border border-slate-700 rounded-lg cursor-pointer">
                         </div>
-                        <div class="flex items-center space-x-2 pt-5">
-                            <input id="bcShowText" type="checkbox" checked class="w-4 h-4 text-teal-600 rounded">
-                            <label for="bcShowText" class="text-xs font-semibold text-slate-700">Show Text Below</label>
+                        <div class="flex items-center space-x-2 sm:pt-5">
+                            <input id="bcShowText" type="checkbox" checked class="w-4 h-4 accent-cyan-500 rounded">
+                            <label for="bcShowText" class="text-xs font-semibold text-slate-200 cursor-pointer">Show Text Below</label>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- RIGHT: Live Preview & Download -->
-            <div class="lg:col-span-5 sticky top-24">
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-xl space-y-6 text-center">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+                <div class="bg-slate-900/80 rounded-3xl p-6 sm:p-7 border border-slate-800 shadow-2xl space-y-5 text-center">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                         <div class="flex items-center space-x-2">
-                            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white font-extrabold flex items-center justify-center text-xs shadow">2</span>
-                            <h3 class="font-bold text-slate-900 text-lg">Live Preview</h3>
+                            <span class="w-7 h-7 rounded-full bg-emerald-500 text-slate-950 font-black flex items-center justify-center text-xs shadow">2</span>
+                            <h3 class="font-bold text-white text-base sm:text-lg">Live Preview</h3>
                         </div>
+                        <span id="previewFmtBadge" class="text-[10px] font-mono px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700">CODE128</span>
                     </div>
 
-                    <!-- SVG Canvas Container -->
-                    <div class="flex items-center justify-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300 min-h-[200px]">
-                        <svg id="barcodePreviewSvg"></svg>
+                    <!-- Render Canvas Container -->
+                    <div class="flex items-center justify-center p-6 bg-white rounded-2xl border border-slate-700 min-h-[200px] overflow-auto">
+                        <canvas id="barcodePreviewCanvas" class="max-w-full h-auto"></canvas>
+                        <svg id="barcodeSvgHidden" class="hidden"></svg>
                     </div>
-                    <div id="bcError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl"></div>
+                    <div id="bcError" class="hidden text-xs font-semibold text-rose-300 bg-rose-950/60 border border-rose-800/70 p-3 rounded-xl text-left"></div>
 
                     <!-- Download Buttons -->
-                    <div class="grid grid-cols-2 gap-3 pt-2">
-                        <button id="dlPng" class="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white font-extrabold py-3 px-4 rounded-2xl shadow-lg shadow-teal-500/20 transition text-sm flex items-center justify-center space-x-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            <span>Download PNG</span>
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <button id="dlPng" class="bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-400 hover:to-teal-400 text-slate-950 font-extrabold py-3 px-4 rounded-2xl shadow-lg shadow-cyan-500/20 transition text-sm flex items-center justify-center space-x-2">
+                            <span>⬇️ PNG</span>
                         </button>
-                        <button id="dlSvg" class="bg-white hover:bg-slate-50 text-teal-700 font-extrabold py-3 px-4 rounded-2xl border-2 border-teal-300 transition text-sm flex items-center justify-center space-x-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            <span>Download SVG</span>
+                        <button id="dlSvg" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 font-extrabold py-3 px-4 rounded-2xl border border-slate-700 transition text-sm flex items-center justify-center space-x-2">
+                            <span>📐 SVG</span>
                         </button>
                     </div>
+                    <button id="copyImgBtn" class="w-full bg-slate-950/70 hover:bg-slate-800 text-slate-200 font-bold py-2.5 px-4 rounded-xl border border-slate-700/80 transition text-xs">
+                        📋 Copy Image to Clipboard
+                    </button>
                 </div>
             </div>
-
         </div>
     </main>
 
-    <!-- SECTION 2: BARCODE SCANNER -->
-    <main id="scannerSection" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full space-y-8">
-        <div class="bg-slate-900/80 rounded-3xl shadow-2xl border border-slate-800 p-6 sm:p-10 space-y-8">
-            
+    <!-- SECTION 2: MULTI-BARCODE SCANNER -->
+    <main id="scannerSection" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full space-y-6">
+        <div class="bg-slate-900/80 rounded-3xl shadow-2xl border border-slate-800 p-6 sm:p-8 space-y-6">
+            <!-- Engine Status Banner -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-950/70 border border-slate-800 rounded-2xl px-4 py-3 text-xs">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="font-bold text-white">Multi-Barcode Detection Active</span>
+                </div>
+                <span id="scannerEngineInfo" class="font-mono text-[11px] text-cyan-300">Checking engine...</span>
+            </div>
+
             <!-- Scanner Sub-Tabs -->
-            <div class="flex border-b border-slate-200">
-                <button id="tabBcFileBtn" class="flex-1 py-3 text-center font-bold text-sm border-b-2 border-teal-600 text-teal-600 focus:outline-none">
-                    📁 Upload Barcode Image
+            <div class="flex border-b border-slate-800">
+                <button id="tabBcFileBtn" class="flex-1 py-3 text-center font-bold text-sm border-b-2 border-cyan-400 text-cyan-300 focus:outline-none">
+                    📁 Upload Image(s) — Multi-Scan
                 </button>
-                <button id="tabBcCamBtn" class="flex-1 py-3 text-center font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 focus:outline-none">
+                <button id="tabBcCamBtn" class="flex-1 py-3 text-center font-bold text-sm border-b-2 border-transparent text-slate-400 hover:text-white focus:outline-none">
                     📷 Live Camera Scan
                 </button>
             </div>
 
             <!-- File Upload -->
             <div id="bcFileContainer" class="space-y-4">
-                <div id="bcDropzone" class="border-2 border-dashed border-slate-300 rounded-2xl p-10 text-center hover:border-teal-500 hover:bg-teal-50/20 transition cursor-pointer bg-slate-50" onclick="document.getElementById('bcScanFileInput').click()">
-                    <div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mx-auto mb-3 shadow-sm">
-                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <div id="bcDropzone" class="border-2 border-dashed border-slate-700 rounded-2xl p-8 sm:p-10 text-center hover:border-cyan-400 hover:bg-cyan-950/20 transition cursor-pointer bg-slate-950/50" onclick="document.getElementById('bcScanFileInput').click()">
+                    <div class="w-16 h-16 rounded-2xl bg-cyan-950/60 border border-cyan-800/60 text-cyan-300 flex items-center justify-center mx-auto mb-3 text-2xl">
+                        🖼️
                     </div>
-                    <p class="text-sm font-bold text-slate-800">Click to upload barcode image or drag &amp; drop</p>
-                    <p class="text-xs text-slate-500 mt-1">PNG, JPG, WEBP</p>
-                    <input type="file" id="bcScanFileInput" accept="image/*" class="hidden">
+                    <p class="text-sm sm:text-base font-bold text-white">Upload image(s) with one or multiple barcodes</p>
+                    <p class="text-xs text-slate-400 mt-1">Detects ALL barcodes in the same image (EAN, UPC, Code128, Code39, Code93, Codabar, ITF, PDF417, Aztec, DataMatrix, QR)</p>
+                    <p class="text-[11px] text-cyan-400/80 mt-2 font-mono">PNG, JPG, WEBP • Multiple files supported</p>
+                    <input type="file" id="bcScanFileInput" accept="image/*" multiple class="hidden">
                 </div>
+
+                <!-- Scan Progress -->
+                <div id="scanProgress" class="hidden bg-slate-950/70 border border-cyan-800/50 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-5 h-5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></div>
+                        <span id="scanProgressText" class="text-xs font-bold text-cyan-200">Scanning image for all barcodes...</span>
+                    </div>
+                    <span id="scanProgressStep" class="text-[11px] font-mono text-slate-400"></span>
+                </div>
+
+                <!-- Annotated Image Preview(s) -->
+                <div id="annotatedPreviews" class="hidden space-y-4"></div>
             </div>
 
             <!-- Live Camera -->
             <div id="bcCamContainer" class="hidden space-y-4">
-                <div id="bcReader" class="w-full max-w-md mx-auto overflow-hidden rounded-2xl border border-slate-200 shadow-sm bg-black"></div>
+                <div class="flex items-center justify-center gap-3 text-xs">
+                    <label class="inline-flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 cursor-pointer">
+                        <input id="camContinuousMode" type="checkbox" checked class="accent-cyan-500 w-4 h-4">
+                        <span class="font-bold text-slate-200">Keep scanning multiple barcodes continuously</span>
+                    </label>
+                </div>
+                <div id="bcReader" class="w-full max-w-md mx-auto overflow-hidden rounded-2xl border border-slate-700 shadow-lg bg-black min-h-[220px]"></div>
                 <div class="text-center space-x-3">
-                    <button id="bcStartCamBtn" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow transition">
+                    <button id="bcStartCamBtn" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold py-2.5 px-6 rounded-xl text-sm shadow transition">
                         Start Camera Scan
                     </button>
-                    <button id="bcStopCamBtn" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow transition hidden">
+                    <button id="bcStopCamBtn" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow transition hidden">
                         Stop Camera
                     </button>
                 </div>
             </div>
 
-            <!-- Result -->
-            <div id="bcResultBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-6 space-y-3">
-                <div class="flex items-center justify-between">
+            <!-- Results List (Supports 1 or Many Barcodes) -->
+            <div id="bcResultBox" class="hidden bg-emerald-950/30 border border-emerald-700/60 rounded-2xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-800/50 pb-3">
                     <div class="flex items-center space-x-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-900">Decoded Barcode</span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span id="bcResultCount" class="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-300">Decoded Barcodes (0)</span>
                     </div>
-                    <button id="bcCopyBtn" class="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3 py-1.5 rounded-lg shadow-sm transition">Copy</button>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button id="bcDeepScanBtn" onclick="runDeepRescan()" class="hidden text-xs font-bold text-cyan-200 bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-700/70 px-3 py-1.5 rounded-lg transition">
+                            🔍 Deep Scan Regions
+                        </button>
+                        <button id="bcCopyAllBtn" class="text-xs font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-3 py-1.5 rounded-lg transition">
+                            Copy All
+                        </button>
+                        <button id="bcExportCsvBtn" class="text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg transition">
+                            CSV
+                        </button>
+                        <button id="bcExportTxtBtn" class="text-xs font-bold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg transition">
+                            TXT
+                        </button>
+                        <button id="bcClearBtn" class="text-xs font-bold text-rose-300 bg-rose-950/60 hover:bg-rose-900/60 border border-rose-800/60 px-3 py-1.5 rounded-lg transition">
+                            Clear
+                        </button>
+                    </div>
                 </div>
-                <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-inner">
-                    <p id="bcResultText" class="text-sm font-mono text-slate-800 break-all select-all"></p>
-                </div>
+                <div id="bcResultList" class="space-y-2.5"></div>
             </div>
+
+            <!-- Empty/Error message -->
+            <div id="bcScanError" class="hidden bg-amber-950/40 border border-amber-700/60 rounded-2xl p-4 text-xs text-amber-200"></div>
         </div>
     </main>
 
-    <footer class="bg-slate-900/80 border-t border-slate-800 py-8 px-4 text-center mt-12 text-slate-500 text-xs sm:text-sm">
-        <p>&copy; 2026 AnyTool.io &bull; Barcode Studio &bull; 100% Free</p>
+    <!-- SECTION 3: BULK BARCODE STUDIO -->
+    <main id="bulkSection" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full space-y-6">
+        <div class="bg-slate-900/80 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl space-y-5 no-print">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-white">📦 Bulk Barcode Generator</h2>
+                    <p class="text-xs text-slate-400">Generate up to 100 barcodes at once in any 1D or 2D format using Pattern (<code class="text-cyan-300">{i}</code>) or Custom List.</p>
+                </div>
+                <div class="inline-flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+                    <button type="button" id="bcBulkPatBtn" onclick="setBcBulkMode('pattern')" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950">Pattern</button>
+                    <button type="button" id="bcBulkListBtn" onclick="setBcBulkMode('list')" class="px-3 py-1.5 rounded-lg text-slate-400">Custom List</button>
+                </div>
+            </div>
+
+            <div id="bcBulkPatPanel" class="space-y-3">
+                <input id="bcBulkTpl" type="text" value="ITEM-{i}" placeholder="e.g. ITEM-{i} or 890123400{i}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm font-mono text-white">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                    <select id="bcBulkSeq" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-bold text-slate-200">
+                        <option value="numbers">Numbers (1..100)</option>
+                        <option value="upper">Letters (A..Z)</option>
+                    </select>
+                    <input id="bcBulkStart" type="text" value="1" placeholder="Start (1 or A)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white">
+                    <input id="bcBulkEnd" type="text" value="10" placeholder="End (10 or J)" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-mono text-white">
+                    <select id="bcBulkPad" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 font-bold text-slate-200">
+                        <option value="0">Pad: None</option>
+                        <option value="2">Pad: 01</option>
+                        <option value="3">Pad: 001</option>
+                        <option value="4">Pad: 0001</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="bcBulkListPanel" class="hidden">
+                <textarea id="bcBulkList" rows="4" placeholder="ITEM-001&#10;ITEM-002&#10;ITEM-003" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm font-mono text-white"></textarea>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs pt-2 border-t border-slate-800">
+                <select id="bcBulkFmt" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 font-bold text-slate-200">
+                    <option value="CODE128">CODE 128</option>
+                    <option value="EAN13">EAN-13</option>
+                    <option value="EAN8">EAN-8</option>
+                    <option value="UPC">UPC-A</option>
+                    <option value="UPCE">UPC-E</option>
+                    <option value="CODE39">CODE 39</option>
+                    <option value="CODE93">CODE 93</option>
+                    <option value="CODABAR">Codabar</option>
+                    <option value="ITF14">ITF-14</option>
+                    <option value="ITF">ITF</option>
+                    <option value="MSI">MSI Plessey</option>
+                    <option value="DATABAR">GS1 DataBar</option>
+                    <option value="PDF417">PDF417 (2D)</option>
+                    <option value="AZTEC">Aztec (2D)</option>
+                    <option value="DATAMATRIX">Data Matrix (2D)</option>
+                </select>
+                <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-xl border border-slate-700">
+                    <span class="font-bold text-slate-400">Bar:</span>
+                    <input id="bcBulkFg" type="color" value="#0f172a" class="w-6 h-6 border-0 bg-transparent cursor-pointer">
+                </div>
+                <div class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-xl border border-slate-700">
+                    <span class="font-bold text-slate-400">BG:</span>
+                    <input id="bcBulkBg" type="color" value="#ffffff" class="w-6 h-6 border-0 bg-transparent cursor-pointer">
+                </div>
+                <label class="flex items-center gap-1.5 bg-slate-950 px-3 py-2 rounded-xl border border-slate-700 font-bold text-slate-200 cursor-pointer">
+                    <input id="bcBulkText" type="checkbox" checked class="w-4 h-4 accent-cyan-500"> Show Text
+                </label>
+                <button type="button" onclick="generateBulkBarcodes()" class="py-2 px-4 bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950 font-extrabold rounded-xl shadow">⚡ Generate</button>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <button type="button" id="bcBulkZipBtn" onclick="downloadBulkBarcodeZip()" class="hidden px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs rounded-xl transition">📦 Download All ZIP</button>
+                <button type="button" id="bcBulkPrintBtn" onclick="window.print()" class="hidden px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs rounded-xl border border-slate-700 transition">🖨️ Print Sheet</button>
+            </div>
+        </div>
+        <div id="bcBulkGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-800 py-8 px-4 text-center mt-12 text-slate-500 text-xs">
+        <p>&copy; 2026 AnyTool.io &bull; All-in-One Barcode Studio (15+ Formats &amp; Multi-Scan) &bull; 100% Free &amp; Private</p>
     </footer>
 
     <script>
+        // === FORMAT DEFINITIONS (ALL 1D & 2D IN ONE PLACE) ===
+        const FORMAT_META = {
+            CODE128:    { label: 'CODE 128',     bwip: 'code128',            jsbc: 'CODE128',    cat: '1D Universal',  is2d: false, def: 'AnyTool-2026',          hint: 'Accepts any ASCII text or numbers. Most versatile universal barcode.' },
+            EAN13:      { label: 'EAN-13',       bwip: 'ean13',              jsbc: 'EAN13',      cat: '1D Retail',     is2d: false, def: '5901234123457',         hint: '12 or 13 digits (13th check digit auto-validated/calculated). E.g. 590123412345' },
+            EAN8:       { label: 'EAN-8',        bwip: 'ean8',               jsbc: 'EAN8',       cat: '1D Retail',     is2d: false, def: '96385074',              hint: '7 or 8 digits for small retail packaging. E.g. 9638507' },
+            UPC:        { label: 'UPC-A',        bwip: 'upca',               jsbc: 'UPC',        cat: '1D Retail',     is2d: false, def: '012345678905',          hint: '11 or 12 digits for North American retail products.' },
+            UPCE:       { label: 'UPC-E',        bwip: 'upce',               jsbc: 'UPCE',       cat: '1D Retail',     is2d: false, def: '0123456',               hint: '6 to 8 digits compact UPC barcode.' },
+            CODE39:     { label: 'CODE 39',      bwip: 'code39',             jsbc: 'CODE39',     cat: '1D Industrial', is2d: false, def: 'ANYTOOL-39',            hint: 'Uppercase letters A-Z, digits 0-9, and - . $ / + % SPACE.' },
+            CODE93:     { label: 'CODE 93',      bwip: 'code93',             jsbc: null,         cat: '1D Logistics',  is2d: false, def: 'CODE93-TEST',           hint: 'Compact high-density alphanumeric barcode with built-in checksums.' },
+            CODABAR:    { label: 'Codabar',      bwip: 'rationalizedCodabar',jsbc: 'codabar',    cat: '1D Special',    is2d: false, def: 'A12345B',               hint: 'Digits, - $ : / . + with start/stop letters A, B, C, or D.' },
+            ITF14:      { label: 'ITF-14',       bwip: 'itf14',              jsbc: 'ITF14',      cat: '1D Logistics',  is2d: false, def: '12345678901231',        hint: '13 or 14 digits for shipping cartons and outer cases.' },
+            ITF:        { label: 'ITF',          bwip: 'interleaved2of5',    jsbc: 'ITF',        cat: '1D Logistics',  is2d: false, def: '1234567890',            hint: 'Even number of digits (Interleaved 2 of 5).' },
+            MSI:        { label: 'MSI Plessey',  bwip: 'msi',                jsbc: 'MSI',        cat: '1D Inventory',  is2d: false, def: '12345678',              hint: 'Numeric only. Used in warehouses and retail shelving.' },
+            DATABAR:    { label: 'GS1 DataBar',  bwip: 'databaromni',        jsbc: null,         cat: '1D Retail',     is2d: false, def: '(01)01234567890128',    hint: '14-digit GTIN format e.g. (01)01234567890128 for fresh produce & coupons.' },
+            PHARMACODE: { label: 'Pharmacode',   bwip: 'pharmacode',         jsbc: 'pharmacode', cat: '1D Pharma',     is2d: false, def: '1234',                  hint: 'Numeric value between 3 and 131070 for pharmaceutical packaging.' },
+            PDF417:     { label: 'PDF417',       bwip: 'pdf417',             jsbc: null,         cat: '2D Stacked',    is2d: true,  def: 'PASSENGER: ANYTOOL\nFLIGHT: AI-2026\nSEAT: 14A', hint: 'Stacked 2D barcode for ID cards, driver licenses & boarding passes.' },
+            AZTEC:      { label: 'Aztec Code',   bwip: 'azteccode',          jsbc: null,         cat: '2D Matrix',     is2d: true,  def: 'TICKET-RAIL-2026-ANYTOOL', hint: 'Central bullseye 2D matrix used in rail & airline mobile tickets.' },
+            DATAMATRIX: { label: 'Data Matrix',  bwip: 'datamatrix',         jsbc: null,         cat: '2D Matrix',     is2d: true,  def: 'DM-2026-ANYTOOL-PROD',  hint: 'High-density 2D matrix used on small electronics & medical items.' }
+        };
+
+        // Render Quick Format Pills
+        const pillsWrap = document.getElementById('formatPills');
+        Object.entries(FORMAT_META).forEach(([key, meta]) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.fmt = key;
+            btn.className = 'fmt-pill px-3 py-1.5 rounded-xl text-[11px] font-bold border border-slate-700 bg-slate-950 text-slate-300 hover:border-cyan-400 hover:text-white transition';
+            btn.textContent = meta.is2d ? `${meta.label} (2D)` : meta.label;
+            btn.onclick = () => selectFormat(key);
+            pillsWrap.appendChild(btn);
+        });
+
+        function updateActivePill(fmt) {
+            document.querySelectorAll('#formatPills .fmt-pill').forEach(b => {
+                b.classList.toggle('active', b.dataset.fmt === fmt);
+            });
+            const meta = FORMAT_META[fmt];
+            document.getElementById('fmtCategoryBadge').textContent = meta ? meta.cat : '';
+            document.getElementById('previewFmtBadge').textContent = meta ? meta.label : fmt;
+            document.getElementById('bcFormatHint').textContent = meta ? meta.hint : '';
+        }
+
+        function selectFormat(fmt) {
+            bcFormat.value = fmt;
+            bcValue.value = (FORMAT_META[fmt] && FORMAT_META[fmt].def) || '';
+            updateActivePill(fmt);
+            renderBarcode();
+        }
+
         // === MODE SWITCHING ===
-        const modeGenBtn = document.getElementById('modeGenBtn');
-        const modeScanBtn = document.getElementById('modeScanBtn');
-        const generatorSection = document.getElementById('generatorSection');
-        const scannerSection = document.getElementById('scannerSection');
+        window.switchBcMode = function(mode) {
+            const gen = document.getElementById('generatorSection');
+            const scan = document.getElementById('scannerSection');
+            const bulk = document.getElementById('bulkSection');
+            const bG = document.getElementById('modeGenBtn');
+            const bS = document.getElementById('modeScanBtn');
+            const bB = document.getElementById('modeBulkBtn');
+            const act = 'mode-tab active flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-1.5';
+            const idl = 'mode-tab flex-1 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-300 hover:text-white transition-all duration-200 flex items-center justify-center space-x-1.5';
+            bG.className = mode === 'gen' ? act : idl;
+            bS.className = mode === 'scan' ? act : idl;
+            bB.className = mode === 'bulk' ? act : idl;
+            gen.classList.toggle('hidden', mode !== 'gen');
+            scan.classList.toggle('hidden', mode !== 'scan');
+            bulk.classList.toggle('hidden', mode !== 'bulk');
+            if (mode !== 'scan') stopBcCamera();
+        };
 
-        function setMode(mode) {
-            if (mode === 'scan') {
-                modeScanBtn.className = "mode-tab active flex-1 py-3 px-6 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-2";
-                modeGenBtn.className = "mode-tab flex-1 py-3 px-6 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-2";
-                scannerSection.classList.remove('hidden');
-                generatorSection.classList.add('hidden');
-            } else {
-                modeGenBtn.className = "mode-tab active flex-1 py-3 px-6 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-2";
-                modeScanBtn.className = "mode-tab flex-1 py-3 px-6 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-2";
-                generatorSection.classList.remove('hidden');
-                scannerSection.classList.add('hidden');
-            }
-        }
-
-        modeGenBtn.addEventListener('click', () => setMode('generate'));
-        modeScanBtn.addEventListener('click', () => setMode('scan'));
-
+        // Support deep-link ?format=PDF417 or #scan / #bulk
+        const urlParams = new URLSearchParams(window.location.search);
+        const reqFmt = (urlParams.get('format') || '').toUpperCase();
         if (window.location.hash.includes('scan') || window.location.pathname.includes('scanner')) {
-            setMode('scan');
+            switchBcMode('scan');
+        } else if (window.location.hash.includes('bulk')) {
+            switchBcMode('bulk');
         }
 
-        // === BARCODE GENERATOR ===
-        const formatHints = {
-            CODE128: 'CODE128 accepts any text/number, most versatile barcode format.',
-            EAN13: 'Must be exactly 12 digits (13th is auto-checksum). E.g. 590123412345',
-            UPC: 'Must be exactly 11 digits (12th is auto-checksum). E.g. 01234567890',
-            CODE39: 'Supports uppercase letters, numbers, and special chars (- . $ / + % SPACE).',
-            ITF14: 'Must be exactly 13 digits (14th is auto-checksum). E.g. 1234567890123',
-            MSI: 'Numeric only. Variable length. E.g. 123456',
-            pharmacode: 'Numeric only. Value must be between 3 and 131070.',
-            codabar: 'Supports digits, - $ : / . + and start/stop chars A-D.'
-        };
-
-        const formatDefaults = {
-            CODE128: 'AnyTool-2026',
-            EAN13: '590123412345',
-            UPC: '01234567890',
-            CODE39: 'ANYTOOL',
-            ITF14: '1234567890123',
-            MSI: '123456',
-            pharmacode: '1234',
-            codabar: 'A12345B'
-        };
-
+        // === BARCODE GENERATOR (bwip-js + JsBarcode SVG) ===
         const bcFormat = document.getElementById('bcFormat');
         const bcValue = document.getElementById('bcValue');
+        const bcScale = document.getElementById('bcScale');
         const bcHeight = document.getElementById('bcHeight');
-        const bcWidth = document.getElementById('bcWidth');
-        const bcMargin = document.getElementById('bcMargin');
+        const bcPadding = document.getElementById('bcPadding');
         const bcLineColor = document.getElementById('bcLineColor');
         const bcBgColor = document.getElementById('bcBgColor');
         const bcShowText = document.getElementById('bcShowText');
         const bcError = document.getElementById('bcError');
+        const bcCanvas = document.getElementById('barcodePreviewCanvas');
+
+        function renderBarcodeToCanvas(canvas, fmt, text, opts = {}) {
+            const meta = FORMAT_META[fmt] || FORMAT_META.CODE128;
+            const cleanHex = (c) => (c || '#000000').replace('#', '');
+            const scale = opts.scale || 3;
+            const height = opts.height || 14;
+            const padding = opts.padding !== undefined ? opts.padding : 10;
+            const fg = cleanHex(opts.fg || '#000000');
+            const bg = cleanHex(opts.bg || '#ffffff');
+            const showText = opts.showText !== false;
+
+            const bwipOpts = {
+                bcid: meta.bwip,
+                text: String(text || '').trim(),
+                scale: scale,
+                barcolor: fg,
+                backgroundcolor: bg,
+                paddingwidth: padding,
+                paddingheight: padding,
+                includetext: showText && !meta.is2d,
+                textxalign: 'center'
+            };
+            if (!meta.is2d) {
+                bwipOpts.height = height;
+            } else if (meta.bwip === 'pdf417') {
+                bwipOpts.columns = 4;
+            }
+            bwipjs.toCanvas(canvas, bwipOpts);
+        }
+
+        function renderBarcode() {
+            bcError.classList.add('hidden');
+            const fmt = bcFormat.value;
+            const val = bcValue.value;
+            if (!val.trim()) {
+                const ctx = bcCanvas.getContext('2d');
+                ctx.clearRect(0, 0, bcCanvas.width, bcCanvas.height);
+                return;
+            }
+            try {
+                renderBarcodeToCanvas(bcCanvas, fmt, val, {
+                    scale: parseInt(bcScale.value, 10),
+                    height: parseInt(bcHeight.value, 10),
+                    padding: parseInt(bcPadding.value, 10),
+                    fg: bcLineColor.value,
+                    bg: bcBgColor.value,
+                    showText: bcShowText.checked
+                });
+            } catch (err) {
+                bcError.textContent = `Invalid input for ${FORMAT_META[fmt]?.label || fmt}: ${err.message || err}`;
+                bcError.classList.remove('hidden');
+            }
+        }
 
         bcFormat.addEventListener('change', () => {
-            document.getElementById('bcFormatHint').textContent = formatHints[bcFormat.value] || '';
-            bcValue.value = formatDefaults[bcFormat.value] || '';
+            const fmt = bcFormat.value;
+            bcValue.value = FORMAT_META[fmt]?.def || '';
+            updateActivePill(fmt);
             renderBarcode();
         });
-
-        bcHeight.addEventListener('input', () => {
-            document.getElementById('bcHeightVal').textContent = bcHeight.value + 'px';
-            renderBarcode();
-        });
-
-        bcWidth.addEventListener('input', () => {
-            document.getElementById('bcWidthVal').textContent = bcWidth.value + 'x';
-            renderBarcode();
-        });
-
-        bcMargin.addEventListener('input', () => {
-            document.getElementById('bcMarginVal').textContent = bcMargin.value + 'px';
-            renderBarcode();
-        });
-
+        bcScale.addEventListener('input', () => { document.getElementById('bcScaleVal').textContent = bcScale.value + 'x'; renderBarcode(); });
+        bcHeight.addEventListener('input', () => { document.getElementById('bcHeightVal').textContent = bcHeight.value + 'mm'; renderBarcode(); });
+        bcPadding.addEventListener('input', () => { document.getElementById('bcPaddingVal').textContent = bcPadding.value + 'px'; renderBarcode(); });
         [bcValue, bcLineColor, bcBgColor, bcShowText].forEach(el => {
             el.addEventListener('input', renderBarcode);
             el.addEventListener('change', renderBarcode);
         });
 
-        function renderBarcode() {
-            bcError.classList.add('hidden');
-            try {
-                JsBarcode("#barcodePreviewSvg", bcValue.value || ' ', {
-                    format: bcFormat.value,
-                    width: parseFloat(bcWidth.value),
-                    height: parseInt(bcHeight.value),
-                    margin: parseInt(bcMargin.value),
-                    lineColor: bcLineColor.value,
-                    background: bcBgColor.value,
-                    displayValue: bcShowText.checked,
-                    font: "JetBrains Mono, monospace",
-                    fontSize: 14,
-                    textMargin: 6
-                });
-            } catch (err) {
-                bcError.textContent = 'Invalid input for ' + bcFormat.value + ' format. ' + (err.message || 'Please check value.');
-                bcError.classList.remove('hidden');
-            }
+        if (reqFmt && FORMAT_META[reqFmt]) {
+            selectFormat(reqFmt);
+        } else {
+            updateActivePill(bcFormat.value);
+            renderBarcode();
         }
 
-        renderBarcode();
-
-        // Download PNG
+        // Downloads
         document.getElementById('dlPng').addEventListener('click', () => {
-            const svgEl = document.getElementById('barcodePreviewSvg');
-            const svgData = new XMLSerializer().serializeToString(svgEl);
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            const img = new Image();
-
-            img.onload = () => {
-                canvas.width = img.width * 2;
-                canvas.height = img.height * 2;
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                const link = document.createElement('a');
-                link.download = 'anytool-barcode-' + bcFormat.value + '.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            };
-            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
-        });
-
-        // Download SVG
-        document.getElementById('dlSvg').addEventListener('click', () => {
-            const svgEl = document.getElementById('barcodePreviewSvg');
-            const svgData = new XMLSerializer().serializeToString(svgEl);
-            const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
-            link.download = 'anytool-barcode-' + bcFormat.value + '.svg';
-            link.href = url;
+            link.download = `anytool-barcode-${bcFormat.value.toLowerCase()}.png`;
+            link.href = bcCanvas.toDataURL('image/png');
             link.click();
-            URL.revokeObjectURL(url);
         });
 
-        // === BARCODE SCANNER ===
+        document.getElementById('dlSvg').addEventListener('click', () => {
+            const fmt = bcFormat.value;
+            const meta = FORMAT_META[fmt];
+            try {
+                if (typeof bwipjs !== 'undefined' && bwipjs.toSVG) {
+                    const cleanHex = (c) => (c || '#000000').replace('#', '');
+                    const svgOpts = {
+                        bcid: meta.bwip,
+                        text: bcValue.value.trim(),
+                        scale: parseInt(bcScale.value, 10),
+                        barcolor: cleanHex(bcLineColor.value),
+                        backgroundcolor: cleanHex(bcBgColor.value),
+                        paddingwidth: parseInt(bcPadding.value, 10),
+                        paddingheight: parseInt(bcPadding.value, 10),
+                        includetext: bcShowText.checked && !meta.is2d,
+                        textxalign: 'center'
+                    };
+                    if (!meta.is2d) svgOpts.height = parseInt(bcHeight.value, 10);
+                    const svgStr = bwipjs.toSVG(svgOpts);
+                    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.download = `anytool-barcode-${fmt.toLowerCase()}.svg`;
+                    a.href = url;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    return;
+                }
+                if (meta && meta.jsbc) {
+                    const svgEl = document.getElementById('barcodeSvgHidden');
+                    JsBarcode(svgEl, bcValue.value.trim(), {
+                        format: meta.jsbc,
+                        lineColor: bcLineColor.value,
+                        background: bcBgColor.value,
+                        displayValue: bcShowText.checked
+                    });
+                    const svgData = new XMLSerializer().serializeToString(svgEl);
+                    const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.download = `anytool-barcode-${fmt.toLowerCase()}.svg`;
+                    a.href = url;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                }
+            } catch (err) {
+                alert('SVG export error: ' + err.message);
+            }
+        });
+
+        document.getElementById('copyImgBtn').addEventListener('click', () => {
+            bcCanvas.toBlob(async (blob) => {
+                try {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    const btn = document.getElementById('copyImgBtn');
+                    btn.textContent = '✅ Copied Barcode Image!';
+                    setTimeout(() => btn.textContent = '📋 Copy Image to Clipboard', 2000);
+                } catch (e) {
+                    alert('Clipboard image copy not supported in this browser. Use Download PNG instead.');
+                }
+            });
+        });
+
+        // === MULTI-BARCODE IMAGE & CAMERA SCANNER ===
         const tabBcFileBtn = document.getElementById('tabBcFileBtn');
         const tabBcCamBtn = document.getElementById('tabBcCamBtn');
         const bcFileContainer = document.getElementById('bcFileContainer');
         const bcCamContainer = document.getElementById('bcCamContainer');
         const bcScanFileInput = document.getElementById('bcScanFileInput');
+        const scanProgress = document.getElementById('scanProgress');
+        const scanProgressText = document.getElementById('scanProgressText');
+        const scanProgressStep = document.getElementById('scanProgressStep');
+        const annotatedPreviews = document.getElementById('annotatedPreviews');
         const bcResultBox = document.getElementById('bcResultBox');
-        const bcResultText = document.getElementById('bcResultText');
-        const bcCopyBtn = document.getElementById('bcCopyBtn');
+        const bcResultCount = document.getElementById('bcResultCount');
+        const bcResultList = document.getElementById('bcResultList');
+        const bcScanError = document.getElementById('bcScanError');
+        const bcDeepScanBtn = document.getElementById('bcDeepScanBtn');
         const bcStartCamBtn = document.getElementById('bcStartCamBtn');
         const bcStopCamBtn = document.getElementById('bcStopCamBtn');
 
         const bcQrScanner = new Html5Qrcode("bcReader");
         let bcCamRunning = false;
+        let nativeDetector = null;
+        let detectedItems = []; // { value, format, source, box }
+        let lastUploadedFiles = [];
+
+        // Initialize native BarcodeDetector if available
+        (async function initDetector() {
+            const infoEl = document.getElementById('scannerEngineInfo');
+            if ('BarcodeDetector' in window) {
+                try {
+                    const supported = await BarcodeDetector.getSupportedFormats();
+                    nativeDetector = new BarcodeDetector({ formats: supported });
+                    infoEl.textContent = `Native Multi-Detector (${supported.length} formats) + Grid Fallback`;
+                    return;
+                } catch (e) {}
+            }
+            infoEl.textContent = 'Multi-Region Grid Scanner (html5-qrcode)';
+        })();
 
         tabBcFileBtn.addEventListener('click', () => {
-            tabBcFileBtn.className = "flex-1 py-3 text-center font-bold text-sm border-b-2 border-teal-600 text-teal-600";
-            tabBcCamBtn.className = "flex-1 py-3 text-center font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+            tabBcFileBtn.className = "flex-1 py-3 text-center font-bold text-sm border-b-2 border-cyan-400 text-cyan-300";
+            tabBcCamBtn.className = "flex-1 py-3 text-center font-bold text-sm border-b-2 border-transparent text-slate-400 hover:text-white";
             bcFileContainer.classList.remove('hidden');
             bcCamContainer.classList.add('hidden');
             stopBcCamera();
         });
 
         tabBcCamBtn.addEventListener('click', () => {
-            tabBcCamBtn.className = "flex-1 py-3 text-center font-bold text-sm border-b-2 border-teal-600 text-teal-600";
-            tabBcFileBtn.className = "flex-1 py-3 text-center font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800";
+            tabBcCamBtn.className = "flex-1 py-3 text-center font-bold text-sm border-b-2 border-cyan-400 text-cyan-300";
+            tabBcFileBtn.className = "flex-1 py-3 text-center font-bold text-sm border-b-2 border-transparent text-slate-400 hover:text-white";
             bcCamContainer.classList.remove('hidden');
             bcFileContainer.classList.add('hidden');
         });
 
-        function showBcResult(text) {
-            bcResultBox.classList.remove('hidden');
-            bcResultText.innerText = text;
-            bcResultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        function addDetected(value, format, source, box = null) {
+            const val = String(value || '').trim();
+            if (!val) return false;
+            const exists = detectedItems.some(item => item.value === val && item.source === source);
+            if (!exists) {
+                detectedItems.push({ value: val, format: (format || 'BARCODE').toUpperCase(), source, box });
+                return true;
+            }
+            return false;
         }
+
+        function escapeHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function renderResults() {
+            if (detectedItems.length === 0) {
+                bcResultBox.classList.add('hidden');
+                return;
+            }
+            bcResultBox.classList.remove('hidden');
+            bcResultCount.textContent = `Decoded Barcodes (${detectedItems.length})`;
+            bcResultList.innerHTML = detectedItems.map((item, idx) => {
+                const isUrl = /^https?:\/\//i.test(item.value);
+                const valHtml = isUrl
+                    ? `<a href="${escapeHtml(item.value)}" target="_blank" rel="noopener" class="text-cyan-300 underline break-all">${escapeHtml(item.value)}</a>`
+                    : `<span class="text-white break-all select-all">${escapeHtml(item.value)}</span>`;
+                return `
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <span class="shrink-0 w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-xs font-black flex items-center justify-center">#${idx + 1}</span>
+                            <div class="min-w-0 space-y-1">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800/70">${escapeHtml(item.format)}</span>
+                                    ${item.source ? `<span class="text-[10px] font-mono text-slate-500 truncate max-w-[180px]">${escapeHtml(item.source)}</span>` : ''}
+                                </div>
+                                <p class="text-xs sm:text-sm font-mono">${valHtml}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="copySingleResult(${idx}, this)" class="shrink-0 text-xs font-bold text-slate-200 bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                            Copy
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.copySingleResult = function(idx, btn) {
+            if (!detectedItems[idx]) return;
+            navigator.clipboard.writeText(detectedItems[idx].value);
+            btn.textContent = 'Copied ✓';
+            setTimeout(() => btn.textContent = 'Copy', 1500);
+        };
+
+        document.getElementById('bcCopyAllBtn').addEventListener('click', (e) => {
+            if (!detectedItems.length) return;
+            navigator.clipboard.writeText(detectedItems.map(i => i.value).join('\n'));
+            e.target.textContent = 'Copied All ✓';
+            setTimeout(() => e.target.textContent = 'Copy All', 1800);
+        });
+
+        document.getElementById('bcExportCsvBtn').addEventListener('click', () => {
+            if (!detectedItems.length) return;
+            const rows = [['Index', 'Format', 'Value', 'Source']].concat(
+                detectedItems.map((i, idx) => [idx + 1, i.format, i.value, i.source || ''])
+            );
+            const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `barcodes_${detectedItems.length}.csv`;
+            a.click();
+        });
+
+        document.getElementById('bcExportTxtBtn').addEventListener('click', () => {
+            if (!detectedItems.length) return;
+            const txt = detectedItems.map((i, idx) => `${idx + 1}. [${i.format}] ${i.value}`).join('\n');
+            const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `barcodes_${detectedItems.length}.txt`;
+            a.click();
+        });
+
+        document.getElementById('bcClearBtn').addEventListener('click', () => {
+            detectedItems = [];
+            lastUploadedFiles = [];
+            annotatedPreviews.innerHTML = '';
+            annotatedPreviews.classList.add('hidden');
+            bcScanError.classList.add('hidden');
+            bcDeepScanBtn.classList.add('hidden');
+            renderResults();
+        });
+
+        // Load Image File to HTMLImageElement
+        function loadImageFromFile(file) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+                img.src = url;
+            });
+        }
+
+        // Convert canvas crop to File for html5-qrcode
+        function cropToFile(img, sx, sy, sw, sh, name = 'crop.png') {
+            return new Promise((resolve) => {
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(sw));
+                c.height = Math.max(1, Math.round(sh));
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+                c.toBlob((blob) => resolve(new File([blob], name, { type: 'image/png' })), 'image/png');
+            });
+        }
+
+        // Build overlapping regions to find multiple barcodes in a single image even without BarcodeDetector
+        function buildScanRegions(w, h, deep = false) {
+            const regions = [];
+            const addGrid = (cols, rows, overlap = 0.15) => {
+                const cw = w / cols;
+                const ch = h / rows;
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const x = Math.max(0, c * cw - cw * overlap);
+                        const y = Math.max(0, r * ch - ch * overlap);
+                        const rw = Math.min(w - x, cw * (1 + 2 * overlap));
+                        const rh = Math.min(h - y, ch * (1 + 2 * overlap));
+                        regions.push({ x, y, w: rw, h: rh });
+                    }
+                }
+            };
+            // Fast multi-barcode splits (horizontal, vertical, 2x2)
+            addGrid(1, 2, 0.15);
+            addGrid(2, 1, 0.15);
+            addGrid(2, 2, 0.15);
+            if (deep) {
+                addGrid(1, 3, 0.18);
+                addGrid(3, 1, 0.18);
+                addGrid(3, 2, 0.18);
+                addGrid(2, 3, 0.18);
+                addGrid(3, 3, 0.15);
+            }
+            return regions;
+        }
+
+        function drawAnnotatedPreview(img, fileName, fileResults) {
+            const wrap = document.createElement('div');
+            wrap.className = 'bg-slate-950/70 border border-slate-800 rounded-2xl p-3 space-y-2';
+            const header = document.createElement('div');
+            header.className = 'flex items-center justify-between text-xs px-1';
+            header.innerHTML = `<span class="font-bold text-slate-300 truncate">${escapeHtml(fileName)}</span><span class="font-mono text-emerald-400">${fileResults.length} barcode(s)</span>`;
+            wrap.appendChild(header);
+
+            const canvas = document.createElement('canvas');
+            const maxW = 900;
+            const scale = img.naturalWidth > maxW ? maxW / img.naturalWidth : 1;
+            canvas.width = Math.round(img.naturalWidth * scale);
+            canvas.height = Math.round(img.naturalHeight * scale);
+            canvas.className = 'w-full h-auto max-h-[420px] object-contain rounded-xl bg-black';
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+            // Draw numbered bounding boxes for each detected barcode
+            fileResults.forEach((item) => {
+                if (!item.box) return;
+                const b = item.box;
+                const x = b.x * scale;
+                const y = b.y * scale;
+                const bw = b.width * scale;
+                const bh = b.height * scale;
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = Math.max(2, 3 * scale);
+                ctx.strokeRect(x, y, bw, bh);
+                // Label pill
+                const idx = detectedItems.indexOf(item) + 1;
+                const label = `#${idx}`;
+                ctx.font = `bold ${Math.max(12, Math.round(14 * scale))}px monospace`;
+                const tw = ctx.measureText(label).width + 10;
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(x, Math.max(0, y - 22), tw, 22);
+                ctx.fillStyle = '#020617';
+                ctx.fillText(label, x + 5, Math.max(16, y - 6));
+            });
+
+            wrap.appendChild(canvas);
+            annotatedPreviews.appendChild(wrap);
+        }
+
+        async function scanSingleImageFile(file, deep = false) {
+            const img = await loadImageFromFile(file);
+            const w = img.naturalWidth;
+            const h = img.naturalHeight;
+            let foundThisFile = [];
+
+            // 1) Try native BarcodeDetector first (finds ALL barcodes + bounding boxes simultaneously)
+            if (nativeDetector) {
+                scanProgressStep.textContent = 'Native multi-scan...';
+                try {
+                    const barcodes = await nativeDetector.detect(img);
+                    for (const bc of barcodes) {
+                        if (addDetected(bc.rawValue, bc.format, file.name, bc.boundingBox)) {
+                            foundThisFile.push(detectedItems[detectedItems.length - 1]);
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            // 2) Full-image scan via html5-qrcode (helps formats native misses or non-Chromium browsers)
+            scanProgressStep.textContent = 'Full image pass...';
+            try {
+                const decoded = await bcQrScanner.scanFileV2(file, false);
+                if (decoded && decoded.decodedText) {
+                    const fmtName = decoded.result?.format?.formatName || 'BARCODE';
+                    if (addDetected(decoded.decodedText, fmtName, file.name, null)) {
+                        foundThisFile.push(detectedItems[detectedItems.length - 1]);
+                    }
+                }
+            } catch (e) {}
+
+            // 3) Multi-region overlapping grid scan (always runs if !nativeDetector OR deep mode OR <= 1 found)
+            if (!nativeDetector || deep || foundThisFile.length <= 1) {
+                const regions = buildScanRegions(w, h, deep);
+                for (let i = 0; i < regions.length; i++) {
+                    scanProgressStep.textContent = `Region ${i + 1}/${regions.length}...`;
+                    const r = regions[i];
+                    try {
+                        const cropFile = await cropToFile(img, r.x, r.y, r.w, r.h, `crop_${i}.png`);
+                        const decoded = await bcQrScanner.scanFileV2(cropFile, false);
+                        if (decoded && decoded.decodedText) {
+                            const fmtName = decoded.result?.format?.formatName || 'BARCODE';
+                            const approxBox = { x: r.x, y: r.y, width: r.w, height: r.h };
+                            if (addDetected(decoded.decodedText, fmtName, file.name, approxBox)) {
+                                foundThisFile.push(detectedItems[detectedItems.length - 1]);
+                            }
+                        }
+                    } catch (e) {}
+                }
+            }
+
+            // Also include any previously found items for this file in preview
+            const allForFile = detectedItems.filter(it => it.source === file.name);
+            drawAnnotatedPreview(img, file.name, allForFile);
+            return allForFile.length;
+        }
+
+        async function scanBcFiles(fileList, deep = false) {
+            const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+            if (!files.length) return;
+            if (!deep) {
+                lastUploadedFiles = files;
+                detectedItems = [];
+            }
+            annotatedPreviews.innerHTML = '';
+            annotatedPreviews.classList.remove('hidden');
+            bcScanError.classList.add('hidden');
+            scanProgress.classList.remove('hidden');
+
+            let totalFound = 0;
+            for (let i = 0; i < files.length; i++) {
+                scanProgressText.textContent = deep
+                    ? `Deep scanning (${i + 1}/${files.length}): ${files[i].name}`
+                    : `Scanning (${i + 1}/${files.length}): ${files[i].name}`;
+                try {
+                    totalFound += await scanSingleImageFile(files[i], deep);
+                } catch (e) {}
+            }
+
+            scanProgress.classList.add('hidden');
+            renderResults();
+            bcDeepScanBtn.classList.toggle('hidden', deep || files.length === 0);
+
+            if (detectedItems.length === 0) {
+                bcScanError.textContent = 'No barcodes detected in the uploaded image(s). Try a clearer, higher-resolution photo or crop closer to the barcodes.';
+                bcScanError.classList.remove('hidden');
+            }
+        }
+
+        window.runDeepRescan = function() {
+            if (lastUploadedFiles.length) scanBcFiles(lastUploadedFiles, true);
+        };
 
         // Drag & Drop
         const bcDropzone = document.getElementById('bcDropzone');
-        ['dragenter', 'dragover'].forEach(e => {
-            bcDropzone.addEventListener(e, (ev) => {
-                ev.preventDefault();
-                bcDropzone.classList.add('border-teal-600', 'bg-teal-100/40');
+        ['dragenter', 'dragover'].forEach(ev => {
+            bcDropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                bcDropzone.classList.add('border-cyan-400', 'bg-cyan-950/30');
             });
         });
-        ['dragleave', 'drop'].forEach(e => {
-            bcDropzone.addEventListener(e, (ev) => {
-                ev.preventDefault();
-                bcDropzone.classList.remove('border-teal-600', 'bg-teal-100/40');
+        ['dragleave', 'drop'].forEach(ev => {
+            bcDropzone.addEventListener(ev, (e) => {
+                e.preventDefault();
+                bcDropzone.classList.remove('border-cyan-400', 'bg-cyan-950/30');
             });
         });
         bcDropzone.addEventListener('drop', (e) => {
             if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                scanBcFile(e.dataTransfer.files[0]);
+                scanBcFiles(e.dataTransfer.files);
+            }
+        });
+        bcScanFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                scanBcFiles(e.target.files);
+                bcScanFileInput.value = '';
             }
         });
 
-        bcScanFileInput.addEventListener('change', (e) => {
-            if (e.target.files.length === 0) return;
-            scanBcFile(e.target.files[0]);
-            bcScanFileInput.value = '';
-        });
-
-        function scanBcFile(file) {
-            bcQrScanner.scanFile(file, false)
-                .then(decoded => showBcResult(decoded))
-                .catch(() => alert("Could not detect a barcode in this image. Ensure it is clear and well-lit."));
-        }
-
+        // Camera Scan (supports continuous multi-barcode mode)
         bcStartCamBtn.addEventListener('click', () => {
+            bcScanError.classList.add('hidden');
             Html5Qrcode.getCameras().then(cameras => {
                 if (cameras && cameras.length) {
                     const cameraId = cameras[cameras.length - 1].id;
                     bcQrScanner.start(
                         cameraId,
-                        { fps: 12, qrbox: { width: 320, height: 150 } },
-                        (decoded) => { showBcResult(decoded); stopBcCamera(); },
+                        { fps: 12, qrbox: { width: 300, height: 180 } },
+                        (decodedText, decodedResult) => {
+                            const fmtName = decodedResult?.result?.format?.formatName || 'BARCODE';
+                            const isNew = addDetected(decodedText, fmtName, 'Live Camera', null);
+                            if (isNew) {
+                                renderResults();
+                                bcDeepScanBtn.classList.add('hidden');
+                            }
+                            if (!document.getElementById('camContinuousMode').checked) {
+                                stopBcCamera();
+                            }
+                        },
                         () => {}
                     ).then(() => {
                         bcCamRunning = true;
                         bcStartCamBtn.classList.add('hidden');
                         bcStopCamBtn.classList.remove('hidden');
+                    }).catch(() => {
+                        bcScanError.textContent = 'Could not start camera. Check permissions.';
+                        bcScanError.classList.remove('hidden');
                     });
+                } else {
+                    bcScanError.textContent = 'No camera detected on this device.';
+                    bcScanError.classList.remove('hidden');
                 }
-            }).catch(() => alert("Camera permission denied or not found."));
+            }).catch(() => {
+                bcScanError.textContent = 'Camera permission denied or not found.';
+                bcScanError.classList.remove('hidden');
+            });
         });
 
         function stopBcCamera() {
@@ -508,109 +1083,15 @@
         }
         bcStopCamBtn.addEventListener('click', stopBcCamera);
 
-        bcCopyBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText(bcResultText.innerText);
-            bcCopyBtn.innerText = "Copied! \u2713";
-            setTimeout(() => bcCopyBtn.innerText = "Copy", 2000);
-        });
-
         // === BULK BARCODE STUDIO ===
-        (function injectBulkBarcodeUI() {
-            const footer = document.querySelector('footer');
-            if (!footer) return;
-            const bulkMain = document.createElement('main');
-            bulkMain.id = 'bulkSection';
-            bulkMain.className = 'hidden max-w-6xl mx-auto px-4 sm:px-6 py-4 flex-grow w-full space-y-6';
-            bulkMain.innerHTML = `
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                        <div>
-                            <h2 class="text-xl font-extrabold text-slate-900">📦 Bulk Barcode Generator</h2>
-                            <p class="text-xs text-slate-500">Generate up to 100 barcodes at once using Pattern ({i}) or Custom List, with full format &amp; color options.</p>
-                        </div>
-                        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
-                            <button type="button" id="bcBulkPatBtn" onclick="setBcBulkMode('pattern')" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white">Pattern</button>
-                            <button type="button" id="bcBulkListBtn" onclick="setBcBulkMode('list')" class="px-3 py-1.5 rounded-lg text-slate-600">Custom List</button>
-                        </div>
-                    </div>
-
-                    <div id="bcBulkPatPanel" class="space-y-3">
-                        <input id="bcBulkTpl" type="text" value="ITEM-{i}" placeholder="e.g. ITEM-{i} or 890123400{i}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-mono text-slate-900">
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                            <select id="bcBulkSeq" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800">
-                                <option value="numbers">Numbers (1..100)</option>
-                                <option value="upper">Letters (A..Z)</option>
-                            </select>
-                            <input id="bcBulkStart" type="text" value="1" placeholder="Start (1 or A)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono text-slate-900">
-                            <input id="bcBulkEnd" type="text" value="10" placeholder="End (10 or J)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono text-slate-900">
-                            <select id="bcBulkPad" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold text-slate-800">
-                                <option value="0">Pad: None</option>
-                                <option value="2">Pad: 01</option>
-                                <option value="3">Pad: 001</option>
-                                <option value="4">Pad: 0001</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div id="bcBulkListPanel" class="hidden">
-                        <textarea id="bcBulkList" rows="4" placeholder="ITEM-001&#10;ITEM-002&#10;ITEM-003" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm font-mono text-slate-900"></textarea>
-                    </div>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs pt-2 border-t border-slate-100">
-                        <select id="bcBulkFmt" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 font-bold text-slate-700">
-                            <option value="CODE128">CODE128</option>
-                            <option value="CODE39">CODE39</option>
-                            <option value="EAN13">EAN-13</option>
-                            <option value="UPC">UPC-A</option>
-                            <option value="ITF14">ITF-14</option>
-                            <option value="MSI">MSI</option>
-                        </select>
-                        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-                            <span class="font-bold text-slate-600">Line:</span>
-                            <input id="bcBulkFg" type="color" value="#0f172a" class="w-6 h-6 border-0 bg-transparent cursor-pointer">
-                        </div>
-                        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
-                            <span class="font-bold text-slate-600">BG:</span>
-                            <input id="bcBulkBg" type="color" value="#ffffff" class="w-6 h-6 border-0 bg-transparent cursor-pointer">
-                        </div>
-                        <label class="flex items-center gap-1.5 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-700 cursor-pointer">
-                            <input id="bcBulkText" type="checkbox" checked class="w-4 h-4"> Show Text
-                        </label>
-                        <button type="button" onclick="generateBulkBarcodes()" class="py-2 px-4 bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-extrabold rounded-xl shadow">⚡ Generate</button>
-                    </div>
-
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" id="bcBulkZipBtn" onclick="downloadBulkBarcodeZip()" class="hidden px-4 py-2 bg-emerald-600 text-white font-bold text-xs rounded-xl">📦 Download All ZIP</button>
-                        <button type="button" id="bcBulkPrintBtn" onclick="window.print()" class="hidden px-4 py-2 bg-slate-800 text-white font-bold text-xs rounded-xl">🖨️ Print Sheet</button>
-                    </div>
-                </div>
-                <div id="bcBulkGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
-            `;
-            footer.parentNode.insertBefore(bulkMain, footer);
-        })();
-
         let bcBulkMode = 'pattern';
         let bcBulkItems = [];
-        window.switchBcMode = function(mode) {
-            const gen = document.getElementById('generatorSection');
-            const scan = document.getElementById('scannerSection');
-            const bulk = document.getElementById('bulkSection');
-            const bG = document.getElementById('modeGenBtn');
-            const bS = document.getElementById('modeScanBtn');
-            const bB = document.getElementById('modeBulkBtn');
-            const act = 'mode-tab active flex-1 py-3 px-4 rounded-xl font-extrabold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center space-x-1.5';
-            const idl = 'mode-tab flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition-all duration-200 flex items-center justify-center space-x-1.5';
-            bG.className = mode === 'gen' ? act : idl;
-            bS.className = mode === 'scan' ? act : idl;
-            bB.className = mode === 'bulk' ? act : idl;
-            if (gen) gen.classList.toggle('hidden', mode !== 'gen');
-            if (scan) scan.classList.toggle('hidden', mode !== 'scan');
-            if (bulk) bulk.classList.toggle('hidden', mode !== 'bulk');
-        };
         window.setBcBulkMode = function(m) {
             bcBulkMode = m;
             document.getElementById('bcBulkPatPanel').classList.toggle('hidden', m !== 'pattern');
             document.getElementById('bcBulkListPanel').classList.toggle('hidden', m !== 'list');
+            document.getElementById('bcBulkPatBtn').className = m === 'pattern' ? 'px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950' : 'px-3 py-1.5 rounded-lg text-slate-400';
+            document.getElementById('bcBulkListBtn').className = m === 'list' ? 'px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950' : 'px-3 py-1.5 rounded-lg text-slate-400';
         };
         window.generateBulkBarcodes = function() {
             const fmt = document.getElementById('bcBulkFmt').value;
@@ -645,17 +1126,18 @@
             const grid = document.getElementById('bcBulkGrid');
             grid.innerHTML = '';
             bcBulkItems = [];
-            values.forEach((val, idx) => {
+            values.forEach((val) => {
                 const card = document.createElement('div');
-                card.className = 'bg-white rounded-2xl p-3 border border-slate-200 flex flex-col items-center gap-2';
+                card.className = 'bg-white rounded-2xl p-3 border border-slate-300 flex flex-col items-center justify-center gap-2 overflow-hidden';
                 const canvas = document.createElement('canvas');
+                canvas.className = 'max-w-full h-auto';
                 card.appendChild(canvas);
                 try {
-                    JsBarcode(canvas, val, { format: fmt, lineColor: fg, background: bg, displayValue: showText, height: 60, width: 1.8 });
+                    renderBarcodeToCanvas(canvas, fmt, val, { scale: 2, height: 12, padding: 6, fg, bg, showText });
                     bcBulkItems.push({ val, canvas });
                 } catch (err) {
                     const msg = document.createElement('div');
-                    msg.className = 'text-xs text-rose-600 font-bold';
+                    msg.className = 'text-xs text-rose-600 font-bold text-center';
                     msg.textContent = `Invalid ${fmt}: ${val}`;
                     card.appendChild(msg);
                 }

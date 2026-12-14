@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <radialGradient id="g1" cx="78%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#ec4899" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="25%" cy="80%" r="45%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#070b14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#130e24"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#g1)"/>
+  <rect width="640" height="360" fill="url(#g2)"/>
+  <g transform="translate(385,72)">
+    <rect x="0" y="0" width="170" height="170" rx="22" fill="#1e1530" fill-opacity="0.7" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="10 8"/>
+    <!-- Face Scan Brackets -->
+    <path d="M22 48 V22 H48 M122 22 H148 V48 M22 122 V148 H48 M122 148 H148 V122" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/>
+    <!-- Stylized Person Silhouette -->
+    <circle cx="85" cy="68" r="24" fill="#c084fc" fill-opacity="0.35" stroke="#f9a8d4" stroke-width="3"/>
+    <path d="M44 134 C44 106 126 106 126 134" fill="#c084fc" fill-opacity="0.25" stroke="#f9a8d4" stroke-width="3" stroke-linecap="round"/>
+    <!-- Scan Line -->
+    <line x1="18" y1="84" x2="152" y2="84" stroke="#22d3ee" stroke-width="2.5" stroke-opacity="0.9"/>
+  </g>
+</svg>
