@@ -33,26 +33,26 @@
 
             <!-- Desktop Links -->
             <div class="hidden md:flex items-center gap-2 text-xs font-bold">
-                <a id="nHome" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200">Overview</a>
+                <a id="nHome" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200">Home</a>
                 <a id="nResults" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-emerald-300">Results</a>
-                <a id="nSlide" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-fuchsia-300">Projector Slide</a>
+                <a id="nAppeal" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-amber-300">Appeal</a>
                 <a id="nContact" href="#" class="px-3 py-1.5 rounded-xl hover:bg-slate-800 text-slate-200">Contact</a>
-                <button onclick="openQrScanner()" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">📷 Scan ID QR</button>
-                <a id="nAdmin" href="#" class="px-3 py-1.5 rounded-xl bg-slate-800 text-amber-300 border border-slate-700">⚙️ Admin</a>
+                <button onclick="openQrScanner()" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40" title="Scan Student ID QR" aria-label="Scan Student ID QR">📷 QR</button>
+                <a id="nAdmin" href="#" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 flex items-center justify-center text-sm" title="Admin Panel" aria-label="Admin Panel">⚙️</a>
             </div>
 
             <!-- Mobile Hamburger -->
             <div class="flex md:hidden items-center gap-2">
-                <button onclick="openQrScanner()" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold">📷 QR</button>
+                <button onclick="openQrScanner()" class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold" title="Scan Student ID QR">📷 QR</button>
+                <a id="mAdminIcon" href="#" class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 border border-slate-700 flex items-center justify-center text-sm" title="Admin Panel" aria-label="Admin Panel">⚙️</a>
                 <button onclick="document.getElementById('mobileMenu').classList.toggle('hidden')" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-white">☰</button>
             </div>
         </div>
         <div id="mobileMenu" class="hidden md:hidden border-t border-slate-800 bg-slate-900 px-4 py-3 space-y-2 text-xs font-bold">
-            <a id="mHome" href="#" class="block py-1.5 text-slate-200">🏠 Overview</a>
-            <a id="mResults" href="#" class="block py-1.5 text-emerald-300">🏆 Live Results</a>
-            <a id="mSlide" href="#" class="block py-1.5 text-fuchsia-300">📺 Projector Slide Mode</a>
-            <a id="mContact" href="#" class="block py-1.5 text-slate-200">📞 Contact &amp; Venue</a>
-            <a id="mAdmin" href="#" class="block py-1.5 text-amber-300">⚙️ Admin Dashboard</a>
+            <a id="mHome" href="#" class="block py-1.5 text-slate-200">🏠 Home</a>
+            <a id="mResults" href="#" class="block py-1.5 text-emerald-300">🏆 Results</a>
+            <a id="mAppeal" href="#" class="block py-1.5 text-amber-300">📝 Appeal</a>
+            <a id="mContact" href="#" class="block py-1.5 text-slate-200">📞 Contact</a>
         </div>
     </nav>
 
@@ -143,6 +143,17 @@
         </div>
     </main>
 
+    <!-- VIEW: APPEAL -->
+    <main id="view-appeal" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-grow w-full">
+        <div class="bg-slate-900 border border-amber-500/30 rounded-3xl p-6 sm:p-8 space-y-5">
+            <div>
+                <h1 class="text-2xl font-black text-white">📝 Result Appeal</h1>
+                <p class="text-xs text-slate-400 mt-1">Need to raise an appeal or correction request for a published result? Reach the Fest Organizer directly.</p>
+            </div>
+            <div id="appealBody" class="space-y-3 text-sm text-slate-300"></div>
+        </div>
+    </main>
+
     <!-- VIEW: CONTACT -->
     <main id="view-contact" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-grow w-full">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-5">
@@ -213,17 +224,18 @@
             ['n','m'].forEach(p => {
                 document.getElementById(p+'Home').href = base;
                 document.getElementById(p+'Results').href = `${base}/results`;
-                document.getElementById(p+'Slide').href = `${base}/slide`;
+                document.getElementById(p+'Appeal').href = `${base}/appeal`;
                 document.getElementById(p+'Contact').href = `${base}/contact`;
-                document.getElementById(p+'Admin').href = `${base}/admin`;
             });
+            document.getElementById('nAdmin').href = `${base}/admin`;
+            document.getElementById('mAdminIcon').href = `${base}/admin`;
             document.getElementById('heroResultsBtn').href = `${base}/results`;
             document.getElementById('heroSlideBtn').href = `${base}/slide`;
             document.getElementById('slideExitBtn').href = base;
         }
 
         function renderActiveView() {
-            ['home','results','slide','contact'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
+            ['home','results','appeal','slide','contact'].forEach(v => document.getElementById('view-'+v).classList.add('hidden'));
             if (subView === 'slide') {
                 document.getElementById('mainNav').classList.add('hidden');
                 document.getElementById('view-slide').classList.remove('hidden');
@@ -233,6 +245,9 @@
                 document.getElementById('view-results').classList.remove('hidden');
                 populateCatFilter();
                 renderResultsView();
+            } else if (subView === 'appeal') {
+                document.getElementById('view-appeal').classList.remove('hidden');
+                renderAppealView();
             } else if (subView === 'contact') {
                 document.getElementById('view-contact').classList.remove('hidden');
                 renderContactView();
@@ -392,6 +407,21 @@
         function prevSlide() { const s = buildSlides(); slideIdx = (slideIdx - 1 + s.length) % s.length; renderSlide(); }
         function toggleSlidePause() { slidePaused = !slidePaused; document.getElementById('slidePauseBtn').textContent = slidePaused ? '▶ Play' : '⏸ Pause'; }
         function toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+
+        function renderAppealView() {
+            const c = fest.contacts || {};
+            const phone = c.whatsapp || c.phone || '';
+            const cleanPhone = String(phone).replace(/[^0-9]/g, '');
+            document.getElementById('appealBody').innerHTML = `
+                <div><b>Fest:</b> ${esc(fest.name)} (${esc(fest.year)})</div>
+                <div><b>Organizer:</b> ${esc(c.organizer || '-')}</div>
+                <div><b>Phone / WhatsApp:</b> ${esc(phone || '-')}</div>
+                <div><b>Email:</b> ${esc(c.email || '-')}</div>
+                <div class="pt-2 flex flex-wrap gap-2">
+                    ${cleanPhone ? `<a href="https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello, I would like to submit a result appeal for ' + fest.name)}" target="_blank" class="px-4 py-2 rounded-xl bg-emerald-500 text-black font-black text-xs">💬 Appeal on WhatsApp</a>` : ''}
+                    ${c.email ? `<a href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Result Appeal - ' + fest.name)}" class="px-4 py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold text-xs">✉️ Appeal via Email</a>` : ''}
+                </div>`;
+        }
 
         function renderContactView() {
             const c = fest.contacts || {};
