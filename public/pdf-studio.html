@@ -294,6 +294,38 @@
             const removed = [...s1].filter(w => !s2.has(w)).slice(0, 40);
             document.getElementById('cmpOut').textContent = `+ Added words (${added.length}): ${added.join(', ')}\n\n- Removed words (${removed.length}): ${removed.join(', ')}`;
         }
+
+        // Dedicated Single-Tool Route Auto-Focus
+        (function initDedicatedRoute() {
+            const routeMap = {
+                '/organize-pdf': { tool: 'organize', title: 'Organize PDF' },
+                '/remove-pages': { tool: 'organize', title: 'Remove PDF Pages' },
+                '/extract-pages': { tool: 'organize', title: 'Extract PDF Pages' },
+                '/scan-pdf': { tool: 'html', title: 'Scan / Text to PDF' },
+                '/repair-pdf': { tool: 'repair', title: 'Repair PDF' },
+                '/ocr-pdf': { tool: 'ocr', title: 'OCR PDF' },
+                '/html-to-pdf': { tool: 'html', title: 'HTML to PDF' },
+                '/pdf-to-markdown': { tool: 'ocr', title: 'PDF to Markdown' },
+                '/rotate-pdf': { tool: 'rotate', title: 'Rotate PDF' },
+                '/add-pdf-page-number': { tool: 'numbers', title: 'Add Page Numbers to PDF' },
+                '/watermark-pdf': { tool: 'watermark', title: 'Add Watermark to PDF' },
+                '/crop-pdf': { tool: 'organize', title: 'Crop / Organize PDF' },
+                '/edit-pdf': { tool: 'watermark', title: 'Edit PDF' },
+                '/sign-pdf': { tool: 'sign', title: 'Sign PDF' },
+                '/redact-pdf': { tool: 'sign', title: 'Redact / Sign PDF' },
+                '/compare-pdf': { tool: 'compare', title: 'Compare PDF' },
+                '/summarize-pdf': { tool: 'ocr', title: 'AI PDF Summarizer' }
+            };
+            const p = window.location.pathname.replace(/\/+$/, '');
+            const cfg = routeMap[p];
+            if (cfg) {
+                setTool(cfg.tool, null);
+                document.getElementById('toolTabs').classList.add('hidden');
+                document.title = `${cfg.title} | AnyTool.io`;
+                const h1 = document.querySelector('header h1');
+                if (h1) h1.textContent = cfg.title;
+            }
+        })();
     </script>
 </body>
 </html>
