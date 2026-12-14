@@ -75,6 +75,7 @@
                 <div class="space-y-2">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Official Presets (Auto Rule)</div>
                     <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="applyPreset(0,0,500,'face',100,25,'auto','HD Crop (Original)')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-xs font-black text-emerald-300">💎 HD Crop (Full Res)</button>
                         <button type="button" onclick="applyPreset(150,200,30,'face',100,25,'auto','Kerala PSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC (150×200, 30KB)</button>
                         <button type="button" onclick="applyPreset(413,531,50,'face',102,25,'replace:#ffffff','Indian Passport')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport 35×45mm (413×531, 50KB)</button>
                         <button type="button" onclick="applyPreset(300,385,50,'face',100,25,'auto','SSC / UPSC')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">SSC / UPSC (300×385, 50KB)</button>
@@ -146,11 +147,11 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Width (px)</label>
-                        <input id="wIn" type="number" value="150" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                        <input id="wIn" type="number" value="413" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Height (px)</label>
-                        <input id="hIn" type="number" value="200" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                        <input id="hIn" type="number" value="531" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Quality Mode</label>
@@ -272,7 +273,7 @@
         let detectedFace = null;
         let faceModelLoaded = false;
         let lastOutputDataUrl = '';
-        let lastPresetName = 'Kerala PSC';
+        let lastPresetName = 'Passport HD';
 
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
@@ -587,6 +588,15 @@
         async function applyPreset(w, h, kb, mode, zoom = 100, headroom = 25, bg = 'auto', label = 'Custom') {
             lastPresetName = label;
             document.getElementById('presetLabel').textContent = label;
+            if (w === 0 && h === 0 && loadedImg) {
+                // HD Crop (Original Resolution): compute 3:4 passport crop at full native pixels
+                const face = detectedFace || heuristicPortraitFace(loadedImg);
+                const nativeH = Math.min(loadedImg.height, Math.max(531, Math.round(face.height / (0.44 * (zoom / 100)))));
+                w = Math.round(nativeH * 0.75);
+                h = nativeH;
+            } else if (w === 0 && h === 0) {
+                w = 600; h = 800;
+            }
             document.getElementById('wIn').value = w;
             document.getElementById('hIn').value = h;
             document.getElementById('kbIn').value = kb;
@@ -634,6 +644,35 @@
                 Math.round((topLeft[2] + topRight[2]) / 2)
             ];
             return { topLeft, topRight, topAvg };
+        }
+
+        function drawSharpStepDown(targetCtx, src, sx, sy, sw, sh, dx, dy, dw, dh) {
+            targetCtx.imageSmoothingEnabled = true;
+            targetCtx.imageSmoothingQuality = 'high';
+            // If downscaling by more than 2x, step down progressively by halves to avoid single-pass blur
+            if (sw > dw * 2 && sh > dh * 2 && dw > 0 && dh > 0) {
+                let curCanvas = document.createElement('canvas');
+                curCanvas.width = Math.max(1, Math.round(sw / 2));
+                curCanvas.height = Math.max(1, Math.round(sh / 2));
+                let curCtx = curCanvas.getContext('2d');
+                curCtx.imageSmoothingEnabled = true;
+                curCtx.imageSmoothingQuality = 'high';
+                curCtx.drawImage(src, sx, sy, sw, sh, 0, 0, curCanvas.width, curCanvas.height);
+
+                while (curCanvas.width > dw * 2 && curCanvas.height > dh * 2) {
+                    const next = document.createElement('canvas');
+                    next.width = Math.max(1, Math.round(curCanvas.width / 2));
+                    next.height = Math.max(1, Math.round(curCanvas.height / 2));
+                    const nCtx = next.getContext('2d');
+                    nCtx.imageSmoothingEnabled = true;
+                    nCtx.imageSmoothingQuality = 'high';
+                    nCtx.drawImage(curCanvas, 0, 0, curCanvas.width, curCanvas.height, 0, 0, next.width, next.height);
+                    curCanvas = next;
+                }
+                targetCtx.drawImage(curCanvas, 0, 0, curCanvas.width, curCanvas.height, dx, dy, dw, dh);
+            } else {
+                targetCtx.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+            }
         }
 
         function drawFramedStudentPhoto(ctx, img, outW, outH) {
@@ -698,7 +737,7 @@
                 }
             }
 
-            ctx.drawImage(srcDrawable, 0, 0, img.width, img.height, destX, destY, destW, destH);
+            drawSharpStepDown(ctx, srcDrawable, 0, 0, img.width, img.height, destX, destY, destW, destH);
 
             if (needsTopExtend && bgMode === 'auto') {
                 const seamH = Math.max(6, Math.min(18, outH * 0.06));
@@ -781,7 +820,7 @@
             const sh = outH / scale;
             const sx = (img.width - sw) / 2;
             const sy = (img.height - sh) / 2;
-            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+            drawSharpStepDown(ctx, img, sx, sy, sw, sh, 0, 0, outW, outH);
             return '✂️ Center-cropped (Zero stretch)';
         }
 
