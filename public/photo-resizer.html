@@ -8,6 +8,7 @@
     <link rel="canonical" href="https://any-tools.onrender.com/photo-resizer">
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/theme.css">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -47,24 +48,60 @@
             </label>
 
             <div id="workArea" class="hidden space-y-5">
+                <!-- Mode & Presets -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <button id="modeAutoFaceBtn" type="button" onclick="setCropMode('face')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-black transition">🪪 Student Auto-Face Crop</button>
+                        <button id="modeFullBtn" type="button" onclick="setCropMode('full')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition">✂️ Full Image / Signature</button>
+                    </div>
+                    <span id="faceStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">Ready</span>
+                </div>
+
                 <div class="flex flex-wrap gap-2">
-                    <button onclick="applyPreset(150,200,30)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC Photo (150×200, 30KB)</button>
-                    <button onclick="applyPreset(150,100,20)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Signature (150×100, 20KB)</button>
-                    <button onclick="applyPreset(413,531,50)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport (35×45mm, 50KB)</button>
+                    <button onclick="applyPreset(150,200,30,'face')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Kerala PSC Photo (150×200, 30KB)</button>
+                    <button onclick="applyPreset(150,100,20,'full')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Signature (150×100, 20KB)</button>
+                    <button onclick="applyPreset(413,531,50,'face')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-emerald-900/50 border border-slate-700 text-xs font-bold">Passport (35×45mm, 50KB)</button>
+                </div>
+
+                <!-- Auto-Face Framing & Background Fill Controls -->
+                <div id="faceControls" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-emerald-300">✨ Smart Framing &amp; Auto Background Fill</span>
+                        <button type="button" onclick="reDetectFace()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700">🎯 Re-Detect Face</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Face Zoom</span><span id="zoomVal" class="font-mono text-cyan-300">100%</span></label>
+                            <input id="zoomRange" type="range" min="70" max="140" value="100" oninput="onFramingChange()" class="w-full accent-emerald-400">
+                        </div>
+                        <div>
+                            <label class="flex justify-between font-bold text-slate-400 mb-1"><span>Top Headroom</span><span id="headroomVal" class="font-mono text-cyan-300">24%</span></label>
+                            <input id="headroomRange" type="range" min="10" max="42" value="24" oninput="onFramingChange()" class="w-full accent-emerald-400">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-400 mb-1">Cut-Off Background Fill</label>
+                            <select id="bgFillMode" onchange="onFramingChange()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white">
+                                <option value="auto">✨ Auto Generate / Seamless Fill</option>
+                                <option value="#ffffff">⬜ Studio White (#FFFFFF)</option>
+                                <option value="#e0f2fe">🟦 Light Sky Blue</option>
+                                <option value="#f1f5f9">🩶 Soft Studio Grey</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Width (px)</label>
-                        <input id="wIn" type="number" value="150" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                        <input id="wIn" type="number" value="150" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Height (px)</label>
-                        <input id="hIn" type="number" value="200" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                        <input id="hIn" type="number" value="200" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
                     </div>
                     <div>
                         <label class="block font-bold text-slate-400 mb-1">Max Size (KB)</label>
-                        <input id="kbIn" type="number" value="30" min="5" max="5000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
+                        <input id="kbIn" type="number" value="30" min="5" max="5000" onchange="processResize()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 font-mono text-white">
                     </div>
                 </div>
 
@@ -74,10 +111,13 @@
 
                 <div id="outBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div class="flex items-center gap-4">
-                        <img id="outImg" src="" alt="Preview" class="max-h-32 rounded-xl border border-slate-700 bg-white">
+                        <img id="origThumb" src="" alt="Original" class="max-h-24 rounded-xl border border-slate-800 opacity-75 hidden sm:block">
+                        <span class="text-slate-500 text-lg hidden sm:inline">→</span>
+                        <img id="outImg" src="" alt="Preview" class="max-h-36 rounded-xl border border-emerald-500/60 bg-white shadow-lg">
                         <div class="text-xs font-mono space-y-1">
                             <div id="outDims" class="text-white font-bold"></div>
                             <div id="outSize" class="text-emerald-400 font-bold"></div>
+                            <div id="outFillInfo" class="text-[11px] text-cyan-300 font-sans"></div>
                         </div>
                     </div>
                     <a id="outDl" href="#" download="resized_photo.jpg" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-black font-black text-xs rounded-xl">⬇ Download JPG</a>
@@ -93,23 +133,300 @@
     <script src="/js/core.js"></script>
     <script>
         let loadedImg = null;
-        function loadImg(file) {
-            if (!file) return;
-            const img = new Image();
-            img.onload = () => {
-                loadedImg = img;
-                document.getElementById('wIn').value = img.width;
-                document.getElementById('hIn').value = img.height;
-                document.getElementById('workArea').classList.remove('hidden');
-            };
-            img.src = URL.createObjectURL(file);
+        let cropMode = 'face'; // 'face' | 'full'
+        let detectedFace = null; // { x, y, width, height, method }
+        let faceModelLoaded = false;
+
+        async function ensureFaceModel() {
+            if (faceModelLoaded || !window.faceapi) return faceModelLoaded;
+            try {
+                const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+                await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                faceModelLoaded = true;
+            } catch (_) {
+                faceModelLoaded = false;
+            }
+            return faceModelLoaded;
         }
-        function applyPreset(w, h, kb) {
+
+        function setFaceStatus(text, tone = 'cyan') {
+            const el = document.getElementById('faceStatusBadge');
+            el.textContent = text;
+            const tones = {
+                cyan: 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-800 text-cyan-300 border border-slate-700',
+                emerald: 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700',
+                amber: 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700'
+            };
+            el.className = tones[tone] || tones.cyan;
+        }
+
+        function setCropMode(mode) {
+            cropMode = mode;
+            const isFace = mode === 'face';
+            document.getElementById('modeAutoFaceBtn').className = isFace
+                ? 'px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-black transition'
+                : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition';
+            document.getElementById('modeFullBtn').className = !isFace
+                ? 'px-3 py-1.5 rounded-xl bg-emerald-500 text-black text-xs font-black transition'
+                : 'px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition';
+            document.getElementById('faceControls').classList.toggle('hidden', !isFace);
+            if (loadedImg) processResize();
+        }
+
+        async function loadImg(file) {
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = async () => {
+                loadedImg = img;
+                document.getElementById('origThumb').src = url;
+                document.getElementById('workArea').classList.remove('hidden');
+                // Default to Student Passport 150x200 if current inputs are unset
+                if (!document.getElementById('wIn').value) document.getElementById('wIn').value = 150;
+                if (!document.getElementById('hIn').value) document.getElementById('hIn').value = 200;
+
+                if (cropMode === 'face') {
+                    await detectFaceInImage(img);
+                }
+                processResize();
+            };
+            img.src = url;
+        }
+
+        async function reDetectFace() {
+            if (!loadedImg) return;
+            await detectFaceInImage(loadedImg);
+            processResize();
+        }
+
+        async function detectFaceInImage(img) {
+            setFaceStatus('🔍 Detecting face...', 'cyan');
+            detectedFace = null;
+
+            // 1. Browser native FaceDetector API (Chrome/Edge when enabled)
+            if ('FaceDetector' in window) {
+                try {
+                    const fd = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 3 });
+                    const faces = await fd.detect(img);
+                    if (faces && faces.length) {
+                        faces.sort((a, b) => (b.boundingBox.width * b.boundingBox.height) - (a.boundingBox.width * a.boundingBox.height));
+                        const box = faces[0].boundingBox;
+                        detectedFace = { x: box.x, y: box.y, width: box.width, height: box.height, method: 'Native AI' };
+                        setFaceStatus('✅ Face Detected', 'emerald');
+                        return;
+                    }
+                } catch (_) {}
+            }
+
+            // 2. face-api.js TinyFaceDetector (accurate client-side neural net)
+            try {
+                const ok = await ensureFaceModel();
+                if (ok && window.faceapi) {
+                    const off = document.createElement('canvas');
+                    const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+                    off.width = Math.max(1, Math.round(img.width * scale));
+                    off.height = Math.max(1, Math.round(img.height * scale));
+                    off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+                    const dets = await faceapi.detectAllFaces(off, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 }));
+                    if (dets && dets.length) {
+                        dets.sort((a, b) => (b.box.width * b.box.height) - (a.box.width * a.box.height));
+                        const b = dets[0].box;
+                        detectedFace = {
+                            x: b.x / scale,
+                            y: b.y / scale,
+                            width: b.width / scale,
+                            height: b.height / scale,
+                            method: 'AI FaceNet'
+                        };
+                        setFaceStatus('✅ Face Detected', 'emerald');
+                        return;
+                    }
+                }
+            } catch (_) {}
+
+            // 3. Smart fallback: skin-tone + upper-center portrait heuristic
+            detectedFace = heuristicPortraitFace(img);
+            setFaceStatus(detectedFace.method === 'Portrait Auto' ? '⚠️ Auto Portrait Framing' : '✅ Smart Face Framing', 'amber');
+        }
+
+        function heuristicPortraitFace(img) {
+            const c = document.createElement('canvas');
+            const sw = 120;
+            const sh = Math.max(40, Math.round((img.height / img.width) * sw));
+            c.width = sw; c.height = sh;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, sw, sh);
+            const data = ctx.getImageData(0, 0, sw, sh).data;
+
+            let minX = sw, maxX = 0, minY = sh, maxY = 0, count = 0;
+            const yLimit = Math.floor(sh * 0.72);
+            for (let y = 0; y < yLimit; y++) {
+                for (let x = Math.floor(sw * 0.15); x < Math.floor(sw * 0.85); x++) {
+                    const idx = (y * sw + x) * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                    // YCbCr-inspired broad skin-tone check
+                    const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+                    const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+                    if (r > 60 && g > 40 && b > 20 && r > g && r > b && cb >= 77 && cb <= 127 && cr >= 133 && cr <= 175) {
+                        count++;
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                    }
+                }
+            }
+
+            if (count > sw * sh * 0.02 && (maxX - minX) > 10 && (maxY - minY) > 12) {
+                const scaleX = img.width / sw, scaleY = img.height / sh;
+                return {
+                    x: minX * scaleX,
+                    y: minY * scaleY,
+                    width: (maxX - minX) * scaleX,
+                    height: (maxY - minY) * scaleY,
+                    method: 'Smart Skin'
+                };
+            }
+            return {
+                x: img.width * 0.3,
+                y: img.height * 0.15,
+                width: img.width * 0.4,
+                height: img.height * 0.42,
+                method: 'Portrait Auto'
+            };
+        }
+
+        function onFramingChange() {
+            document.getElementById('zoomVal').textContent = document.getElementById('zoomRange').value + '%';
+            document.getElementById('headroomVal').textContent = document.getElementById('headroomRange').value + '%';
+            processResize();
+        }
+
+        function applyPreset(w, h, kb, mode) {
             document.getElementById('wIn').value = w;
             document.getElementById('hIn').value = h;
             document.getElementById('kbIn').value = kb;
-            processResize();
+            if (mode && mode !== cropMode) {
+                setCropMode(mode);
+            } else {
+                processResize();
+            }
         }
+
+        function sampleEdgeColors(img) {
+            const c = document.createElement('canvas');
+            const sw = 100, sh = Math.max(20, Math.round((img.height / img.width) * 100));
+            c.width = sw; c.height = sh;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, sw, sh);
+            const data = ctx.getImageData(0, 0, sw, sh).data;
+
+            const avgRegion = (x0, x1, y0, y1) => {
+                let r = 0, g = 0, b = 0, n = 0;
+                for (let y = y0; y < y1; y++) {
+                    for (let x = x0; x < x1; x++) {
+                        const i = (y * sw + x) * 4;
+                        r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+                    }
+                }
+                return n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : [245, 245, 245];
+            };
+
+            const topLeft = avgRegion(0, Math.floor(sw * 0.2), 0, Math.max(2, Math.floor(sh * 0.1)));
+            const topRight = avgRegion(Math.floor(sw * 0.8), sw, 0, Math.max(2, Math.floor(sh * 0.1)));
+            const topAvg = [
+                Math.round((topLeft[0] + topRight[0]) / 2),
+                Math.round((topLeft[1] + topRight[1]) / 2),
+                Math.round((topLeft[2] + topRight[2]) / 2)
+            ];
+            return { topLeft, topRight, topAvg };
+        }
+
+        function drawFramedStudentPhoto(ctx, img, outW, outH) {
+            const face = detectedFace || heuristicPortraitFace(img);
+            const zoom = (parseInt(document.getElementById('zoomRange').value, 10) || 100) / 100;
+            const headroomPct = (parseInt(document.getElementById('headroomRange').value, 10) || 24) / 100;
+            const bgMode = document.getElementById('bgFillMode').value;
+
+            const aspect = outW / outH;
+            // Face height should be ~44% of standard passport photo height (adjusted by zoom)
+            const cropH = (face.height / (0.44 * zoom));
+            const cropW = cropH * aspect;
+            const faceCx = face.x + face.width / 2;
+            const cropX = faceCx - cropW / 2;
+            const cropY = face.y - headroomPct * cropH;
+
+            // Map source crop rect onto destination canvas (handling out-of-bounds extension!)
+            const scaleX = outW / cropW;
+            const scaleY = outH / cropH;
+            const destX = -cropX * scaleX;
+            const destY = -cropY * scaleY;
+            const destW = img.width * scaleX;
+            const destH = img.height * scaleY;
+
+            const needsTopExtend = destY > 0.5;
+            const needsSideExtend = destX > 0.5 || (destX + destW) < (outW - 0.5);
+            const needsBottomExtend = (destY + destH) < (outH - 0.5);
+
+            // 1. Fill background (Auto Smart Match or Studio Preset)
+            const edges = sampleEdgeColors(img);
+            if (bgMode === 'auto') {
+                const grad = ctx.createLinearGradient(0, 0, outW, 0);
+                grad.addColorStop(0, `rgb(${edges.topLeft.join(',')})`);
+                grad.addColorStop(0.5, `rgb(${edges.topAvg.join(',')})`);
+                grad.addColorStop(1, `rgb(${edges.topRight.join(',')})`);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, outW, outH);
+            } else {
+                ctx.fillStyle = bgMode;
+                ctx.fillRect(0, 0, outW, outH);
+            }
+
+            // 2. If top or sides extend past original image in auto mode, stretch edge background strips smoothly
+            if (bgMode === 'auto') {
+                if (needsTopExtend) {
+                    // Extend top strip from top 3px of original image + soft blend
+                    ctx.save();
+                    ctx.drawImage(img, 0, 0, img.width, Math.min(4, img.height), destX, 0, destW, destY + 2);
+                    const fade = ctx.createLinearGradient(0, 0, 0, destY + 4);
+                    fade.addColorStop(0, `rgba(${edges.topAvg.join(',')}, 0.85)`);
+                    fade.addColorStop(1, `rgba(${edges.topAvg.join(',')}, 0)`);
+                    ctx.fillStyle = fade;
+                    ctx.fillRect(0, 0, outW, destY + 4);
+                    ctx.restore();
+                }
+                if (destX > 0.5) {
+                    ctx.drawImage(img, 0, 0, Math.min(3, img.width), img.height, 0, destY, destX + 2, destH);
+                }
+                if ((destX + destW) < (outW - 0.5)) {
+                    const rightStart = destX + destW;
+                    ctx.drawImage(img, Math.max(0, img.width - 3), 0, Math.min(3, img.width), img.height, rightStart - 2, destY, outW - rightStart + 2, destH);
+                }
+            }
+
+            // 3. Draw the actual photo
+            ctx.drawImage(img, 0, 0, img.width, img.height, destX, destY, destW, destH);
+
+            // 4. Soften seam at top edge if top was cut off & auto-extended
+            if (needsTopExtend) {
+                const seamH = Math.max(6, Math.min(18, outH * 0.06));
+                const bgRgb = bgMode === 'auto' ? edges.topAvg : null;
+                if (bgRgb) {
+                    const seamGrad = ctx.createLinearGradient(0, destY - seamH / 2, 0, destY + seamH);
+                    seamGrad.addColorStop(0, `rgba(${bgRgb.join(',')}, 0.55)`);
+                    seamGrad.addColorStop(1, `rgba(${bgRgb.join(',')}, 0)`);
+                    ctx.fillStyle = seamGrad;
+                    ctx.fillRect(0, Math.max(0, destY - seamH / 2), outW, seamH * 1.5);
+                }
+            }
+
+            const notes = [];
+            if (needsTopExtend) notes.push('Top headroom auto-extended');
+            if (needsSideExtend) notes.push('Sides auto-filled');
+            if (needsBottomExtend) notes.push('Bottom auto-filled');
+            return notes.length ? `✨ ${notes.join(' • ')}` : '✅ Framed cleanly from photo';
+        }
+
         function processResize() {
             if (!loadedImg) return;
             const w = Math.max(20, parseInt(document.getElementById('wIn').value, 10) || 150);
@@ -122,7 +439,13 @@
             const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(loadedImg, 0, 0, w, h);
+
+            let fillNote = 'Full image resized';
+            if (cropMode === 'face') {
+                fillNote = drawFramedStudentPhoto(ctx, loadedImg, w, h);
+            } else {
+                ctx.drawImage(loadedImg, 0, 0, w, h);
+            }
 
             let q = 0.95;
             let dataUrl = canvas.toDataURL('image/jpeg', q);
@@ -134,6 +457,7 @@
             document.getElementById('outImg').src = dataUrl;
             document.getElementById('outDims').textContent = `${w} × ${h} px`;
             document.getElementById('outSize').textContent = `Size: ${kbSize} KB`;
+            document.getElementById('outFillInfo').textContent = fillNote;
             document.getElementById('outDl').href = dataUrl;
             document.getElementById('outBox').classList.remove('hidden');
         }

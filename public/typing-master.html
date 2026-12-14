@@ -186,15 +186,20 @@
                 </div>
 
                 <!-- Interactive Visual Keyboard / Next Character Guide -->
-                <div id="visualKeyboardCard" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-2 hidden sm:block">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex justify-between">
-                        <span id="kbdGuideTitle">Visual Keyboard Guide</span>
-                        <span class="text-cyan-400">Highlighted key = Next key to press</span>
+                <div id="visualKeyboardCard" class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="kbdGuideTitle">Visual Keyboard Guide</span>
+                            <span id="imeNextChip" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-500/40 text-cyan-200 normal-case font-multilang">Next: <b id="nextCharPreview" class="text-sm text-white">അ</b></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="inputModeBtn" type="button" onclick="toggleInputMode()" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-cyan-500/40 text-[10px] font-bold text-cyan-300 hover:bg-slate-800">⌨️ Built-in Layout</button>
+                            <span class="text-cyan-400 hidden sm:inline">Highlighted = Next key</span>
+                        </div>
                     </div>
-                    <div id="visualKeyboard" class="space-y-1.5 select-none"></div>
-                    <div id="imeGuideBox" class="hidden bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-2">
-                        <div class="text-xs text-slate-400">Switch your OS / Mobile keyboard to <b id="imeLangName" class="text-cyan-300">Malayalam</b> (InScript or Phonetic/Manglish) and type directly:</div>
-                        <div class="inline-flex items-center justify-center min-w-[72px] h-16 px-5 rounded-2xl bg-cyan-500/15 border-2 border-cyan-400 text-3xl font-bold text-white font-multilang" id="nextCharPreview">അ</div>
+                    <div id="visualKeyboard" class="space-y-1.5 select-none overflow-x-auto pb-1"></div>
+                    <div id="imeGuideBox" class="hidden bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-[11px] text-slate-400 text-center">
+                        OS / Mobile IME Mode: Switch your device keyboard to <b id="imeLangName" class="text-cyan-300">Malayalam</b> and type directly, or tap keys above.
                     </div>
                 </div>
 
@@ -481,13 +486,155 @@
             ' ':'Thumb (Spacebar)'
         };
 
-        const KBD_ROWS = [
-            ['1','2','3','4','5','6','7','8','9','0','-','='],
-            ['q','w','e','r','t','y','u','i','o','p','[',']'],
-            ['a','s','d','f','g','h','j','k','l',';',"'"],
-            ['z','x','c','v','b','n','m',',','.','/'],
-            [' ']
+        const KBD_CODES = [
+            [
+                { code: 'Backquote', q: '`' }, { code: 'Digit1', q: '1' }, { code: 'Digit2', q: '2' }, { code: 'Digit3', q: '3' },
+                { code: 'Digit4', q: '4' }, { code: 'Digit5', q: '5' }, { code: 'Digit6', q: '6' }, { code: 'Digit7', q: '7' },
+                { code: 'Digit8', q: '8' }, { code: 'Digit9', q: '9' }, { code: 'Digit0', q: '0' }, { code: 'Minus', q: '-' },
+                { code: 'Equal', q: '=' }
+            ],
+            [
+                { code: 'KeyQ', q: 'q' }, { code: 'KeyW', q: 'w' }, { code: 'KeyE', q: 'e' }, { code: 'KeyR', q: 'r' },
+                { code: 'KeyT', q: 't' }, { code: 'KeyY', q: 'y' }, { code: 'KeyU', q: 'u' }, { code: 'KeyI', q: 'i' },
+                { code: 'KeyO', q: 'o' }, { code: 'KeyP', q: 'p' }, { code: 'BracketLeft', q: '[' }, { code: 'BracketRight', q: ']' },
+                { code: 'Backslash', q: '\\' }
+            ],
+            [
+                { code: 'KeyA', q: 'a' }, { code: 'KeyS', q: 's' }, { code: 'KeyD', q: 'd' }, { code: 'KeyF', q: 'f' },
+                { code: 'KeyG', q: 'g' }, { code: 'KeyH', q: 'h' }, { code: 'KeyJ', q: 'j' }, { code: 'KeyK', q: 'k' },
+                { code: 'KeyL', q: 'l' }, { code: 'Semicolon', q: ';' }, { code: 'Quote', q: "'" }
+            ],
+            [
+                { code: 'ShiftLeft', q: 'SHIFT', isShift: true },
+                { code: 'KeyZ', q: 'z' }, { code: 'KeyX', q: 'x' }, { code: 'KeyC', q: 'c' }, { code: 'KeyV', q: 'v' },
+                { code: 'KeyB', q: 'b' }, { code: 'KeyN', q: 'n' }, { code: 'KeyM', q: 'm' }, { code: 'Comma', q: ',' },
+                { code: 'Period', q: '.' }, { code: 'Slash', q: '/' }
+            ],
+            [
+                { code: 'Space', q: 'SPACE', isSpace: true }
+            ]
         ];
+
+        // Per-language keymaps: code -> [normalChar, shiftChar]
+        const KEYBOARD_LAYOUTS = {
+            en: {
+                Backquote: ['`','~'], Digit1: ['1','!'], Digit2: ['2','@'], Digit3: ['3','#'], Digit4: ['4','$'],
+                Digit5: ['5','%'], Digit6: ['6','^'], Digit7: ['7','&'], Digit8: ['8','*'], Digit9: ['9','('],
+                Digit0: ['0',')'], Minus: ['-','_'], Equal: ['=','+'],
+                KeyQ: ['q','Q'], KeyW: ['w','W'], KeyE: ['e','E'], KeyR: ['r','R'], KeyT: ['t','T'],
+                KeyY: ['y','Y'], KeyU: ['u','U'], KeyI: ['i','I'], KeyO: ['o','O'], KeyP: ['p','P'],
+                BracketLeft: ['[','{'], BracketRight: [']','}'], Backslash: ['\\','|'],
+                KeyA: ['a','A'], KeyS: ['s','S'], KeyD: ['d','D'], KeyF: ['f','F'], KeyG: ['g','G'],
+                KeyH: ['h','H'], KeyJ: ['j','J'], KeyK: ['k','K'], KeyL: ['l','L'], Semicolon: [';',':'], Quote: ["'",'"'],
+                KeyZ: ['z','Z'], KeyX: ['x','X'], KeyC: ['c','C'], KeyV: ['v','V'], KeyB: ['b','B'],
+                KeyN: ['n','N'], KeyM: ['m','M'], Comma: [',','<'], Period: ['.','>'], Slash: ['/','?'],
+                Space: [' ',' ']
+            },
+            ml: {
+                Backquote: ['ൊ','ഒ'], Digit1: ['1','ൻ'], Digit2: ['2','ൽ'], Digit3: ['3','ർ'], Digit4: ['4','₹'],
+                Digit5: ['5','ൾ'], Digit6: ['6','ൺ'], Digit7: ['7','!'], Digit8: ['8',':'], Digit9: ['9','('],
+                Digit0: ['0',')'], Minus: ['-','ഃ'], Equal: ['ൃ','ഋ'],
+                KeyQ: ['ൗ','ഔ'], KeyW: ['ൈ','ഐ'], KeyE: ['ാ','ആ'], KeyR: ['ീ','ഈ'], KeyT: ['ൂ','ഊ'],
+                KeyY: ['ബ','ഭ'], KeyU: ['ഹ','ങ'], KeyI: ['ഗ','ഘ'], KeyO: ['ദ','ധ'], KeyP: ['ജ','ഝ'],
+                BracketLeft: ['ഡ','ഢ'], BracketRight: ['ഞ','ഴ'], Backslash: ['ൊ','ള'],
+                KeyA: ['ോ','ഓ'], KeyS: ['േ','ഏ'], KeyD: ['്','അ'], KeyF: ['ി','ഇ'], KeyG: ['ു','ഉ'],
+                KeyH: ['പ','ഫ'], KeyJ: ['ര','റ'], KeyK: ['ക','ഖ'], KeyL: ['ത','ഥ'], Semicolon: ['ച','ഛ'], Quote: ['ട','ഠ'],
+                KeyZ: ['െ','എ'], KeyX: ['ം','ൺ'], KeyC: ['മ','ണ'], KeyV: ['ന','ള'], KeyB: ['വ','ഴ'],
+                KeyN: ['ല','ള'], KeyM: ['സ','ശ'], Comma: [',','ഷ'], Period: ['.','|'], Slash: ['/','യ'],
+                Space: [' ',' ']
+            },
+            hi: {
+                Backquote: ['ो','ओ'], Digit1: ['1','!'], Digit2: ['2','@'], Digit3: ['3','#'], Digit4: ['4','₹'],
+                Digit5: ['5','%'], Digit6: ['6','^'], Digit7: ['7','&'], Digit8: ['8',':'], Digit9: ['9','('],
+                Digit0: ['0',')'], Minus: ['-','ः'], Equal: ['ृ','ऋ'],
+                KeyQ: ['ौ','औ'], KeyW: ['ै','ऐ'], KeyE: ['ा','आ'], KeyR: ['ी','ई'], KeyT: ['ू','ऊ'],
+                KeyY: ['ब','भ'], KeyU: ['ह','ङ'], KeyI: ['ग','घ'], KeyO: ['द','ध'], KeyP: ['ज','झ'],
+                BracketLeft: ['ड','ढ'], BracketRight: ['़','ञ'], Backslash: ['ॉ','ऑ'],
+                KeyA: ['ो','ओ'], KeyS: ['े','ए'], KeyD: ['्','अ'], KeyF: ['ि','इ'], KeyG: ['ु','उ'],
+                KeyH: ['प','फ'], KeyJ: ['र','ऋ'], KeyK: ['क','ख'], KeyL: ['त','थ'], Semicolon: ['च','छ'], Quote: ['ट','ठ'],
+                KeyZ: ['े','ए'], KeyX: ['ं','ँ'], KeyC: ['म','ण'], KeyV: ['न','ऩ'], KeyB: ['व','ॉ'],
+                KeyN: ['ल','ळ'], KeyM: ['स','श'], Comma: [',','ष'], Period: ['।','॥'], Slash: ['/','य'],
+                Space: [' ',' ']
+            },
+            ta: {
+                Backquote: ['ொ','ஒ'], Digit1: ['1','!'], Digit2: ['2','@'], Digit3: ['3','#'], Digit4: ['4','₹'],
+                Digit5: ['5','%'], Digit6: ['6','^'], Digit7: ['7','&'], Digit8: ['8',':'], Digit9: ['9','('],
+                Digit0: ['0',')'], Minus: ['-','ஃ'], Equal: ['்','்'],
+                KeyQ: ['ௌ','ஔ'], KeyW: ['ை','ஐ'], KeyE: ['ா','ஆ'], KeyR: ['ீ','ஈ'], KeyT: ['ூ','ஊ'],
+                KeyY: ['ப','ப'], KeyU: ['ஹ','ங'], KeyI: ['க','க'], KeyO: ['த','த'], KeyP: ['ஜ','ஜ'],
+                BracketLeft: ['ட','ட'], BracketRight: ['ஞ','ஞ'], Backslash: ['ஷ','ஸ'],
+                KeyA: ['ோ','ஓ'], KeyS: ['ே','ஏ'], KeyD: ['்','அ'], KeyF: ['ி','இ'], KeyG: ['ு','உ'],
+                KeyH: ['ப','ப'], KeyJ: ['ர','ற'], KeyK: ['க','ஸ'], KeyL: ['த','ஷ'], Semicolon: ['ச','ஜ'], Quote: ['ட','ஹ'],
+                KeyZ: ['ெ','எ'], KeyX: ['ள','ழ'], KeyC: ['ம','ண'], KeyV: ['ந','ன'], KeyB: ['வ','ழ'],
+                KeyN: ['ல','ள'], KeyM: ['ஸ','ஶ'], Comma: [',','ஷ'], Period: ['.','|'], Slash: ['/','ய'],
+                Space: [' ',' ']
+            },
+            ar: {
+                Backquote: ['ذ','ّ'], Digit1: ['1','!'], Digit2: ['2','@'], Digit3: ['3','#'], Digit4: ['4','$'],
+                Digit5: ['5','%'], Digit6: ['6','^'], Digit7: ['7','&'], Digit8: ['8',':'], Digit9: ['9','('],
+                Digit0: ['0',')'], Minus: ['-','_'], Equal: ['=','+'],
+                KeyQ: ['ض','َ'], KeyW: ['ص','ً'], KeyE: ['ث','ُ'], KeyR: ['ق','ٌ'], KeyT: ['ف','لإ'],
+                KeyY: ['غ','إ'], KeyU: ['ع','‘'], KeyI: ['ه','÷'], KeyO: ['خ','×'], KeyP: ['ح','؛'],
+                BracketLeft: ['ج','<'], BracketRight: ['د','>'], Backslash: ['\\','|'],
+                KeyA: ['ش','ِ'], KeyS: ['س','ٍ'], KeyD: ['ي',']'], KeyF: ['ب','['], KeyG: ['ل','لأ'],
+                KeyH: ['ا','أ'], KeyJ: ['ت','ـ'], KeyK: ['ن','،'], KeyL: ['م','/'], Semicolon: ['ك',':'], Quote: ['ط','"'],
+                KeyZ: ['ئ','~'], KeyX: ['ء','ْ'], KeyC: ['ؤ','}'], KeyV: ['ر','{'], KeyB: ['لا','لآ'],
+                KeyN: ['ى','آ'], KeyM: ['ة','’'], Comma: ['و',','], Period: ['ز','.'], Slash: ['ظ','؟'],
+                Space: [' ',' ']
+            },
+            es: {
+                Backquote: ['¡','¿'], Digit1: ['1','!'], Digit2: ['2','@'], Digit3: ['3','#'], Digit4: ['4','$'],
+                Digit5: ['5','€'], Digit6: ['6','&'], Digit7: ['7','/'], Digit8: ['8','('], Digit9: ['9',')'],
+                Digit0: ['0','='], Minus: ["'",'?'], Equal: ['"','='],
+                KeyQ: ['q','Q'], KeyW: ['w','W'], KeyE: ['e','E'], KeyR: ['r','R'], KeyT: ['t','T'],
+                KeyY: ['y','Y'], KeyU: ['u','U'], KeyI: ['i','I'], KeyO: ['o','O'], KeyP: ['p','P'],
+                BracketLeft: ['á','ú'], BracketRight: ['é','ü'], Backslash: ['í','ó'],
+                KeyA: ['a','A'], KeyS: ['s','S'], KeyD: ['d','D'], KeyF: ['f','F'], KeyG: ['g','G'],
+                KeyH: ['h','H'], KeyJ: ['j','J'], KeyK: ['k','K'], KeyL: ['l','L'], Semicolon: ['ñ','Ñ'], Quote: ['ó','í'],
+                KeyZ: ['z','Z'], KeyX: ['x','X'], KeyC: ['c','C'], KeyV: ['v','V'], KeyB: ['b','B'],
+                KeyN: ['n','N'], KeyM: ['m','M'], Comma: [',',';'], Period: ['.',':'], Slash: ['/','?'],
+                Space: [' ',' ']
+            },
+            fr: {
+                Backquote: ['à','â'], Digit1: ['1','é'], Digit2: ['2','è'], Digit3: ['3','ê'], Digit4: ['4','€'],
+                Digit5: ['5','ë'], Digit6: ['6','î'], Digit7: ['7','ï'], Digit8: ['8','ô'], Digit9: ['9','û'],
+                Digit0: ['0','ù'], Minus: ['-','°'], Equal: ['@','œ'],
+                KeyQ: ['q','Q'], KeyW: ['w','W'], KeyE: ['e','E'], KeyR: ['r','R'], KeyT: ['t','T'],
+                KeyY: ['y','Y'], KeyU: ['u','U'], KeyI: ['i','I'], KeyO: ['o','O'], KeyP: ['p','P'],
+                BracketLeft: ['é','è'], BracketRight: ['ê','à'], Backslash: ['«','»'],
+                KeyA: ['a','A'], KeyS: ['s','S'], KeyD: ['d','D'], KeyF: ['f','F'], KeyG: ['g','G'],
+                KeyH: ['h','H'], KeyJ: ['j','J'], KeyK: ['k','K'], KeyL: ['l','L'], Semicolon: [';',':'], Quote: ["'",'ç'],
+                KeyZ: ['z','Z'], KeyX: ['x','X'], KeyC: ['c','C'], KeyV: ['v','V'], KeyB: ['b','B'],
+                KeyN: ['n','N'], KeyM: ['m','M'], Comma: [',','?'], Period: ['.',':'], Slash: ['/','!'],
+                Space: [' ',' ']
+            },
+            de: {
+                Backquote: ['„','“'], Digit1: ['1','!'], Digit2: ['2','@'], Digit3: ['3','#'], Digit4: ['4','$'],
+                Digit5: ['5','€'], Digit6: ['6','&'], Digit7: ['7','/'], Digit8: ['8','('], Digit9: ['9',')'],
+                Digit0: ['0','='], Minus: ['ß','?'], Equal: ['-','_'],
+                KeyQ: ['q','Q'], KeyW: ['w','W'], KeyE: ['e','E'], KeyR: ['r','R'], KeyT: ['t','T'],
+                KeyY: ['y','Y'], KeyU: ['u','U'], KeyI: ['i','I'], KeyO: ['o','O'], KeyP: ['p','P'],
+                BracketLeft: ['ü','Ü'], BracketRight: ['ä','Ä'], Backslash: ['ö','Ö'],
+                KeyA: ['a','A'], KeyS: ['s','S'], KeyD: ['d','D'], KeyF: ['f','F'], KeyG: ['g','G'],
+                KeyH: ['h','H'], KeyJ: ['j','J'], KeyK: ['k','K'], KeyL: ['l','L'], Semicolon: ['ö','Ö'], Quote: ['ä','Ä'],
+                KeyZ: ['z','Z'], KeyX: ['x','X'], KeyC: ['c','C'], KeyV: ['v','V'], KeyB: ['b','B'],
+                KeyN: ['n','N'], KeyM: ['m','M'], Comma: [',',';'], Period: ['.',':'], Slash: ['/','?'],
+                Space: [' ',' ']
+            },
+            ru: {
+                Backquote: ['ё','Ё'], Digit1: ['1','!'], Digit2: ['2','«'], Digit3: ['3','»'], Digit4: ['4',';'],
+                Digit5: ['5','%'], Digit6: ['6',':'], Digit7: ['7','?'], Digit8: ['8','*'], Digit9: ['9','('],
+                Digit0: ['0',')'], Minus: ['-','—'], Equal: ['=','+'],
+                KeyQ: ['й','Й'], KeyW: ['ц','Ц'], KeyE: ['у','У'], KeyR: ['к','К'], KeyT: ['е','Е'],
+                KeyY: ['н','Н'], KeyU: ['г','Г'], KeyI: ['ш','Ш'], KeyO: ['щ','Щ'], KeyP: ['з','З'],
+                BracketLeft: ['х','Х'], BracketRight: ['ъ','Ъ'], Backslash: ['\\','/'],
+                KeyA: ['ф','Ф'], KeyS: ['ы','Ы'], KeyD: ['в','В'], KeyF: ['а','А'], KeyG: ['п','П'],
+                KeyH: ['р','Р'], KeyJ: ['о','О'], KeyK: ['л','Л'], KeyL: ['д','Д'], Semicolon: ['ж','Ж'], Quote: ['э','Э'],
+                KeyZ: ['я','Я'], KeyX: ['ч','Ч'], KeyC: ['с','С'], KeyV: ['м','М'], KeyB: ['и','И'],
+                KeyN: ['т','Т'], KeyM: ['ь','Ь'], Comma: ['б','Б'], Period: ['ю','Ю'], Slash: ['.',','],
+                Space: [' ',' ']
+            }
+        };
 
         // Profile Store: { activeProfile: 'Guest', profiles: { Guest: { progress: {}, drafts: {} } } }
         let store = JSON.parse(localStorage.getItem('anytool_typing_profiles') || 'null');
@@ -519,6 +666,9 @@
 
         let curLang = localStorage.getItem('anytool_typing_lang') || 'en';
         if (!COURSES[curLang]) curLang = 'en';
+        let inputMode = localStorage.getItem('anytool_typing_input_mode') || 'builtin';
+        let shiftActive = false;
+        let shiftLocked = false;
         let curIdx = 0;
         let pos = 0;
         let errors = 0;
@@ -600,8 +750,8 @@
         }
 
         function init() {
+            document.getElementById('langSelect').value = curLang;
             renderProfileUI();
-            renderKeyboard();
             applyLanguageUI();
             renderLessonList();
             loadLesson(getHighestUnlockedIdx());
@@ -611,10 +761,19 @@
             if (!COURSES[lang]) return;
             saveDraft();
             curLang = lang;
+            shiftActive = false;
+            shiftLocked = false;
             localStorage.setItem('anytool_typing_lang', curLang);
             document.getElementById('stageFilter').value = 'all';
             applyLanguageUI();
             loadLesson(getHighestUnlockedIdx());
+        }
+
+        function toggleInputMode() {
+            inputMode = inputMode === 'builtin' ? 'ime' : 'builtin';
+            localStorage.setItem('anytool_typing_input_mode', inputMode);
+            applyLanguageUI();
+            focusTyping();
         }
 
         function applyLanguageUI() {
@@ -624,23 +783,92 @@
             display.classList.toggle('text-right', course.rtl);
 
             document.getElementById('lessonsHeading').textContent = `📚 ${course.name} (${course.lessons.length})`;
-            document.getElementById('visualKeyboard').classList.toggle('hidden', !course.qwerty);
-            document.getElementById('imeGuideBox').classList.toggle('hidden', course.qwerty);
+            document.getElementById('visualKeyboard').classList.remove('hidden');
+            document.getElementById('imeNextChip').classList.toggle('hidden', curLang === 'en');
+            document.getElementById('imeGuideBox').classList.toggle('hidden', inputMode !== 'ime');
             document.getElementById('imeLangName').textContent = course.name;
-            document.getElementById('kbdGuideTitle').textContent = course.qwerty ? 'Visual Keyboard Guide' : `${course.name} Input Guide`;
+            document.getElementById('kbdGuideTitle').textContent = curLang === 'en'
+                ? 'Visual Keyboard Guide'
+                : `${course.name} Keyboard`;
+            document.getElementById('inputModeBtn').textContent = inputMode === 'builtin'
+                ? '⌨️ Built-in Layout'
+                : '🌐 OS / Mobile IME';
+            renderKeyboard();
+        }
+
+        function getLayoutChar(lang, code, shifted) {
+            const map = KEYBOARD_LAYOUTS[lang] || KEYBOARD_LAYOUTS.en;
+            const pair = map[code];
+            if (!pair) return '';
+            return shifted ? pair[1] : pair[0];
+        }
+
+        function findKeyForChar(lang, ch) {
+            if (!ch) return null;
+            const map = KEYBOARD_LAYOUTS[lang] || KEYBOARD_LAYOUTS.en;
+            for (const row of KBD_CODES) {
+                for (const item of row) {
+                    if (item.isShift) continue;
+                    const pair = map[item.code];
+                    if (!pair) continue;
+                    if (pair[0] === ch) return { code: item.code, shift: false, q: item.q };
+                    if (pair[1] === ch) return { code: item.code, shift: true, q: item.q };
+                }
+            }
+            return null;
         }
 
         function renderKeyboard() {
             const kbd = document.getElementById('visualKeyboard');
-            kbd.innerHTML = KBD_ROWS.map(row => `
-                <div class="flex justify-center gap-1.5">
-                    ${row.map(k => `
-                        <div data-key="${k}" class="key-cap ${k === ' ' ? 'w-64' : 'w-10'} h-10 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center font-mono text-xs font-bold text-slate-300 uppercase">
-                            ${k === ' ' ? 'SPACE' : k}
-                        </div>
-                    `).join('')}
+            const shifted = shiftActive || shiftLocked;
+            const showQwertyHint = curLang !== 'en';
+            kbd.innerHTML = KBD_CODES.map(row => `
+                <div class="flex justify-center gap-1 sm:gap-1.5 min-w-[540px] sm:min-w-0">
+                    ${row.map(item => {
+                        if (item.isShift) {
+                            return `<button type="button" data-code="ShiftLeft" onclick="toggleVirtualShift()" class="key-cap px-2.5 sm:px-3 h-10 rounded-xl border flex items-center justify-center font-mono text-[10px] sm:text-xs font-bold ${shifted ? 'bg-cyan-500 text-black border-cyan-300' : 'bg-slate-950 border-slate-800 text-slate-300 hover:bg-slate-800'}">⇧ Shift</button>`;
+                        }
+                        if (item.isSpace) {
+                            return `<button type="button" data-code="Space" onclick="handleVirtualKey('Space')" class="key-cap w-52 sm:w-64 h-10 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 flex items-center justify-center font-mono text-xs font-bold text-slate-300">SPACE</button>`;
+                        }
+                        const ch = getLayoutChar(curLang, item.code, shifted);
+                        return `<button type="button" data-code="${item.code}" onclick="handleVirtualKey('${item.code}')" class="key-cap relative w-9 sm:w-10 h-10 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 flex items-center justify-center font-multilang text-xs sm:text-sm font-bold text-slate-200">
+                            ${showQwertyHint ? `<span class="absolute top-0.5 left-1 text-[8px] font-mono font-normal text-slate-500 uppercase">${escapeHtml(item.q)}</span>` : ''}
+                            <span>${escapeHtml(ch)}</span>
+                        </button>`;
+                    }).join('')}
                 </div>
             `).join('');
+            highlightNextKey();
+        }
+
+        function toggleVirtualShift() {
+            shiftLocked = !shiftLocked;
+            renderKeyboard();
+            focusTyping();
+        }
+
+        function handleVirtualKey(code) {
+            const shifted = shiftActive || shiftLocked;
+            const ch = getLayoutChar(curLang, code, shifted);
+            if (ch) {
+                handleInputText(ch);
+                if (shiftLocked) {
+                    shiftLocked = false;
+                    renderKeyboard();
+                }
+            }
+            focusTyping();
+        }
+
+        function highlightNextKey() {
+            const text = getLessons()[curIdx]?.text || '';
+            const nextRaw = text[pos] || '';
+            const target = findKeyForChar(curLang, nextRaw);
+            document.querySelectorAll('#visualKeyboard .key-cap').forEach(el => {
+                const isTarget = target && (el.dataset.code === target.code || (target.shift && el.dataset.code === 'ShiftLeft'));
+                el.classList.toggle('key-target', !!isTarget);
+            });
         }
 
         function renderLessonList() {
@@ -771,21 +999,24 @@
             document.getElementById('progressText').textContent = `${pos} / ${text.length} chars`;
 
             const nextRaw = text[pos] || '';
+            const target = findKeyForChar(curLang, nextRaw);
             const nextChar = nextRaw.toLowerCase();
-            if (COURSES[curLang].qwerty) {
-                document.getElementById('fingerHint').textContent = nextChar
-                    ? `Press "${nextRaw === ' ' ? 'SPACE' : nextRaw}" with ${FINGER_MAP[nextChar] || 'Nearest Finger'}`
+            if (curLang === 'en') {
+                const shiftText = target && target.shift ? 'Shift + ' : '';
+                document.getElementById('fingerHint').textContent = nextRaw
+                    ? `Press ${shiftText}"${nextRaw === ' ' ? 'SPACE' : nextRaw}" with ${FINGER_MAP[nextChar] || FINGER_MAP[target?.q] || 'Nearest Finger'}`
                     : 'Lesson Complete!';
             } else {
+                const keyHint = target
+                    ? (target.code === 'Space' ? 'SPACE' : `${target.shift ? 'Shift + ' : ''}${target.q.toUpperCase()}`)
+                    : '';
                 document.getElementById('fingerHint').textContent = nextRaw
-                    ? `Next character: "${nextRaw === ' ' ? 'SPACE' : nextRaw}"`
+                    ? `Next: "${nextRaw === ' ' ? 'SPACE' : nextRaw}"${keyHint ? ` (Key: ${keyHint})` : ''}`
                     : 'Lesson Complete!';
                 document.getElementById('nextCharPreview').textContent = nextRaw === ' ' ? 'SPACE' : (nextRaw || '✓');
             }
 
-            document.querySelectorAll('#visualKeyboard .key-cap').forEach(el => {
-                el.classList.toggle('key-target', el.dataset.key === nextChar);
-            });
+            highlightNextKey();
         }
 
         function escapeHtml(s) {
@@ -820,7 +1051,8 @@
                 pos++;
             } else {
                 errors++;
-                const keyEl = document.querySelector(`#visualKeyboard .key-cap[data-key="${ch.toLowerCase()}"]`);
+                const errKey = findKeyForChar(curLang, ch);
+                const keyEl = errKey ? document.querySelector(`#visualKeyboard .key-cap[data-code="${errKey.code}"]`) : null;
                 if (keyEl) {
                     keyEl.classList.add('key-error');
                     setTimeout(() => keyEl.classList.remove('key-error'), 180);
@@ -918,12 +1150,44 @@
         document.addEventListener('keydown', (e) => {
             if (e.target && (e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON' || e.target.id === 'profileNameInput')) return;
             if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'Shift') {
+                if (!shiftActive) {
+                    shiftActive = true;
+                    renderKeyboard();
+                }
+                return;
+            }
             if (document.activeElement !== mobInput) {
                 focusTyping();
             }
             if (e.key === 'Backspace' && !isComposing && mobInput.value === '') {
                 if (pos > 0) { pos--; renderTypingText(); saveDraft(); }
                 e.preventDefault();
+                return;
+            }
+            if (inputMode === 'builtin' && !isComposing && e.key && e.key.length === 1) {
+                const isAscii = e.key.charCodeAt(0) < 128;
+                if (curLang === 'en' || !isAscii) {
+                    handleKeyChar(e.key);
+                    e.preventDefault();
+                } else {
+                    const mapped = getLayoutChar(curLang, e.code, e.shiftKey || shiftLocked);
+                    if (mapped) {
+                        handleInputText(mapped);
+                        if (shiftLocked) {
+                            shiftLocked = false;
+                            renderKeyboard();
+                        }
+                        e.preventDefault();
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'Shift' && shiftActive) {
+                shiftActive = false;
+                renderKeyboard();
             }
         });
 

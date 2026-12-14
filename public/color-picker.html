@@ -94,6 +94,40 @@
                         <div id="outHsl" class="font-mono text-xs text-slate-100 truncate">0°, 100%, 50%</div>
                     </button>
                 </div>
+
+                <!-- Pick Color from Image -->
+                <div class="border-t border-slate-800 pt-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">📷 Pick Color from Image</span>
+                        <div class="flex items-center gap-2">
+                            <button id="screenEyeDropperBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 border border-slate-700 transition">💧 Screen Eyedropper</button>
+                            <label for="imageUploadInput" class="cursor-pointer px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-black transition">Upload Image</label>
+                            <button id="clearImageBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-[11px] font-bold text-slate-300 hover:text-rose-300 border border-slate-700 transition">Clear</button>
+                        </div>
+                        <input id="imageUploadInput" type="file" accept="image/*" class="hidden">
+                    </div>
+
+                    <!-- Drop Zone -->
+                    <div id="imageDropZone" class="border-2 border-dashed border-slate-700 hover:border-cyan-500/70 rounded-xl bg-slate-950/70 p-4 text-center text-xs text-slate-400 cursor-pointer transition">
+                        Click <b class="text-cyan-300">Upload Image</b>, drag &amp; drop an image here, or press <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[10px] text-slate-200">Ctrl+V</kbd> to paste
+                    </div>
+
+                    <!-- Interactive Image Canvas -->
+                    <div id="imageCanvasWrap" class="hidden space-y-2.5">
+                        <div class="relative rounded-xl overflow-hidden border border-slate-700 bg-slate-950 flex justify-center">
+                            <canvas id="imageCanvas" class="max-w-full max-h-80 cursor-crosshair touch-none block"></canvas>
+                            <div id="hoverColorBadge" class="hidden pointer-events-none absolute top-2 left-2 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-[11px] font-mono text-white shadow-lg">
+                                <span id="hoverColorDot" class="w-3.5 h-3.5 rounded-full border border-white/60"></span>
+                                <span id="hoverColorHex">#ffffff</span>
+                            </div>
+                            <div id="pickMarker" class="hidden pointer-events-none absolute w-4 h-4 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgba(0,0,0,0.8)] -translate-x-1/2 -translate-y-1/2"></div>
+                        </div>
+                        <div id="imagePaletteWrap" class="hidden space-y-1.5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Extracted Image Palette (Click to select)</div>
+                            <div id="imagePalette" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </main>
@@ -245,6 +279,189 @@
             [hue, sat, val] = rgbToHsv(parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16));
         }
         render();
+
+        // --- Image Upload & Color Picking ---
+        const imageUploadInput = document.getElementById('imageUploadInput');
+        const imageDropZone = document.getElementById('imageDropZone');
+        const imageCanvasWrap = document.getElementById('imageCanvasWrap');
+        const imageCanvas = document.getElementById('imageCanvas');
+        const imageCtx = imageCanvas.getContext('2d', { willReadFrequently: true });
+        const clearImageBtn = document.getElementById('clearImageBtn');
+        const hoverColorBadge = document.getElementById('hoverColorBadge');
+        const hoverColorDot = document.getElementById('hoverColorDot');
+        const hoverColorHex = document.getElementById('hoverColorHex');
+        const pickMarker = document.getElementById('pickMarker');
+        const imagePaletteWrap = document.getElementById('imagePaletteWrap');
+        const imagePalette = document.getElementById('imagePalette');
+        const screenEyeDropperBtn = document.getElementById('screenEyeDropperBtn');
+
+        if (window.EyeDropper) {
+            screenEyeDropperBtn.classList.remove('hidden');
+            screenEyeDropperBtn.addEventListener('click', async () => {
+                try {
+                    const res = await new EyeDropper().open();
+                    applyHexColor(res.sRGBHex);
+                } catch (_) {}
+            });
+        }
+
+        function applyHexColor(hex) {
+            const v = String(hex || '').trim().replace(/^#/, '');
+            if (!/^[0-9a-fA-F]{6}$/.test(v)) return;
+            const r = parseInt(v.slice(0, 2), 16), g = parseInt(v.slice(2, 4), 16), b = parseInt(v.slice(4, 6), 16);
+            [hue, sat, val] = rgbToHsv(r, g, b);
+            render();
+        }
+
+        function loadImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 1200;
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    imageCanvas.width = Math.max(1, Math.round(img.width * scale));
+                    imageCanvas.height = Math.max(1, Math.round(img.height * scale));
+                    imageCtx.clearRect(0, 0, imageCanvas.width, imageCanvas.height);
+                    imageCtx.drawImage(img, 0, 0, imageCanvas.width, imageCanvas.height);
+
+                    imageDropZone.classList.add('hidden');
+                    imageCanvasWrap.classList.remove('hidden');
+                    clearImageBtn.classList.remove('hidden');
+                    pickMarker.classList.add('hidden');
+                    extractImagePalette();
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function extractImagePalette() {
+            const w = imageCanvas.width, h = imageCanvas.height;
+            if (!w || !h) return;
+            const data = imageCtx.getImageData(0, 0, w, h).data;
+            const step = Math.max(1, Math.floor((w * h) / 2500));
+            const buckets = new Map();
+
+            for (let i = 0; i < data.length; i += step * 4) {
+                if (data[i + 3] < 128) continue;
+                const r = data[i], g = data[i + 1], b = data[i + 2];
+                const qr = Math.round(r / 24) * 24;
+                const qg = Math.round(g / 24) * 24;
+                const qb = Math.round(b / 24) * 24;
+                const key = `${qr},${qg},${qb}`;
+                const entry = buckets.get(key) || { count: 0, rSum: 0, gSum: 0, bSum: 0 };
+                entry.count++;
+                entry.rSum += r;
+                entry.gSum += g;
+                entry.bSum += b;
+                buckets.set(key, entry);
+            }
+
+            const topColors = [...buckets.values()]
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 8)
+                .map(e => toHex(Math.round(e.rSum / e.count), Math.round(e.gSum / e.count), Math.round(e.bSum / e.count)));
+
+            if (topColors.length) {
+                imagePaletteWrap.classList.remove('hidden');
+                imagePalette.innerHTML = topColors.map(hex => `
+                    <button type="button" onclick="applyHexColor('${hex}')" title="${hex}" class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 hover:border-cyan-400 text-[11px] font-mono text-slate-200 transition">
+                        <span class="w-3.5 h-3.5 rounded-full border border-white/40" style="background:${hex}"></span>
+                        <span>${hex}</span>
+                    </button>
+                `).join('');
+            } else {
+                imagePaletteWrap.classList.add('hidden');
+            }
+        }
+
+        function sampleCanvasAt(clientX, clientY, applyPick) {
+            const rect = imageCanvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const relX = Math.max(0, Math.min(rect.width - 1, clientX - rect.left));
+            const relY = Math.max(0, Math.min(rect.height - 1, clientY - rect.top));
+            const px = Math.min(imageCanvas.width - 1, Math.max(0, Math.floor((relX / rect.width) * imageCanvas.width)));
+            const py = Math.min(imageCanvas.height - 1, Math.max(0, Math.floor((relY / rect.height) * imageCanvas.height)));
+
+            const pixel = imageCtx.getImageData(px, py, 1, 1).data;
+            const hex = toHex(pixel[0], pixel[1], pixel[2]);
+
+            hoverColorBadge.classList.remove('hidden');
+            hoverColorDot.style.backgroundColor = hex;
+            hoverColorHex.textContent = hex;
+
+            if (applyPick) {
+                [hue, sat, val] = rgbToHsv(pixel[0], pixel[1], pixel[2]);
+                render();
+                pickMarker.classList.remove('hidden');
+                pickMarker.style.left = `${imageCanvas.offsetLeft + relX}px`;
+                pickMarker.style.top = `${imageCanvas.offsetTop + relY}px`;
+                pickMarker.style.backgroundColor = hex;
+            }
+        }
+
+        let isPickingImage = false;
+        imageCanvas.addEventListener('mousedown', (e) => {
+            isPickingImage = true;
+            sampleCanvasAt(e.clientX, e.clientY, true);
+        });
+        imageCanvas.addEventListener('mousemove', (e) => {
+            sampleCanvasAt(e.clientX, e.clientY, isPickingImage);
+        });
+        imageCanvas.addEventListener('mouseleave', () => {
+            hoverColorBadge.classList.add('hidden');
+        });
+        window.addEventListener('mouseup', () => { isPickingImage = false; });
+
+        imageCanvas.addEventListener('touchstart', (e) => {
+            isPickingImage = true;
+            sampleCanvasAt(e.touches[0].clientX, e.touches[0].clientY, true);
+        }, { passive: true });
+        imageCanvas.addEventListener('touchmove', (e) => {
+            if (isPickingImage) sampleCanvasAt(e.touches[0].clientX, e.touches[0].clientY, true);
+        }, { passive: true });
+        window.addEventListener('touchend', () => { isPickingImage = false; });
+
+        imageUploadInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) loadImageFile(e.target.files[0]);
+        });
+        imageDropZone.addEventListener('click', () => imageUploadInput.click());
+        imageDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            imageDropZone.classList.add('border-cyan-400', 'bg-cyan-500/10');
+        });
+        imageDropZone.addEventListener('dragleave', () => {
+            imageDropZone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+        });
+        imageDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            imageDropZone.classList.remove('border-cyan-400', 'bg-cyan-500/10');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) loadImageFile(e.dataTransfer.files[0]);
+        });
+
+        window.addEventListener('paste', (e) => {
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    loadImageFile(item.getAsFile());
+                    break;
+                }
+            }
+        });
+
+        clearImageBtn.addEventListener('click', () => {
+            imageUploadInput.value = '';
+            imageCanvasWrap.classList.add('hidden');
+            imageDropZone.classList.remove('hidden');
+            clearImageBtn.classList.add('hidden');
+            hoverColorBadge.classList.add('hidden');
+            pickMarker.classList.add('hidden');
+            imagePaletteWrap.classList.add('hidden');
+            imagePalette.innerHTML = '';
+        });
     </script>
     <script src="/js/core.js"></script>
 </body>
