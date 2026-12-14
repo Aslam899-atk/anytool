@@ -768,10 +768,16 @@
                 if (matches.length === 0) {
                     outputBox.innerHTML = '<span class="text-slate-500">No matches found.</span>';
                 } else {
-                    outputBox.innerHTML = matches.map((m, i) => `<div>Match ${i+1}: <span class="bg-cyan-950 text-cyan-300 px-1 rounded">${m[0]}</span> (Index: ${m.index})</div>`).join('');
+                    const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    outputBox.innerHTML = matches.map((m, i) => `<div>Match ${i+1}: <span class="bg-cyan-950 text-cyan-300 px-1 rounded">${esc(m[0])}</span> (Index: ${m.index})</div>`).join('');
                 }
             } catch (e) {
-                document.getElementById('regexMatchOutput').innerHTML = `<span class="text-rose-400">Regex Error: ${e.message}</span>`;
+                const errEl = document.getElementById('regexMatchOutput');
+                errEl.innerHTML = '';
+                const span = document.createElement('span');
+                span.className = 'text-rose-400';
+                span.textContent = 'Regex Error: ' + e.message;
+                errEl.appendChild(span);
             }
         }
 

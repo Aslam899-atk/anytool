@@ -409,11 +409,12 @@ Free tools for everyone worldwide.</textarea>
                 const a = linesA[i];
                 const b = linesB[i];
 
+                const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 if (a === b) {
-                    html += `<div class="p-1 text-slate-400">  ${a || ''}</div>`;
+                    html += `<div class="p-1 text-slate-400">  ${esc(a)}</div>`;
                 } else {
-                    if (a !== undefined) html += `<div class="p-1 bg-rose-950/60 text-rose-300 border-l-2 border-rose-500">- ${a}</div>`;
-                    if (b !== undefined) html += `<div class="p-1 bg-emerald-950/60 text-emerald-300 border-l-2 border-emerald-500">+ ${b}</div>`;
+                    if (a !== undefined) html += `<div class="p-1 bg-rose-950/60 text-rose-300 border-l-2 border-rose-500">- ${esc(a)}</div>`;
+                    if (b !== undefined) html += `<div class="p-1 bg-emerald-950/60 text-emerald-300 border-l-2 border-emerald-500">+ ${esc(b)}</div>`;
                 }
             }
             container.innerHTML = html || '<span class="text-slate-500">No differences detected.</span>';

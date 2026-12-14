@@ -8,6 +8,7 @@ const path = require('path');
 const os = require('os');
 const { spawn } = require('child_process');
 const { MongoClient } = require('mongodb');
+const rateLimit = require('express-rate-limit');
 
 let mongoDb = null;
 if (process.env.MONGODB_URI) {
@@ -21,6 +22,15 @@ if (process.env.MONGODB_URI) {
 
 const app = express();
 const port = process.env.PORT || 3000;
+
+app.set('trust proxy', 1);
+const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false
+});
+app.use(apiLimiter);
 
 app.use(cors());
 app.use(express.json());
@@ -73,8 +83,9 @@ app.post('/api/merge-pdf', upload.array('pdfs', 30), async (req, res) => {
 });
 
 function escapeHtml(text) {
-    if (!text) return '';
-    return text.toString()
+    if (text === null || text === undefined) return '';
+    const str = typeof text === 'string' ? text : String(text);
+    return str
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
@@ -130,7 +141,7 @@ app.post('/download', (req, res) => {
             });
         } catch (e) {
             try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) {}
-            if (!res.headersSent) res.status(500).send('Server error: ' + e.message);
+            if (!res.headersSent) res.status(500).send('Server error during download.');
         }
     });
 });
@@ -171,8 +182,8 @@ app.post('/api/feedback', async (req, res) => {
         console.log(`[Feedback Received] ${feedbackEntry.rating} stars: "${feedbackEntry.message}"`);
 
         // Send instant notification to Telegram Channel / Bot
-        const botToken = process.env.TELEGRAM_BOT_TOKEN || '8976694649:AAGjWqYQFBVbP3ticcy-4LgtcgArXbqjuAY';
-        const chatId = process.env.TELEGRAM_CHANNEL_ID || '-1004333245596';
+        const botToken = process.env.TELEGRAM_BOT_TOKEN;
+        const chatId = process.env.TELEGRAM_CHANNEL_ID;
 
         if (botToken && chatId) {
             const stars = '⭐'.repeat(Math.min(5, Math.max(1, feedbackEntry.rating)));

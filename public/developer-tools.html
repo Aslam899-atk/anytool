@@ -452,7 +452,10 @@ function greet() {
             const origLen = code.length;
 
             if (type === 'html') {
-                code = code.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').trim();
+                while (/<!--[\s\S]*?-->/.test(code)) {
+                    code = code.replace(/<!--[\s\S]*?-->/g, '');
+                }
+                code = code.replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').trim();
             } else if (type === 'css') {
                 code = code.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*([\{\}:;,])\s*/g, '$1').replace(/;\}/g, '}').replace(/\s{2,}/g, ' ').trim();
             } else if (type === 'js') {
@@ -520,6 +523,9 @@ function greet() {
             const md = document.getElementById('mdInput').value;
             // Simple robust markdown parser
             let html = md
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
                 .replace(/^# (.*$)/gim, '<h1 class="text-2xl font-black text-cyan-400 mb-3">$1</h1>')
                 .replace(/^## (.*$)/gim, '<h2 class="text-xl font-bold text-white mb-2">$1</h2>')
                 .replace(/^### (.*$)/gim, '<h3 class="text-base font-bold text-indigo-400 mb-2">$1</h3>')

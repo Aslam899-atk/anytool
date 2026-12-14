@@ -261,7 +261,11 @@ const AnyTool = {
       );
 
       if (filtered.length === 0) {
-        results.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 font-medium">No tools matching "${query}"</div>`;
+        results.innerHTML = '';
+        const empty = document.createElement('div');
+        empty.className = 'p-8 text-center text-xs text-slate-500 font-medium';
+        empty.textContent = `No tools matching "${query}"`;
+        results.appendChild(empty);
         return;
       }
 

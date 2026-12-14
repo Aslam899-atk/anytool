@@ -338,7 +338,7 @@
                 card.className = 'cyber-card rounded-2xl p-3 bg-slate-900/80 border border-slate-800 flex flex-col justify-between group hover:border-rose-500/60 transition';
                 card.innerHTML = `
                     <div class="relative bg-slate-950 rounded-xl overflow-hidden mb-3 aspect-[3/4] flex items-center justify-center border border-slate-800/80 cursor-pointer" onclick="openPreviewModal(${i})">
-                        <img src="${dataUrl}" alt="Page ${i}" class="w-full h-full object-contain group-hover:scale-[1.02] transition">
+                        <img alt="Page ${i}" class="w-full h-full object-contain group-hover:scale-[1.02] transition">
                         <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 text-[10px] font-mono font-bold text-white border border-slate-700">
                             Page ${i} / ${total}
                         </span>
@@ -355,6 +355,7 @@
                         </a>
                     </div>
                 `;
+                card.querySelector('img').src = dataUrl;
                 pagesGrid.appendChild(card);
                 updateSelectedCount();
             }

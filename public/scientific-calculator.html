@@ -258,13 +258,28 @@
 
         function renderHistory() {
             const el = document.getElementById('historyList');
-            if (!history.length) { el.innerHTML = '<p class="text-slate-500 italic">No calculations yet.</p>'; return; }
-            el.innerHTML = history.map(h => `
-                <button onclick="expr='${h.expr.replace(/'/g,"\\'")}';updateScreen()" class="w-full text-right p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 transition block">
-                    <div class="text-slate-400 truncate">${h.expr}</div>
-                    <div class="text-emerald-300 font-bold text-sm">= ${h.res}</div>
-                </button>
-            `).join('');
+            el.innerHTML = '';
+            if (!history.length) {
+                const p = document.createElement('p');
+                p.className = 'text-slate-500 italic';
+                p.textContent = 'No calculations yet.';
+                el.appendChild(p);
+                return;
+            }
+            history.forEach(h => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-right p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 transition block';
+                btn.addEventListener('click', () => { expr = h.expr; updateScreen(); });
+                const exprDiv = document.createElement('div');
+                exprDiv.className = 'text-slate-400 truncate';
+                exprDiv.textContent = h.expr;
+                const resDiv = document.createElement('div');
+                resDiv.className = 'text-emerald-300 font-bold text-sm';
+                resDiv.textContent = '= ' + h.res;
+                btn.appendChild(exprDiv);
+                btn.appendChild(resDiv);
+                el.appendChild(btn);
+            });
         }
 
         document.addEventListener('keydown', (e) => {
