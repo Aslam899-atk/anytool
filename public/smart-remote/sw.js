@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-remote-v2';
+const CACHE_NAME = 'smart-remote-v3';
 const ASSETS = [
   '/smart-remote',
   '/smart-remote/manifest.webmanifest',

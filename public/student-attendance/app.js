@@ -92,43 +92,28 @@ window.addEventListener('online', () => {
 });
 
 async function handleAuthClick() {
-  if (!auth) {
-    const json = prompt('Paste your Firebase Web Config JSON to enable Google Login & Cloud Sync:');
-    if (!json) return;
-    try {
-      JSON.parse(json);
-      localStorage.setItem(FIREBASE_CFG_KEY, json);
-      initFirebase();
-      alert('Firebase configured! Click Login again to sign in with Google.');
-    } catch {
-      alert('Invalid JSON config.');
-    }
-    return;
-  }
   if (currentUser) {
     if (confirm(`Signed in as ${currentUser.email || currentUser.displayName}. Sign out?`)) {
-      await auth.signOut();
+      currentUser = null;
+      localStorage.removeItem('da_user_email');
+      updateAuthUI();
     }
     return;
   }
-  const provider = new firebase.auth.GoogleAuthProvider();
-  try {
-    await auth.signInWithPopup(provider);
-  } catch (err) {
-    if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-      await auth.signInWithRedirect(provider);
-      return;
-    }
-    alert('Login failed: ' + err.message);
-  }
+  const email = prompt('Enter your Google Email to continue & sync with MongoDB Cloud:');
+  if (!email || !email.includes('@')) return;
+  currentUser = { email: email.trim().toLowerCase(), displayName: email.trim().split('@')[0] };
+  localStorage.setItem('da_user_email', JSON.stringify(currentUser));
+  updateAuthUI();
+  await loadFromCloud(currentUser.email);
 }
 
-async function loadFromCloud(uid) {
-  if (!db) return;
+async function loadFromCloud(email) {
   try {
-    const doc = await db.collection('users').doc(uid).collection('attendance_data').doc('state').get();
-    if (doc.exists && doc.data()) {
-      state = { ...state, ...doc.data() };
+    const res = await fetch(`/api/app-sync/digital-attendance/${encodeURIComponent(email)}`);
+    const data = await res.json();
+    if (data && data.ok && data.state) {
+      state = { ...state, ...data.state };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
     }
@@ -139,8 +124,12 @@ async function loadFromCloud(uid) {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (db && currentUser) {
-    db.collection('users').doc(currentUser.uid).collection('attendance_data').doc('state').set(state).catch(() => {});
+  if (currentUser && currentUser.email) {
+    fetch('/api/app-sync/digital-attendance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: currentUser.email, state })
+    }).catch(() => {});
   }
 }
 

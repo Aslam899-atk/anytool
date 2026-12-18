@@ -132,41 +132,28 @@ window.addEventListener('online', () => {
 });
 
 async function handleAuthClick() {
-  if (!auth) {
-    const json = prompt('Paste your Firebase Web Config JSON to enable Google Sign-In & Cloud Sync:');
-    if (!json) return;
-    try {
-      JSON.parse(json);
-      localStorage.setItem(FIREBASE_CFG_KEY, json);
-      initFirebase();
-      alert('Firebase configured! Click Login again to sign in with Google.');
-    } catch {
-      alert('Invalid JSON.');
-    }
-    return;
-  }
   if (currentUser) {
-    if (confirm(`Signed in as ${currentUser.email || currentUser.displayName}. Sign out?`)) await auth.signOut();
+    if (confirm(`Signed in as ${currentUser.email || currentUser.displayName}. Sign out?`)) {
+      currentUser = null;
+      localStorage.removeItem('sr_user_email');
+      updateAuthUI();
+    }
     return;
   }
-  const provider = new firebase.auth.GoogleAuthProvider();
-  try {
-    await auth.signInWithPopup(provider);
-  } catch (e) {
-    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
-      await auth.signInWithRedirect(provider);
-      return;
-    }
-    alert('Google Sign-In failed: ' + e.message);
-  }
+  const email = prompt('Enter your Google Email to continue & sync with MongoDB Cloud:');
+  if (!email || !email.includes('@')) return;
+  currentUser = { email: email.trim().toLowerCase(), displayName: email.trim().split('@')[0] };
+  localStorage.setItem('sr_user_email', JSON.stringify(currentUser));
+  updateAuthUI();
+  await loadFromCloud(currentUser.email);
 }
 
-async function loadFromCloud(uid) {
-  if (!db) return;
+async function loadFromCloud(email) {
   try {
-    const doc = await db.collection('users').doc(uid).collection('smart_remote').doc('state').get();
-    if (doc.exists && doc.data()?.remotes?.length) {
-      state = { ...state, ...doc.data() };
+    const res = await fetch(`/api/app-sync/smart-remote/${encodeURIComponent(email)}`);
+    const data = await res.json();
+    if (data && data.ok && data.state && data.state.remotes && data.state.remotes.length) {
+      state = { ...state, ...data.state };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
     }
@@ -175,8 +162,12 @@ async function loadFromCloud(uid) {
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (db && currentUser) {
-    db.collection('users').doc(currentUser.uid).collection('smart_remote').doc('state').set(state).catch(() => {});
+  if (currentUser && currentUser.email) {
+    fetch('/api/app-sync/smart-remote', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: currentUser.email, state })
+    }).catch(() => {});
   }
 }
 
