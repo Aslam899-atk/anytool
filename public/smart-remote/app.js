@@ -356,8 +356,15 @@ async function loadFromCloud() {
     });
     const data = await res.json();
     if (data && data.ok && data.state && Array.isArray(data.state.remotes) && data.state.remotes.length) {
-      state = { ...state, ...data.state };
-      await idbSet(STORAGE_KEY, state);
+      if (localStorage.getItem(PENDING_KEY)) {
+        const byId = new Map(data.state.remotes.map((r) => [r.id, r]));
+        state.remotes.forEach((r) => byId.set(r.id, r));
+        state = { ...data.state, ...state, remotes: Array.from(byId.values()) };
+        await saveState();
+      } else {
+        state = { ...state, ...data.state };
+        await idbSet(STORAGE_KEY, state);
+      }
       renderAll();
       setSyncPill('🟢 Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300');
     }
@@ -397,6 +404,12 @@ async function loadLocalState() {
   const fromIdb = await idbGet(STORAGE_KEY);
   if (fromIdb && Array.isArray(fromIdb.remotes) && fromIdb.remotes.length) {
     state = { ...state, ...fromIdb };
+    return;
+  }
+  const legacyIdb = await idbGet('smart_remote_studio_v1');
+  if (legacyIdb && Array.isArray(legacyIdb.remotes) && legacyIdb.remotes.length) {
+    state = { ...state, ...legacyIdb };
+    await idbSet(STORAGE_KEY, state);
     return;
   }
   try {

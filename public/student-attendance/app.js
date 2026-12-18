@@ -191,8 +191,29 @@ async function loadFromCloud() {
     });
     const data = await res.json();
     if (data && data.ok && data.state) {
-      state = { ...state, ...data.state };
-      await idbSet(STORAGE_KEY, state);
+      const cs = data.state;
+      if (localStorage.getItem(PENDING_KEY) && (state.students.length || Object.keys(state.attendance).length)) {
+        const clsMap = new Map((cs.classes || []).map((c) => [c.id, c]));
+        state.classes.forEach((c) => clsMap.set(c.id, c));
+        const stuMap = new Map((cs.students || []).map((s) => [s.id, s]));
+        state.students.forEach((s) => stuMap.set(s.id, s));
+        const mergedAtt = { ...(cs.attendance || {}) };
+        Object.keys(state.attendance || {}).forEach((k) => {
+          mergedAtt[k] = { ...(mergedAtt[k] || {}), ...(state.attendance[k] || {}) };
+        });
+        state = {
+          ...cs,
+          ...state,
+          classes: Array.from(clsMap.values()),
+          students: Array.from(stuMap.values()),
+          attendance: mergedAtt,
+          holidays: { ...(cs.holidays || {}), ...(state.holidays || {}) }
+        };
+        await saveState();
+      } else {
+        state = { ...state, ...cs };
+        await idbSet(STORAGE_KEY, state);
+      }
       renderAll();
       setSyncPill('🟢 Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300');
     }
