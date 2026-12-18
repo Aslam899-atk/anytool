@@ -2,6 +2,22 @@
 const STORAGE_KEY = 'digital_attendance_state_v1';
 const FIREBASE_CFG_KEY = 'digital_attendance_firebase_cfg';
 
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function safeImgSrc(src) {
+  if (typeof src === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(src)) {
+    return src;
+  }
+  return '/student-attendance/icon.svg';
+}
+
 let state = {
   classes: [
     { id: 'cls_default', name: 'Class 10 - A', sessions: ['Morning', 'Afternoon', 'Evening'] }
@@ -177,7 +193,7 @@ function renderAll() {
 function renderClassSelectors() {
   const top = document.getElementById('topClassSelect');
   const stuSel = document.getElementById('stuClassId');
-  const opts = state.classes.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
+  const opts = state.classes.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
   top.innerHTML = opts;
   top.value = state.activeClassId;
   if (stuSel) stuSel.innerHTML = opts;
@@ -187,7 +203,7 @@ function renderSessions() {
   const cls = getActiveClass();
   const sel = document.getElementById('attSession');
   const prev = sel.value;
-  sel.innerHTML = (cls?.sessions || ['Morning']).map((s) => `<option value="${s}">${s}</option>`).join('');
+  sel.innerHTML = (cls?.sessions || ['Morning']).map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
   if (cls?.sessions?.includes(prev)) sel.value = prev;
 }
 
@@ -223,12 +239,12 @@ function renderAttendanceRoll() {
   list.innerHTML = classStudents.map((s) => {
     const present = !!attMap[s.id];
     return `
-      <button onclick="toggleStudentPresent('${s.id}')" class="flex items-center justify-between p-2.5 rounded-xl border ${present ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} text-left active:scale-[0.98] transition">
+      <button onclick="toggleStudentPresent('${escapeHtml(s.id)}')" class="flex items-center justify-between p-2.5 rounded-xl border ${present ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} text-left active:scale-[0.98] transition">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="${s.photo || '/student-attendance/icon.svg'}" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0">
+          <img src="${safeImgSrc(s.photo)}" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0">
           <div class="min-w-0">
-            <div class="text-xs font-extrabold text-white truncate">${s.name}</div>
-            <div class="text-[10px] text-slate-400">Roll: ${s.roll}</div>
+            <div class="text-xs font-extrabold text-white truncate">${escapeHtml(s.name)}</div>
+            <div class="text-[10px] text-slate-400">Roll: ${escapeHtml(s.roll)}</div>
           </div>
         </div>
         <span class="text-xs font-black px-2 py-1 rounded-lg ${present ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}">${present ? '✓ P' : 'A'}</span>
@@ -257,7 +273,7 @@ function markPresentByStudent(stu) {
   playChime();
 
   const overlay = document.getElementById('confirmOverlay');
-  document.getElementById('confirmPhoto').src = stu.photo || '/student-attendance/icon.svg';
+  document.getElementById('confirmPhoto').src = safeImgSrc(stu.photo);
   document.getElementById('confirmName').textContent = stu.name;
   document.getElementById('confirmSub').textContent = `Roll ${stu.roll} • Marked Present`;
   overlay.classList.remove('hidden');
@@ -333,8 +349,8 @@ async function openScanner(mode, facingOverride = null) {
     const classStudents = state.students.filter((s) => s.classId === state.activeClassId);
     document.getElementById('fingerQuickList').innerHTML = classStudents.length
       ? classStudents.map((s) => `
-        <button onclick="markPresentById('${s.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white truncate">
-          ${s.name} (${s.roll})
+        <button onclick="markPresentById('${escapeHtml(s.id)}')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white truncate">
+          ${escapeHtml(s.name)} (${escapeHtml(s.roll)})
         </button>
       `).join('')
       : `<p class="col-span-2 text-xs text-slate-400 text-center py-3">No students in this class yet.</p>`;
@@ -481,16 +497,16 @@ function renderStudents() {
     return `
       <div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
-          <img src="${s.photo || '/student-attendance/icon.svg'}" class="w-11 h-11 rounded-xl object-cover border border-slate-700 shrink-0">
+          <img src="${safeImgSrc(s.photo)}" class="w-11 h-11 rounded-xl object-cover border border-slate-700 shrink-0">
           <div class="min-w-0">
-            <div class="text-sm font-black text-white truncate">${s.name}</div>
-            <div class="text-[11px] text-slate-400">Roll: ${s.roll} • ${cls}</div>
+            <div class="text-sm font-black text-white truncate">${escapeHtml(s.name)}</div>
+            <div class="text-[11px] text-slate-400">Roll: ${escapeHtml(s.roll)} • ${escapeHtml(cls)}</div>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button onclick="showQRCard('${s.id}')" title="QR Card" class="p-2 rounded-lg bg-slate-800 text-sky-300 text-xs">🪪</button>
-          <button onclick="openStudentModal('${s.id}')" title="Edit" class="p-2 rounded-lg bg-slate-800 text-teal-300 text-xs">✏️</button>
-          <button onclick="deleteStudent('${s.id}')" title="Delete" class="p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs">🗑️</button>
+          <button onclick="showQRCard('${escapeHtml(s.id)}')" title="QR Card" class="p-2 rounded-lg bg-slate-800 text-sky-300 text-xs">🪪</button>
+          <button onclick="openStudentModal('${escapeHtml(s.id)}')" title="Edit" class="p-2 rounded-lg bg-slate-800 text-teal-300 text-xs">✏️</button>
+          <button onclick="deleteStudent('${escapeHtml(s.id)}')" title="Delete" class="p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs">🗑️</button>
         </div>
       </div>
     `;
@@ -512,7 +528,7 @@ function openStudentModal(id = null) {
     document.getElementById('stuPhone').value = s.phone || '';
     document.getElementById('stuClassId').value = s.classId;
     document.getElementById('stuQr').value = s.qr || '';
-    document.getElementById('stuPhotoPreview').src = s.photo || '/student-attendance/icon.svg';
+    document.getElementById('stuPhotoPreview').src = safeImgSrc(s.photo);
     tempPhoto = s.photo || '';
     tempDescriptor = s.descriptor || null;
   } else {
@@ -608,7 +624,7 @@ async function captureStudentFace(facingOverride = 'user') {
             canvas.getContext('2d').drawImage(video, 0, 0);
             tempPhoto = canvas.toDataURL('image/jpeg', 0.8);
             tempDescriptor = Array.from(det.descriptor);
-            document.getElementById('stuPhotoPreview').src = tempPhoto;
+            document.getElementById('stuPhotoPreview').src = safeImgSrc(tempPhoto);
             document.getElementById('faceStatusText').textContent = '✅ Face ID captured & enrolled!';
             playChime();
             closeScanner();
@@ -631,7 +647,7 @@ async function handlePhotoUpload(e) {
   const reader = new FileReader();
   reader.onload = async () => {
     tempPhoto = reader.result;
-    document.getElementById('stuPhotoPreview').src = tempPhoto;
+    document.getElementById('stuPhotoPreview').src = safeImgSrc(tempPhoto);
     const status = document.getElementById('faceStatusText');
     status.textContent = '⏳ Extracting Face ID...';
     try {
@@ -699,12 +715,12 @@ function renderClasses() {
   list.innerHTML = state.classes.map((c) => `
     <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
       <div>
-        <div class="text-sm font-black text-white">${c.name}</div>
-        <div class="text-xs text-slate-400 mt-0.5">Sessions: ${(c.sessions || []).join(', ')}</div>
+        <div class="text-sm font-black text-white">${escapeHtml(c.name)}</div>
+        <div class="text-xs text-slate-400 mt-0.5">Sessions: ${escapeHtml((c.sessions || []).join(', '))}</div>
       </div>
       <div class="flex items-center gap-1.5">
-        <button onclick="openClassModal('${c.id}')" class="p-2 rounded-lg bg-slate-800 text-teal-300 text-xs">✏️</button>
-        <button onclick="deleteClass('${c.id}')" class="p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs">🗑️</button>
+        <button onclick="openClassModal('${escapeHtml(c.id)}')" class="p-2 rounded-lg bg-slate-800 text-teal-300 text-xs">✏️</button>
+        <button onclick="deleteClass('${escapeHtml(c.id)}')" class="p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs">🗑️</button>
       </div>
     </div>
   `).join('');
@@ -785,8 +801,8 @@ function renderReports() {
     return;
   }
   tbody.innerHTML = rows.map((r) => `
-    <tr onclick="openStudentDetail('${r.student.id}')" class="hover:bg-slate-800/50 cursor-pointer">
-      <td class="px-3 py-2.5 font-bold text-white">${r.student.name} <span class="text-[10px] text-slate-400">(${r.student.roll})</span></td>
+    <tr onclick="openStudentDetail('${escapeHtml(r.student.id)}')" class="hover:bg-slate-800/50 cursor-pointer">
+      <td class="px-3 py-2.5 font-bold text-white">${escapeHtml(r.student.name)} <span class="text-[10px] text-slate-400">(${escapeHtml(r.student.roll)})</span></td>
       <td class="px-3 py-2.5 text-center text-emerald-400 font-bold">${r.present}</td>
       <td class="px-3 py-2.5 text-center text-rose-400 font-bold">${r.leaves}</td>
       <td class="px-3 py-2.5 text-center text-amber-300 font-bold">${r.holidays}</td>

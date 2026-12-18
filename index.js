@@ -244,7 +244,6 @@ app.post('/download', (req, res) => {
             });
         } catch (e) {
             try { fs.rmSync(jobDir, { recursive: true, force: true }); } catch (_) { }
-            if (!res.headersSent) res.status(500).send('Server error: ' + e.message);
             if (!res.headersSent) res.status(500).send('Server error during download.');
         }
     });
