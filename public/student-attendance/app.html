@@ -196,6 +196,9 @@
       </div>
 
       <div class="glass rounded-2xl overflow-hidden print-card">
+        <div class="px-3.5 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400 font-bold no-print">
+          <span>Tap any student to see 📅 Leave Dates</span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs sm:text-sm">
             <thead class="bg-slate-800/80 text-slate-300 uppercase text-[11px]">
@@ -368,6 +371,10 @@
         <button onclick="document.getElementById('studentDetailModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg">✕</button>
       </div>
       <div id="detailCalendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
+      <div class="border-t border-slate-800 pt-3 space-y-2">
+        <h4 class="text-xs font-black uppercase text-rose-300">📅 Leave Dates</h4>
+        <div id="detailLeaveDates" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+      </div>
     </div>
   </div>
 

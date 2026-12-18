@@ -1143,10 +1143,20 @@ function computeReportRows() {
 
   return classStudents.map((s) => {
     let present = 0;
-    sessionKeys.forEach((k) => { if (state.attendance[k]?.[s.id]) present++; });
+    const leaveMap = {};
+    sessionKeys.slice().sort().forEach((k) => {
+      if (state.attendance[k]?.[s.id]) {
+        present++;
+      } else {
+        const [d, , ses] = k.split('|');
+        if (!leaveMap[d]) leaveMap[d] = [];
+        leaveMap[d].push(ses || 'Session');
+      }
+    });
+    const leaveList = Object.keys(leaveMap).sort().map((d) => ({ date: d, sessions: leaveMap[d] }));
     const leaves = Math.max(0, sessionKeys.length - present);
     const pct = sessionKeys.length ? Math.round((present / sessionKeys.length) * 100) : 0;
-    return { student: s, present, leaves, holidays: holidayCount, pct };
+    return { student: s, present, leaves, holidays: holidayCount, pct, leaveList };
   });
 }
 
@@ -1244,6 +1254,32 @@ function openStudentDetail(stuId) {
       grid.appendChild(cell);
     }
   }
+  const rows = computeReportRows();
+  const row = rows.find((r) => r.student.id === stuId);
+  const leaveWrap = document.getElementById('detailLeaveDates');
+  if (leaveWrap) {
+    leaveWrap.replaceChildren();
+    const list = row ? row.leaveList : [];
+    if (!list.length) {
+      const ok = document.createElement('div');
+      ok.className = 'p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-center';
+      ok.textContent = '🎉 Zero Leaves in this period!';
+      leaveWrap.appendChild(ok);
+    } else {
+      list.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30';
+        const dt = document.createElement('span');
+        dt.className = 'font-extrabold text-rose-200';
+        dt.textContent = item.date;
+        const ses = document.createElement('span');
+        ses.className = 'text-[11px] font-bold text-rose-300';
+        ses.textContent = item.sessions.join(', ');
+        div.append(dt, ses);
+        leaveWrap.appendChild(div);
+      });
+    }
+  }
   document.getElementById('studentDetailModal').classList.remove('hidden');
 }
 
@@ -1251,8 +1287,11 @@ function exportCSV() {
   const rows = computeReportRows();
   const scope = document.getElementById('reportScope').value;
   const monthVal = document.getElementById('reportMonth').value;
-  const lines = ['Name,Roll,Present,Leaves,Holidays,Attendance%'];
-  rows.forEach((r) => lines.push(`"${r.student.name}","${r.student.roll}",${r.present},${r.leaves},${r.holidays},${r.pct}%`));
+  const lines = ['Name,Roll,Present,Leaves,Holidays,Attendance%,Leave Dates'];
+  rows.forEach((r) => {
+    const ld = (r.leaveList || []).map((x) => `${x.date} (${x.sessions.join('/')})`).join('; ');
+    lines.push(`"${r.student.name}","${r.student.roll}",${r.present},${r.leaves},${r.holidays},${r.pct}%,"${ld}"`);
+  });
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
