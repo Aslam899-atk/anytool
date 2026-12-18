@@ -102,6 +102,9 @@
   </div>
 
   <script>
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+      window.location.replace('/smart-remote/app.html');
+    }
     let deferredPrompt = null;
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/smart-remote/sw.js', { scope: '/smart-remote' }).then((reg) => {

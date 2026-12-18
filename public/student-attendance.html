@@ -99,6 +99,9 @@
   </div>
 
   <script>
+    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+      window.location.replace('/student-attendance/app.html');
+    }
     let deferredPrompt = null;
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/student-attendance/sw.js', { scope: '/student-attendance' }).then((reg) => {
