@@ -305,6 +305,14 @@ function updateAuthUI() {
   }
 }
 
+window.onNativeGoogleAuth = async (user) => {
+  if (!user || !user.token) return;
+  currentUser = { email: user.email, name: user.name, token: user.token };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+  updateAuthUI();
+  await loadFromCloud();
+};
+
 async function handleAuthClick() {
   if (currentUser && currentUser.token) {
     if (confirm(`Signed in as ${currentUser.email}. Sign out?`)) {
@@ -312,6 +320,10 @@ async function handleAuthClick() {
       localStorage.removeItem(SESSION_KEY);
       updateAuthUI();
     }
+    return;
+  }
+  if (window.AndroidIR && typeof window.AndroidIR.openExternalAuth === 'function') {
+    window.AndroidIR.openExternalAuth();
     return;
   }
   if (!navigator.onLine) {
@@ -458,6 +470,22 @@ function updateIrDriverBadge() {
 
 function openIrSetupModal() { document.getElementById('irSetupModal').classList.remove('hidden'); }
 function closeIrSetupModal() { document.getElementById('irSetupModal').classList.add('hidden'); }
+
+async function checkApkDownload(e) {
+  e.preventDefault();
+  try {
+    const res = await fetch('/downloads/SmartRemote.apk', { method: 'HEAD' });
+    if (res.ok) {
+      const a = document.createElement('a');
+      a.href = '/downloads/SmartRemote.apk';
+      a.download = 'SmartRemote.apk';
+      a.click();
+      return false;
+    }
+  } catch (_) {}
+  alert('SmartRemote.apk is currently building on GitHub Actions (~2 mins after push). Please try downloading again in 2 minutes!');
+  return false;
+}
 
 function selectIrDriver(mode) {
   state.irDriver = mode;

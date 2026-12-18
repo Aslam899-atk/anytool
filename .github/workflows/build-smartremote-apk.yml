@@ -1,0 +1,46 @@
+name: Build SmartRemote APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-smartremote/**'
+      - '.github/workflows/build-smartremote-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: android-smartremote
+        run: gradle assembleDebug --no-daemon
+
+      - name: Publish SmartRemote.apk to public/downloads
+        run: |
+          mkdir -p public/downloads
+          cp android-smartremote/app/build/outputs/apk/debug/app-debug.apk public/downloads/SmartRemote.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/downloads/SmartRemote.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "Build SmartRemote.apk with native ConsumerIrManager [skip ci]"
+            git push
+          fi

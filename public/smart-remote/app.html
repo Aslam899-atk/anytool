@@ -103,10 +103,14 @@
         Chrome &amp; Safari browsers block a phone's built-in IR blaster LED for security. Choose how Smart Remote sends real IR signals:
       </p>
       <div class="space-y-2">
-        <button onclick="selectIrDriver('android')" class="w-full p-3 rounded-2xl bg-slate-800/90 border border-slate-700 hover:border-cyan-500 text-left space-y-0.5">
+        <div class="w-full p-3 rounded-2xl bg-slate-800/90 border border-slate-700 space-y-2">
           <div class="text-xs font-black text-white">📱 Native Android APK (Built-in Phone IR)</div>
           <div class="text-[11px] text-slate-400">Uses Android <code>ConsumerIrManager</code> when running inside <code>SmartRemote.apk</code>.</div>
-        </button>
+          <div class="flex gap-2 pt-1">
+            <a href="/downloads/SmartRemote.apk" download="SmartRemote.apk" onclick="return checkApkDownload(event)" class="flex-1 text-center py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black shadow">⬇ Download SmartRemote.apk</a>
+            <button onclick="selectIrDriver('android')" class="px-3 py-2 rounded-xl bg-slate-700 text-slate-200 text-xs font-bold">Activate</button>
+          </div>
+        </div>
         <button onclick="selectIrDriver('wifi')" class="w-full p-3 rounded-2xl bg-slate-800/90 border border-slate-700 hover:border-cyan-500 text-left space-y-0.5">
           <div class="text-xs font-black text-cyan-300">🌐 Wi-Fi IR Hub / Tasmota / Smart TV</div>
           <div class="text-[11px] text-slate-400">Sends real HTTP commands to your Wi-Fi IR Hub URL (set in ⚙ Studio).</div>

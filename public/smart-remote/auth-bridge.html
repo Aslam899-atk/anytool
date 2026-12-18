@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Smart Remote</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="bg-[#070b14] text-white min-h-screen flex items-center justify-center p-4 font-sans">
+  <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-sm w-full text-center space-y-4 shadow-2xl">
+    <img src="/smart-remote/icon.svg" class="w-16 h-16 rounded-2xl mx-auto">
+    <h1 class="text-lg font-black">Smart Remote Sign-In</h1>
+    <p id="statusMsg" class="text-xs text-slate-400">Tap below to sign in with Google and return to Smart Remote app.</p>
+    <button onclick="startSignIn()" class="w-full py-3 rounded-2xl bg-white text-slate-900 font-black text-sm shadow">🔐 Continue with Google</button>
+  </div>
+  <script>
+    async function startSignIn() {
+      const msg = document.getElementById('statusMsg');
+      msg.textContent = 'Opening Google Sign-In...';
+      try {
+        const cfg = await (await fetch('/api/auth/config')).json();
+        const client = google.accounts.oauth2.initTokenClient({
+          client_id: cfg.clientId,
+          scope: 'email profile openid',
+          callback: async (resp) => {
+            if (!resp || !resp.access_token) return;
+            const res = await fetch('/api/auth/google-verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ accessToken: resp.access_token })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) { msg.textContent = data.error || 'Failed'; return; }
+            const q = new URLSearchParams({ email: data.user.email, name: data.user.name, token: data.token });
+            window.location.href = 'smartremote://auth?' + q.toString();
+          }
+        });
+        client.requestAccessToken();
+      } catch (e) {
+        msg.textContent = 'Error: ' + e.message;
+      }
+    }
+  </script>
+</body>
+</html>
