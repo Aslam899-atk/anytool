@@ -255,6 +255,12 @@ function switchTab(name) {
       ? 'tab-btn tab-active px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition'
       : 'tab-btn bg-slate-900 border border-slate-800 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition';
   });
+  document.querySelectorAll('.mob-tab-btn').forEach((btn) => {
+    const active = btn.dataset.tab === name;
+    btn.className = active
+      ? 'mob-tab-btn tab-active py-2 rounded-xl text-[11px] font-extrabold flex flex-col items-center gap-0.5'
+      : 'mob-tab-btn text-slate-300 py-2 rounded-xl text-[11px] font-bold flex flex-col items-center gap-0.5';
+  });
   if (name === 'reports') renderReports();
 }
 
@@ -360,7 +366,7 @@ function renderAttendanceRoll() {
   const ctxEl = document.getElementById('activeSessionContext');
   if (ctxEl) ctxEl.textContent = `🏫 ${cls?.name || 'Class'}  •  ⏰ ${sessionVal}  •  📅 ${dateVal}`;
   const lblEl = document.getElementById('bigTakeLabel');
-  if (lblEl) lblEl.textContent = `Take Attendance (${cls?.name || 'Class'} • ${sessionVal})`;
+  if (lblEl) lblEl.textContent = `Take Attendance`;
 
   document.getElementById('holidayBanner').classList.toggle('hidden', !isHoliday);
   document.getElementById('holidayBtn').textContent = isHoliday ? '✅ Unmark Holiday' : '🌴 Mark Holiday';
