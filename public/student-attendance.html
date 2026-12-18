@@ -2,329 +2,116 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Digital Attendance</title>
-  <meta name="description" content="Smart QR, Face ID & Fingerprint Student Attendance App">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Attendance — Download App | AnyTool.io</title>
+  <meta name="description" content="Download Digital Attendance standalone app for Android & iPhone. QR, Face ID & Fingerprint attendance with offline mode & Google Cloud Sync.">
   <meta name="theme-color" content="#0d9488">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Digital Attendance">
   <link rel="manifest" href="/student-attendance/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/student-attendance/icon.svg">
   <link rel="apple-touch-icon" href="/student-attendance/icon.svg">
-
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- QR Scanner & Generator -->
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <!-- Face Recognition (@vladmandic/face-api) -->
-  <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
-  <!-- Firebase Compat SDK for Auth + Firestore -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #070b14; color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
-    .glass { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.6); }
-    .tab-active { background: linear-gradient(135deg, #0284c7, #0d9488); color: #fff; box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35); }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; }
-      .print-card { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; background: #070b14; color: #f1f5f9; }</style>
 </head>
-<body class="min-h-screen flex flex-col pb-20 sm:pb-6">
+<body class="min-h-screen flex flex-col">
+  <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 flex justify-between h-14 items-center">
+      <a href="/" class="flex items-center gap-2">
+        <img src="/favicon-32x32.png" class="w-7 h-7 rounded-lg border border-slate-700">
+        <span class="text-lg font-black bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">AnyTool.io</span>
+      </a>
+      <a href="/" class="text-xs font-bold text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">← All Tools</a>
+    </div>
+  </nav>
 
-  <!-- Top Bar -->
-  <header class="glass sticky top-0 z-40 px-3 sm:px-5 py-2.5 no-print">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="/student-attendance/icon.svg" alt="Digital Attendance" class="w-9 h-9 rounded-xl shadow-md shrink-0">
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-black text-white leading-tight truncate">Digital Attendance</h1>
-          <select id="topClassSelect" class="mt-0.5 bg-slate-800/90 border border-slate-700 text-emerald-300 text-xs font-bold rounded-lg px-2 py-1 max-w-[160px] sm:max-w-[220px] focus:outline-none focus:border-teal-400"></select>
+  <main class="max-w-4xl mx-auto w-full px-4 py-8 flex-grow space-y-6">
+    <!-- Play Store Style Header: Icon Left, Download/Update Right -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-2xl">
+      <div class="flex items-center gap-4">
+        <img src="/student-attendance/icon.svg" alt="Digital Attendance" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl shadow-xl border border-teal-500/30 shrink-0">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black text-white">Digital Attendance</h1>
+          <p class="text-xs sm:text-sm text-teal-400 font-bold mt-0.5">AnyTool.io • Education</p>
+          <div class="flex items-center gap-2 mt-2 text-[11px] text-slate-400 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">v1.0</span>
+            <span>• Offline + Google Sync</span>
+          </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="downloadAppBtn" onclick="handleDownloadApp()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-extrabold shadow-md hover:opacity-95 active:scale-95 transition">
-          <span>📲</span><span class="hidden sm:inline">Download App</span><span class="sm:hidden">App</span>
+      <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+        <button id="downloadBtn" onclick="installApp()" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-black text-sm shadow-lg active:scale-95 transition">
+          ⬇ Download App
         </button>
-        <button id="authBtn" onclick="handleAuthClick()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 active:scale-95 transition">
-          <span id="authIcon">🔐</span><span id="authLabel" class="hidden sm:inline">Login</span>
+        <button id="updateBtn" onclick="checkUpdate()" class="hidden px-4 py-3 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-black text-sm active:scale-95 transition">
+          🔄 Update
         </button>
       </div>
     </div>
-  </header>
 
-  <!-- Main Content -->
-  <main class="max-w-5xl mx-auto w-full px-3 sm:px-5 pt-4 flex-grow space-y-4">
-
-    <!-- Desktop / Top Navigation Tabs -->
-    <nav class="flex gap-1.5 overflow-x-auto pb-1 no-print">
-      <button onclick="switchTab('take')" data-tab="take" class="tab-btn tab-active px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition">📋 Attendance</button>
-      <button onclick="switchTab('students')" data-tab="students" class="tab-btn bg-slate-900 border border-slate-800 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">🎓 Students</button>
-      <button onclick="switchTab('classes')" data-tab="classes" class="tab-btn bg-slate-900 border border-slate-800 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">🏫 Classes</button>
-      <button onclick="switchTab('reports')" data-tab="reports" class="tab-btn bg-slate-900 border border-slate-800 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition">📊 Reports</button>
-    </nav>
-
-    <!-- TAB 1: TAKE ATTENDANCE -->
-    <section id="tab-take" class="tab-panel space-y-4">
-      <!-- Date & Session Selector -->
-      <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <label class="text-[11px] font-bold text-slate-400 uppercase block">Date</label>
-          <input type="date" id="attDate" class="mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm font-bold text-white">
-        </div>
-        <div class="flex-1 min-w-[160px]">
-          <label class="text-[11px] font-bold text-slate-400 uppercase block">Active Session</label>
-          <select id="attSession" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm font-bold text-teal-300"></select>
-        </div>
-        <div class="text-right">
-          <div class="text-[11px] font-bold text-slate-400 uppercase">Present</div>
-          <div id="presentCounter" class="text-xl font-black text-emerald-400">0 / 0</div>
-        </div>
-      </div>
-
-      <!-- Big Take Attendance Card -->
-      <div class="glass rounded-3xl p-6 text-center space-y-4">
-        <div id="holidayBanner" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-300 rounded-2xl p-3 text-sm font-bold">
-          🌴 Marked as Holiday — Excluded from student leave counts.
-        </div>
-
-        <button id="bigTakeBtn" onclick="toggleScanModes()" class="w-full py-5 rounded-2xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white font-black text-lg sm:text-xl shadow-xl shadow-teal-500/20 active:scale-[0.98] transition flex items-center justify-center gap-3">
-          <span class="text-2xl">✅</span>
-          <span>Take Attendance</span>
-        </button>
-
-        <!-- 3 Scan Mode Buttons (Revealed on click) -->
-        <div id="scanModesRow" class="hidden grid grid-cols-3 gap-2.5 pt-1">
-          <button onclick="openScanner('qr')" class="py-3.5 px-2 rounded-2xl bg-sky-500/15 border border-sky-500/40 text-sky-300 font-extrabold text-sm flex flex-col items-center gap-1 hover:bg-sky-500/25 active:scale-95 transition">
-            <span class="text-2xl">📷</span>
-            <span>QR</span>
-          </button>
-          <button onclick="openScanner('face')" class="py-3.5 px-2 rounded-2xl bg-teal-500/15 border border-teal-500/40 text-teal-300 font-extrabold text-sm flex flex-col items-center gap-1 hover:bg-teal-500/25 active:scale-95 transition">
-            <span class="text-2xl">😊</span>
-            <span>Face ID</span>
-          </button>
-          <button onclick="openScanner('finger')" class="py-3.5 px-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-extrabold text-sm flex flex-col items-center gap-1 hover:bg-emerald-500/25 active:scale-95 transition">
-            <span class="text-2xl">👆</span>
-            <span>Finger</span>
-          </button>
-        </div>
-
-        <!-- Mini Holiday Button -->
-        <div class="pt-1">
-          <button id="holidayBtn" onclick="toggleHoliday()" class="px-4 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-amber-300 text-xs font-bold hover:bg-slate-800 active:scale-95 transition">
-            🌴 Mark Holiday
-          </button>
-        </div>
-      </div>
-
-      <!-- Today's Quick List -->
-      <div class="glass rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black text-white">Today's Roll</h2>
-          <span class="text-[11px] text-slate-400">Tap student to toggle Present/Absent</span>
-        </div>
-        <div id="todayRollList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-      </div>
+    <!-- About this app -->
+    <section class="bg-slate-900/70 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-base font-black text-white">About this app</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Digital Attendance is a standalone app for teachers and schools to mark daily attendance using <strong>QR Codes</strong>, <strong>Face ID</strong>, or <strong>Fingerprint / USB Scanners</strong>.
+      </p>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300 pt-1">
+        <li>✅ Works offline without internet</li>
+        <li>☁️ Auto-syncs to your Google account when online</li>
+        <li>🎓 Manage multiple classes, sessions &amp; holidays</li>
+        <li>📊 Monthly/Annual reports, Excel CSV &amp; PDF export</li>
+      </ul>
     </section>
 
-    <!-- TAB 2: STUDENTS -->
-    <section id="tab-students" class="tab-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <input type="text" id="studentSearch" oninput="renderStudents()" placeholder="🔍 Search name or roll..." class="flex-1 min-w-[180px] bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-teal-500">
-        <button onclick="openStudentModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black shadow-md active:scale-95 transition">+ Add Student</button>
-      </div>
-      <div id="studentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-    </section>
-
-    <!-- TAB 3: CLASSES & SCHEDULE -->
-    <section id="tab-classes" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-black text-white">Classes & Schedules</h2>
-        <button onclick="openClassModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black shadow-md active:scale-95 transition">+ Add Class</button>
-      </div>
-      <div id="classesList" class="space-y-3"></div>
-    </section>
-
-    <!-- TAB 4: REPORTS -->
-    <section id="tab-reports" class="tab-panel hidden space-y-4">
-      <div class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
-        <div class="flex items-center gap-2">
-          <input type="month" id="reportMonth" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm font-bold text-white">
-          <select id="reportScope" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm font-bold text-teal-300">
-            <option value="month">Monthly</option>
-            <option value="year">Annual</option>
-          </select>
+    <!-- Screenshots -->
+    <section class="bg-slate-900/70 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-base font-black text-white">Screenshots</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-slate-800/80 border border-slate-700 p-4 text-center space-y-2">
+          <div class="text-3xl">📷</div>
+          <div class="text-xs font-bold text-white">QR &amp; Face Scanner</div>
+          <div class="text-[10px] text-slate-400">1.2s instant confirmation</div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="exportCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold hover:bg-emerald-500/30">📥 Excel CSV</button>
-          <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-extrabold hover:bg-sky-500/30">🖨️ Print PDF</button>
+        <div class="rounded-2xl bg-slate-800/80 border border-slate-700 p-4 text-center space-y-2">
+          <div class="text-3xl">🎓</div>
+          <div class="text-xs font-bold text-white">Student &amp; Class Manager</div>
+          <div class="text-[10px] text-slate-400">Printable QR ID cards</div>
         </div>
-      </div>
-
-      <div class="glass rounded-2xl overflow-hidden print-card">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs sm:text-sm">
-            <thead class="bg-slate-800/80 text-slate-300 uppercase text-[11px]">
-              <tr>
-                <th class="px-3 py-2.5">Student</th>
-                <th class="px-3 py-2.5 text-center">Present</th>
-                <th class="px-3 py-2.5 text-center">Leaves</th>
-                <th class="px-3 py-2.5 text-center">Holidays</th>
-                <th class="px-3 py-2.5 text-right">%</th>
-              </tr>
-            </thead>
-            <tbody id="reportsTableBody" class="divide-y divide-slate-800"></tbody>
-          </table>
+        <div class="rounded-2xl bg-slate-800/80 border border-slate-700 p-4 text-center space-y-2">
+          <div class="text-3xl">📊</div>
+          <div class="text-xs font-bold text-white">Reports &amp; Calendar</div>
+          <div class="text-[10px] text-slate-400">CSV &amp; PDF export</div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- SCANNER MODAL (QR / Face ID / Finger) -->
-  <div id="scannerModal" class="fixed inset-0 z-50 hidden bg-black/95 flex flex-col">
-    <div class="flex items-center justify-between p-4 border-b border-slate-800">
-      <h3 id="scannerTitle" class="text-base font-black text-white">Scanner</h3>
-      <button onclick="closeScanner()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">✕ Close</button>
-    </div>
-    <div class="relative flex-1 flex items-center justify-center overflow-hidden p-4">
-      <video id="scannerVideo" autoplay playsinline muted class="w-full max-w-md rounded-3xl border-2 border-teal-500/60 bg-slate-900 hidden"></video>
-      <canvas id="scannerCanvas" class="hidden"></canvas>
-
-      <!-- Finger / USB / Bluetooth Scanner View -->
-      <div id="fingerView" class="hidden w-full max-w-md glass rounded-3xl p-6 text-center space-y-4">
-        <div class="text-5xl">👆</div>
-        <h4 class="text-lg font-black text-white">Fingerprint / USB Scanner</h4>
-        <p class="text-xs text-slate-400">Scan with external USB/Bluetooth scanner or tap a student below:</p>
-        <input type="text" id="fingerInput" placeholder="Focus here for USB/BT scanner ID..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white text-center">
-        <div id="fingerQuickList" class="max-h-60 overflow-y-auto grid grid-cols-2 gap-2 text-left"></div>
-      </div>
-
-      <!-- Instant Confirmation Overlay (~1.2s auto-reset) -->
-      <div id="confirmOverlay" class="hidden absolute inset-0 bg-emerald-950/90 backdrop-blur-md flex flex-col items-center justify-center text-center p-6 animate-fade-in">
-        <img id="confirmPhoto" src="/student-attendance/icon.svg" class="w-28 h-28 rounded-full object-cover border-4 border-emerald-400 shadow-2xl mb-4">
-        <div class="w-14 h-14 rounded-full bg-emerald-500 text-white flex items-center justify-center text-3xl font-black shadow-lg mb-3">✓</div>
-        <h4 id="confirmName" class="text-2xl font-black text-white">Student Name</h4>
-        <p id="confirmSub" class="text-sm text-emerald-300 font-bold mt-1">Marked Present</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- STUDENT ADD/EDIT MODAL -->
-  <div id="studentModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="studentModalTitle" class="text-base font-black text-white">Add Student</h3>
-        <button onclick="closeStudentModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-      <input type="hidden" id="stuId">
-      <div class="grid grid-cols-2 gap-2.5">
-        <div class="col-span-2">
-          <label class="text-[11px] font-bold text-slate-400">Full Name *</label>
-          <input type="text" id="stuName" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-        <div>
-          <label class="text-[11px] font-bold text-slate-400">Roll No *</label>
-          <input type="text" id="stuRoll" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-        <div>
-          <label class="text-[11px] font-bold text-slate-400">Age</label>
-          <input type="number" id="stuAge" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-        <div class="col-span-2">
-          <label class="text-[11px] font-bold text-slate-400">Phone</label>
-          <input type="tel" id="stuPhone" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-        <div class="col-span-2">
-          <label class="text-[11px] font-bold text-slate-400">Class</label>
-          <select id="stuClassId" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
-        </div>
-        <div class="col-span-2">
-          <label class="text-[11px] font-bold text-slate-400">QR Code ID (Auto-generated if empty)</label>
-          <input type="text" id="stuQr" placeholder="e.g. STU-101" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-        <div class="col-span-2">
-          <label class="text-[11px] font-bold text-slate-400">Student Photo & Face ID</label>
-          <div class="flex items-center gap-3 mt-1">
-            <img id="stuPhotoPreview" src="/student-attendance/icon.svg" class="w-14 h-14 rounded-2xl object-cover border border-slate-700">
-            <input type="file" id="stuPhotoInput" accept="image/*" onchange="handlePhotoUpload(event)" class="text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-teal-500/20 file:text-teal-300 file:font-bold">
-          </div>
-          <p id="faceStatusText" class="text-[11px] text-slate-400 mt-1"></p>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeStudentModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancel</button>
-        <button onclick="saveStudent()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black">Save Student</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- CLASS ADD/EDIT MODAL -->
-  <div id="classModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-md p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">Class & Schedule</h3>
-        <button onclick="closeClassModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-      <input type="hidden" id="clsId">
-      <div>
-        <label class="text-[11px] font-bold text-slate-400">Class Name *</label>
-        <input type="text" id="clsName" placeholder="e.g. Grade 10 - A" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-      </div>
-      <div>
-        <label class="text-[11px] font-bold text-slate-400">Sessions (comma-separated)</label>
-        <input type="text" id="clsSessions" value="Morning, Afternoon, Evening" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        <p class="text-[10px] text-slate-400 mt-1">Or use hourly periods: Period 1, Period 2, Period 3...</p>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeClassModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancel</button>
-        <button onclick="saveClass()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black">Save Class</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- QR ID CARD MODAL -->
-  <div id="qrCardModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white text-slate-900 rounded-3xl w-full max-w-xs p-6 text-center space-y-3">
-      <h3 id="qrCardName" class="text-lg font-black"></h3>
-      <p id="qrCardMeta" class="text-xs font-bold text-slate-500"></p>
-      <div id="qrCardBox" class="flex justify-center py-2"></div>
-      <div class="flex gap-2 justify-center pt-2 no-print">
-        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 text-white text-xs font-bold">🖨️ Print Card</button>
-        <button onclick="document.getElementById('qrCardModal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- STUDENT CALENDAR DETAIL MODAL -->
-  <div id="studentDetailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 id="detailStuName" class="text-base font-black text-white">Student Breakdown</h3>
-        <button onclick="document.getElementById('studentDetailModal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-      <div id="detailCalendarGrid" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
-    </div>
-  </div>
-
-  <!-- iOS 1-STEP INSTALL MODAL -->
-  <div id="iosInstallModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-sm p-6 text-center space-y-4">
-      <img src="/student-attendance/icon.svg" class="w-16 h-16 rounded-2xl mx-auto shadow-lg">
+  <!-- iOS 1-Step Install Modal -->
+  <div id="iosModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 text-center space-y-4">
+      <img src="/student-attendance/icon.svg" class="w-16 h-16 rounded-2xl mx-auto">
       <h3 class="text-lg font-black text-white">Install Digital Attendance</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Tap the <span class="inline-block px-2 py-0.5 bg-slate-800 rounded-md font-bold text-sky-400">Share ↑</span> button in Safari, then tap <span class="font-bold text-teal-300">"Add to Home Screen"</span> to install as a standalone iPhone app.
-      </p>
-      <button onclick="document.getElementById('iosInstallModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black">Got it</button>
+      <p class="text-xs text-slate-300">Tap <strong class="text-sky-400">Share ↑</strong> in Safari, then tap <strong class="text-teal-300">"Add to Home Screen"</strong>.</p>
+      <button onclick="document.getElementById('iosModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-teal-500 text-white text-xs font-black">Got it</button>
     </div>
   </div>
 
-  <script src="/student-attendance/app.js"></script>
+  <script>
+    let deferredPrompt = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/student-attendance/sw.js', { scope: '/student-attendance' }).then((reg) => {
+        reg.addEventListener('updatefound', () => document.getElementById('updateBtn').classList.remove('hidden'));
+      }).catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    function installApp() {
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent)) return document.getElementById('iosModal').classList.remove('hidden');
+      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; }); return; }
+      alert('Open browser menu (⋮) and tap "Install app" / "Add to Home screen".');
+    }
+    function checkUpdate() { window.location.reload(true); }
+  </script>
 </body>
 </html>

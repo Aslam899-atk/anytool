@@ -115,14 +115,21 @@ function initFirebase() {
 function updateAuthUI() {
   const icon = document.getElementById('authIcon');
   const label = document.getElementById('authLabel');
+  const gate = document.getElementById('googleGateModal');
   if (currentUser) {
     icon.textContent = '🟢';
     label.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Synced';
+    if (gate) gate.classList.add('hidden');
   } else {
     icon.textContent = '🔐';
     label.textContent = 'Login with Google';
+    if (gate) gate.classList.remove('hidden');
   }
 }
+
+window.addEventListener('online', () => {
+  if (db && currentUser) saveState();
+});
 
 async function handleAuthClick() {
   if (!auth) {

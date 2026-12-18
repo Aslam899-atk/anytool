@@ -2,7 +2,7 @@
   "name": "Smart Remote",
   "short_name": "Smart Remote",
   "description": "Pro Universal IR & Wi-Fi Smart Remote Studio",
-  "start_url": "/smart-remote",
+  "start_url": "/smart-remote/app.html",
   "scope": "/smart-remote",
   "display": "standalone",
   "orientation": "portrait-primary",

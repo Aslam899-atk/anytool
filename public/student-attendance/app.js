@@ -75,14 +75,21 @@ function initFirebase() {
 function updateAuthUI() {
   const icon = document.getElementById('authIcon');
   const label = document.getElementById('authLabel');
+  const gate = document.getElementById('googleGateModal');
   if (currentUser) {
     icon.textContent = '🟢';
     label.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Synced';
+    if (gate) gate.classList.add('hidden');
   } else {
     icon.textContent = '🔐';
     label.textContent = 'Login';
+    if (gate) gate.classList.remove('hidden');
   }
 }
+
+window.addEventListener('online', () => {
+  if (db && currentUser) saveState();
+});
 
 async function handleAuthClick() {
   if (!auth) {
@@ -458,6 +465,84 @@ function openStudentModal(id = null) {
 
 function closeStudentModal() {
   document.getElementById('studentModal').classList.add('hidden');
+}
+
+async function scanStudentQR() {
+  const modal = document.getElementById('scannerModal');
+  const video = document.getElementById('scannerVideo');
+  const fingerView = document.getElementById('fingerView');
+  modal.classList.remove('hidden');
+  fingerView.classList.add('hidden');
+  video.classList.remove('hidden');
+  document.getElementById('scannerTitle').textContent = '📷 Scan Student QR Card';
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = scanStream;
+    await video.play();
+    const canvas = document.getElementById('scannerCanvas');
+    const ctx = canvas.getContext('2d');
+    const tick = () => {
+      if (!scanStream) return;
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        if (code && code.data) {
+          document.getElementById('stuQr').value = code.data;
+          playChime();
+          closeScanner();
+          return;
+        }
+      }
+      scanTimer = requestAnimationFrame(tick);
+    };
+    scanTimer = requestAnimationFrame(tick);
+  } catch (err) {
+    alert('Camera error: ' + err.message);
+    closeScanner();
+  }
+}
+
+async function captureStudentFace() {
+  const modal = document.getElementById('scannerModal');
+  const video = document.getElementById('scannerVideo');
+  const fingerView = document.getElementById('fingerView');
+  modal.classList.remove('hidden');
+  fingerView.classList.add('hidden');
+  video.classList.remove('hidden');
+  document.getElementById('scannerTitle').textContent = '📸 Detecting Face... Hold Still';
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    video.srcObject = scanStream;
+    await video.play();
+    await ensureFaceModels();
+    const loop = async () => {
+      if (!scanStream) return;
+      if (video.readyState === 4) {
+        const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+        if (det) {
+          const canvas = document.getElementById('scannerCanvas');
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          canvas.getContext('2d').drawImage(video, 0, 0);
+          tempPhoto = canvas.toDataURL('image/jpeg', 0.8);
+          tempDescriptor = Array.from(det.descriptor);
+          document.getElementById('stuPhotoPreview').src = tempPhoto;
+          document.getElementById('faceStatusText').textContent = '✅ Face ID captured & enrolled!';
+          playChime();
+          closeScanner();
+          return;
+        }
+      }
+      scanTimer = setTimeout(loop, 300);
+    };
+    loop();
+  } catch (err) {
+    alert('Camera error: ' + err.message);
+    closeScanner();
+  }
 }
 
 async function handlePhotoUpload(e) {

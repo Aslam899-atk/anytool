@@ -2,7 +2,7 @@
   "name": "Digital Attendance",
   "short_name": "Digital Attendance",
   "description": "Smart QR, Face ID & Fingerprint Student Attendance App",
-  "start_url": "/student-attendance",
+  "start_url": "/student-attendance/app.html",
   "scope": "/student-attendance",
   "display": "standalone",
   "orientation": "portrait-primary",

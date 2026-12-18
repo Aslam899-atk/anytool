@@ -2,211 +2,118 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Smart Remote Studio | AnyTool.io</title>
-  <meta name="description" content="Pro Universal IR & Wi-Fi Smart Remote Web Studio and Standalone App.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Remote — Download App | AnyTool.io</title>
+  <meta name="description" content="Download Smart Remote standalone app for Android & iPhone. Universal IR & Wi-Fi Remote with offline mode & Google Cloud Sync.">
   <meta name="theme-color" content="#06b6d4">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Smart Remote">
   <link rel="manifest" href="/smart-remote/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/smart-remote/icon.svg">
   <link rel="apple-touch-icon" href="/smart-remote/icon.svg">
-
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <!-- Firebase Compat SDK for Google Auth + Firestore -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #070b14; color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
-    .glass { background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.6); }
-    .btn-3d {
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-    .btn-3d:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-    }
-    .finish-matte { background: linear-gradient(160deg, #111827, #090d16); border: 1px solid #1f2937; }
-    .finish-metal { background: linear-gradient(160deg, #334155, #0f172a); border: 1px solid #475569; }
-    .finish-cyan { background: linear-gradient(160deg, #083344, #090d16); border: 1px solid #06b6d4; }
-    .finish-carbon { background: radial-gradient(circle at top, #1e293b, #020617); border: 1px solid #334155; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; background: #070b14; color: #f1f5f9; }</style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <nav class="bg-slate-900/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 flex justify-between h-14 items-center">
+      <a href="/" class="flex items-center gap-2">
+        <img src="/favicon-32x32.png" class="w-7 h-7 rounded-lg border border-slate-700">
+        <span class="text-lg font-black bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">AnyTool.io</span>
+      </a>
+      <a href="/" class="text-xs font-bold text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">← All Tools</a>
+    </div>
+  </nav>
 
-  <!-- Minimal Top Header -->
-  <header class="glass sticky top-0 z-40 px-3 sm:px-5 py-2.5">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-      <!-- Remote Switcher + 1-tap Delete -->
-      <div class="flex items-center gap-1.5 min-w-0">
-        <img src="/smart-remote/icon.svg" alt="Smart Remote" class="w-8 h-8 rounded-xl shrink-0">
-        <select id="remoteSelect" onchange="switchRemote(this.value)" class="bg-slate-800/90 border border-slate-700 text-cyan-300 text-xs sm:text-sm font-extrabold rounded-xl px-2.5 py-1.5 max-w-[140px] sm:max-w-[210px] focus:outline-none focus:border-cyan-400"></select>
-        <button onclick="deleteCurrentRemote()" title="Delete Remote" class="p-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs hover:bg-rose-500/25 active:scale-95 transition">🗑</button>
+  <main class="max-w-4xl mx-auto w-full px-4 py-8 flex-grow space-y-6">
+    <!-- Play Store Style Header: Icon Left, Download/Update Right -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-2xl">
+      <div class="flex items-center gap-4">
+        <img src="/smart-remote/icon.svg" alt="Smart Remote" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl shadow-xl border border-cyan-500/30 shrink-0">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-black text-white">Smart Remote</h1>
+          <p class="text-xs sm:text-sm text-cyan-400 font-bold mt-0.5">AnyTool.io • Tools &amp; Utilities</p>
+          <div class="flex items-center gap-2 mt-2 text-[11px] text-slate-400 font-semibold">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">v1.0</span>
+            <span>• Offline + Google Sync</span>
+          </div>
+        </div>
       </div>
 
-      <!-- Actions: + Add, Studio, Google Login -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openAddModal()" title="Add / Scan Remote" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-xs font-black shadow-md active:scale-95 transition">＋</button>
-        <button onclick="openStudioModal()" title="Studio & Settings" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 active:scale-95 transition">⚙</button>
-        <button id="authBtn" onclick="handleAuthClick()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 active:scale-95 transition">
-          <span id="authIcon">🔐</span><span id="authLabel" class="hidden sm:inline">Login with Google</span>
+      <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+        <a href="/downloads/SmartRemote.apk" download="SmartRemote.apk" class="flex-1 sm:flex-none text-center px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-black text-sm shadow-lg active:scale-95 transition">
+          ⬇ Download APK
+        </a>
+        <button onclick="installApp()" class="px-4 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-white font-bold text-sm active:scale-95 transition">
+          🍎 iOS / PWA
+        </button>
+        <button id="updateBtn" onclick="window.location.reload(true)" class="hidden px-4 py-3 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-black text-sm active:scale-95 transition">
+          🔄 Update
         </button>
       </div>
     </div>
-  </header>
 
-  <!-- Main Remote-First Canvas -->
-  <main class="max-w-4xl mx-auto w-full px-3 sm:px-5 py-4 flex-grow flex flex-col items-center space-y-5">
-
-    <!-- Compact IR Code Readout Pill (Toggleable) -->
-    <div id="irReadoutPill" class="hidden px-3.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-[11px] font-mono font-bold tracking-wide">
-      IR: Ready
-    </div>
-
-    <!-- Swipeable Remote Body -->
-    <div id="remoteSwipeArea" class="w-full max-w-sm rounded-[2.2rem] p-5 shadow-2xl finish-matte transition-all select-none">
-      <div class="flex items-center justify-between mb-4 px-1">
-        <span id="remoteTitleLabel" class="text-xs font-black uppercase tracking-widest text-slate-400"></span>
-        <span id="editModeBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-black">EDIT MODE</span>
-      </div>
-      <div id="remoteGrid" class="grid gap-3"></div>
-    </div>
-
-    <!-- Bottom Page Indicator Dots -->
-    <div id="pageDots" class="flex items-center justify-center gap-2 py-1"></div>
-
-    <!-- Standalone App Download Section (Replaces Coming Soon) -->
-    <section class="w-full max-w-2xl glass rounded-3xl p-5 sm:p-6 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-black uppercase">Standalone App Available</span>
-          <h2 class="text-lg font-black text-white mt-1">Download Smart Remote App</h2>
-          <p class="text-xs text-slate-400">Install ONLY Smart Remote on your phone — syncs with your Google account.</p>
-        </div>
-        <div class="flex flex-wrap gap-2 shrink-0">
-          <a href="/downloads/SmartRemote.apk" download="SmartRemote.apk" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white text-xs font-black shadow-lg active:scale-95 transition flex items-center gap-1.5">
-            <span>🤖</span><span>Android (.apk)</span>
-          </a>
-          <button onclick="openIosModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-black hover:bg-slate-700 active:scale-95 transition flex items-center gap-1.5">
-            <span>🍎</span><span>iPhone (iOS)</span>
-          </button>
-        </div>
-      </div>
-      <p class="text-[11px] text-slate-400 border-t border-slate-800 pt-2.5">
-        ℹ️ <strong class="text-slate-300">Note for iPhone:</strong> iPhones do not have built-in IR blasters, so the iOS app/PWA controls Wi-Fi Smart TVs or External IR Hubs.
+    <!-- About this app -->
+    <section class="bg-slate-900/70 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-base font-black text-white">About this app</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Smart Remote is a standalone Universal IR &amp; Wi-Fi Remote Studio. Create custom 3D button layouts, scan physical remotes, and sync everything to your Google account.
       </p>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300 pt-1">
+        <li>✅ Works offline without internet</li>
+        <li>☁️ Auto-syncs to your Google account when online</li>
+        <li>📺 Built-in Samsung, LG, Sony, Car MP3 &amp; RGB LED</li>
+        <li>📷 Photo-to-Remote scanner &amp; Share Codes</li>
+      </ul>
+    </section>
+
+    <!-- Screenshots -->
+    <section class="bg-slate-900/70 border border-slate-800 rounded-3xl p-6 space-y-3">
+      <h2 class="text-base font-black text-white">Screenshots</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-slate-800/80 border border-slate-700 p-4 text-center space-y-2">
+          <div class="text-3xl">📱</div>
+          <div class="text-xs font-bold text-white">3D Tactile Remotes</div>
+          <div class="text-[10px] text-slate-400">Swipe between devices</div>
+        </div>
+        <div class="rounded-2xl bg-slate-800/80 border border-slate-700 p-4 text-center space-y-2">
+          <div class="text-3xl">⚙</div>
+          <div class="text-xs font-bold text-white">Remote Studio</div>
+          <div class="text-[10px] text-slate-400">Custom shapes &amp; IR codes</div>
+        </div>
+        <div class="rounded-2xl bg-slate-800/80 border border-slate-700 p-4 text-center space-y-2">
+          <div class="text-3xl">📷</div>
+          <div class="text-xs font-bold text-white">Photo Scanner</div>
+          <div class="text-[10px] text-slate-400">Scan any physical remote</div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- + ADD / SCAN REMOTE MODAL -->
-  <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">＋ Add or Scan Remote</h3>
-        <button onclick="closeAddModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-
-      <div>
-        <div class="text-[11px] font-bold text-slate-400 uppercase mb-2">Built-in Brand Templates</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="addTemplate('car_mp3')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-left">🚗 Car MP3 21-Key</button>
-          <button onclick="addTemplate('samsung_tv')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-left">📺 Samsung TV</button>
-          <button onclick="addTemplate('lg_tv')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-left">📺 LG TV</button>
-          <button onclick="addTemplate('sony_tv')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-left">📺 Sony TV</button>
-          <button onclick="addTemplate('rgb_led')" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-left col-span-2">💡 RGB LED Strip (24-Key)</button>
-        </div>
-      </div>
-
-      <div class="border-t border-slate-800 pt-3">
-        <div class="text-[11px] font-bold text-slate-400 uppercase mb-1.5">📷 Photo-to-Remote Scanner</div>
-        <p class="text-[11px] text-slate-400 mb-2">Upload a photo of your physical remote to extract its colors &amp; create a custom layout.</p>
-        <input type="file" accept="image/*" onchange="scanRemotePhoto(event)" class="text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-cyan-500/20 file:text-cyan-300 file:font-bold">
-      </div>
-
-      <div class="border-t border-slate-800 pt-3 space-y-2">
-        <div class="text-[11px] font-bold text-slate-400 uppercase">🔗 Import Share Code</div>
-        <div class="flex gap-2">
-          <input type="text" id="importCodeInput" placeholder="IRREMOTE://v1/..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white">
-          <button onclick="importShareCode()" class="px-3 py-1.5 rounded-xl bg-cyan-500 text-white text-xs font-black">Import</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ⚙ STUDIO & SETTINGS MODAL -->
-  <div id="studioModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">⚙ Remote Studio</h3>
-        <button onclick="closeStudioModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label class="text-[11px] font-bold text-slate-400">Remote Name</label>
-          <input type="text" id="studioNameInput" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="text-[11px] font-bold text-slate-400">Columns</label>
-            <select id="studioColsSelect" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-              <option value="2">2 Columns</option>
-              <option value="3">3 Columns</option>
-              <option value="4">4 Columns</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[11px] font-bold text-slate-400">Theme Finish</label>
-            <select id="studioFinishSelect" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-              <option value="matte">Matte Dark</option>
-              <option value="metal">Brushed Metal</option>
-              <option value="cyan">Glass Cyan</option>
-              <option value="carbon">Carbon</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between bg-slate-900/70 p-3 rounded-xl border border-slate-800">
-          <span class="text-xs font-bold text-slate-200">Edit Mode (Move / Edit Buttons)</span>
-          <input type="checkbox" id="studioEditToggle" class="w-4 h-4 accent-cyan-500">
-        </div>
-        <div class="flex items-center justify-between bg-slate-900/70 p-3 rounded-xl border border-slate-800">
-          <span class="text-xs font-bold text-slate-200">Show IR Code Pill on Tap</span>
-          <input type="checkbox" id="studioIrPillToggle" class="w-4 h-4 accent-cyan-500">
-        </div>
-
-        <div class="flex gap-2">
-          <button onclick="addCustomButtonPrompt()" class="flex-1 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300">+ Add Button</button>
-          <button onclick="exportShareCode()" class="flex-1 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-emerald-300">📤 Export Share Code</button>
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeStudioModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancel</button>
-        <button onclick="applyStudioSettings()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-xs font-black">Apply</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- iOS STANDALONE PWA MODAL -->
+  <!-- iOS 1-Step Install Modal -->
   <div id="iosModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-sm p-6 text-center space-y-4">
-      <img src="/smart-remote/icon.svg" class="w-16 h-16 rounded-2xl mx-auto shadow-lg">
-      <h3 class="text-lg font-black text-white">Install Smart Remote on iPhone</h3>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Tap <span class="px-2 py-0.5 bg-slate-800 rounded font-bold text-sky-400">Share ↑</span> in Safari, then tap <span class="font-bold text-cyan-300">"Add to Home Screen"</span>.
-        <br><br>
-        <span class="text-slate-400">Note: iPhones lack built-in IR hardware and use Wi-Fi Smart TV / External IR Hub.</span>
-      </p>
-      <button onclick="document.getElementById('iosModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-xs font-black">Got it</button>
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 text-center space-y-4">
+      <img src="/smart-remote/icon.svg" class="w-16 h-16 rounded-2xl mx-auto">
+      <h3 class="text-lg font-black text-white">Install Smart Remote</h3>
+      <p class="text-xs text-slate-300">Tap <strong class="text-sky-400">Share ↑</strong> in Safari, then tap <strong class="text-cyan-300">"Add to Home Screen"</strong>. (iPhones use Wi-Fi Smart TV / External IR Hub).</p>
+      <button onclick="document.getElementById('iosModal').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-cyan-500 text-white text-xs font-black">Got it</button>
     </div>
   </div>
 
-  <script src="/smart-remote/app.js"></script>
+  <script>
+    let deferredPrompt = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/smart-remote/sw.js', { scope: '/smart-remote' }).then((reg) => {
+        reg.addEventListener('updatefound', () => document.getElementById('updateBtn').classList.remove('hidden'));
+      }).catch(() => {});
+    }
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    function installApp() {
+      if (/iPad|iPhone|iPod/.test(navigator.userAgent)) return document.getElementById('iosModal').classList.remove('hidden');
+      if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; }); return; }
+      alert('Open browser menu (⋮) and tap "Install app" / "Add to Home screen".');
+    }
+  </script>
 </body>
 </html>
