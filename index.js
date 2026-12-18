@@ -290,7 +290,9 @@ app.post('/api/feedback', async (req, res) => {
 
         if (botToken && chatId) {
             const ratingNum = Number(feedbackEntry.rating) || 1;
-            const stars = '⭐'.repeat(Math.min(5, Math.max(1, Math.floor(ratingNum))));
+            const starIdx = Math.min(5, Math.max(1, Math.floor(ratingNum)));
+            const starMap = ['', '⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐⭐'];
+            const stars = starMap[starIdx];
             const telegramText = `🔔 <b>New AnyTool Feedback Received!</b>\n\n` +
                 `<b>Category:</b> ${escapeHtml(feedbackEntry.category)}\n` +
                 `<b>Rating:</b> ${stars} (${feedbackEntry.rating}/5)\n` +

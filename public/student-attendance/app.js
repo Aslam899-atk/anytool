@@ -12,10 +12,13 @@ function escapeHtml(str) {
 }
 
 function safeImgSrc(src) {
-  if (typeof src === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(src)) {
-    return src;
-  }
-  return '/student-attendance/icon.svg';
+  if (typeof src !== 'string') return '/student-attendance/icon.svg';
+  const m = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(src);
+  if (!m) return '/student-attendance/icon.svg';
+  const mime = m[1].toLowerCase();
+  const allowed = ['png', 'jpeg', 'jpg', 'webp', 'gif'];
+  if (!allowed.includes(mime)) return '/student-attendance/icon.svg';
+  return 'data:image/' + mime + ';base64,' + m[2];
 }
 
 let state = {
