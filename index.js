@@ -351,6 +351,35 @@ app.get('/api/auth/config', (req, res) => {
     });
 });
 
+// MongoDB Cloud Sync API for Standalone Apps (digital-attendance, smart-remote)
+app.get('/api/app-sync/:appName/:email', async (req, res) => {
+    try {
+        if (!mongoDb) return res.status(503).json({ error: 'MongoDB not connected' });
+        const { appName, email } = req.params;
+        const doc = await mongoDb.collection('app_sync').findOne({ appName, email: String(email).toLowerCase() });
+        res.json({ ok: true, state: doc ? doc.state : null });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+app.post('/api/app-sync/:appName', async (req, res) => {
+    try {
+        if (!mongoDb) return res.status(503).json({ error: 'MongoDB not connected' });
+        const { appName } = req.params;
+        const { email, state } = req.body || {};
+        if (!email || !state) return res.status(400).json({ error: 'email and state required' });
+        await mongoDb.collection('app_sync').updateOne(
+            { appName, email: String(email).toLowerCase() },
+            { $set: { state, updatedAt: new Date() } },
+            { upsert: true }
+        );
+        res.json({ ok: true });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
 // Smart Remote OTA Version Check API
 app.get('/api/remote-version', (req, res) => {
     res.json({
