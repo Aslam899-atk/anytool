@@ -299,14 +299,40 @@ function renderSessions() {
   const cls = getActiveClass();
   const sel = document.getElementById('attSession');
   const prev = sel.value;
+  const sessions = cls?.sessions?.length ? cls.sessions : ['Morning'];
   sel.replaceChildren();
-  (cls?.sessions || ['Morning']).forEach((s) => {
+  sessions.forEach((s) => {
     const opt = document.createElement('option');
     opt.value = s;
     opt.textContent = s;
     sel.appendChild(opt);
   });
-  if (cls?.sessions?.includes(prev)) sel.value = prev;
+  if (sessions.includes(prev)) sel.value = prev;
+  renderQuickSessionPills();
+}
+
+function renderQuickSessionPills() {
+  const cls = getActiveClass();
+  const sessions = cls?.sessions?.length ? cls.sessions : ['Morning'];
+  const activeSes = document.getElementById('attSession').value || sessions[0];
+  const wrap = document.getElementById('quickSessionPills');
+  if (!wrap) return;
+  wrap.replaceChildren();
+  sessions.forEach((s) => {
+    const active = s === activeSes;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = active
+      ? 'px-3 py-1 rounded-full bg-teal-500 text-white text-xs font-black shadow'
+      : 'px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold';
+    b.textContent = s;
+    b.addEventListener('click', () => {
+      document.getElementById('attSession').value = s;
+      renderQuickSessionPills();
+      renderAttendanceRoll();
+    });
+    wrap.appendChild(b);
+  });
 }
 
 // --- 4. ATTENDANCE & HOLIDAY ---
@@ -328,6 +354,14 @@ function toggleHoliday() {
 function renderAttendanceRoll() {
   const key = getSessionKey();
   const isHoliday = !!state.holidays[key];
+  const cls = getActiveClass();
+  const dateVal = document.getElementById('attDate').value;
+  const sessionVal = document.getElementById('attSession').value || 'Morning';
+  const ctxEl = document.getElementById('activeSessionContext');
+  if (ctxEl) ctxEl.textContent = `🏫 ${cls?.name || 'Class'}  •  ⏰ ${sessionVal}  •  📅 ${dateVal}`;
+  const lblEl = document.getElementById('bigTakeLabel');
+  if (lblEl) lblEl.textContent = `Take Attendance (${cls?.name || 'Class'} • ${sessionVal})`;
+
   document.getElementById('holidayBanner').classList.toggle('hidden', !isHoliday);
   document.getElementById('holidayBtn').textContent = isHoliday ? '✅ Unmark Holiday' : '🌴 Mark Holiday';
 
@@ -479,6 +513,12 @@ async function openScanner(mode, facingOverride = null) {
   video.classList.add('hidden');
   fingerView.classList.add('hidden');
 
+  const cls = getActiveClass();
+  const dateVal = document.getElementById('attDate').value;
+  const sessionVal = document.getElementById('attSession').value || 'Morning';
+  const scCtx = document.getElementById('scannerContext');
+  if (scCtx) scCtx.textContent = `🏫 ${cls?.name || 'Class'} • ⏰ ${sessionVal} • 📅 ${dateVal}`;
+
   if (mode === 'finger') {
     document.getElementById('scannerTitle').textContent = '👆 Fingerprint / USB Scanner';
     fingerView.classList.remove('hidden');
@@ -506,7 +546,7 @@ async function openScanner(mode, facingOverride = null) {
       if (e.key === 'Enter') {
         const val = inp.value.trim();
         inp.value = '';
-        const found = state.students.find((s) => s.qr === val || s.roll === val || s.id === val);
+        const found = classStudents.find((s) => s.qr === val || s.roll === val || s.id === val);
         if (found) markPresentByStudent(found);
       }
     };
@@ -552,7 +592,8 @@ function startQRScanLoop(video) {
       const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
       if (code && code.data) {
         const val = code.data.trim();
-        const stu = state.students.find((s) => s.qr === val || s.id === val || s.roll === val);
+        const classStudents = state.students.filter((s) => s.classId === state.activeClassId);
+        const stu = classStudents.find((s) => s.qr === val || s.id === val || s.roll === val);
         if (stu) markPresentByStudent(stu);
       }
     }
@@ -1192,7 +1233,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderAll();
   });
   document.getElementById('attDate').addEventListener('change', renderAttendanceRoll);
-  document.getElementById('attSession').addEventListener('change', renderAttendanceRoll);
+  document.getElementById('attSession').addEventListener('change', () => {
+    renderQuickSessionPills();
+    renderAttendanceRoll();
+  });
 
   renderAll();
   try {

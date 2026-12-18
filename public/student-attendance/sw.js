@@ -1,4 +1,4 @@
-const CACHE_NAME = 'digital-attendance-v11';
+const CACHE_NAME = 'digital-attendance-v12';
 const ASSETS = [
   '/student-attendance',
   '/student-attendance/app.html',
