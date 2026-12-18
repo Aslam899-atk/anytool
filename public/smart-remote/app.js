@@ -128,7 +128,7 @@ function updateAuthUI() {
 }
 
 window.addEventListener('online', () => {
-  if (db && currentUser) saveState();
+  if (currentUser && currentUser.email) saveState();
 });
 
 async function handleAuthClick() {
@@ -187,79 +187,137 @@ function getActiveRemote() {
   return state.remotes[state.activeIndex];
 }
 
+function safeColor(c) {
+  return (typeof c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c)) ? c : '#334155';
+}
+
 function renderAll() {
   const sel = document.getElementById('remoteSelect');
-  sel.innerHTML = state.remotes.map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
-  sel.value = state.activeIndex;
+  sel.replaceChildren();
+  state.remotes.forEach((r, i) => {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = r.name;
+    sel.appendChild(opt);
+  });
+  sel.value = String(state.activeIndex);
 
   const rem = getActiveRemote();
   document.getElementById('remoteTitleLabel').textContent = rem.name;
   document.getElementById('editModeBadge').classList.toggle('hidden', !state.editMode);
   document.getElementById('irReadoutPill').classList.toggle('hidden', !state.showIrPill);
 
+  const allowedFinishes = ['matte', 'metal', 'cyan', 'carbon'];
+  const finish = allowedFinishes.includes(rem.finish) ? rem.finish : 'matte';
   const body = document.getElementById('remoteSwipeArea');
-  body.className = `w-full max-w-sm rounded-[2.2rem] p-5 shadow-2xl transition-all select-none finish-${rem.finish || 'matte'}`;
+  body.className = `w-full max-w-sm rounded-[2.2rem] p-5 shadow-2xl transition-all select-none finish-${finish}`;
 
+  const cols = [2, 3, 4].includes(Number(rem.cols)) ? Number(rem.cols) : 3;
   const grid = document.getElementById('remoteGrid');
-  grid.style.gridTemplateColumns = `repeat(${rem.cols || 3}, minmax(0, 1fr))`;
-
-  grid.innerHTML = rem.buttons.map((b, idx) => renderButton(b, idx)).join('');
+  grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+  grid.replaceChildren();
+  rem.buttons.forEach((b, idx) => grid.appendChild(buildButtonEl(b, idx)));
 
   const dots = document.getElementById('pageDots');
-  dots.innerHTML = state.remotes.map((_, i) => `
-    <button onclick="switchRemote(${i})" class="h-2 rounded-full transition-all ${i === state.activeIndex ? 'w-6 bg-cyan-400' : 'w-2 bg-slate-700'}"></button>
-  `).join('');
+  dots.replaceChildren();
+  state.remotes.forEach((_, i) => {
+    const dot = document.createElement('button');
+    dot.className = `h-2 rounded-full transition-all ${i === state.activeIndex ? 'w-6 bg-cyan-400' : 'w-2 bg-slate-700'}`;
+    dot.addEventListener('click', () => switchRemote(i));
+    dots.appendChild(dot);
+  });
 }
 
-function renderButton(b, idx) {
-  const editBar = state.editMode ? `
-    <div class="flex justify-center gap-1 mt-1">
-      <button onclick="event.stopPropagation(); moveBtn(${idx}, -1)" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px]">◀</button>
-      <button onclick="event.stopPropagation(); editBtn(${idx})" class="px-1.5 py-0.5 rounded bg-sky-600 text-[10px]">✏</button>
-      <button onclick="event.stopPropagation(); moveBtn(${idx}, 1)" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px]">▶</button>
-    </div>` : '';
+function buildEditBar(idx) {
+  const bar = document.createElement('div');
+  bar.className = 'flex justify-center gap-1 mt-1';
+  const mk = (txt, cls, fn) => {
+    const b = document.createElement('button');
+    b.className = cls;
+    b.textContent = txt;
+    b.addEventListener('click', (e) => { e.stopPropagation(); fn(); });
+    return b;
+  };
+  bar.append(
+    mk('◀', 'px-1.5 py-0.5 rounded bg-slate-800 text-[10px]', () => moveBtn(idx, -1)),
+    mk('✏', 'px-1.5 py-0.5 rounded bg-sky-600 text-[10px]', () => editBtn(idx)),
+    mk('▶', 'px-1.5 py-0.5 rounded bg-slate-800 text-[10px]', () => moveBtn(idx, 1))
+  );
+  return bar;
+}
+
+function buildButtonEl(b, idx) {
+  const wrap = document.createElement('div');
 
   if (b.shape === 'dpad') {
-    return `
-      <div class="col-span-1 flex flex-col items-center justify-center">
-        <div onclick="pressCode('${b.label}', '${b.code}')" class="btn-3d w-24 h-24 rounded-full bg-slate-800 border-2 border-cyan-500/40 flex flex-col items-center justify-between p-1.5 cursor-pointer">
-          <span class="text-[10px] font-black text-slate-300">▲</span>
-          <div class="flex items-center justify-between w-full px-1">
-            <span class="text-[10px] font-black text-slate-300">◀</span>
-            <span class="w-8 h-8 rounded-full bg-cyan-500 text-white text-[10px] font-black flex items-center justify-center">OK</span>
-            <span class="text-[10px] font-black text-slate-300">▶</span>
-          </div>
-          <span class="text-[10px] font-black text-slate-300">▼</span>
-        </div>
-        ${editBar}
-      </div>`;
+    wrap.className = 'col-span-1 flex flex-col items-center justify-center';
+    const dpad = document.createElement('div');
+    dpad.className = 'btn-3d w-24 h-24 rounded-full bg-slate-800 border-2 border-cyan-500/40 flex flex-col items-center justify-between p-1.5 cursor-pointer';
+    dpad.addEventListener('click', () => pressCode(b.label, b.code));
+
+    const up = document.createElement('span');
+    up.className = 'text-[10px] font-black text-slate-300';
+    up.textContent = '▲';
+    const mid = document.createElement('div');
+    mid.className = 'flex items-center justify-between w-full px-1';
+    const lft = document.createElement('span');
+    lft.className = 'text-[10px] font-black text-slate-300';
+    lft.textContent = '◀';
+    const ok = document.createElement('span');
+    ok.className = 'w-8 h-8 rounded-full bg-cyan-500 text-white text-[10px] font-black flex items-center justify-center';
+    ok.textContent = 'OK';
+    const rgt = document.createElement('span');
+    rgt.className = 'text-[10px] font-black text-slate-300';
+    rgt.textContent = '▶';
+    mid.append(lft, ok, rgt);
+    const dn = document.createElement('span');
+    dn.className = 'text-[10px] font-black text-slate-300';
+    dn.textContent = '▼';
+
+    dpad.append(up, mid, dn);
+    wrap.appendChild(dpad);
+    if (state.editMode) wrap.appendChild(buildEditBar(idx));
+    return wrap;
   }
 
   if (b.shape === 'rocker') {
-    return `
-      <div class="flex flex-col items-center">
-        <div onclick="pressCode('${b.label}', '${b.code}')" class="btn-3d w-14 h-24 rounded-full bg-slate-800 border border-slate-600 flex flex-col items-center justify-between py-2.5 cursor-pointer">
-          <span class="text-xs font-black text-white">+</span>
-          <span class="text-[10px] font-extrabold text-cyan-300">${b.label}</span>
-          <span class="text-xs font-black text-white">−</span>
-        </div>
-        ${editBar}
-      </div>`;
+    wrap.className = 'flex flex-col items-center';
+    const rock = document.createElement('div');
+    rock.className = 'btn-3d w-14 h-24 rounded-full bg-slate-800 border border-slate-600 flex flex-col items-center justify-between py-2.5 cursor-pointer';
+    rock.addEventListener('click', () => pressCode(b.label, b.code));
+
+    const plus = document.createElement('span');
+    plus.className = 'text-xs font-black text-white';
+    plus.textContent = '+';
+    const lbl = document.createElement('span');
+    lbl.className = 'text-[10px] font-extrabold text-cyan-300';
+    lbl.textContent = b.label;
+    const minus = document.createElement('span');
+    minus.className = 'text-xs font-black text-white';
+    minus.textContent = '−';
+
+    rock.append(plus, lbl, minus);
+    wrap.appendChild(rock);
+    if (state.editMode) wrap.appendChild(buildEditBar(idx));
+    return wrap;
   }
 
   const shapeCls = b.shape === 'circle' ? 'rounded-full w-14 h-14 mx-auto'
     : b.shape === 'pill' ? 'rounded-full h-11 px-3'
     : b.shape === 'wide' ? 'col-span-full rounded-2xl h-12'
     : 'rounded-2xl h-14';
+  const color = safeColor(b.color);
+  const textColor = color.toLowerCase() === '#e2e8f0' ? 'text-slate-900' : 'text-white';
 
-  const textColor = b.color === '#e2e8f0' ? 'text-slate-900' : 'text-white';
-  return `
-    <div class="${b.shape === 'wide' ? 'col-span-full' : ''} flex flex-col">
-      <button onclick="pressCode('${b.label}', '${b.code}')" style="background:${b.color || '#334155'}" class="btn-3d ${shapeCls} ${textColor} font-black text-xs flex items-center justify-center w-full">
-        ${b.label}
-      </button>
-      ${editBar}
-    </div>`;
+  wrap.className = `${b.shape === 'wide' ? 'col-span-full' : ''} flex flex-col`;
+  const btn = document.createElement('button');
+  btn.style.background = color;
+  btn.className = `btn-3d ${shapeCls} ${textColor} font-black text-xs flex items-center justify-center w-full`;
+  btn.textContent = b.label;
+  btn.addEventListener('click', () => pressCode(b.label, b.code));
+  wrap.appendChild(btn);
+  if (state.editMode) wrap.appendChild(buildEditBar(idx));
+  return wrap;
 }
 
 function pressCode(label, code) {

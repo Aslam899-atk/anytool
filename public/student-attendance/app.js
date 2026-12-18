@@ -196,17 +196,31 @@ function renderAll() {
 function renderClassSelectors() {
   const top = document.getElementById('topClassSelect');
   const stuSel = document.getElementById('stuClassId');
-  const opts = state.classes.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
-  top.innerHTML = opts;
+  const buildOpts = (sel) => {
+    sel.replaceChildren();
+    state.classes.forEach((c) => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+  };
+  buildOpts(top);
   top.value = state.activeClassId;
-  if (stuSel) stuSel.innerHTML = opts;
+  if (stuSel) buildOpts(stuSel);
 }
 
 function renderSessions() {
   const cls = getActiveClass();
   const sel = document.getElementById('attSession');
   const prev = sel.value;
-  sel.innerHTML = (cls?.sessions || ['Morning']).map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  sel.replaceChildren();
+  (cls?.sessions || ['Morning']).forEach((s) => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    sel.appendChild(opt);
+  });
   if (cls?.sessions?.includes(prev)) sel.value = prev;
 }
 
@@ -235,25 +249,44 @@ function renderAttendanceRoll() {
   document.getElementById('presentCounter').textContent = `${presentCount} / ${classStudents.length}`;
 
   const list = document.getElementById('todayRollList');
+  list.replaceChildren();
   if (!classStudents.length) {
-    list.innerHTML = `<p class="text-xs text-slate-400 col-span-2 py-4 text-center">No students in this class yet. Add students in the Students tab.</p>`;
+    const empty = document.createElement('p');
+    empty.className = 'text-xs text-slate-400 col-span-2 py-4 text-center';
+    empty.textContent = 'No students in this class yet. Add students in the Students tab.';
+    list.appendChild(empty);
     return;
   }
-  list.innerHTML = classStudents.map((s) => {
+  classStudents.forEach((s) => {
     const present = !!attMap[s.id];
-    return `
-      <button onclick="toggleStudentPresent('${escapeHtml(s.id)}')" class="flex items-center justify-between p-2.5 rounded-xl border ${present ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} text-left active:scale-[0.98] transition">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <img src="${safeImgSrc(s.photo)}" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0">
-          <div class="min-w-0">
-            <div class="text-xs font-extrabold text-white truncate">${escapeHtml(s.name)}</div>
-            <div class="text-[10px] text-slate-400">Roll: ${escapeHtml(s.roll)}</div>
-          </div>
-        </div>
-        <span class="text-xs font-black px-2 py-1 rounded-lg ${present ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}">${present ? '✓ P' : 'A'}</span>
-      </button>
-    `;
-  }).join('');
+    const btn = document.createElement('button');
+    btn.className = `flex items-center justify-between p-2.5 rounded-xl border ${present ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} text-left active:scale-[0.98] transition`;
+    btn.addEventListener('click', () => toggleStudentPresent(s.id));
+
+    const left = document.createElement('div');
+    left.className = 'flex items-center gap-2.5 min-w-0';
+    const img = document.createElement('img');
+    img.src = safeImgSrc(s.photo);
+    img.className = 'w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0';
+
+    const info = document.createElement('div');
+    info.className = 'min-w-0';
+    const nm = document.createElement('div');
+    nm.className = 'text-xs font-extrabold text-white truncate';
+    nm.textContent = s.name;
+    const rl = document.createElement('div');
+    rl.className = 'text-[10px] text-slate-400';
+    rl.textContent = `Roll: ${s.roll}`;
+    info.append(nm, rl);
+    left.append(img, info);
+
+    const badge = document.createElement('span');
+    badge.className = `text-xs font-black px-2 py-1 rounded-lg ${present ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}`;
+    badge.textContent = present ? '✓ P' : 'A';
+
+    btn.append(left, badge);
+    list.appendChild(btn);
+  });
 }
 
 function toggleStudentPresent(stuId) {
@@ -350,13 +383,22 @@ async function openScanner(mode, facingOverride = null) {
     document.getElementById('scannerTitle').textContent = '👆 Fingerprint / USB Scanner';
     fingerView.classList.remove('hidden');
     const classStudents = state.students.filter((s) => s.classId === state.activeClassId);
-    document.getElementById('fingerQuickList').innerHTML = classStudents.length
-      ? classStudents.map((s) => `
-        <button onclick="markPresentById('${escapeHtml(s.id)}')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white truncate">
-          ${escapeHtml(s.name)} (${escapeHtml(s.roll)})
-        </button>
-      `).join('')
-      : `<p class="col-span-2 text-xs text-slate-400 text-center py-3">No students in this class yet.</p>`;
+    const fList = document.getElementById('fingerQuickList');
+    fList.replaceChildren();
+    if (!classStudents.length) {
+      const p = document.createElement('p');
+      p.className = 'col-span-2 text-xs text-slate-400 text-center py-3';
+      p.textContent = 'No students in this class yet.';
+      fList.appendChild(p);
+    } else {
+      classStudents.forEach((s) => {
+        const b = document.createElement('button');
+        b.className = 'p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white truncate';
+        b.textContent = `${s.name} (${s.roll})`;
+        b.addEventListener('click', () => markPresentById(s.id));
+        fList.appendChild(b);
+      });
+    }
     const inp = document.getElementById('fingerInput');
     inp.value = '';
     inp.focus();
@@ -490,30 +532,56 @@ function closeScanner() {
 function renderStudents() {
   const q = (document.getElementById('studentSearch').value || '').toLowerCase();
   const list = document.getElementById('studentsList');
+  list.replaceChildren();
   const filtered = state.students.filter((s) => s.name.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q));
   if (!filtered.length) {
-    list.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">No students found.</p>`;
+    const empty = document.createElement('p');
+    empty.className = 'text-xs text-slate-400 col-span-2 text-center py-6';
+    empty.textContent = 'No students found.';
+    list.appendChild(empty);
     return;
   }
-  list.innerHTML = filtered.map((s) => {
+  filtered.forEach((s) => {
     const cls = state.classes.find((c) => c.id === s.classId)?.name || 'Unassigned';
-    return `
-      <div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <img src="${safeImgSrc(s.photo)}" class="w-11 h-11 rounded-xl object-cover border border-slate-700 shrink-0">
-          <div class="min-w-0">
-            <div class="text-sm font-black text-white truncate">${escapeHtml(s.name)}</div>
-            <div class="text-[11px] text-slate-400">Roll: ${escapeHtml(s.roll)} • ${escapeHtml(cls)}</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button onclick="showQRCard('${escapeHtml(s.id)}')" title="QR Card" class="p-2 rounded-lg bg-slate-800 text-sky-300 text-xs">🪪</button>
-          <button onclick="openStudentModal('${escapeHtml(s.id)}')" title="Edit" class="p-2 rounded-lg bg-slate-800 text-teal-300 text-xs">✏️</button>
-          <button onclick="deleteStudent('${escapeHtml(s.id)}')" title="Delete" class="p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs">🗑️</button>
-        </div>
-      </div>
-    `;
-  }).join('');
+    const card = document.createElement('div');
+    card.className = 'glass rounded-2xl p-3 flex items-center justify-between gap-2';
+
+    const left = document.createElement('div');
+    left.className = 'flex items-center gap-3 min-w-0';
+    const img = document.createElement('img');
+    img.src = safeImgSrc(s.photo);
+    img.className = 'w-11 h-11 rounded-xl object-cover border border-slate-700 shrink-0';
+
+    const info = document.createElement('div');
+    info.className = 'min-w-0';
+    const nm = document.createElement('div');
+    nm.className = 'text-sm font-black text-white truncate';
+    nm.textContent = s.name;
+    const meta = document.createElement('div');
+    meta.className = 'text-[11px] text-slate-400';
+    meta.textContent = `Roll: ${s.roll} • ${cls}`;
+    info.append(nm, meta);
+    left.append(img, info);
+
+    const actions = document.createElement('div');
+    actions.className = 'flex items-center gap-1 shrink-0';
+    const mkBtn = (txt, title, clsName, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.title = title;
+      b.className = clsName;
+      b.textContent = txt;
+      b.addEventListener('click', fn);
+      return b;
+    };
+    actions.append(
+      mkBtn('🪪', 'QR Card', 'p-2 rounded-lg bg-slate-800 text-sky-300 text-xs', () => showQRCard(s.id)),
+      mkBtn('✏️', 'Edit', 'p-2 rounded-lg bg-slate-800 text-teal-300 text-xs', () => openStudentModal(s.id)),
+      mkBtn('🗑️', 'Delete', 'p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs', () => deleteStudent(s.id))
+    );
+    card.append(left, actions);
+    list.appendChild(card);
+  });
 }
 
 function openStudentModal(id = null) {
@@ -715,18 +783,35 @@ function showQRCard(id) {
 // --- 7. CLASS & SCHEDULE MANAGER ---
 function renderClasses() {
   const list = document.getElementById('classesList');
-  list.innerHTML = state.classes.map((c) => `
-    <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
-      <div>
-        <div class="text-sm font-black text-white">${escapeHtml(c.name)}</div>
-        <div class="text-xs text-slate-400 mt-0.5">Sessions: ${escapeHtml((c.sessions || []).join(', '))}</div>
-      </div>
-      <div class="flex items-center gap-1.5">
-        <button onclick="openClassModal('${escapeHtml(c.id)}')" class="p-2 rounded-lg bg-slate-800 text-teal-300 text-xs">✏️</button>
-        <button onclick="deleteClass('${escapeHtml(c.id)}')" class="p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs">🗑️</button>
-      </div>
-    </div>
-  `).join('');
+  list.replaceChildren();
+  state.classes.forEach((c) => {
+    const card = document.createElement('div');
+    card.className = 'glass rounded-2xl p-4 flex items-center justify-between gap-3';
+
+    const left = document.createElement('div');
+    const nm = document.createElement('div');
+    nm.className = 'text-sm font-black text-white';
+    nm.textContent = c.name;
+    const ses = document.createElement('div');
+    ses.className = 'text-xs text-slate-400 mt-0.5';
+    ses.textContent = `Sessions: ${(c.sessions || []).join(', ')}`;
+    left.append(nm, ses);
+
+    const actions = document.createElement('div');
+    actions.className = 'flex items-center gap-1.5';
+    const editB = document.createElement('button');
+    editB.className = 'p-2 rounded-lg bg-slate-800 text-teal-300 text-xs';
+    editB.textContent = '✏️';
+    editB.addEventListener('click', () => openClassModal(c.id));
+    const delB = document.createElement('button');
+    delB.className = 'p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs';
+    delB.textContent = '🗑️';
+    delB.addEventListener('click', () => deleteClass(c.id));
+    actions.append(editB, delB);
+
+    card.append(left, actions);
+    list.appendChild(card);
+  });
 }
 
 function openClassModal(id = null) {
@@ -799,19 +884,45 @@ function computeReportRows() {
 function renderReports() {
   const rows = computeReportRows();
   const tbody = document.getElementById('reportsTableBody');
+  tbody.replaceChildren();
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">No students in this class.</td></tr>`;
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 5;
+    td.className = 'px-3 py-6 text-center text-slate-400';
+    td.textContent = 'No students in this class.';
+    tr.appendChild(td);
+    tbody.appendChild(tr);
     return;
   }
-  tbody.innerHTML = rows.map((r) => `
-    <tr onclick="openStudentDetail('${escapeHtml(r.student.id)}')" class="hover:bg-slate-800/50 cursor-pointer">
-      <td class="px-3 py-2.5 font-bold text-white">${escapeHtml(r.student.name)} <span class="text-[10px] text-slate-400">(${escapeHtml(r.student.roll)})</span></td>
-      <td class="px-3 py-2.5 text-center text-emerald-400 font-bold">${r.present}</td>
-      <td class="px-3 py-2.5 text-center text-rose-400 font-bold">${r.leaves}</td>
-      <td class="px-3 py-2.5 text-center text-amber-300 font-bold">${r.holidays}</td>
-      <td class="px-3 py-2.5 text-right font-black ${r.pct >= 75 ? 'text-emerald-400' : 'text-amber-400'}">${r.pct}%</td>
-    </tr>
-  `).join('');
+  rows.forEach((r) => {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-slate-800/50 cursor-pointer';
+    tr.addEventListener('click', () => openStudentDetail(r.student.id));
+
+    const tdName = document.createElement('td');
+    tdName.className = 'px-3 py-2.5 font-bold text-white';
+    tdName.textContent = r.student.name + ' ';
+    const rollSpan = document.createElement('span');
+    rollSpan.className = 'text-[10px] text-slate-400';
+    rollSpan.textContent = `(${r.student.roll})`;
+    tdName.appendChild(rollSpan);
+
+    const mkCell = (val, cls) => {
+      const td = document.createElement('td');
+      td.className = cls;
+      td.textContent = String(val);
+      return td;
+    };
+    tr.append(
+      tdName,
+      mkCell(r.present, 'px-3 py-2.5 text-center text-emerald-400 font-bold'),
+      mkCell(r.leaves, 'px-3 py-2.5 text-center text-rose-400 font-bold'),
+      mkCell(r.holidays, 'px-3 py-2.5 text-center text-amber-300 font-bold'),
+      mkCell(`${r.pct}%`, `px-3 py-2.5 text-right font-black ${r.pct >= 75 ? 'text-emerald-400' : 'text-amber-400'}`)
+    );
+    tbody.appendChild(tr);
+  });
 }
 
 function openStudentDetail(stuId) {
@@ -822,16 +933,18 @@ function openStudentDetail(stuId) {
   const [yr, mo] = monthVal.split('-').map(Number);
   const daysInMonth = new Date(yr, mo, 0).getDate();
   const grid = document.getElementById('detailCalendarGrid');
-  let html = '';
+  grid.replaceChildren();
   for (let d = 1; d <= daysInMonth; d++) {
     const ds = `${monthVal}-${String(d).padStart(2, '0')}`;
     const keys = Object.keys(state.attendance).filter((k) => k.startsWith(`${ds}|${state.activeClassId}|`));
     const hol = Object.keys(state.holidays).some((k) => k.startsWith(`${ds}|${state.activeClassId}|`));
     const pres = keys.some((k) => state.attendance[k]?.[stuId]);
     const cls = hol ? 'bg-amber-500/20 text-amber-300' : pres ? 'bg-emerald-500/25 text-emerald-300' : keys.length ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800/60 text-slate-500';
-    html += `<div class="p-2 rounded-lg font-bold ${cls}">${d}</div>`;
+    const cell = document.createElement('div');
+    cell.className = `p-2 rounded-lg font-bold ${cls}`;
+    cell.textContent = String(d);
+    grid.appendChild(cell);
   }
-  grid.innerHTML = html;
   document.getElementById('studentDetailModal').classList.remove('hidden');
 }
 

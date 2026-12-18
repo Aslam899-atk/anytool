@@ -1,6 +1,8 @@
-const CACHE_NAME = 'smart-remote-v4';
+const CACHE_NAME = 'smart-remote-v5';
 const ASSETS = [
   '/smart-remote',
+  '/smart-remote/app.html',
+  '/smart-remote/app.js',
   '/smart-remote/manifest.webmanifest',
   '/smart-remote/icon.svg'
 ];
