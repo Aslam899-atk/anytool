@@ -11,14 +11,25 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+const _blobCache = new Map();
 function safeImgSrc(src) {
   if (typeof src !== 'string') return '/student-attendance/icon.svg';
+  if (_blobCache.has(src)) return _blobCache.get(src);
   const m = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(src);
   if (!m) return '/student-attendance/icon.svg';
   const mime = m[1].toLowerCase();
   const allowed = ['png', 'jpeg', 'jpg', 'webp', 'gif'];
   if (!allowed.includes(mime)) return '/student-attendance/icon.svg';
-  return 'data:image/' + mime + ';base64,' + m[2];
+  try {
+    const bin = atob(m[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: mime === 'jpg' ? 'image/jpeg' : `image/${mime}` }));
+    _blobCache.set(src, url);
+    return url;
+  } catch (_) {
+    return '/student-attendance/icon.svg';
+  }
 }
 
 let state = {
