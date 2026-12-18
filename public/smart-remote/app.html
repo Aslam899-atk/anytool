@@ -38,21 +38,27 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Minimal Top Header -->
-  <header class="glass sticky top-0 z-40 px-3 sm:px-5 py-2.5">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-1.5 min-w-0">
-        <img src="/smart-remote/icon.svg" alt="Smart Remote" class="w-8 h-8 rounded-xl shrink-0">
-        <select id="remoteSelect" onchange="switchRemote(this.value)" class="bg-slate-800/90 border border-slate-700 text-cyan-300 text-xs sm:text-sm font-extrabold rounded-xl px-2.5 py-1.5 max-w-[130px] sm:max-w-[200px] focus:outline-none focus:border-cyan-400"></select>
-        <button onclick="deleteCurrentRemote()" title="Delete Remote" class="p-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs hover:bg-rose-500/25 active:scale-95 transition">🗑</button>
+  <header class="glass sticky top-0 z-40 px-3.5 sm:px-5 py-3">
+    <div class="max-w-4xl mx-auto space-y-2.5">
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <img src="/smart-remote/icon.svg" alt="Smart Remote" class="w-8 h-8 rounded-xl shrink-0">
+          <span class="text-sm sm:text-lg font-black text-white whitespace-nowrap">Smart Remote</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="syncStatusPill" class="hidden sm:inline-block px-2 py-1 rounded-xl bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">Ready</span>
+          <button onclick="openAddModal()" title="Add / Scan Remote" class="min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-sm font-black shadow-md active:scale-95 transition">＋</button>
+          <button onclick="openStudioModal()" title="Studio & Settings" class="min-w-[38px] min-h-[38px] px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-sm font-bold hover:bg-slate-700 active:scale-95 transition">⚙</button>
+          <button id="authBtn" onclick="handleAuthClick()" class="min-w-[38px] min-h-[38px] flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 active:scale-95 transition">
+            <span id="authIcon">🔐</span><span id="authLabel" class="hidden sm:inline">Account</span>
+          </button>
+        </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span id="syncStatusPill" class="hidden sm:inline-block px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300">Ready</span>
-        <button onclick="openAddModal()" title="Add / Scan Remote" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white text-xs font-black shadow-md active:scale-95 transition">＋</button>
-        <button onclick="openStudioModal()" title="Studio & Settings" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 active:scale-95 transition">⚙</button>
-        <button id="authBtn" onclick="handleAuthClick()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 active:scale-95 transition">
-          <span id="authIcon">🔐</span><span id="authLabel" class="hidden sm:inline">Account</span>
-        </button>
+      <!-- Full-Width Remote Switcher + 1-tap Delete -->
+      <div class="flex items-center gap-2">
+        <select id="remoteSelect" onchange="switchRemote(this.value)" class="flex-1 bg-slate-800/95 border border-cyan-500/40 text-cyan-300 text-sm sm:text-base font-extrabold rounded-xl px-3.5 py-2.5 min-h-[44px] focus:outline-none focus:border-cyan-400"></select>
+        <button onclick="deleteCurrentRemote()" title="Delete Remote" class="min-w-[44px] min-h-[44px] rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-base hover:bg-rose-500/25 active:scale-95 transition flex items-center justify-center">🗑</button>
       </div>
     </div>
   </header>
@@ -80,7 +86,7 @@
     <div class="glass rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black text-white">＋ Add or Scan Remote</h3>
-        <button onclick="closeAddModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-white text-lg min-w-[40px] min-h-[40px] flex items-center justify-center">✕</button>
       </div>
 
       <div>
@@ -115,13 +121,17 @@
     <div class="glass rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black text-white">⚙ Remote Studio</h3>
-        <button onclick="closeStudioModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button onclick="closeStudioModal()" class="text-slate-400 hover:text-white text-lg min-w-[40px] min-h-[40px] flex items-center justify-center">✕</button>
       </div>
 
       <div class="space-y-3">
         <div>
-          <label class="text-[11px] font-bold text-slate-400">Remote Name</label>
-          <input type="text" id="studioNameInput" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+          <label class="text-xs font-bold text-slate-400">Remote Name</label>
+          <input type="text" id="studioNameInput" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white min-h-[44px]">
+        </div>
+        <div>
+          <label class="text-xs font-bold text-slate-400">Wi-Fi IR Hub / Smart TV URL (Optional)</label>
+          <input type="url" id="studioHubUrlInput" placeholder="http://192.168.1.50/ir" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white min-h-[44px]">
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -170,7 +180,7 @@
     <div class="glass rounded-3xl w-full max-w-sm p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 id="btnEditorTitle" class="text-base font-black text-white">Edit Button</h3>
-        <button onclick="closeButtonEditor()" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button onclick="closeButtonEditor()" class="text-slate-400 hover:text-white text-lg min-w-[40px] min-h-[40px] flex items-center justify-center">✕</button>
       </div>
       <input type="hidden" id="editBtnIdx">
       <div>

@@ -138,7 +138,7 @@ function setSyncPill(text, cls) {
   const el = document.getElementById('syncStatusPill');
   if (!el) return;
   el.textContent = text;
-  el.className = `hidden sm:inline-block px-2 py-1 rounded-lg border text-[10px] font-bold ${cls}`;
+  el.className = `hidden sm:inline-block px-2 py-1 rounded-xl border text-[11px] font-bold ${cls}`;
 }
 
 function updateAuthUI() {
@@ -340,7 +340,7 @@ function buildButtonEl(b, idx) {
   if (b.shape === 'dpad') {
     wrap.className = 'col-span-1 flex flex-col items-center justify-center';
     const dpad = document.createElement('div');
-    dpad.className = 'btn-3d w-24 h-24 rounded-full bg-slate-800 border-2 border-cyan-500/40 flex flex-col items-center justify-between p-1.5';
+    dpad.className = 'btn-3d w-28 h-28 rounded-full bg-slate-800 border-2 border-cyan-500/40 flex flex-col items-center justify-between p-2';
 
     const mkDir = (txt, code, cls) => {
       const btn = document.createElement('button');
@@ -350,14 +350,14 @@ function buildButtonEl(b, idx) {
       return btn;
     };
 
-    const up = mkDir('▲', b.codeUp || b.code, 'text-[11px] font-black text-slate-300 hover:text-white px-2');
+    const up = mkDir('▲', b.codeUp || b.code, 'text-xs font-black text-slate-300 hover:text-white px-3 py-0.5');
     const mid = document.createElement('div');
     mid.className = 'flex items-center justify-between w-full px-0.5';
-    const lft = mkDir('◀', b.codeLeft || b.code, 'text-[11px] font-black text-slate-300 hover:text-white px-1');
-    const ok = mkDir(b.label || 'OK', b.code, 'w-8 h-8 rounded-full bg-cyan-500 text-white text-[10px] font-black flex items-center justify-center active:scale-90');
-    const rgt = mkDir('▶', b.codeRight || b.code, 'text-[11px] font-black text-slate-300 hover:text-white px-1');
+    const lft = mkDir('◀', b.codeLeft || b.code, 'text-xs font-black text-slate-300 hover:text-white px-1.5 py-1');
+    const ok = mkDir(b.label || 'OK', b.code, 'w-10 h-10 rounded-full bg-cyan-500 text-white text-xs font-black flex items-center justify-center active:scale-90');
+    const rgt = mkDir('▶', b.codeRight || b.code, 'text-xs font-black text-slate-300 hover:text-white px-1.5 py-1');
     mid.append(lft, ok, rgt);
-    const dn = mkDir('▼', b.codeDown || b.code, 'text-[11px] font-black text-slate-300 hover:text-white px-2');
+    const dn = mkDir('▼', b.codeDown || b.code, 'text-xs font-black text-slate-300 hover:text-white px-3 py-0.5');
 
     dpad.append(up, mid, dn);
     wrap.appendChild(dpad);
@@ -368,19 +368,19 @@ function buildButtonEl(b, idx) {
   if (b.shape === 'rocker') {
     wrap.className = 'flex flex-col items-center';
     const rock = document.createElement('div');
-    rock.className = 'btn-3d w-14 h-24 rounded-full bg-slate-800 border border-slate-600 flex flex-col items-center justify-between py-2';
+    rock.className = 'btn-3d w-16 h-28 rounded-full bg-slate-800 border border-slate-600 flex flex-col items-center justify-between py-2.5';
 
     const plus = document.createElement('button');
-    plus.className = 'text-xs font-black text-white w-full py-1 hover:text-cyan-300 active:scale-90';
+    plus.className = 'text-sm font-black text-white w-full py-1.5 hover:text-cyan-300 active:scale-90';
     plus.textContent = '+';
     plus.addEventListener('click', () => pressCode(`${b.label} +`, b.codeUp || b.code));
 
     const lbl = document.createElement('span');
-    lbl.className = 'text-[10px] font-extrabold text-cyan-300 pointer-events-none';
+    lbl.className = 'text-[11px] font-extrabold text-cyan-300 pointer-events-none';
     lbl.textContent = b.label;
 
     const minus = document.createElement('button');
-    minus.className = 'text-xs font-black text-white w-full py-1 hover:text-cyan-300 active:scale-90';
+    minus.className = 'text-sm font-black text-white w-full py-1.5 hover:text-cyan-300 active:scale-90';
     minus.textContent = '−';
     minus.addEventListener('click', () => pressCode(`${b.label} −`, b.codeDown || b.code));
 
@@ -390,9 +390,9 @@ function buildButtonEl(b, idx) {
     return wrap;
   }
 
-  const shapeCls = b.shape === 'circle' ? 'rounded-full w-14 h-14 mx-auto'
-    : b.shape === 'pill' ? 'rounded-full h-11 px-3'
-    : b.shape === 'wide' ? 'col-span-full rounded-2xl h-12'
+  const shapeCls = b.shape === 'circle' ? 'rounded-full w-16 h-16 mx-auto'
+    : b.shape === 'pill' ? 'rounded-full h-12 px-4'
+    : b.shape === 'wide' ? 'col-span-full rounded-2xl h-14'
     : 'rounded-2xl h-14';
   const color = safeColor(b.color);
   const textColor = color.toLowerCase() === '#e2e8f0' ? 'text-slate-900' : 'text-white';
@@ -400,7 +400,7 @@ function buildButtonEl(b, idx) {
   wrap.className = `${b.shape === 'wide' ? 'col-span-full' : ''} flex flex-col`;
   const btn = document.createElement('button');
   btn.style.background = color;
-  btn.className = `btn-3d ${shapeCls} ${textColor} font-black text-xs flex items-center justify-center w-full`;
+  btn.className = `btn-3d ${shapeCls} ${textColor} font-black text-sm flex items-center justify-center w-full`;
   btn.textContent = b.label;
   btn.addEventListener('click', () => pressCode(b.label, b.code));
   wrap.appendChild(btn);
@@ -410,9 +410,17 @@ function buildButtonEl(b, idx) {
 
 function pressCode(label, code) {
   if (navigator.vibrate) navigator.vibrate(25);
+  const rem = getActiveRemote();
   if (state.showIrPill) {
     const pill = document.getElementById('irReadoutPill');
     pill.textContent = `IR: ${label} → ${code || 'N/A'}`;
+  }
+  if (rem && rem.hubUrl && /^https?:\/\//i.test(rem.hubUrl)) {
+    fetch(rem.hubUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ label, code, remote: rem.name })
+    }).catch(() => {});
   }
 }
 
@@ -502,6 +510,7 @@ function importShareCode() {
 function openStudioModal() {
   const rem = getActiveRemote();
   document.getElementById('studioNameInput').value = rem.name;
+  document.getElementById('studioHubUrlInput').value = rem.hubUrl || '';
   document.getElementById('studioColsSelect').value = String(rem.cols || 3);
   document.getElementById('studioFinishSelect').value = rem.finish || 'matte';
   document.getElementById('studioEditToggle').checked = state.editMode;
@@ -514,6 +523,7 @@ function closeStudioModal() { document.getElementById('studioModal').classList.a
 function applyStudioSettings() {
   const rem = getActiveRemote();
   rem.name = document.getElementById('studioNameInput').value.trim() || rem.name;
+  rem.hubUrl = document.getElementById('studioHubUrlInput').value.trim();
   rem.cols = Number(document.getElementById('studioColsSelect').value);
   rem.finish = document.getElementById('studioFinishSelect').value;
   state.editMode = document.getElementById('studioEditToggle').checked;
@@ -609,6 +619,9 @@ function exportShareCode() {
 document.addEventListener('DOMContentLoaded', async () => {
   await loadLocalState();
   renderAll();
+  if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && new URLSearchParams(location.search).get('preview') === '1') {
+    document.getElementById('googleGateModal').classList.add('hidden');
+  }
   try {
     const saved = localStorage.getItem(SESSION_KEY);
     if (saved) {
