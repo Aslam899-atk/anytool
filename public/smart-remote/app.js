@@ -420,6 +420,14 @@ function openIosModal() {
 document.addEventListener('DOMContentLoaded', () => {
   loadLocalState();
   renderAll();
+  try {
+    const savedUser = localStorage.getItem('sr_user_email');
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      updateAuthUI();
+      if (currentUser && currentUser.email) loadFromCloud(currentUser.email);
+    }
+  } catch (_) {}
   initFirebase();
 
   const area = document.getElementById('remoteSwipeArea');

@@ -756,5 +756,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('attSession').addEventListener('change', renderAttendanceRoll);
 
   renderAll();
+  try {
+    const savedUser = localStorage.getItem('da_user_email');
+    if (savedUser) {
+      currentUser = JSON.parse(savedUser);
+      updateAuthUI();
+      if (currentUser && currentUser.email) loadFromCloud(currentUser.email);
+    }
+  } catch (_) {}
   initFirebase();
 });
