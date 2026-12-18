@@ -115,6 +115,10 @@ async function handleAuthClick() {
   try {
     await auth.signInWithPopup(provider);
   } catch (err) {
+    if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+      await auth.signInWithRedirect(provider);
+      return;
+    }
     alert('Login failed: ' + err.message);
   }
 }

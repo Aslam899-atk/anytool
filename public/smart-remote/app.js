@@ -149,9 +149,14 @@ async function handleAuthClick() {
     if (confirm(`Signed in as ${currentUser.email || currentUser.displayName}. Sign out?`)) await auth.signOut();
     return;
   }
+  const provider = new firebase.auth.GoogleAuthProvider();
   try {
-    await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    await auth.signInWithPopup(provider);
   } catch (e) {
+    if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+      await auth.signInWithRedirect(provider);
+      return;
+    }
     alert('Google Sign-In failed: ' + e.message);
   }
 }
