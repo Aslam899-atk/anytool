@@ -301,8 +301,21 @@ function renderClassSelectors() {
   if (stuSel) buildOpts(stuSel);
 }
 
+function detectClassMode(cls) {
+  if (cls?.mode) return cls.mode;
+  const first = (cls?.sessions?.[0] || '').toLowerCase();
+  if (first.includes('period') || first.includes('hour')) return 'periods';
+  if (first === 'morning' || first === 'afternoon' || first === 'evening') return 'shifts';
+  return 'custom';
+}
+
 function renderSessions() {
   const cls = getActiveClass();
+  const mode = detectClassMode(cls);
+  const modeBadge = document.getElementById('topClassModeBadge');
+  if (modeBadge) {
+    modeBadge.textContent = mode === 'periods' ? '⏰ Periods' : mode === 'shifts' ? '☀️ Shifts' : '✏️ Custom';
+  }
   const sel = document.getElementById('attSession');
   const prev = sel.value;
   const sessions = cls?.sessions?.length ? cls.sessions : ['Morning'];
@@ -329,8 +342,8 @@ function renderQuickSessionPills() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = active
-      ? 'px-3 py-1 rounded-full bg-teal-500 text-white text-xs font-black shadow'
-      : 'px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold';
+      ? 'px-4 py-2 rounded-full bg-teal-500 text-white text-sm font-black shadow min-h-[40px]'
+      : 'px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-sm font-bold min-h-[40px]';
     b.textContent = s;
     b.addEventListener('click', () => {
       document.getElementById('attSession').value = s;
@@ -363,8 +376,10 @@ function renderAttendanceRoll() {
   const cls = getActiveClass();
   const dateVal = document.getElementById('attDate').value;
   const sessionVal = document.getElementById('attSession').value || 'Morning';
+  const mode = detectClassMode(cls);
+  const modeLabel = mode === 'periods' ? 'Periods Mode' : mode === 'shifts' ? 'Shifts Mode' : 'Custom Mode';
   const ctxEl = document.getElementById('activeSessionContext');
-  if (ctxEl) ctxEl.textContent = `🏫 ${cls?.name || 'Class'}  •  ⏰ ${sessionVal}  •  📅 ${dateVal}`;
+  if (ctxEl) ctxEl.textContent = `🏫 ${cls?.name || 'Class'} (${modeLabel}) • ⏰ ${sessionVal} • 📅 ${dateVal}`;
   const lblEl = document.getElementById('bigTakeLabel');
   if (lblEl) lblEl.textContent = `Take Attendance`;
 
@@ -388,28 +403,28 @@ function renderAttendanceRoll() {
   classStudents.forEach((s) => {
     const present = !!attMap[s.id];
     const btn = document.createElement('button');
-    btn.className = `flex items-center justify-between p-2.5 rounded-xl border ${present ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} text-left active:scale-[0.98] transition`;
+    btn.className = `flex items-center justify-between p-3.5 rounded-2xl border min-h-[60px] ${present ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} text-left active:scale-[0.98] transition`;
     btn.addEventListener('click', () => toggleStudentPresent(s.id));
 
     const left = document.createElement('div');
-    left.className = 'flex items-center gap-2.5 min-w-0';
+    left.className = 'flex items-center gap-3 min-w-0';
     const img = document.createElement('img');
     img.src = safeImgSrc(s.photo);
-    img.className = 'w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0';
+    img.className = 'w-11 h-11 rounded-full object-cover border border-slate-700 shrink-0';
 
     const info = document.createElement('div');
     info.className = 'min-w-0';
     const nm = document.createElement('div');
-    nm.className = 'text-xs font-extrabold text-white truncate';
+    nm.className = 'text-sm font-extrabold text-white truncate';
     nm.textContent = s.name;
     const rl = document.createElement('div');
-    rl.className = 'text-[10px] text-slate-400';
+    rl.className = 'text-xs text-slate-400';
     rl.textContent = `Roll: ${s.roll}`;
     info.append(nm, rl);
     left.append(img, info);
 
     const badge = document.createElement('span');
-    badge.className = `text-xs font-black px-2 py-1 rounded-lg ${present ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}`;
+    badge.className = `text-sm font-black px-3 py-1.5 rounded-xl ${present ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}`;
     badge.textContent = present ? '✓ P' : 'A';
 
     btn.append(left, badge);
@@ -1008,11 +1023,11 @@ function renderClasses() {
     const actions = document.createElement('div');
     actions.className = 'flex items-center gap-1.5';
     const editB = document.createElement('button');
-    editB.className = 'p-2 rounded-lg bg-slate-800 text-teal-300 text-xs';
+    editB.className = 'p-2.5 min-w-[40px] min-h-[40px] rounded-xl bg-slate-800 text-teal-300 text-xs';
     editB.textContent = '✏️';
     editB.addEventListener('click', () => openClassModal(c.id));
     const delB = document.createElement('button');
-    delB.className = 'p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs';
+    delB.className = 'p-2.5 min-w-[40px] min-h-[40px] rounded-xl bg-rose-500/15 text-rose-400 text-xs';
     delB.textContent = '🗑️';
     delB.addEventListener('click', () => deleteClass(c.id));
     actions.append(editB, delB);
@@ -1022,16 +1037,34 @@ function renderClasses() {
   });
 }
 
+function applyClassPreset(mode) {
+  document.getElementById('clsMode').value = mode;
+  const presets = {
+    shifts: 'Morning, Afternoon, Evening',
+    periods: 'Period 1, Period 2, Period 3, Period 4, Period 5, Period 6'
+  };
+  if (presets[mode]) document.getElementById('clsSessions').value = presets[mode];
+  ['shifts', 'periods', 'custom'].forEach((m) => {
+    const b = document.getElementById(`preset${m[0].toUpperCase() + m.slice(1)}Btn`);
+    if (!b) return;
+    b.className = m === mode
+      ? 'py-2.5 px-2 rounded-xl bg-teal-500/20 border border-teal-500/50 text-teal-300 text-xs font-extrabold'
+      : 'py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 text-xs font-extrabold';
+  });
+}
+
 function openClassModal(id = null) {
   if (id) {
     const c = state.classes.find((x) => x.id === id);
     document.getElementById('clsId').value = c.id;
     document.getElementById('clsName').value = c.name;
     document.getElementById('clsSessions').value = (c.sessions || []).join(', ');
+    applyClassPreset(detectClassMode(c));
+    document.getElementById('clsSessions').value = (c.sessions || []).join(', ');
   } else {
     document.getElementById('clsId').value = '';
     document.getElementById('clsName').value = '';
-    document.getElementById('clsSessions').value = 'Morning, Afternoon, Evening';
+    applyClassPreset('shifts');
   }
   document.getElementById('classModal').classList.remove('hidden');
 }
@@ -1044,8 +1077,9 @@ function saveClass() {
   const id = document.getElementById('clsId').value || 'cls_' + Date.now();
   const name = document.getElementById('clsName').value.trim();
   if (!name) return alert('Class name is required.');
+  const mode = document.getElementById('clsMode').value || 'shifts';
   const sessions = document.getElementById('clsSessions').value.split(',').map((s) => s.trim()).filter(Boolean);
-  const obj = { id, name, sessions: sessions.length ? sessions : ['Morning'] };
+  const obj = { id, name, mode, sessions: sessions.length ? sessions : ['Morning'] };
   const idx = state.classes.findIndex((c) => c.id === id);
   if (idx >= 0) state.classes[idx] = obj;
   else state.classes.push(obj);
@@ -1245,6 +1279,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   renderAll();
+  if ((location.hostname === 'localhost' || location.hostname === '127.0.0.1') && new URLSearchParams(location.search).get('preview') === '1') {
+    document.getElementById('googleGateModal').classList.add('hidden');
+    if (state.classes.length < 2) {
+      state.classes = [
+        { id: 'cls_default', name: 'Class 10 - A', mode: 'shifts', sessions: ['Morning', 'Afternoon', 'Evening'] },
+        { id: 'cls_p', name: 'Class 12 - Science', mode: 'periods', sessions: ['Period 1', 'Period 2', 'Period 3', 'Period 4', 'Period 5', 'Period 6'] }
+      ];
+      state.students = [
+        { id: 's1', name: 'Amina Rahman', roll: '101', classId: 'cls_default', qr: 'DA-101' },
+        { id: 's2', name: 'Rahul Krishna', roll: '102', classId: 'cls_default', qr: 'DA-102' },
+        { id: 's3', name: 'Fathima N', roll: '201', classId: 'cls_p', qr: 'DA-201' }
+      ];
+      renderAll();
+    }
+  }
   try {
     const saved = localStorage.getItem(SESSION_KEY);
     if (saved) {

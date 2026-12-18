@@ -44,24 +44,28 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20 sm:pb-6">
+<body class="min-h-screen flex flex-col pb-24 sm:pb-6">
 
   <!-- Top Bar -->
-  <header class="glass sticky top-0 z-40 px-3 sm:px-5 py-2.5 no-print">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="/student-attendance/icon.svg" alt="Digital Attendance" class="w-9 h-9 rounded-xl shadow-md shrink-0">
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-black text-white leading-tight truncate">Digital Attendance</h1>
-          <select id="topClassSelect" class="mt-0.5 bg-slate-800/90 border border-slate-700 text-emerald-300 text-xs font-bold rounded-lg px-2 py-1 max-w-[165px] sm:max-w-[230px] focus:outline-none focus:border-teal-400"></select>
+  <header class="glass sticky top-0 z-40 px-3.5 sm:px-5 py-3 no-print">
+    <div class="max-w-5xl mx-auto space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="/student-attendance/icon.svg" alt="Digital Attendance" class="w-10 h-10 rounded-xl shadow-md shrink-0">
+          <h1 class="text-base sm:text-lg font-black text-white leading-tight truncate">Digital Attendance</h1>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="syncStatusPill" class="px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs font-bold text-slate-300">Ready</span>
+          <button id="authBtn" onclick="handleAuthClick()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 active:scale-95 transition min-h-[38px]">
+            <span id="authIcon">🔐</span><span id="authLabel" class="hidden sm:inline">Account</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="syncStatusPill" class="px-2 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-[10px] font-bold text-slate-300">Ready</span>
-        <button id="authBtn" onclick="handleAuthClick()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold hover:bg-slate-700 active:scale-95 transition">
-          <span id="authIcon">🔐</span><span id="authLabel" class="hidden sm:inline">Account</span>
-        </button>
+      <!-- Full-Width Big Class Switcher + Schedule Mode Badge -->
+      <div class="flex items-center gap-2">
+        <select id="topClassSelect" class="flex-1 bg-slate-800/95 border border-teal-500/40 text-emerald-300 text-sm sm:text-base font-extrabold rounded-xl px-3.5 py-2.5 min-h-[44px] focus:outline-none focus:border-teal-400"></select>
+        <span id="topClassModeBadge" class="px-3 py-2.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-extrabold whitespace-nowrap min-h-[44px] flex items-center">☀️ Shifts</span>
       </div>
     </div>
   </header>
@@ -79,54 +83,54 @@
 
     <!-- TAB 1: TAKE ATTENDANCE -->
     <section id="tab-take" class="tab-panel space-y-4">
-      <div class="glass rounded-2xl p-3.5 sm:p-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <div class="glass rounded-2xl p-4 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-between gap-3">
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase block">Date</label>
-          <input type="date" id="attDate" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold text-white min-h-[42px]">
+          <label class="text-xs font-bold text-slate-400 uppercase block">Date</label>
+          <input type="date" id="attDate" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white min-h-[46px]">
         </div>
-        <div class="sm:flex-1 sm:min-w-[150px]">
-          <label class="text-[10px] font-bold text-slate-400 uppercase block">Active Session</label>
-          <select id="attSession" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs sm:text-sm font-bold text-teal-300 min-h-[42px]"></select>
+        <div class="sm:flex-1 sm:min-w-[160px]">
+          <label class="text-xs font-bold text-slate-400 uppercase block">Active Slot</label>
+          <select id="attSession" class="mt-1 w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-teal-300 min-h-[46px]"></select>
         </div>
-        <div class="col-span-2 sm:col-span-1 flex sm:block items-center justify-between border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0 text-right">
-          <div class="text-[11px] font-bold text-slate-400 uppercase">Present Today</div>
-          <div id="presentCounter" class="text-lg sm:text-xl font-black text-emerald-400">0 / 0</div>
+        <div class="col-span-2 sm:col-span-1 flex sm:block items-center justify-between border-t sm:border-t-0 border-slate-800 pt-2.5 sm:pt-0 text-right">
+          <div class="text-xs font-bold text-slate-400 uppercase">Present Today</div>
+          <div id="presentCounter" class="text-2xl font-black text-emerald-400">0 / 0</div>
         </div>
       </div>
 
-      <div class="glass rounded-3xl p-4 sm:p-6 text-center space-y-3.5 sm:space-y-4">
-        <div id="holidayBanner" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-300 rounded-2xl p-3 text-xs sm:text-sm font-bold">
+      <div class="glass rounded-3xl p-5 sm:p-6 text-center space-y-4">
+        <div id="holidayBanner" class="hidden bg-amber-500/15 border border-amber-500/40 text-amber-300 rounded-2xl p-3.5 text-sm font-bold">
           🌴 Marked as Holiday — Excluded from student leave counts.
         </div>
 
-        <div id="activeSessionContext" class="inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/90 border border-teal-500/30 text-[11px] sm:text-xs font-extrabold text-teal-300">
+        <div id="activeSessionContext" class="w-full px-4 py-2.5 rounded-2xl bg-slate-800/90 border border-teal-500/35 text-sm font-extrabold text-teal-300 leading-snug">
           🏫 Class • ⏰ Session
         </div>
 
-        <div id="quickSessionPills" class="flex flex-wrap items-center justify-center gap-1.5"></div>
+        <div id="quickSessionPills" class="flex flex-wrap items-center justify-center gap-2"></div>
 
-        <button id="bigTakeBtn" onclick="toggleScanModes()" class="w-full py-4 sm:py-5 rounded-2xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white font-black text-base sm:text-xl shadow-xl shadow-teal-500/20 active:scale-[0.98] transition flex items-center justify-center gap-2.5">
-          <span class="text-xl sm:text-2xl">✅</span>
+        <button id="bigTakeBtn" onclick="toggleScanModes()" class="w-full py-5 rounded-2xl bg-gradient-to-r from-sky-500 via-teal-500 to-emerald-500 text-white font-black text-lg sm:text-xl shadow-xl shadow-teal-500/20 active:scale-[0.98] transition flex items-center justify-center gap-3 min-h-[64px]">
+          <span class="text-2xl">✅</span>
           <span id="bigTakeLabel">Take Attendance</span>
         </button>
 
-        <div id="scanModesRow" class="hidden grid grid-cols-3 gap-2.5 pt-1">
-          <button onclick="openScanner('qr')" class="py-3.5 px-2 rounded-2xl bg-sky-500/15 border border-sky-500/40 text-sky-300 font-extrabold text-sm flex flex-col items-center gap-1 hover:bg-sky-500/25 active:scale-95 transition">
-            <span class="text-2xl">📷</span>
+        <div id="scanModesRow" class="hidden grid grid-cols-3 gap-3 pt-1">
+          <button onclick="openScanner('qr')" class="py-4 px-2 rounded-2xl bg-sky-500/15 border border-sky-500/40 text-sky-300 font-extrabold text-sm sm:text-base flex flex-col items-center gap-1.5 hover:bg-sky-500/25 active:scale-95 transition">
+            <span class="text-3xl">📷</span>
             <span>QR</span>
           </button>
-          <button onclick="openScanner('face')" class="py-3.5 px-2 rounded-2xl bg-teal-500/15 border border-teal-500/40 text-teal-300 font-extrabold text-sm flex flex-col items-center gap-1 hover:bg-teal-500/25 active:scale-95 transition">
-            <span class="text-2xl">😊</span>
+          <button onclick="openScanner('face')" class="py-4 px-2 rounded-2xl bg-teal-500/15 border border-teal-500/40 text-teal-300 font-extrabold text-sm sm:text-base flex flex-col items-center gap-1.5 hover:bg-teal-500/25 active:scale-95 transition">
+            <span class="text-3xl">😊</span>
             <span>Face ID</span>
           </button>
-          <button onclick="openScanner('finger')" class="py-3.5 px-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-extrabold text-sm flex flex-col items-center gap-1 hover:bg-emerald-500/25 active:scale-95 transition">
-            <span class="text-2xl">👆</span>
+          <button onclick="openScanner('finger')" class="py-4 px-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-extrabold text-sm sm:text-base flex flex-col items-center gap-1.5 hover:bg-emerald-500/25 active:scale-95 transition">
+            <span class="text-3xl">👆</span>
             <span>Finger</span>
           </button>
         </div>
 
         <div class="pt-1">
-          <button id="holidayBtn" onclick="toggleHoliday()" class="px-4 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-amber-300 text-xs font-bold hover:bg-slate-800 active:scale-95 transition">
+          <button id="holidayBtn" onclick="toggleHoliday()" class="px-5 py-2.5 rounded-xl bg-slate-800/90 border border-slate-700 text-amber-300 text-sm font-bold hover:bg-slate-800 active:scale-95 transition min-h-[44px]">
             🌴 Mark Holiday
           </button>
         </div>
@@ -158,7 +162,7 @@
     <section id="tab-classes" class="tab-panel hidden space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black text-white">Classes & Schedules</h2>
-        <button onclick="openClassModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black shadow-md active:scale-95 transition">+ Add Class</button>
+        <button onclick="openClassModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black shadow-md active:scale-95 transition min-h-[42px]">+ Add Class</button>
       </div>
       <div id="classesList" class="space-y-3"></div>
 
@@ -166,8 +170,8 @@
       <div class="glass rounded-2xl p-4 space-y-2.5">
         <h3 class="text-xs font-black uppercase text-slate-400">Backup & Restore</h3>
         <div class="flex flex-wrap gap-2">
-          <button onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300 text-xs font-bold">💾 Export JSON Backup</button>
-          <label class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sky-300 text-xs font-bold cursor-pointer">
+          <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-emerald-300 text-xs font-bold min-h-[42px]">💾 Export JSON Backup</button>
+          <label class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sky-300 text-xs font-bold cursor-pointer inline-flex items-center min-h-[42px]">
             📂 Restore Backup
             <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
           </label>
@@ -299,24 +303,32 @@
 
   <!-- CLASS ADD/EDIT MODAL -->
   <div id="classModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass rounded-3xl w-full max-w-md p-5 space-y-3">
+    <div class="glass rounded-3xl w-full max-w-md p-5 space-y-3.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">Class & Schedule</h3>
-        <button onclick="closeClassModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <h3 class="text-base font-black text-white">Class & Schedule Mode</h3>
+        <button onclick="closeClassModal()" class="text-slate-400 hover:text-white text-lg min-w-[40px] min-h-[40px] flex items-center justify-center">✕</button>
       </div>
       <input type="hidden" id="clsId">
       <div>
-        <label class="text-[11px] font-bold text-slate-400">Class Name *</label>
-        <input type="text" id="clsName" placeholder="e.g. Grade 10 - A" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+        <label class="text-xs font-bold text-slate-400">Class Name *</label>
+        <input type="text" id="clsName" placeholder="e.g. Grade 10 - A" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white min-h-[44px]">
       </div>
       <div>
-        <label class="text-[11px] font-bold text-slate-400">Sessions (comma-separated)</label>
-        <input type="text" id="clsSessions" value="Morning, Afternoon, Evening" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
-        <p class="text-[10px] text-slate-400 mt-1">Or use hourly periods: Period 1, Period 2, Period 3...</p>
+        <label class="text-xs font-bold text-slate-400 block mb-1.5">Attendance Mode Preset</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="applyClassPreset('shifts')" id="presetShiftsBtn" class="py-2.5 px-2 rounded-xl bg-teal-500/20 border border-teal-500/50 text-teal-300 text-xs font-extrabold">☀️ Shifts</button>
+          <button type="button" onclick="applyClassPreset('periods')" id="presetPeriodsBtn" class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 text-xs font-extrabold">⏰ Periods</button>
+          <button type="button" onclick="applyClassPreset('custom')" id="presetCustomBtn" class="py-2.5 px-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 text-xs font-extrabold">✏️ Custom</button>
+        </div>
+        <input type="hidden" id="clsMode" value="shifts">
+      </div>
+      <div>
+        <label class="text-xs font-bold text-slate-400">Sessions / Periods (comma-separated)</label>
+        <input type="text" id="clsSessions" value="Morning, Afternoon, Evening" class="w-full mt-1 bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white min-h-[44px]">
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeClassModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Cancel</button>
-        <button onclick="saveClass()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black">Save Class</button>
+        <button onclick="closeClassModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold min-h-[44px]">Cancel</button>
+        <button onclick="saveClass()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-black min-h-[44px]">Save Class</button>
       </div>
     </div>
   </div>
