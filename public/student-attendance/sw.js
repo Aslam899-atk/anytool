@@ -1,6 +1,8 @@
-const CACHE_NAME = 'digital-attendance-v4';
+const CACHE_NAME = 'digital-attendance-v5';
 const ASSETS = [
   '/student-attendance',
+  '/student-attendance/app.html',
+  '/student-attendance/app.js',
   '/student-attendance/manifest.webmanifest',
   '/student-attendance/icon.svg'
 ];

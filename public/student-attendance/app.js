@@ -22,6 +22,8 @@ let faceModelsLoaded = false;
 let tempPhoto = '';
 let tempDescriptor = null;
 let scanCooldown = false;
+let currentFacingMode = 'environment';
+let currentScannerMode = 'qr';
 
 // --- 1. ISOLATED PWA & INSTALL ---
 if ('serviceWorker' in navigator) {
@@ -284,7 +286,9 @@ function playChime() {
 }
 
 // --- 5. ULTRA-FAST CONTINUOUS SCANNER (QR / FACE / FINGER) ---
-async function openScanner(mode) {
+async function openScanner(mode, facingOverride = null) {
+  currentScannerMode = mode;
+  currentFacingMode = facingOverride || (mode === 'qr' ? 'environment' : 'user');
   const modal = document.getElementById('scannerModal');
   const video = document.getElementById('scannerVideo');
   const fingerView = document.getElementById('fingerView');
@@ -318,7 +322,7 @@ async function openScanner(mode) {
   document.getElementById('scannerTitle').textContent = mode === 'qr' ? '📷 Continuous QR Scanner' : '😊 Continuous Face ID';
   video.classList.remove('hidden');
   try {
-    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode === 'qr' ? 'environment' : 'user' } });
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode } });
     video.srcObject = scanStream;
     await video.play();
     if (mode === 'qr') startQRScanLoop(video);
@@ -327,6 +331,14 @@ async function openScanner(mode) {
     alert('Camera access denied or unavailable: ' + err.message);
     closeScanner();
   }
+}
+
+async function flipCamera() {
+  if (currentScannerMode === 'finger') return;
+  const nextFacing = currentFacingMode === 'environment' ? 'user' : 'environment';
+  if (scanTimer) { cancelAnimationFrame(scanTimer); clearTimeout(scanTimer); scanTimer = null; }
+  if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+  await openScanner(currentScannerMode, nextFacing);
 }
 
 function startQRScanLoop(video) {
