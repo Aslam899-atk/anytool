@@ -90,7 +90,7 @@ function updateAuthUI() {
 }
 
 window.addEventListener('online', () => {
-  if (db && currentUser) saveState();
+  if (currentUser && currentUser.email) saveState();
 });
 
 async function handleAuthClick() {
@@ -285,8 +285,39 @@ function playChime() {
   } catch (_) {}
 }
 
+function markPresentById(stuId) {
+  const stu = state.students.find((s) => s.id === stuId);
+  if (stu) markPresentByStudent(stu);
+}
+
 // --- 5. ULTRA-FAST CONTINUOUS SCANNER (QR / FACE / FINGER) ---
+function stopScannerMedia() {
+  if (scanTimer) { cancelAnimationFrame(scanTimer); clearTimeout(scanTimer); scanTimer = null; }
+  if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+  const video = document.getElementById('scannerVideo');
+  if (video) {
+    try { video.pause(); } catch (_) {}
+    video.srcObject = null;
+  }
+}
+
+async function openCameraStream(video, facing) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error('Camera API not available. Open the app over HTTPS.');
+  }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing } }, audio: false });
+  } catch (_) {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+  }
+  video.srcObject = scanStream;
+  video.setAttribute('playsinline', '');
+  video.muted = true;
+  await video.play();
+}
+
 async function openScanner(mode, facingOverride = null) {
+  stopScannerMedia();
   currentScannerMode = mode;
   currentFacingMode = facingOverride || (mode === 'qr' ? 'environment' : 'user');
   const modal = document.getElementById('scannerModal');
@@ -300,11 +331,13 @@ async function openScanner(mode, facingOverride = null) {
     document.getElementById('scannerTitle').textContent = '👆 Fingerprint / USB Scanner';
     fingerView.classList.remove('hidden');
     const classStudents = state.students.filter((s) => s.classId === state.activeClassId);
-    document.getElementById('fingerQuickList').innerHTML = classStudents.map((s) => `
-      <button onclick='markPresentByStudent(${JSON.stringify({ id: s.id, name: s.name, roll: s.roll, photo: s.photo || "" })})' class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white truncate">
-        ${s.name} (${s.roll})
-      </button>
-    `).join('');
+    document.getElementById('fingerQuickList').innerHTML = classStudents.length
+      ? classStudents.map((s) => `
+        <button onclick="markPresentById('${s.id}')" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white truncate">
+          ${s.name} (${s.roll})
+        </button>
+      `).join('')
+      : `<p class="col-span-2 text-xs text-slate-400 text-center py-3">No students in this class yet.</p>`;
     const inp = document.getElementById('fingerInput');
     inp.value = '';
     inp.focus();
@@ -322,13 +355,11 @@ async function openScanner(mode, facingOverride = null) {
   document.getElementById('scannerTitle').textContent = mode === 'qr' ? '📷 Continuous QR Scanner' : '😊 Continuous Face ID';
   video.classList.remove('hidden');
   try {
-    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode } });
-    video.srcObject = scanStream;
-    await video.play();
+    await openCameraStream(video, currentFacingMode);
     if (mode === 'qr') startQRScanLoop(video);
-    else startFaceScanLoop(video);
+    else await startFaceScanLoop(video);
   } catch (err) {
-    alert('Camera access denied or unavailable: ' + err.message);
+    alert('Camera error: ' + err.message);
     closeScanner();
   }
 }
@@ -336,24 +367,35 @@ async function openScanner(mode, facingOverride = null) {
 async function flipCamera() {
   if (currentScannerMode === 'finger') return;
   const nextFacing = currentFacingMode === 'environment' ? 'user' : 'environment';
-  if (scanTimer) { cancelAnimationFrame(scanTimer); clearTimeout(scanTimer); scanTimer = null; }
-  if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
-  await openScanner(currentScannerMode, nextFacing);
+  stopScannerMedia();
+  if (currentScannerMode === 'stu_qr') {
+    await scanStudentQR(nextFacing);
+  } else if (currentScannerMode === 'stu_face') {
+    await captureStudentFace(nextFacing);
+  } else {
+    await openScanner(currentScannerMode, nextFacing);
+  }
 }
 
 function startQRScanLoop(video) {
+  if (typeof jsQR === 'undefined') {
+    alert('QR library not loaded. Connect to internet once to cache it.');
+    closeScanner();
+    return;
+  }
   const canvas = document.getElementById('scannerCanvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const tick = () => {
     if (!scanStream) return;
-    if (video.readyState === video.HAVE_ENOUGH_DATA && !scanCooldown) {
+    if (video.readyState >= video.HAVE_ENOUGH_DATA && video.videoWidth > 0 && !scanCooldown) {
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
       if (code && code.data) {
-        const stu = state.students.find((s) => s.qr === code.data || s.id === code.data);
+        const val = code.data.trim();
+        const stu = state.students.find((s) => s.qr === val || s.id === val || s.roll === val);
         if (stu) markPresentByStudent(stu);
       }
     }
@@ -363,37 +405,55 @@ function startQRScanLoop(video) {
 }
 
 async function ensureFaceModels() {
-  if (faceModelsLoaded || typeof faceapi === 'undefined') return;
-  const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
-  await Promise.all([
-    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-  ]);
-  faceModelsLoaded = true;
+  if (faceModelsLoaded) return true;
+  if (typeof faceapi === 'undefined') return false;
+  try {
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+      faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+      faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+    ]);
+    faceModelsLoaded = true;
+    return true;
+  } catch (e) {
+    console.warn('Face model load failed:', e);
+    return false;
+  }
 }
 
 async function startFaceScanLoop(video) {
-  await ensureFaceModels();
-  const enrolled = state.students.filter((s) => s.classId === state.activeClassId && Array.isArray(s.descriptor));
-  if (!enrolled.length) {
-    alert('No students have Face ID enrolled in this class yet.');
+  const titleEl = document.getElementById('scannerTitle');
+  titleEl.textContent = '⏳ Loading Face AI...';
+  const ok = await ensureFaceModels();
+  if (!ok) {
+    alert('Face AI models could not load. Check internet connection once and retry.');
+    closeScanner();
     return;
   }
+  const enrolled = state.students.filter((s) => s.classId === state.activeClassId && Array.isArray(s.descriptor) && s.descriptor.length === 128);
+  if (!enrolled.length) {
+    alert('No students have Face ID enrolled in this class yet.');
+    closeScanner();
+    return;
+  }
+  titleEl.textContent = '😊 Continuous Face ID';
   const labeled = enrolled.map((s) => new faceapi.LabeledFaceDescriptors(s.id, [new Float32Array(s.descriptor)]));
   const matcher = new faceapi.FaceMatcher(labeled, 0.55);
 
   const loop = async () => {
     if (!scanStream) return;
-    if (!scanCooldown && video.readyState === 4) {
-      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-      if (det) {
-        const best = matcher.findBestMatch(det.descriptor);
-        if (best.label !== 'unknown') {
-          const stu = state.students.find((s) => s.id === best.label);
-          if (stu) markPresentByStudent(stu);
+    if (!scanCooldown && video.readyState >= 2 && video.videoWidth > 0) {
+      try {
+        const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+        if (det) {
+          const best = matcher.findBestMatch(det.descriptor);
+          if (best.label !== 'unknown') {
+            const stu = state.students.find((s) => s.id === best.label);
+            if (stu) markPresentByStudent(stu);
+          }
         }
-      }
+      } catch (_) {}
     }
     scanTimer = setTimeout(loop, 350);
   };
@@ -402,8 +462,9 @@ async function startFaceScanLoop(video) {
 
 function closeScanner() {
   document.getElementById('scannerModal').classList.add('hidden');
-  if (scanTimer) { cancelAnimationFrame(scanTimer); clearTimeout(scanTimer); scanTimer = null; }
-  if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+  document.getElementById('confirmOverlay').classList.add('hidden');
+  scanCooldown = false;
+  stopScannerMedia();
 }
 
 // --- 6. STUDENT MANAGEMENT ---
@@ -472,7 +533,14 @@ function closeStudentModal() {
   document.getElementById('studentModal').classList.add('hidden');
 }
 
-async function scanStudentQR() {
+async function scanStudentQR(facingOverride = 'environment') {
+  stopScannerMedia();
+  currentScannerMode = 'stu_qr';
+  currentFacingMode = facingOverride;
+  if (typeof jsQR === 'undefined') {
+    alert('QR library not loaded. Connect to internet once to cache it.');
+    return;
+  }
   const modal = document.getElementById('scannerModal');
   const video = document.getElementById('scannerVideo');
   const fingerView = document.getElementById('fingerView');
@@ -481,21 +549,19 @@ async function scanStudentQR() {
   video.classList.remove('hidden');
   document.getElementById('scannerTitle').textContent = '📷 Scan Student QR Card';
   try {
-    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    video.srcObject = scanStream;
-    await video.play();
+    await openCameraStream(video, currentFacingMode);
     const canvas = document.getElementById('scannerCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const tick = () => {
       if (!scanStream) return;
-      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+      if (video.readyState >= video.HAVE_ENOUGH_DATA && video.videoWidth > 0) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
         if (code && code.data) {
-          document.getElementById('stuQr').value = code.data;
+          document.getElementById('stuQr').value = code.data.trim();
           playChime();
           closeScanner();
           return;
@@ -510,36 +576,45 @@ async function scanStudentQR() {
   }
 }
 
-async function captureStudentFace() {
+async function captureStudentFace(facingOverride = 'user') {
+  stopScannerMedia();
+  currentScannerMode = 'stu_face';
+  currentFacingMode = facingOverride;
   const modal = document.getElementById('scannerModal');
   const video = document.getElementById('scannerVideo');
   const fingerView = document.getElementById('fingerView');
   modal.classList.remove('hidden');
   fingerView.classList.add('hidden');
   video.classList.remove('hidden');
-  document.getElementById('scannerTitle').textContent = '📸 Detecting Face... Hold Still';
+  document.getElementById('scannerTitle').textContent = '⏳ Loading Face AI...';
   try {
-    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-    video.srcObject = scanStream;
-    await video.play();
-    await ensureFaceModels();
+    await openCameraStream(video, currentFacingMode);
+    const ok = await ensureFaceModels();
+    if (!ok) {
+      alert('Face AI models could not load. Check internet connection once and retry.');
+      closeScanner();
+      return;
+    }
+    document.getElementById('scannerTitle').textContent = '📸 Detecting Face... Hold Still';
     const loop = async () => {
       if (!scanStream) return;
-      if (video.readyState === 4) {
-        const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
-        if (det) {
-          const canvas = document.getElementById('scannerCanvas');
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          canvas.getContext('2d').drawImage(video, 0, 0);
-          tempPhoto = canvas.toDataURL('image/jpeg', 0.8);
-          tempDescriptor = Array.from(det.descriptor);
-          document.getElementById('stuPhotoPreview').src = tempPhoto;
-          document.getElementById('faceStatusText').textContent = '✅ Face ID captured & enrolled!';
-          playChime();
-          closeScanner();
-          return;
-        }
+      if (video.readyState >= 2 && video.videoWidth > 0) {
+        try {
+          const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+          if (det) {
+            const canvas = document.getElementById('scannerCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            tempPhoto = canvas.toDataURL('image/jpeg', 0.8);
+            tempDescriptor = Array.from(det.descriptor);
+            document.getElementById('stuPhotoPreview').src = tempPhoto;
+            document.getElementById('faceStatusText').textContent = '✅ Face ID captured & enrolled!';
+            playChime();
+            closeScanner();
+            return;
+          }
+        } catch (_) {}
       }
       scanTimer = setTimeout(loop, 300);
     };
