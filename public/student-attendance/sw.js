@@ -1,4 +1,4 @@
-const CACHE_NAME = 'digital-attendance-v10';
+const CACHE_NAME = 'digital-attendance-v11';
 const ASSETS = [
   '/student-attendance',
   '/student-attendance/app.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   '/student-attendance/manifest.webmanifest',
   '/student-attendance/icon.svg'
 ];
+const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,6 +25,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+
+  if (CDN_HOSTS.includes(url.hostname)) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   if (!url.pathname.startsWith('/student-attendance')) return;
 
   event.respondWith(

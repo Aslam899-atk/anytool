@@ -1,15 +1,7 @@
-// Digital Attendance - Standalone App Logic
+// Digital Attendance - Standalone App Logic (IndexedDB + Real Google OAuth + MongoDB Sync)
 const STORAGE_KEY = 'digital_attendance_state_v1';
-const FIREBASE_CFG_KEY = 'digital_attendance_firebase_cfg';
-
-function escapeHtml(str) {
-  return String(str == null ? '' : str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+const SESSION_KEY = 'da_session_v2';
+const PENDING_KEY = 'da_pending_sync';
 
 const _blobCache = new Map();
 function safeImgSrc(src) {
@@ -32,20 +24,66 @@ function safeImgSrc(src) {
   }
 }
 
+function resizeDataUrl(dataUrl, maxDim = 256) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+// --- Native IndexedDB Store ---
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('DigitalAttendanceDB', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openIDB();
+    return await new Promise((res) => {
+      const tx = db.transaction('kv', 'readonly');
+      const r = tx.objectStore('kv').get(key);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    });
+  } catch (_) { return null; }
+}
+
+async function idbSet(key, val) {
+  try {
+    const db = await openIDB();
+    await new Promise((res) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = res;
+      tx.onerror = res;
+    });
+  } catch (_) {}
+}
+
 let state = {
-  classes: [
-    { id: 'cls_default', name: 'Class 10 - A', sessions: ['Morning', 'Afternoon', 'Evening'] }
-  ],
+  classes: [{ id: 'cls_default', name: 'Class 10 - A', sessions: ['Morning', 'Afternoon', 'Evening'] }],
   activeClassId: 'cls_default',
-  students: [], // { id, name, roll, age, phone, classId, qr, photo, descriptor }
-  attendance: {}, // { "YYYY-MM-DD|classId|session": { studentId: true } }
-  holidays: {}    // { "YYYY-MM-DD|classId|session": true }
+  students: [],
+  attendance: {},
+  holidays: {}
 };
 
-let deferredPrompt = null;
-let currentUser = null;
-let db = null;
-let auth = null;
+let currentUser = null; // { email, name, token }
+let googleClientId = '';
 let scanStream = null;
 let scanTimer = null;
 let faceModelsLoaded = false;
@@ -54,125 +92,160 @@ let tempDescriptor = null;
 let scanCooldown = false;
 let currentFacingMode = 'environment';
 let currentScannerMode = 'qr';
+let soundEnabled = true;
+let studentFilterClass = 'ALL';
 
-// --- 1. ISOLATED PWA & INSTALL ---
+// --- 1. ISOLATED PWA ---
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/student-attendance/sw.js', { scope: '/student-attendance' }).catch(() => {});
 }
 
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-});
-
-function isIOS() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-}
-
-function handleDownloadApp() {
-  if (isIOS()) {
-    document.getElementById('iosInstallModal').classList.remove('hidden');
-    return;
-  }
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
-    return;
-  }
-  alert('To install Digital Attendance: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".');
-}
-
-// --- 2. FIREBASE AUTH & CLOUD SYNC ---
-function initFirebase() {
+// --- 2. REAL GOOGLE OAUTH & MONGODB CLOUD SYNC ---
+async function fetchAuthConfig() {
   try {
-    const raw = localStorage.getItem(FIREBASE_CFG_KEY);
-    if (!raw) return;
-    const cfg = JSON.parse(raw);
-    if (!cfg.apiKey) return;
-    if (!firebase.apps.length) firebase.initializeApp(cfg);
-    auth = firebase.auth();
-    db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    const r = await fetch('/api/auth/config');
+    const d = await r.json();
+    if (d && d.clientId) googleClientId = d.clientId;
+  } catch (_) {}
+}
 
-    auth.onAuthStateChanged(async (user) => {
-      currentUser = user;
-      updateAuthUI();
-      if (user) await loadFromCloud(user.uid);
-    });
-  } catch (e) {
-    console.warn('Firebase init skipped:', e);
-  }
+function setSyncPill(text, colorCls) {
+  const el = document.getElementById('syncStatusPill');
+  if (!el) return;
+  el.textContent = text;
+  el.className = `px-2 py-1 rounded-lg border text-[10px] font-bold ${colorCls}`;
 }
 
 function updateAuthUI() {
   const icon = document.getElementById('authIcon');
   const label = document.getElementById('authLabel');
   const gate = document.getElementById('googleGateModal');
-  if (currentUser) {
+  if (currentUser && currentUser.token) {
     icon.textContent = '🟢';
-    label.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Synced';
+    label.textContent = (currentUser.name || currentUser.email).split(' ')[0];
     if (gate) gate.classList.add('hidden');
+    if (navigator.onLine) {
+      setSyncPill(localStorage.getItem(PENDING_KEY) ? '🟡 Syncing' : '🟢 Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300');
+    } else {
+      setSyncPill('🟠 Offline', 'bg-amber-500/15 border-amber-500/40 text-amber-300');
+    }
   } else {
     icon.textContent = '🔐';
-    label.textContent = 'Login';
+    label.textContent = 'Account';
     if (gate) gate.classList.remove('hidden');
+    setSyncPill('Sign In', 'bg-slate-800 border-slate-700 text-slate-300');
   }
 }
 
-window.addEventListener('online', () => {
-  if (currentUser && currentUser.email) saveState();
-});
-
 async function handleAuthClick() {
-  if (currentUser) {
-    if (confirm(`Signed in as ${currentUser.email || currentUser.displayName}. Sign out?`)) {
+  if (currentUser && currentUser.token) {
+    if (confirm(`Signed in as ${currentUser.email}. Sign out?`)) {
       currentUser = null;
-      localStorage.removeItem('da_user_email');
+      localStorage.removeItem(SESSION_KEY);
       updateAuthUI();
     }
     return;
   }
-  const email = prompt('Enter your Google Email to continue & sync with MongoDB Cloud:');
-  if (!email || !email.includes('@')) return;
-  currentUser = { email: email.trim().toLowerCase(), displayName: email.trim().split('@')[0] };
-  localStorage.setItem('da_user_email', JSON.stringify(currentUser));
-  updateAuthUI();
-  await loadFromCloud(currentUser.email);
+
+  if (!navigator.onLine) {
+    alert('Please connect to internet once to Sign in with Google.');
+    return;
+  }
+
+  if (!googleClientId) await fetchAuthConfig();
+  if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2 || !googleClientId) {
+    alert('Google Sign-In is still loading. Please try again in a moment.');
+    return;
+  }
+
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: googleClientId,
+    scope: 'email profile openid',
+    callback: async (resp) => {
+      if (!resp || !resp.access_token) return;
+      try {
+        const res = await fetch('/api/auth/google-verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken: resp.access_token })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return alert(data.error || 'Google verification failed');
+        currentUser = { email: data.user.email, name: data.user.name, token: data.token };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        updateAuthUI();
+        await loadFromCloud();
+      } catch (e) {
+        alert('Sign-In failed: ' + e.message);
+      }
+    }
+  });
+  client.requestAccessToken();
 }
 
-async function loadFromCloud(email) {
+async function loadFromCloud() {
+  if (!currentUser || !currentUser.token) return;
   try {
-    const res = await fetch(`/api/app-sync/digital-attendance/${encodeURIComponent(email)}`);
+    const res = await fetch(`/api/app-sync/digital-attendance/${encodeURIComponent(currentUser.email)}`, {
+      headers: { Authorization: `Bearer ${currentUser.token}` }
+    });
     const data = await res.json();
     if (data && data.ok && data.state) {
       state = { ...state, ...data.state };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      await idbSet(STORAGE_KEY, state);
       renderAll();
+      setSyncPill('🟢 Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300');
     }
-  } catch (e) {
-    console.warn('Cloud load error:', e);
-  }
-}
-
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (currentUser && currentUser.email) {
-    fetch('/api/app-sync/digital-attendance', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: currentUser.email, state })
-    }).catch(() => {});
-  }
-}
-
-function loadLocalState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...state, ...JSON.parse(raw) };
   } catch (_) {}
 }
 
-// --- 3. TABS & INITIALIZATION ---
+async function saveState() {
+  await idbSet(STORAGE_KEY, state);
+  if (!currentUser || !currentUser.token) return;
+  if (!navigator.onLine) {
+    localStorage.setItem(PENDING_KEY, '1');
+    setSyncPill('🟠 Offline', 'bg-amber-500/15 border-amber-500/40 text-amber-300');
+    return;
+  }
+  try {
+    const res = await fetch('/api/app-sync/digital-attendance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentUser.token}` },
+      body: JSON.stringify({ email: currentUser.email, state })
+    });
+    if (res.ok) {
+      localStorage.removeItem(PENDING_KEY);
+      setSyncPill('🟢 Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300');
+    } else {
+      localStorage.setItem(PENDING_KEY, '1');
+      setSyncPill('🔴 Sync Err', 'bg-rose-500/15 border-rose-500/40 text-rose-300');
+    }
+  } catch (_) {
+    localStorage.setItem(PENDING_KEY, '1');
+    setSyncPill('🟠 Offline', 'bg-amber-500/15 border-amber-500/40 text-amber-300');
+  }
+}
+
+window.addEventListener('online', () => { if (currentUser && currentUser.token) saveState(); });
+window.addEventListener('offline', () => updateAuthUI());
+
+async function loadLocalState() {
+  const fromIdb = await idbGet(STORAGE_KEY);
+  if (fromIdb && Array.isArray(fromIdb.classes)) {
+    state = { ...state, ...fromIdb };
+    return;
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      state = { ...state, ...JSON.parse(raw) };
+      await idbSet(STORAGE_KEY, state);
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  } catch (_) {}
+}
+
+// --- 3. TABS & SELECTORS ---
 function switchTab(name) {
   document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
   document.getElementById(`tab-${name}`).classList.remove('hidden');
@@ -199,6 +272,7 @@ function renderAll() {
   renderClassSelectors();
   renderSessions();
   renderAttendanceRoll();
+  renderStudentClassPills();
   renderStudents();
   renderClasses();
   renderReports();
@@ -237,6 +311,9 @@ function renderSessions() {
 
 // --- 4. ATTENDANCE & HOLIDAY ---
 function toggleScanModes() {
+  if (state.holidays[getSessionKey()]) {
+    if (!confirm('This session is marked as a Holiday. Take attendance anyway?')) return;
+  }
   document.getElementById('scanModesRow').classList.toggle('hidden');
 }
 
@@ -314,15 +391,21 @@ function markPresentByStudent(stu) {
   scanCooldown = true;
   const key = getSessionKey();
   if (!state.attendance[key]) state.attendance[key] = {};
-  state.attendance[key][stu.id] = true;
-  saveState();
-  renderAttendanceRoll();
+  const already = !!state.attendance[key][stu.id];
+  if (!already) {
+    state.attendance[key][stu.id] = true;
+    saveState();
+    renderAttendanceRoll();
+  }
   playChime();
+  if (navigator.vibrate) navigator.vibrate(40);
 
   const overlay = document.getElementById('confirmOverlay');
   document.getElementById('confirmPhoto').src = safeImgSrc(stu.photo);
   document.getElementById('confirmName').textContent = stu.name;
-  document.getElementById('confirmSub').textContent = `Roll ${stu.roll} • Marked Present`;
+  document.getElementById('confirmSub').textContent = already
+    ? `Roll ${stu.roll} • Already Marked ✓`
+    : `Roll ${stu.roll} • Marked Present ✓`;
   overlay.classList.remove('hidden');
 
   setTimeout(() => {
@@ -331,7 +414,18 @@ function markPresentByStudent(stu) {
   }, 1200);
 }
 
+function markPresentById(stuId) {
+  const stu = state.students.find((s) => s.id === stuId);
+  if (stu) markPresentByStudent(stu);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+}
+
 function playChime() {
+  if (!soundEnabled) return;
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = ctx.createOscillator();
@@ -348,12 +442,7 @@ function playChime() {
   } catch (_) {}
 }
 
-function markPresentById(stuId) {
-  const stu = state.students.find((s) => s.id === stuId);
-  if (stu) markPresentByStudent(stu);
-}
-
-// --- 5. ULTRA-FAST CONTINUOUS SCANNER (QR / FACE / FINGER) ---
+// --- 5. ULTRA-FAST CONTINUOUS SCANNER ---
 function stopScannerMedia() {
   if (scanTimer) { cancelAnimationFrame(scanTimer); clearTimeout(scanTimer); scanTimer = null; }
   if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
@@ -440,13 +529,9 @@ async function flipCamera() {
   if (currentScannerMode === 'finger') return;
   const nextFacing = currentFacingMode === 'environment' ? 'user' : 'environment';
   stopScannerMedia();
-  if (currentScannerMode === 'stu_qr') {
-    await scanStudentQR(nextFacing);
-  } else if (currentScannerMode === 'stu_face') {
-    await captureStudentFace(nextFacing);
-  } else {
-    await openScanner(currentScannerMode, nextFacing);
-  }
+  if (currentScannerMode === 'stu_qr') await scanStudentQR(nextFacing);
+  else if (currentScannerMode === 'stu_face') await captureStudentFace(nextFacing);
+  else await openScanner(currentScannerMode, nextFacing);
 }
 
 function startQRScanLoop(video) {
@@ -480,7 +565,7 @@ async function ensureFaceModels() {
   if (faceModelsLoaded) return true;
   if (typeof faceapi === 'undefined') return false;
   try {
-    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+    const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/model/';
     await Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
       faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
@@ -489,7 +574,6 @@ async function ensureFaceModels() {
     faceModelsLoaded = true;
     return true;
   } catch (e) {
-    console.warn('Face model load failed:', e);
     return false;
   }
 }
@@ -499,7 +583,7 @@ async function startFaceScanLoop(video) {
   titleEl.textContent = '⏳ Loading Face AI...';
   const ok = await ensureFaceModels();
   if (!ok) {
-    alert('Face AI models could not load. Check internet connection once and retry.');
+    alert('Face AI models could not load. Connect once to cache them.');
     closeScanner();
     return;
   }
@@ -539,12 +623,33 @@ function closeScanner() {
   stopScannerMedia();
 }
 
-// --- 6. STUDENT MANAGEMENT ---
+// --- 6. STUDENT MANAGEMENT & PRINTABLE QR CARDS ---
+function renderStudentClassPills() {
+  const wrap = document.getElementById('studentClassPills');
+  wrap.replaceChildren();
+  const addPill = (id, label) => {
+    const b = document.createElement('button');
+    const active = studentFilterClass === id;
+    b.className = active
+      ? 'px-3 py-1 rounded-full bg-teal-500 text-white text-xs font-black whitespace-nowrap'
+      : 'px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400 text-xs font-bold whitespace-nowrap';
+    b.textContent = label;
+    b.addEventListener('click', () => { studentFilterClass = id; renderStudentClassPills(); renderStudents(); });
+    wrap.appendChild(b);
+  };
+  addPill('ALL', 'All Classes');
+  state.classes.forEach((c) => addPill(c.id, c.name));
+}
+
 function renderStudents() {
   const q = (document.getElementById('studentSearch').value || '').toLowerCase();
   const list = document.getElementById('studentsList');
   list.replaceChildren();
-  const filtered = state.students.filter((s) => s.name.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q));
+  const filtered = state.students.filter((s) => {
+    const matchClass = studentFilterClass === 'ALL' || s.classId === studentFilterClass;
+    const matchQuery = s.name.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q) || (s.qr || '').toLowerCase().includes(q);
+    return matchClass && matchQuery;
+  });
   if (!filtered.length) {
     const empty = document.createElement('p');
     empty.className = 'text-xs text-slate-400 col-span-2 text-center py-6';
@@ -636,7 +741,7 @@ async function scanStudentQR(facingOverride = 'environment') {
   currentScannerMode = 'stu_qr';
   currentFacingMode = facingOverride;
   if (typeof jsQR === 'undefined') {
-    alert('QR library not loaded. Connect to internet once to cache it.');
+    alert('QR library not loaded. Connect once to cache it.');
     return;
   }
   const modal = document.getElementById('scannerModal');
@@ -689,7 +794,7 @@ async function captureStudentFace(facingOverride = 'user') {
     await openCameraStream(video, currentFacingMode);
     const ok = await ensureFaceModels();
     if (!ok) {
-      alert('Face AI models could not load. Check internet connection once and retry.');
+      alert('Face AI models could not load. Connect once to cache them.');
       closeScanner();
       return;
     }
@@ -704,7 +809,7 @@ async function captureStudentFace(facingOverride = 'user') {
             canvas.width = video.videoWidth;
             canvas.height = video.videoHeight;
             canvas.getContext('2d').drawImage(video, 0, 0);
-            tempPhoto = canvas.toDataURL('image/jpeg', 0.8);
+            tempPhoto = await resizeDataUrl(canvas.toDataURL('image/jpeg', 0.8), 256);
             tempDescriptor = Array.from(det.descriptor);
             document.getElementById('stuPhotoPreview').src = safeImgSrc(tempPhoto);
             document.getElementById('faceStatusText').textContent = '✅ Face ID captured & enrolled!';
@@ -728,12 +833,13 @@ async function handlePhotoUpload(e) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = async () => {
-    tempPhoto = reader.result;
+    tempPhoto = await resizeDataUrl(reader.result, 256);
     document.getElementById('stuPhotoPreview').src = safeImgSrc(tempPhoto);
     const status = document.getElementById('faceStatusText');
     status.textContent = '⏳ Extracting Face ID...';
     try {
-      await ensureFaceModels();
+      const ok = await ensureFaceModels();
+      if (!ok) { status.textContent = 'Photo saved (Face AI offline).'; return; }
       const img = await faceapi.fetchImage(tempPhoto);
       const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
       if (det) {
@@ -786,12 +892,56 @@ function showQRCard(id) {
   document.getElementById('qrCardName').textContent = s.name;
   document.getElementById('qrCardMeta').textContent = `Roll: ${s.roll} • ${s.qr}`;
   const box = document.getElementById('qrCardBox');
-  box.innerHTML = '';
+  box.replaceChildren();
   new QRCode(box, { text: s.qr, width: 180, height: 180 });
   document.getElementById('qrCardModal').classList.remove('hidden');
 }
 
-// --- 7. CLASS & SCHEDULE MANAGER ---
+function closeQRCardModal() {
+  document.body.classList.remove('printing-qr');
+  document.getElementById('qrCardModal').classList.add('hidden');
+}
+
+function printQRModal() {
+  document.body.classList.add('printing-qr');
+  window.print();
+  setTimeout(() => document.body.classList.remove('printing-qr'), 500);
+}
+
+function openAllQRCards() {
+  const grid = document.getElementById('qrSheetGrid');
+  grid.replaceChildren();
+  const list = studentFilterClass === 'ALL'
+    ? state.students
+    : state.students.filter((s) => s.classId === studentFilterClass);
+  if (!list.length) return alert('No students to print.');
+  list.forEach((s) => {
+    const card = document.createElement('div');
+    card.className = 'border border-slate-300 rounded-2xl p-3 text-center space-y-1.5';
+    const nm = document.createElement('div');
+    nm.className = 'font-black text-sm';
+    nm.textContent = s.name;
+    const meta = document.createElement('div');
+    meta.className = 'text-[11px] text-slate-600 font-bold';
+    meta.textContent = `Roll: ${s.roll}`;
+    const qrBox = document.createElement('div');
+    qrBox.className = 'flex justify-center py-1';
+    new QRCode(qrBox, { text: s.qr, width: 110, height: 110 });
+    const codeTxt = document.createElement('div');
+    codeTxt.className = 'text-[10px] font-mono text-slate-500';
+    codeTxt.textContent = s.qr;
+    card.append(nm, meta, qrBox, codeTxt);
+    grid.appendChild(card);
+  });
+  document.getElementById('qrSheetModal').classList.remove('hidden');
+}
+
+function closeQRSheetModal() {
+  document.body.classList.remove('printing-qr');
+  document.getElementById('qrSheetModal').classList.add('hidden');
+}
+
+// --- 7. CLASS, SCHEDULE & BACKUP ---
 function renderClasses() {
   const list = document.getElementById('classesList');
   list.replaceChildren();
@@ -867,6 +1017,33 @@ function deleteClass(id) {
   renderAll();
 }
 
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `digital-attendance-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+}
+
+function importBackupJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const data = JSON.parse(r.result);
+      if (!Array.isArray(data.classes) || !Array.isArray(data.students)) throw new Error('Invalid backup file');
+      state = { ...state, ...data };
+      saveState();
+      renderAll();
+      alert('Backup restored!');
+    } catch (err) {
+      alert('Failed to restore: ' + err.message);
+    }
+  };
+  r.readAsText(file);
+}
+
 // --- 8. REPORTS & CSV EXPORT ---
 function computeReportRows() {
   const monthVal = document.getElementById('reportMonth').value;
@@ -940,39 +1117,71 @@ function openStudentDetail(stuId) {
   const s = state.students.find((x) => x.id === stuId);
   if (!s) return;
   const monthVal = document.getElementById('reportMonth').value;
-  document.getElementById('detailStuName').textContent = `${s.name} (${monthVal})`;
-  const [yr, mo] = monthVal.split('-').map(Number);
-  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const scope = document.getElementById('reportScope').value;
   const grid = document.getElementById('detailCalendarGrid');
   grid.replaceChildren();
-  for (let d = 1; d <= daysInMonth; d++) {
-    const ds = `${monthVal}-${String(d).padStart(2, '0')}`;
-    const keys = Object.keys(state.attendance).filter((k) => k.startsWith(`${ds}|${state.activeClassId}|`));
-    const hol = Object.keys(state.holidays).some((k) => k.startsWith(`${ds}|${state.activeClassId}|`));
-    const pres = keys.some((k) => state.attendance[k]?.[stuId]);
-    const cls = hol ? 'bg-amber-500/20 text-amber-300' : pres ? 'bg-emerald-500/25 text-emerald-300' : keys.length ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800/60 text-slate-500';
-    const cell = document.createElement('div');
-    cell.className = `p-2 rounded-lg font-bold ${cls}`;
-    cell.textContent = String(d);
-    grid.appendChild(cell);
+
+  if (scope === 'year') {
+    const yr = monthVal.slice(0, 4);
+    document.getElementById('detailStuName').textContent = `${s.name} (${yr} Annual)`;
+    grid.className = 'grid grid-cols-3 gap-2 text-center text-xs';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    months.forEach((mName, i) => {
+      const prefix = `${yr}-${String(i + 1).padStart(2, '0')}`;
+      const keys = Object.keys(state.attendance).filter((k) => {
+        const [d, cid] = k.split('|');
+        return cid === state.activeClassId && d.startsWith(prefix) && !state.holidays[k];
+      });
+      let p = 0;
+      keys.forEach((k) => { if (state.attendance[k]?.[stuId]) p++; });
+      const pct = keys.length ? Math.round((p / keys.length) * 100) : '-';
+      const cell = document.createElement('div');
+      cell.className = 'p-2.5 rounded-xl bg-slate-800/80 border border-slate-700';
+      const top = document.createElement('div');
+      top.className = 'font-black text-white';
+      top.textContent = mName;
+      const sub = document.createElement('div');
+      sub.className = 'text-[11px] text-teal-300 font-bold mt-0.5';
+      sub.textContent = keys.length ? `${p}/${keys.length} (${pct}%)` : 'No data';
+      cell.append(top, sub);
+      grid.appendChild(cell);
+    });
+  } else {
+    document.getElementById('detailStuName').textContent = `${s.name} (${monthVal})`;
+    grid.className = 'grid grid-cols-7 gap-1.5 text-center text-xs';
+    const [yr, mo] = monthVal.split('-').map(Number);
+    const daysInMonth = new Date(yr, mo, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${monthVal}-${String(d).padStart(2, '0')}`;
+      const keys = Object.keys(state.attendance).filter((k) => k.startsWith(`${ds}|${state.activeClassId}|`));
+      const hol = Object.keys(state.holidays).some((k) => k.startsWith(`${ds}|${state.activeClassId}|`));
+      const pres = keys.some((k) => state.attendance[k]?.[stuId]);
+      const cls = hol ? 'bg-amber-500/20 text-amber-300' : pres ? 'bg-emerald-500/25 text-emerald-300' : keys.length ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800/60 text-slate-500';
+      const cell = document.createElement('div');
+      cell.className = `p-2 rounded-lg font-bold ${cls}`;
+      cell.textContent = String(d);
+      grid.appendChild(cell);
+    }
   }
   document.getElementById('studentDetailModal').classList.remove('hidden');
 }
 
 function exportCSV() {
   const rows = computeReportRows();
+  const scope = document.getElementById('reportScope').value;
+  const monthVal = document.getElementById('reportMonth').value;
   const lines = ['Name,Roll,Present,Leaves,Holidays,Attendance%'];
   rows.forEach((r) => lines.push(`"${r.student.name}","${r.student.roll}",${r.present},${r.leaves},${r.holidays},${r.pct}%`));
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `attendance-${document.getElementById('reportMonth').value}.csv`;
+  a.download = `attendance-${scope === 'year' ? monthVal.slice(0, 4) : monthVal}.csv`;
   a.click();
 }
 
 // --- BOOT ---
-document.addEventListener('DOMContentLoaded', () => {
-  loadLocalState();
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadLocalState();
   const today = new Date().toISOString().slice(0, 10);
   document.getElementById('attDate').value = today;
   document.getElementById('reportMonth').value = today.slice(0, 7);
@@ -987,12 +1196,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   renderAll();
   try {
-    const savedUser = localStorage.getItem('da_user_email');
-    if (savedUser) {
-      currentUser = JSON.parse(savedUser);
+    const saved = localStorage.getItem(SESSION_KEY);
+    if (saved) {
+      currentUser = JSON.parse(saved);
       updateAuthUI();
-      if (currentUser && currentUser.email) loadFromCloud(currentUser.email);
+      if (currentUser && currentUser.token) {
+        if (localStorage.getItem(PENDING_KEY)) saveState();
+        else loadFromCloud();
+      }
     }
   } catch (_) {}
-  initFirebase();
+  fetchAuthConfig();
 });

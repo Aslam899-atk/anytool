@@ -7,6 +7,7 @@ const createQpdf = require('@neslinesli93/qpdf-wasm');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { MongoClient } = require('mongodb');
 const rateLimit = require('express-rate-limit');
@@ -34,8 +35,8 @@ const apiLimiter = rateLimit({
 app.use(apiLimiter);
 
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
 // SEO: Redirect /index.html to / and add canonical Link header for .html aliases
 app.use((req, res, next) => {
@@ -345,6 +346,29 @@ function saveUsers(users) {
     fs.writeFileSync(usersFilePath, JSON.stringify(users, null, 2), 'utf8');
 }
 
+const SYNC_SECRET = process.env.SYNC_SECRET || process.env.MONGODB_URI || 'anytool_local_sync_secret_2026';
+
+function signSyncToken(email) {
+    const clean = String(email || '').toLowerCase().trim();
+    const sig = crypto.createHmac('sha256', SYNC_SECRET).update(clean).digest('hex');
+    return `${Buffer.from(clean).toString('base64url')}.${sig}`;
+}
+
+function verifySyncToken(authHeader, expectedEmail) {
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+    const token = authHeader.slice(7).trim();
+    const [b64, sig] = token.split('.');
+    if (!b64 || !sig) return false;
+    const email = Buffer.from(b64, 'base64url').toString('utf8');
+    if (expectedEmail && email !== String(expectedEmail).toLowerCase().trim()) return false;
+    const expectedSig = crypto.createHmac('sha256', SYNC_SECRET).update(email).digest('hex');
+    try {
+        return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig));
+    } catch (_) {
+        return false;
+    }
+}
+
 // Get Google Auth config (Client ID)
 app.get('/api/auth/config', (req, res) => {
     res.json({
@@ -352,15 +376,66 @@ app.get('/api/auth/config', (req, res) => {
     });
 });
 
+// Verify real Google OAuth credential/access_token and issue signed sync token
+app.post('/api/auth/google-verify', async (req, res) => {
+    try {
+        const { credential, accessToken } = req.body || {};
+        const clientId = process.env.GOOGLE_CLIENT_ID || '323551612032-hhef4g97ee9k60ipk1s0a80fbmcnlvck.apps.googleusercontent.com';
+        let profile = null;
+
+        if (credential) {
+            const gRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+            const info = await gRes.json();
+            if (!gRes.ok || info.error || !info.email) {
+                return res.status(401).json({ error: 'Invalid Google ID token' });
+            }
+            if (info.aud && info.aud !== clientId) {
+                return res.status(401).json({ error: 'Token audience mismatch' });
+            }
+            profile = { sub: info.sub, email: info.email, name: info.name, picture: info.picture, given_name: info.given_name };
+        } else if (accessToken) {
+            const gRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            });
+            const info = await gRes.json();
+            if (!gRes.ok || !info.email) {
+                return res.status(401).json({ error: 'Invalid Google access token' });
+            }
+            profile = { sub: info.sub, email: info.email, name: info.name, picture: info.picture, given_name: info.given_name };
+        } else {
+            return res.status(400).json({ error: 'Google credential or accessToken required' });
+        }
+
+        const userEmail = String(profile.email).toLowerCase().trim();
+        await upsertUserAsync({
+            id: 'usr_' + Date.now().toString(36),
+            sub: profile.sub || 'g_' + Date.now(),
+            name: profile.name || userEmail.split('@')[0],
+            given_name: profile.given_name || (profile.name ? profile.name.split(' ')[0] : userEmail.split('@')[0]),
+            email: userEmail,
+            picture: profile.picture || '',
+            lastLogin: new Date().toISOString()
+        });
+
+        const token = signSyncToken(userEmail);
+        res.json({ ok: true, user: { email: userEmail, name: profile.name || userEmail.split('@')[0], picture: profile.picture || '' }, token });
+    } catch (e) {
+        res.status(500).json({ error: 'Google verification failed' });
+    }
+});
+
 // MongoDB Cloud Sync API for Standalone Apps (digital-attendance, smart-remote)
 app.get('/api/app-sync/:appName/:email', async (req, res) => {
     try {
         if (!mongoDb) return res.status(503).json({ error: 'MongoDB not connected' });
         const { appName, email } = req.params;
-        const doc = await mongoDb.collection('app_sync').findOne({ appName, email: String(email).toLowerCase() });
+        if (!verifySyncToken(req.headers.authorization, email)) {
+            return res.status(401).json({ error: 'Unauthorized sync request' });
+        }
+        const doc = await mongoDb.collection('app_sync').findOne({ appName, email: String(email).toLowerCase().trim() });
         res.json({ ok: true, state: doc ? doc.state : null });
     } catch (e) {
-        res.status(500).json({ error: e.message });
+        res.status(500).json({ error: 'Sync read failed' });
     }
 });
 
@@ -370,14 +445,17 @@ app.post('/api/app-sync/:appName', async (req, res) => {
         const { appName } = req.params;
         const { email, state } = req.body || {};
         if (!email || !state) return res.status(400).json({ error: 'email and state required' });
+        if (!verifySyncToken(req.headers.authorization, email)) {
+            return res.status(401).json({ error: 'Unauthorized sync request' });
+        }
         await mongoDb.collection('app_sync').updateOne(
-            { appName, email: String(email).toLowerCase() },
+            { appName, email: String(email).toLowerCase().trim() },
             { $set: { state, updatedAt: new Date() } },
             { upsert: true }
         );
         res.json({ ok: true });
     } catch (e) {
-        res.status(500).json({ error: e.message });
+        res.status(500).json({ error: 'Sync write failed' });
     }
 });
 

@@ -45,9 +45,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-        <a href="/downloads/SmartRemote.apk" download="SmartRemote.apk" class="flex-1 sm:flex-none text-center px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-black text-sm shadow-lg active:scale-95 transition">
-          ⬇ Download APK
-        </a>
+        <button onclick="downloadOrInstallAndroid()" class="flex-1 sm:flex-none text-center px-5 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-black text-sm shadow-lg active:scale-95 transition">
+          ⬇ Download App
+        </button>
         <button onclick="installApp()" class="px-4 py-3 rounded-2xl bg-slate-800 border border-slate-700 text-white font-bold text-sm active:scale-95 transition">
           🍎 iOS / PWA
         </button>
@@ -119,6 +119,19 @@
       if (/iPad|iPhone|iPod/.test(navigator.userAgent)) return document.getElementById('iosModal').classList.remove('hidden');
       if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; }); return; }
       alert('Open browser menu (⋮) and tap "Install app" / "Add to Home screen".');
+    }
+    async function downloadOrInstallAndroid() {
+      try {
+        const res = await fetch('/downloads/SmartRemote.apk', { method: 'HEAD' });
+        if (res.ok) {
+          const a = document.createElement('a');
+          a.href = '/downloads/SmartRemote.apk';
+          a.download = 'SmartRemote.apk';
+          a.click();
+          return;
+        }
+      } catch (_) {}
+      installApp();
     }
   </script>
 </body>

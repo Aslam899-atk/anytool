@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-remote-v5';
+const CACHE_NAME = 'smart-remote-v6';
 const ASSETS = [
   '/smart-remote',
   '/smart-remote/app.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   '/smart-remote/manifest.webmanifest',
   '/smart-remote/icon.svg'
 ];
+const CDN_HOSTS = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,6 +25,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+
+  if (CDN_HOSTS.includes(url.hostname)) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return res;
+        });
+      })
+    );
+    return;
+  }
+
   if (!url.pathname.startsWith('/smart-remote')) return;
 
   event.respondWith(

@@ -1,6 +1,40 @@
-// Pro Smart Remote Web Studio
+// Pro Smart Remote Web Studio (IndexedDB + Real Google OAuth + MongoDB Sync)
 const STORAGE_KEY = 'smart_remote_studio_v1';
-const FIREBASE_CFG_KEY = 'smart_remote_firebase_cfg';
+const SESSION_KEY = 'sr_session_v2';
+const PENDING_KEY = 'sr_pending_sync';
+
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('SmartRemoteDB', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(key) {
+  try {
+    const db = await openIDB();
+    return await new Promise((res) => {
+      const tx = db.transaction('kv', 'readonly');
+      const r = tx.objectStore('kv').get(key);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    });
+  } catch (_) { return null; }
+}
+
+async function idbSet(key, val) {
+  try {
+    const db = await openIDB();
+    await new Promise((res) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = res;
+      tx.onerror = res;
+    });
+  } catch (_) {}
+}
 
 const TEMPLATES = {
   samsung_tv: {
@@ -11,9 +45,9 @@ const TEMPLATES = {
       { id: 'b1', label: '⏻', shape: 'circle', color: '#ef4444', code: '0xE0E040BF' },
       { id: 'b2', label: 'SOURCE', shape: 'squircle', color: '#334155', code: '0xE0E0807F' },
       { id: 'b3', label: '🔇', shape: 'circle', color: '#334155', code: '0xE0E0F00F' },
-      { id: 'b4', label: 'VOL', shape: 'rocker', color: '#1e293b', code: '0xE0E0E01F / 0xE0E0D02F' },
-      { id: 'b5', label: 'DPAD', shape: 'dpad', color: '#1e293b', code: '0xE0E006F9' },
-      { id: 'b6', label: 'CH', shape: 'rocker', color: '#1e293b', code: '0xE0E048B7 / 0xE0E008F7' },
+      { id: 'b4', label: 'VOL', shape: 'rocker', color: '#1e293b', codeUp: '0xE0E0E01F', codeDown: '0xE0E0D02F' },
+      { id: 'b5', label: 'OK', shape: 'dpad', color: '#1e293b', code: '0xE0E016E9', codeUp: '0xE0E006F9', codeDown: '0xE0E08679', codeLeft: '0xE0E0A659', codeRight: '0xE0E046B9' },
+      { id: 'b6', label: 'CH', shape: 'rocker', color: '#1e293b', codeUp: '0xE0E048B7', codeDown: '0xE0E008F7' },
       { id: 'b7', label: 'HOME', shape: 'wide', color: '#0284c7', code: '0xE0E09E61' }
     ]
   },
@@ -25,9 +59,9 @@ const TEMPLATES = {
       { id: 'b1', label: '⏻', shape: 'circle', color: '#ef4444', code: '0x20DF10EF' },
       { id: 'b2', label: 'INPUT', shape: 'pill', color: '#334155', code: '0x20DFD02F' },
       { id: 'b3', label: '🔇', shape: 'circle', color: '#334155', code: '0x20DF906F' },
-      { id: 'b4', label: 'VOL', shape: 'rocker', color: '#1e293b', code: '0x20DF40BF / 0x20DFC03F' },
-      { id: 'b5', label: 'DPAD', shape: 'dpad', color: '#1e293b', code: '0x20DF22DD' },
-      { id: 'b6', label: 'CH', shape: 'rocker', color: '#1e293b', code: '0x20DF00FF / 0x20DF807F' }
+      { id: 'b4', label: 'VOL', shape: 'rocker', color: '#1e293b', codeUp: '0x20DF40BF', codeDown: '0x20DFC03F' },
+      { id: 'b5', label: 'OK', shape: 'dpad', color: '#1e293b', code: '0x20DF22DD', codeUp: '0x20DF02FD', codeDown: '0x20DF827D', codeLeft: '0x20DFE01F', codeRight: '0x20DF609F' },
+      { id: 'b6', label: 'CH', shape: 'rocker', color: '#1e293b', codeUp: '0x20DF00FF', codeDown: '0x20DF807F' }
     ]
   },
   sony_tv: {
@@ -38,9 +72,9 @@ const TEMPLATES = {
       { id: 'b1', label: '⏻', shape: 'circle', color: '#ef4444', code: '0xA90' },
       { id: 'b2', label: 'INPUT', shape: 'squircle', color: '#334155', code: '0xA50' },
       { id: 'b3', label: '🔇', shape: 'circle', color: '#334155', code: '0x290' },
-      { id: 'b4', label: 'DPAD', shape: 'dpad', color: '#1e293b', code: '0xA70' },
-      { id: 'b5', label: 'VOL +', shape: 'pill', color: '#0284c7', code: '0x490' },
-      { id: 'b6', label: 'VOL -', shape: 'pill', color: '#0284c7', code: '0xC90' }
+      { id: 'b4', label: 'VOL', shape: 'rocker', color: '#0284c7', codeUp: '0x490', codeDown: '0xC90' },
+      { id: 'b5', label: 'OK', shape: 'dpad', color: '#1e293b', code: '0xA70', codeUp: '0x2F0', codeDown: '0xAF0', codeLeft: '0x2D0', codeRight: '0xCD0' },
+      { id: 'b6', label: 'CH', shape: 'rocker', color: '#0284c7', codeUp: '0x090', codeDown: '0x890' }
     ]
   },
   car_mp3: {
@@ -83,105 +117,159 @@ let state = {
   showIrPill: true
 };
 
-let auth = null;
-let db = null;
 let currentUser = null;
+let googleClientId = '';
 let touchStartX = 0;
 
-// --- 1. ISOLATED PWA ---
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/smart-remote/sw.js', { scope: '/smart-remote' }).catch(() => {});
 }
 
-// --- 2. FIREBASE GOOGLE AUTH & CLOUD SYNC ---
-function initFirebase() {
+// --- REAL GOOGLE OAUTH & MONGODB CLOUD SYNC ---
+async function fetchAuthConfig() {
   try {
-    const raw = localStorage.getItem(FIREBASE_CFG_KEY);
-    if (!raw) return;
-    const cfg = JSON.parse(raw);
-    if (!cfg.apiKey) return;
-    if (!firebase.apps.length) firebase.initializeApp(cfg);
-    auth = firebase.auth();
-    db = firebase.firestore();
-    db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
-    auth.onAuthStateChanged(async (user) => {
-      currentUser = user;
-      updateAuthUI();
-      if (user) await loadFromCloud(user.uid);
-    });
+    const r = await fetch('/api/auth/config');
+    const d = await r.json();
+    if (d && d.clientId) googleClientId = d.clientId;
   } catch (_) {}
+}
+
+function setSyncPill(text, cls) {
+  const el = document.getElementById('syncStatusPill');
+  if (!el) return;
+  el.textContent = text;
+  el.className = `hidden sm:inline-block px-2 py-1 rounded-lg border text-[10px] font-bold ${cls}`;
 }
 
 function updateAuthUI() {
   const icon = document.getElementById('authIcon');
   const label = document.getElementById('authLabel');
   const gate = document.getElementById('googleGateModal');
-  if (currentUser) {
+  if (currentUser && currentUser.token) {
     icon.textContent = '🟢';
-    label.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Synced';
+    label.textContent = (currentUser.name || currentUser.email).split(' ')[0];
     if (gate) gate.classList.add('hidden');
+    if (navigator.onLine) {
+      setSyncPill(localStorage.getItem(PENDING_KEY) ? '🟡 Syncing' : '🟢 Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300');
+    } else {
+      setSyncPill('🟠 Offline', 'bg-amber-500/15 border-amber-500/40 text-amber-300');
+    }
   } else {
     icon.textContent = '🔐';
-    label.textContent = 'Login with Google';
+    label.textContent = 'Account';
     if (gate) gate.classList.remove('hidden');
+    setSyncPill('Sign In', 'bg-slate-800 border-slate-700 text-slate-300');
   }
 }
 
-window.addEventListener('online', () => {
-  if (currentUser && currentUser.email) saveState();
-});
-
 async function handleAuthClick() {
-  if (currentUser) {
-    if (confirm(`Signed in as ${currentUser.email || currentUser.displayName}. Sign out?`)) {
+  if (currentUser && currentUser.token) {
+    if (confirm(`Signed in as ${currentUser.email}. Sign out?`)) {
       currentUser = null;
-      localStorage.removeItem('sr_user_email');
+      localStorage.removeItem(SESSION_KEY);
       updateAuthUI();
     }
     return;
   }
-  const email = prompt('Enter your Google Email to continue & sync with MongoDB Cloud:');
-  if (!email || !email.includes('@')) return;
-  currentUser = { email: email.trim().toLowerCase(), displayName: email.trim().split('@')[0] };
-  localStorage.setItem('sr_user_email', JSON.stringify(currentUser));
-  updateAuthUI();
-  await loadFromCloud(currentUser.email);
+  if (!navigator.onLine) {
+    alert('Connect to internet once to Sign in with Google.');
+    return;
+  }
+  if (!googleClientId) await fetchAuthConfig();
+  if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2 || !googleClientId) {
+    alert('Google Sign-In is still loading. Please try again in a moment.');
+    return;
+  }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: googleClientId,
+    scope: 'email profile openid',
+    callback: async (resp) => {
+      if (!resp || !resp.access_token) return;
+      try {
+        const res = await fetch('/api/auth/google-verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accessToken: resp.access_token })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return alert(data.error || 'Google verification failed');
+        currentUser = { email: data.user.email, name: data.user.name, token: data.token };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+        updateAuthUI();
+        await loadFromCloud();
+      } catch (e) {
+        alert('Sign-In failed: ' + e.message);
+      }
+    }
+  });
+  client.requestAccessToken();
 }
 
-async function loadFromCloud(email) {
+async function loadFromCloud() {
+  if (!currentUser || !currentUser.token) return;
   try {
-    const res = await fetch(`/api/app-sync/smart-remote/${encodeURIComponent(email)}`);
+    const res = await fetch(`/api/app-sync/smart-remote/${encodeURIComponent(currentUser.email)}`, {
+      headers: { Authorization: `Bearer ${currentUser.token}` }
+    });
     const data = await res.json();
-    if (data && data.ok && data.state && data.state.remotes && data.state.remotes.length) {
+    if (data && data.ok && data.state && Array.isArray(data.state.remotes) && data.state.remotes.length) {
       state = { ...state, ...data.state };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      await idbSet(STORAGE_KEY, state);
       renderAll();
+      setSyncPill('🟢 Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300');
     }
   } catch (_) {}
 }
 
-function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  if (currentUser && currentUser.email) {
-    fetch('/api/app-sync/smart-remote', {
+async function saveState() {
+  await idbSet(STORAGE_KEY, state);
+  if (!currentUser || !currentUser.token) return;
+  if (!navigator.onLine) {
+    localStorage.setItem(PENDING_KEY, '1');
+    setSyncPill('🟠 Offline', 'bg-amber-500/15 border-amber-500/40 text-amber-300');
+    return;
+  }
+  try {
+    const res = await fetch('/api/app-sync/smart-remote', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${currentUser.token}` },
       body: JSON.stringify({ email: currentUser.email, state })
-    }).catch(() => {});
+    });
+    if (res.ok) {
+      localStorage.removeItem(PENDING_KEY);
+      setSyncPill('🟢 Synced', 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300');
+    } else {
+      localStorage.setItem(PENDING_KEY, '1');
+    }
+  } catch (_) {
+    localStorage.setItem(PENDING_KEY, '1');
+    setSyncPill('🟠 Offline', 'bg-amber-500/15 border-amber-500/40 text-amber-300');
   }
 }
 
-function loadLocalState() {
+window.addEventListener('online', () => { if (currentUser && currentUser.token) saveState(); });
+window.addEventListener('offline', () => updateAuthUI());
+
+async function loadLocalState() {
+  const fromIdb = await idbGet(STORAGE_KEY);
+  if (fromIdb && Array.isArray(fromIdb.remotes) && fromIdb.remotes.length) {
+    state = { ...state, ...fromIdb };
+    return;
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed?.remotes?.length) state = { ...state, ...parsed };
+      if (parsed?.remotes?.length) {
+        state = { ...state, ...parsed };
+        await idbSet(STORAGE_KEY, state);
+        localStorage.removeItem(STORAGE_KEY);
+      }
     }
   } catch (_) {}
 }
 
-// --- 3. RENDER REMOTE & SWIPE ---
+// --- RENDER REMOTE & SWIPE ---
 function getActiveRemote() {
   if (state.activeIndex >= state.remotes.length) state.activeIndex = 0;
   return state.remotes[state.activeIndex];
@@ -240,7 +328,7 @@ function buildEditBar(idx) {
   };
   bar.append(
     mk('◀', 'px-1.5 py-0.5 rounded bg-slate-800 text-[10px]', () => moveBtn(idx, -1)),
-    mk('✏', 'px-1.5 py-0.5 rounded bg-sky-600 text-[10px]', () => editBtn(idx)),
+    mk('✏', 'px-1.5 py-0.5 rounded bg-sky-600 text-[10px]', () => openButtonEditor(idx)),
     mk('▶', 'px-1.5 py-0.5 rounded bg-slate-800 text-[10px]', () => moveBtn(idx, 1))
   );
   return bar;
@@ -252,27 +340,24 @@ function buildButtonEl(b, idx) {
   if (b.shape === 'dpad') {
     wrap.className = 'col-span-1 flex flex-col items-center justify-center';
     const dpad = document.createElement('div');
-    dpad.className = 'btn-3d w-24 h-24 rounded-full bg-slate-800 border-2 border-cyan-500/40 flex flex-col items-center justify-between p-1.5 cursor-pointer';
-    dpad.addEventListener('click', () => pressCode(b.label, b.code));
+    dpad.className = 'btn-3d w-24 h-24 rounded-full bg-slate-800 border-2 border-cyan-500/40 flex flex-col items-center justify-between p-1.5';
 
-    const up = document.createElement('span');
-    up.className = 'text-[10px] font-black text-slate-300';
-    up.textContent = '▲';
+    const mkDir = (txt, code, cls) => {
+      const btn = document.createElement('button');
+      btn.className = cls;
+      btn.textContent = txt;
+      btn.addEventListener('click', (e) => { e.stopPropagation(); pressCode(txt, code); });
+      return btn;
+    };
+
+    const up = mkDir('▲', b.codeUp || b.code, 'text-[11px] font-black text-slate-300 hover:text-white px-2');
     const mid = document.createElement('div');
-    mid.className = 'flex items-center justify-between w-full px-1';
-    const lft = document.createElement('span');
-    lft.className = 'text-[10px] font-black text-slate-300';
-    lft.textContent = '◀';
-    const ok = document.createElement('span');
-    ok.className = 'w-8 h-8 rounded-full bg-cyan-500 text-white text-[10px] font-black flex items-center justify-center';
-    ok.textContent = 'OK';
-    const rgt = document.createElement('span');
-    rgt.className = 'text-[10px] font-black text-slate-300';
-    rgt.textContent = '▶';
+    mid.className = 'flex items-center justify-between w-full px-0.5';
+    const lft = mkDir('◀', b.codeLeft || b.code, 'text-[11px] font-black text-slate-300 hover:text-white px-1');
+    const ok = mkDir(b.label || 'OK', b.code, 'w-8 h-8 rounded-full bg-cyan-500 text-white text-[10px] font-black flex items-center justify-center active:scale-90');
+    const rgt = mkDir('▶', b.codeRight || b.code, 'text-[11px] font-black text-slate-300 hover:text-white px-1');
     mid.append(lft, ok, rgt);
-    const dn = document.createElement('span');
-    dn.className = 'text-[10px] font-black text-slate-300';
-    dn.textContent = '▼';
+    const dn = mkDir('▼', b.codeDown || b.code, 'text-[11px] font-black text-slate-300 hover:text-white px-2');
 
     dpad.append(up, mid, dn);
     wrap.appendChild(dpad);
@@ -283,18 +368,21 @@ function buildButtonEl(b, idx) {
   if (b.shape === 'rocker') {
     wrap.className = 'flex flex-col items-center';
     const rock = document.createElement('div');
-    rock.className = 'btn-3d w-14 h-24 rounded-full bg-slate-800 border border-slate-600 flex flex-col items-center justify-between py-2.5 cursor-pointer';
-    rock.addEventListener('click', () => pressCode(b.label, b.code));
+    rock.className = 'btn-3d w-14 h-24 rounded-full bg-slate-800 border border-slate-600 flex flex-col items-center justify-between py-2';
 
-    const plus = document.createElement('span');
-    plus.className = 'text-xs font-black text-white';
+    const plus = document.createElement('button');
+    plus.className = 'text-xs font-black text-white w-full py-1 hover:text-cyan-300 active:scale-90';
     plus.textContent = '+';
+    plus.addEventListener('click', () => pressCode(`${b.label} +`, b.codeUp || b.code));
+
     const lbl = document.createElement('span');
-    lbl.className = 'text-[10px] font-extrabold text-cyan-300';
+    lbl.className = 'text-[10px] font-extrabold text-cyan-300 pointer-events-none';
     lbl.textContent = b.label;
-    const minus = document.createElement('span');
-    minus.className = 'text-xs font-black text-white';
+
+    const minus = document.createElement('button');
+    minus.className = 'text-xs font-black text-white w-full py-1 hover:text-cyan-300 active:scale-90';
     minus.textContent = '−';
+    minus.addEventListener('click', () => pressCode(`${b.label} −`, b.codeDown || b.code));
 
     rock.append(plus, lbl, minus);
     wrap.appendChild(rock);
@@ -324,7 +412,7 @@ function pressCode(label, code) {
   if (navigator.vibrate) navigator.vibrate(25);
   if (state.showIrPill) {
     const pill = document.getElementById('irReadoutPill');
-    pill.textContent = `IR: ${label} → ${code}`;
+    pill.textContent = `IR: ${label} → ${code || 'N/A'}`;
   }
 }
 
@@ -343,7 +431,7 @@ function deleteCurrentRemote() {
   renderAll();
 }
 
-// --- 4. + ADD / PHOTO SCAN / IMPORT ---
+// --- + ADD / PHOTO SCAN / IMPORT ---
 function openAddModal() { document.getElementById('addModal').classList.remove('hidden'); }
 function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
 
@@ -363,11 +451,15 @@ function scanRemotePhoto(e) {
   const img = new Image();
   img.onload = () => {
     const c = document.createElement('canvas');
-    c.width = 16; c.height = 16;
+    c.width = 24; c.height = 24;
     const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0, 16, 16);
-    const d = ctx.getImageData(8, 8, 1, 1).data;
-    const hex = '#' + [d[0], d[1], d[2]].map((x) => x.toString(16).padStart(2, '0')).join('');
+    ctx.drawImage(img, 0, 0, 24, 24);
+    const sampleHex = (x, y) => {
+      const d = ctx.getImageData(x, y, 1, 1).data;
+      return '#' + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('');
+    };
+    const primary = sampleHex(12, 12);
+    const accent = sampleHex(6, 18);
     state.remotes.push({
       id: 'rem_' + Date.now(),
       name: 'Scanned Remote',
@@ -375,9 +467,11 @@ function scanRemotePhoto(e) {
       finish: 'matte',
       buttons: [
         { id: 's1', label: '⏻', shape: 'circle', color: '#ef4444', code: '0xSCAN01' },
-        { id: 's2', label: 'MODE', shape: 'squircle', color: hex, code: '0xSCAN02' },
-        { id: 's3', label: '🔇', shape: 'circle', color: hex, code: '0xSCAN03' },
-        { id: 's4', label: 'DPAD', shape: 'dpad', color: hex, code: '0xSCAN04' }
+        { id: 's2', label: 'INPUT', shape: 'squircle', color: primary, code: '0xSCAN02' },
+        { id: 's3', label: '🔇', shape: 'circle', color: primary, code: '0xSCAN03' },
+        { id: 's4', label: 'VOL', shape: 'rocker', color: accent, codeUp: '0xSCAN04', codeDown: '0xSCAN05' },
+        { id: 's5', label: 'OK', shape: 'dpad', color: primary, code: '0xSCAN06', codeUp: '0xSCAN07', codeDown: '0xSCAN08', codeLeft: '0xSCAN09', codeRight: '0xSCAN10' },
+        { id: 's6', label: 'CH', shape: 'rocker', color: accent, codeUp: '0xSCAN11', codeDown: '0xSCAN12' }
       ]
     });
     state.activeIndex = state.remotes.length - 1;
@@ -404,7 +498,7 @@ function importShareCode() {
   }
 }
 
-// --- 5. STUDIO & EDIT MODE ---
+// --- STUDIO & CLEAN BUTTON EDITOR ---
 function openStudioModal() {
   const rem = getActiveRemote();
   document.getElementById('studioNameInput').value = rem.name;
@@ -438,28 +532,69 @@ function moveBtn(idx, dir) {
   renderAll();
 }
 
-function editBtn(idx) {
-  const b = getActiveRemote().buttons[idx];
-  const label = prompt('Button Label:', b.label);
-  if (label === null) return;
-  const shape = prompt('Shape (circle, squircle, pill, wide, dpad, rocker):', b.shape);
-  const color = prompt('Color HEX:', b.color);
-  const code = prompt('IR HEX / Pronto Code:', b.code);
-  if (label) b.label = label;
-  if (shape) b.shape = shape;
-  if (color) b.color = color;
-  if (code) b.code = code;
+function openButtonEditor(idx) {
+  document.getElementById('editBtnIdx').value = String(idx);
+  const isNew = idx < 0;
+  document.getElementById('btnEditorTitle').textContent = isNew ? 'Add Button' : 'Edit Button';
+  document.getElementById('deleteBtnAction').classList.toggle('hidden', isNew);
+
+  const b = isNew
+    ? { label: 'MENU', shape: 'squircle', color: '#0284c7', code: '0xFF00FF' }
+    : getActiveRemote().buttons[idx];
+
+  document.getElementById('editBtnLabel').value = b.label || '';
+  document.getElementById('editBtnShape').value = b.shape || 'squircle';
+  document.getElementById('editBtnColor').value = safeColor(b.color);
+  document.getElementById('editBtnCode').value = b.code || '';
+  document.getElementById('editBtnCodeUp').value = b.codeUp || '';
+  document.getElementById('editBtnCodeDown').value = b.codeDown || '';
+  document.getElementById('editBtnCodeLeft').value = b.codeLeft || '';
+  document.getElementById('editBtnCodeRight').value = b.codeRight || '';
+
+  const showExtra = (b.shape === 'dpad' || b.shape === 'rocker');
+  document.getElementById('extraCodesWrap').classList.toggle('hidden', !showExtra);
+  document.getElementById('editBtnShape').onchange = (e) => {
+    const sh = e.target.value;
+    document.getElementById('extraCodesWrap').classList.toggle('hidden', !(sh === 'dpad' || sh === 'rocker'));
+  };
+
+  document.getElementById('btnEditorModal').classList.remove('hidden');
+}
+
+function closeButtonEditor() {
+  document.getElementById('btnEditorModal').classList.add('hidden');
+}
+
+function saveButtonEditor() {
+  const idx = Number(document.getElementById('editBtnIdx').value);
+  const label = document.getElementById('editBtnLabel').value.trim();
+  if (!label) return alert('Button label is required.');
+  const obj = {
+    id: idx >= 0 ? getActiveRemote().buttons[idx].id : 'b_' + Date.now(),
+    label,
+    shape: document.getElementById('editBtnShape').value,
+    color: safeColor(document.getElementById('editBtnColor').value),
+    code: document.getElementById('editBtnCode').value.trim() || '0x0000',
+    codeUp: document.getElementById('editBtnCodeUp').value.trim(),
+    codeDown: document.getElementById('editBtnCodeDown').value.trim(),
+    codeLeft: document.getElementById('editBtnCodeLeft').value.trim(),
+    codeRight: document.getElementById('editBtnCodeRight').value.trim()
+  };
+  const btns = getActiveRemote().buttons;
+  if (idx >= 0) btns[idx] = obj;
+  else btns.push(obj);
   saveState();
+  closeButtonEditor();
+  closeStudioModal();
   renderAll();
 }
 
-function addCustomButtonPrompt() {
-  const label = prompt('New Button Label:', 'MENU');
-  if (!label) return;
-  const shape = prompt('Shape (circle, squircle, pill, wide, dpad, rocker):', 'squircle') || 'squircle';
-  const code = prompt('IR HEX / Pronto Code:', '0xFF00FF') || '0xFF00FF';
-  getActiveRemote().buttons.push({ id: 'b_' + Date.now(), label, shape, color: '#0284c7', code });
+function deleteEditingButton() {
+  const idx = Number(document.getElementById('editBtnIdx').value);
+  if (idx < 0) return;
+  getActiveRemote().buttons.splice(idx, 1);
   saveState();
+  closeButtonEditor();
   renderAll();
 }
 
@@ -470,23 +605,22 @@ function exportShareCode() {
   prompt('Share Code (copied to clipboard):', code);
 }
 
-function openIosModal() {
-  document.getElementById('iosModal').classList.remove('hidden');
-}
-
 // --- BOOT & SWIPE ---
-document.addEventListener('DOMContentLoaded', () => {
-  loadLocalState();
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadLocalState();
   renderAll();
   try {
-    const savedUser = localStorage.getItem('sr_user_email');
-    if (savedUser) {
-      currentUser = JSON.parse(savedUser);
+    const saved = localStorage.getItem(SESSION_KEY);
+    if (saved) {
+      currentUser = JSON.parse(saved);
       updateAuthUI();
-      if (currentUser && currentUser.email) loadFromCloud(currentUser.email);
+      if (currentUser && currentUser.token) {
+        if (localStorage.getItem(PENDING_KEY)) saveState();
+        else loadFromCloud();
+      }
     }
   } catch (_) {}
-  initFirebase();
+  fetchAuthConfig();
 
   const area = document.getElementById('remoteSwipeArea');
   area.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
