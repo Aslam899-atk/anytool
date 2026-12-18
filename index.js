@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const { PDFDocument } = require('pdf-lib');
+const createQpdf = require('@neslinesli93/qpdf-wasm');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -67,6 +68,106 @@ app.post('/api/merge-pdf', upload.array('pdfs', 30), async (req, res) => {
 
         for (const file of req.files) {
             const pdf = await PDFDocument.load(file.buffer, { ignoreEncryption: true });
+
+// 1b. Protect PDF API (256-bit AES Encryption)
+app.post('/api/protect-pdf', upload.single('pdf'), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ error: 'Please upload a PDF file.' });
+        const userPassword = (req.body.password || '').trim();
+        const ownerPassword = (req.body.ownerPassword || userPassword || '').trim();
+        if (!userPassword) return res.status(400).json({ error: 'Password is required to protect PDF.' });
+
+        const q = await createQpdf();
+        const inName = `/in_${Date.now()}_${Math.random().toString(36).substr(2, 5)}.pdf`;
+        const outName = `/out_${Date.now()}_${Math.random().toString(36).substr(2, 5)}.pdf`;
+
+        q.FS.writeFile(inName, req.file.buffer);
+        q.callMain([inName, '--encrypt', userPassword, ownerPassword, '256', '--', outName]);
+
+        const encBytes = q.FS.readFile(outName);
+        try { q.FS.unlink(inName); q.FS.unlink(outName); } catch (e) {}
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', 'attachment; filename="protected_document.pdf"');
+        res.send(Buffer.from(encBytes));
+    } catch (err) {
+        console.error('Error protecting PDF:', err);
+        res.status(500).json({ error: 'Failed to protect PDF: ' + err.message });
+    }
+});
+
+// 1c. Unlock PDF API (Remove Password & Security)
+app.post('/api/unlock-pdf', upload.single('pdf'), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ error: 'Please upload a PDF file.' });
+        const password = (req.body.password || '').trim();
+
+        const q = await createQpdf();
+        const inName = `/in_${Date.now()}_${Math.random().toString(36).substr(2, 5)}.pdf`;
+        const outName = `/out_${Date.now()}_${Math.random().toString(36).substr(2, 5)}.pdf`;
+
+        q.FS.writeFile(inName, req.file.buffer);
+        const args = [inName];
+        if (password) {
+            args.push('--password=' + password);
+        }
+        args.push('--decrypt', outName);
+
+        q.callMain(args);
+
+        const decBytes = q.FS.readFile(outName);
+        try { q.FS.unlink(inName); q.FS.unlink(outName); } catch (e) {}
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', 'attachment; filename="unlocked_document.pdf"');
+        res.send(Buffer.from(decBytes));
+    } catch (err) {
+        console.error('Error unlocking PDF:', err);
+        res.status(400).json({ error: 'Incorrect password or unable to unlock PDF: ' + err.message });
+    }
+});
+
+// 1d. Remove PDF Pages API
+app.post('/api/remove-pdf-pages', upload.single('pdf'), async (req, res) => {
+    try {
+        if (!req.file) return res.status(400).json({ error: 'Please upload a PDF file.' });
+        const pagesToRemove = (req.body.pages || '')
+            .toString()
+            .split(',')
+            .map(p => parseInt(p.trim(), 10))
+            .filter(p => !isNaN(p) && p > 0);
+
+        if (pagesToRemove.length === 0) {
+            return res.status(400).json({ error: 'Please specify at least one page number to remove.' });
+        }
+
+        const pdfDoc = await PDFDocument.load(req.file.buffer, { ignoreEncryption: true });
+        const totalPages = pdfDoc.getPageCount();
+
+        const sortedIndices = [...new Set(pagesToRemove)]
+            .map(p => p - 1)
+            .filter(idx => idx >= 0 && idx < totalPages)
+            .sort((a, b) => b - a);
+
+        if (sortedIndices.length >= totalPages) {
+            return res.status(400).json({ error: 'Cannot remove all pages from the PDF document.' });
+        }
+
+        for (const idx of sortedIndices) {
+            pdfDoc.removePage(idx);
+        }
+
+        const newPdfBytes = await pdfDoc.save();
+
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader('Content-Disposition', 'attachment; filename="pages_removed_anytool.pdf"');
+        res.send(Buffer.from(newPdfBytes));
+    } catch (err) {
+        console.error('Error removing PDF pages:', err);
+        res.status(500).json({ error: 'Failed to remove pages from PDF: ' + err.message });
+    }
+});
+
             const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
             copiedPages.forEach((page) => mergedPdf.addPage(page));
         }
@@ -774,6 +875,16 @@ app.post('/api/contact', appUpload.array('media', 5), (req, res) => {
 
 app.get(['/smart-remote', '/diy-remote'], (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'smart-remote.html'));
+});
+
+app.get('/downloads/SmartRemote.apk', (req, res) => {
+    const apkPath = path.join(__dirname, 'public', 'downloads', 'SmartRemote.apk');
+    if (fs.existsSync(apkPath)) {
+        res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+        res.setHeader('Content-Disposition', 'attachment; filename="SmartRemote.apk"');
+        return res.sendFile(apkPath);
+    }
+    return res.status(404).json({ error: 'SmartRemote.apk not uploaded yet. Place SmartRemote.apk in public/downloads/.' });
 });
 
 app.get('/remote', (req, res) => {

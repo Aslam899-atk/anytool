@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#0d9488"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- QR Frame -->
+  <rect x="86" y="86" width="240" height="240" rx="28" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="14"/>
+  <!-- QR Corner Squares -->
+  <rect x="114" y="114" width="64" height="64" rx="10" fill="#ffffff"/>
+  <rect x="128" y="128" width="36" height="36" rx="5" fill="#0284c7"/>
+  <rect x="234" y="114" width="64" height="64" rx="10" fill="#ffffff"/>
+  <rect x="248" y="128" width="36" height="36" rx="5" fill="#0d9488"/>
+  <rect x="114" y="234" width="64" height="64" rx="10" fill="#ffffff"/>
+  <rect x="128" y="248" width="36" height="36" rx="5" fill="#0284c7"/>
+  <!-- QR Dots -->
+  <rect x="196" y="124" width="20" height="20" rx="4" fill="#ffffff"/>
+  <rect x="196" y="160" width="20" height="20" rx="4" fill="#ffffff"/>
+  <rect x="124" y="196" width="20" height="20" rx="4" fill="#ffffff"/>
+  <rect x="160" y="196" width="20" height="20" rx="4" fill="#ffffff"/>
+  <rect x="196" y="196" width="28" height="28" rx="6" fill="#ffffff"/>
+  <rect x="240" y="196" width="20" height="20" rx="4" fill="#ffffff"/>
+  <rect x="276" y="196" width="20" height="20" rx="4" fill="#ffffff"/>
+  <rect x="196" y="240" width="20" height="20" rx="4" fill="#ffffff"/>
+  <!-- Student Badge + Green Checkmark -->
+  <circle cx="356" cy="356" r="102" fill="#070b14"/>
+  <circle cx="356" cy="356" r="88" fill="url(#badge)"/>
+  <path d="M314 358 l28 28 l58 -62" fill="none" stroke="#ffffff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

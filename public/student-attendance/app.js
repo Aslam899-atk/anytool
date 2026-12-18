@@ -1,0 +1,682 @@
+// Digital Attendance - Standalone App Logic
+const STORAGE_KEY = 'digital_attendance_state_v1';
+const FIREBASE_CFG_KEY = 'digital_attendance_firebase_cfg';
+
+let state = {
+  classes: [
+    { id: 'cls_default', name: 'Class 10 - A', sessions: ['Morning', 'Afternoon', 'Evening'] }
+  ],
+  activeClassId: 'cls_default',
+  students: [], // { id, name, roll, age, phone, classId, qr, photo, descriptor }
+  attendance: {}, // { "YYYY-MM-DD|classId|session": { studentId: true } }
+  holidays: {}    // { "YYYY-MM-DD|classId|session": true }
+};
+
+let deferredPrompt = null;
+let currentUser = null;
+let db = null;
+let auth = null;
+let scanStream = null;
+let scanTimer = null;
+let faceModelsLoaded = false;
+let tempPhoto = '';
+let tempDescriptor = null;
+let scanCooldown = false;
+
+// --- 1. ISOLATED PWA & INSTALL ---
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/student-attendance/sw.js', { scope: '/student-attendance' }).catch(() => {});
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+function isIOS() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+}
+
+function handleDownloadApp() {
+  if (isIOS()) {
+    document.getElementById('iosInstallModal').classList.remove('hidden');
+    return;
+  }
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+    return;
+  }
+  alert('To install Digital Attendance: open your browser menu (⋮) and tap "Install app" or "Add to Home screen".');
+}
+
+// --- 2. FIREBASE AUTH & CLOUD SYNC ---
+function initFirebase() {
+  try {
+    const raw = localStorage.getItem(FIREBASE_CFG_KEY);
+    if (!raw) return;
+    const cfg = JSON.parse(raw);
+    if (!cfg.apiKey) return;
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+
+    auth.onAuthStateChanged(async (user) => {
+      currentUser = user;
+      updateAuthUI();
+      if (user) await loadFromCloud(user.uid);
+    });
+  } catch (e) {
+    console.warn('Firebase init skipped:', e);
+  }
+}
+
+function updateAuthUI() {
+  const icon = document.getElementById('authIcon');
+  const label = document.getElementById('authLabel');
+  if (currentUser) {
+    icon.textContent = '🟢';
+    label.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Synced';
+  } else {
+    icon.textContent = '🔐';
+    label.textContent = 'Login';
+  }
+}
+
+async function handleAuthClick() {
+  if (!auth) {
+    const json = prompt('Paste your Firebase Web Config JSON to enable Google Login & Cloud Sync:');
+    if (!json) return;
+    try {
+      JSON.parse(json);
+      localStorage.setItem(FIREBASE_CFG_KEY, json);
+      initFirebase();
+      alert('Firebase configured! Click Login again to sign in with Google.');
+    } catch {
+      alert('Invalid JSON config.');
+    }
+    return;
+  }
+  if (currentUser) {
+    if (confirm(`Signed in as ${currentUser.email || currentUser.displayName}. Sign out?`)) {
+      await auth.signOut();
+    }
+    return;
+  }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  try {
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    alert('Login failed: ' + err.message);
+  }
+}
+
+async function loadFromCloud(uid) {
+  if (!db) return;
+  try {
+    const doc = await db.collection('users').doc(uid).collection('attendance_data').doc('state').get();
+    if (doc.exists && doc.data()) {
+      state = { ...state, ...doc.data() };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+  } catch (e) {
+    console.warn('Cloud load error:', e);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (db && currentUser) {
+    db.collection('users').doc(currentUser.uid).collection('attendance_data').doc('state').set(state).catch(() => {});
+  }
+}
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = { ...state, ...JSON.parse(raw) };
+  } catch (_) {}
+}
+
+// --- 3. TABS & INITIALIZATION ---
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
+  document.getElementById(`tab-${name}`).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    const active = btn.dataset.tab === name;
+    btn.className = active
+      ? 'tab-btn tab-active px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition'
+      : 'tab-btn bg-slate-900 border border-slate-800 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition';
+  });
+  if (name === 'reports') renderReports();
+}
+
+function getActiveClass() {
+  return state.classes.find((c) => c.id === state.activeClassId) || state.classes[0];
+}
+
+function getSessionKey() {
+  const date = document.getElementById('attDate').value;
+  const session = document.getElementById('attSession').value;
+  return `${date}|${state.activeClassId}|${session}`;
+}
+
+function renderAll() {
+  renderClassSelectors();
+  renderSessions();
+  renderAttendanceRoll();
+  renderStudents();
+  renderClasses();
+  renderReports();
+}
+
+function renderClassSelectors() {
+  const top = document.getElementById('topClassSelect');
+  const stuSel = document.getElementById('stuClassId');
+  const opts = state.classes.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
+  top.innerHTML = opts;
+  top.value = state.activeClassId;
+  if (stuSel) stuSel.innerHTML = opts;
+}
+
+function renderSessions() {
+  const cls = getActiveClass();
+  const sel = document.getElementById('attSession');
+  const prev = sel.value;
+  sel.innerHTML = (cls?.sessions || ['Morning']).map((s) => `<option value="${s}">${s}</option>`).join('');
+  if (cls?.sessions?.includes(prev)) sel.value = prev;
+}
+
+// --- 4. ATTENDANCE & HOLIDAY ---
+function toggleScanModes() {
+  document.getElementById('scanModesRow').classList.toggle('hidden');
+}
+
+function toggleHoliday() {
+  const key = getSessionKey();
+  if (state.holidays[key]) delete state.holidays[key];
+  else state.holidays[key] = true;
+  saveState();
+  renderAttendanceRoll();
+}
+
+function renderAttendanceRoll() {
+  const key = getSessionKey();
+  const isHoliday = !!state.holidays[key];
+  document.getElementById('holidayBanner').classList.toggle('hidden', !isHoliday);
+  document.getElementById('holidayBtn').textContent = isHoliday ? '✅ Unmark Holiday' : '🌴 Mark Holiday';
+
+  const classStudents = state.students.filter((s) => s.classId === state.activeClassId);
+  const attMap = state.attendance[key] || {};
+  const presentCount = classStudents.filter((s) => attMap[s.id]).length;
+  document.getElementById('presentCounter').textContent = `${presentCount} / ${classStudents.length}`;
+
+  const list = document.getElementById('todayRollList');
+  if (!classStudents.length) {
+    list.innerHTML = `<p class="text-xs text-slate-400 col-span-2 py-4 text-center">No students in this class yet. Add students in the Students tab.</p>`;
+    return;
+  }
+  list.innerHTML = classStudents.map((s) => {
+    const present = !!attMap[s.id];
+    return `
+      <button onclick="toggleStudentPresent('${s.id}')" class="flex items-center justify-between p-2.5 rounded-xl border ${present ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800'} text-left active:scale-[0.98] transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="${s.photo || '/student-attendance/icon.svg'}" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-white truncate">${s.name}</div>
+            <div class="text-[10px] text-slate-400">Roll: ${s.roll}</div>
+          </div>
+        </div>
+        <span class="text-xs font-black px-2 py-1 rounded-lg ${present ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}">${present ? '✓ P' : 'A'}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function toggleStudentPresent(stuId) {
+  const key = getSessionKey();
+  if (!state.attendance[key]) state.attendance[key] = {};
+  if (state.attendance[key][stuId]) delete state.attendance[key][stuId];
+  else state.attendance[key][stuId] = true;
+  saveState();
+  renderAttendanceRoll();
+}
+
+function markPresentByStudent(stu) {
+  if (scanCooldown) return;
+  scanCooldown = true;
+  const key = getSessionKey();
+  if (!state.attendance[key]) state.attendance[key] = {};
+  state.attendance[key][stu.id] = true;
+  saveState();
+  renderAttendanceRoll();
+  playChime();
+
+  const overlay = document.getElementById('confirmOverlay');
+  document.getElementById('confirmPhoto').src = stu.photo || '/student-attendance/icon.svg';
+  document.getElementById('confirmName').textContent = stu.name;
+  document.getElementById('confirmSub').textContent = `Roll ${stu.roll} • Marked Present`;
+  overlay.classList.remove('hidden');
+
+  setTimeout(() => {
+    overlay.classList.add('hidden');
+    scanCooldown = false;
+  }, 1200);
+}
+
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.12);
+    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.2);
+  } catch (_) {}
+}
+
+// --- 5. ULTRA-FAST CONTINUOUS SCANNER (QR / FACE / FINGER) ---
+async function openScanner(mode) {
+  const modal = document.getElementById('scannerModal');
+  const video = document.getElementById('scannerVideo');
+  const fingerView = document.getElementById('fingerView');
+  modal.classList.remove('hidden');
+  video.classList.add('hidden');
+  fingerView.classList.add('hidden');
+
+  if (mode === 'finger') {
+    document.getElementById('scannerTitle').textContent = '👆 Fingerprint / USB Scanner';
+    fingerView.classList.remove('hidden');
+    const classStudents = state.students.filter((s) => s.classId === state.activeClassId);
+    document.getElementById('fingerQuickList').innerHTML = classStudents.map((s) => `
+      <button onclick='markPresentByStudent(${JSON.stringify({ id: s.id, name: s.name, roll: s.roll, photo: s.photo || "" })})' class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white truncate">
+        ${s.name} (${s.roll})
+      </button>
+    `).join('');
+    const inp = document.getElementById('fingerInput');
+    inp.value = '';
+    inp.focus();
+    inp.onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        const val = inp.value.trim();
+        inp.value = '';
+        const found = state.students.find((s) => s.qr === val || s.roll === val || s.id === val);
+        if (found) markPresentByStudent(found);
+      }
+    };
+    return;
+  }
+
+  document.getElementById('scannerTitle').textContent = mode === 'qr' ? '📷 Continuous QR Scanner' : '😊 Continuous Face ID';
+  video.classList.remove('hidden');
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode === 'qr' ? 'environment' : 'user' } });
+    video.srcObject = scanStream;
+    await video.play();
+    if (mode === 'qr') startQRScanLoop(video);
+    else startFaceScanLoop(video);
+  } catch (err) {
+    alert('Camera access denied or unavailable: ' + err.message);
+    closeScanner();
+  }
+}
+
+function startQRScanLoop(video) {
+  const canvas = document.getElementById('scannerCanvas');
+  const ctx = canvas.getContext('2d');
+  const tick = () => {
+    if (!scanStream) return;
+    if (video.readyState === video.HAVE_ENOUGH_DATA && !scanCooldown) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+      if (code && code.data) {
+        const stu = state.students.find((s) => s.qr === code.data || s.id === code.data);
+        if (stu) markPresentByStudent(stu);
+      }
+    }
+    scanTimer = requestAnimationFrame(tick);
+  };
+  scanTimer = requestAnimationFrame(tick);
+}
+
+async function ensureFaceModels() {
+  if (faceModelsLoaded || typeof faceapi === 'undefined') return;
+  const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+  await Promise.all([
+    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+    faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+    faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+  ]);
+  faceModelsLoaded = true;
+}
+
+async function startFaceScanLoop(video) {
+  await ensureFaceModels();
+  const enrolled = state.students.filter((s) => s.classId === state.activeClassId && Array.isArray(s.descriptor));
+  if (!enrolled.length) {
+    alert('No students have Face ID enrolled in this class yet.');
+    return;
+  }
+  const labeled = enrolled.map((s) => new faceapi.LabeledFaceDescriptors(s.id, [new Float32Array(s.descriptor)]));
+  const matcher = new faceapi.FaceMatcher(labeled, 0.55);
+
+  const loop = async () => {
+    if (!scanStream) return;
+    if (!scanCooldown && video.readyState === 4) {
+      const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+      if (det) {
+        const best = matcher.findBestMatch(det.descriptor);
+        if (best.label !== 'unknown') {
+          const stu = state.students.find((s) => s.id === best.label);
+          if (stu) markPresentByStudent(stu);
+        }
+      }
+    }
+    scanTimer = setTimeout(loop, 350);
+  };
+  loop();
+}
+
+function closeScanner() {
+  document.getElementById('scannerModal').classList.add('hidden');
+  if (scanTimer) { cancelAnimationFrame(scanTimer); clearTimeout(scanTimer); scanTimer = null; }
+  if (scanStream) { scanStream.getTracks().forEach((t) => t.stop()); scanStream = null; }
+}
+
+// --- 6. STUDENT MANAGEMENT ---
+function renderStudents() {
+  const q = (document.getElementById('studentSearch').value || '').toLowerCase();
+  const list = document.getElementById('studentsList');
+  const filtered = state.students.filter((s) => s.name.toLowerCase().includes(q) || s.roll.toLowerCase().includes(q));
+  if (!filtered.length) {
+    list.innerHTML = `<p class="text-xs text-slate-400 col-span-2 text-center py-6">No students found.</p>`;
+    return;
+  }
+  list.innerHTML = filtered.map((s) => {
+    const cls = state.classes.find((c) => c.id === s.classId)?.name || 'Unassigned';
+    return `
+      <div class="glass rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="${s.photo || '/student-attendance/icon.svg'}" class="w-11 h-11 rounded-xl object-cover border border-slate-700 shrink-0">
+          <div class="min-w-0">
+            <div class="text-sm font-black text-white truncate">${s.name}</div>
+            <div class="text-[11px] text-slate-400">Roll: ${s.roll} • ${cls}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="showQRCard('${s.id}')" title="QR Card" class="p-2 rounded-lg bg-slate-800 text-sky-300 text-xs">🪪</button>
+          <button onclick="openStudentModal('${s.id}')" title="Edit" class="p-2 rounded-lg bg-slate-800 text-teal-300 text-xs">✏️</button>
+          <button onclick="deleteStudent('${s.id}')" title="Delete" class="p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openStudentModal(id = null) {
+  tempPhoto = '';
+  tempDescriptor = null;
+  document.getElementById('faceStatusText').textContent = '';
+  renderClassSelectors();
+  if (id) {
+    const s = state.students.find((x) => x.id === id);
+    document.getElementById('studentModalTitle').textContent = 'Edit Student';
+    document.getElementById('stuId').value = s.id;
+    document.getElementById('stuName').value = s.name;
+    document.getElementById('stuRoll').value = s.roll;
+    document.getElementById('stuAge').value = s.age || '';
+    document.getElementById('stuPhone').value = s.phone || '';
+    document.getElementById('stuClassId').value = s.classId;
+    document.getElementById('stuQr').value = s.qr || '';
+    document.getElementById('stuPhotoPreview').src = s.photo || '/student-attendance/icon.svg';
+    tempPhoto = s.photo || '';
+    tempDescriptor = s.descriptor || null;
+  } else {
+    document.getElementById('studentModalTitle').textContent = 'Add Student';
+    document.getElementById('stuId').value = '';
+    document.getElementById('stuName').value = '';
+    document.getElementById('stuRoll').value = '';
+    document.getElementById('stuAge').value = '';
+    document.getElementById('stuPhone').value = '';
+    document.getElementById('stuClassId').value = state.activeClassId;
+    document.getElementById('stuQr').value = '';
+    document.getElementById('stuPhotoPreview').src = '/student-attendance/icon.svg';
+  }
+  document.getElementById('studentModal').classList.remove('hidden');
+}
+
+function closeStudentModal() {
+  document.getElementById('studentModal').classList.add('hidden');
+}
+
+async function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    tempPhoto = reader.result;
+    document.getElementById('stuPhotoPreview').src = tempPhoto;
+    const status = document.getElementById('faceStatusText');
+    status.textContent = '⏳ Extracting Face ID...';
+    try {
+      await ensureFaceModels();
+      const img = await faceapi.fetchImage(tempPhoto);
+      const det = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+      if (det) {
+        tempDescriptor = Array.from(det.descriptor);
+        status.textContent = '✅ Face ID enrolled!';
+      } else {
+        status.textContent = '⚠️ No face detected (photo saved).';
+      }
+    } catch {
+      status.textContent = 'Photo saved.';
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveStudent() {
+  const id = document.getElementById('stuId').value || 'stu_' + Date.now();
+  const name = document.getElementById('stuName').value.trim();
+  const roll = document.getElementById('stuRoll').value.trim();
+  if (!name || !roll) return alert('Name and Roll No are required.');
+  const obj = {
+    id,
+    name,
+    roll,
+    age: document.getElementById('stuAge').value.trim(),
+    phone: document.getElementById('stuPhone').value.trim(),
+    classId: document.getElementById('stuClassId').value,
+    qr: document.getElementById('stuQr').value.trim() || `DA-${roll}-${id.slice(-4)}`,
+    photo: tempPhoto,
+    descriptor: tempDescriptor
+  };
+  const idx = state.students.findIndex((s) => s.id === id);
+  if (idx >= 0) state.students[idx] = obj;
+  else state.students.push(obj);
+  saveState();
+  closeStudentModal();
+  renderAll();
+}
+
+function deleteStudent(id) {
+  if (!confirm('Delete this student?')) return;
+  state.students = state.students.filter((s) => s.id !== id);
+  saveState();
+  renderAll();
+}
+
+function showQRCard(id) {
+  const s = state.students.find((x) => x.id === id);
+  if (!s) return;
+  document.getElementById('qrCardName').textContent = s.name;
+  document.getElementById('qrCardMeta').textContent = `Roll: ${s.roll} • ${s.qr}`;
+  const box = document.getElementById('qrCardBox');
+  box.innerHTML = '';
+  new QRCode(box, { text: s.qr, width: 180, height: 180 });
+  document.getElementById('qrCardModal').classList.remove('hidden');
+}
+
+// --- 7. CLASS & SCHEDULE MANAGER ---
+function renderClasses() {
+  const list = document.getElementById('classesList');
+  list.innerHTML = state.classes.map((c) => `
+    <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-sm font-black text-white">${c.name}</div>
+        <div class="text-xs text-slate-400 mt-0.5">Sessions: ${(c.sessions || []).join(', ')}</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openClassModal('${c.id}')" class="p-2 rounded-lg bg-slate-800 text-teal-300 text-xs">✏️</button>
+        <button onclick="deleteClass('${c.id}')" class="p-2 rounded-lg bg-rose-500/15 text-rose-400 text-xs">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openClassModal(id = null) {
+  if (id) {
+    const c = state.classes.find((x) => x.id === id);
+    document.getElementById('clsId').value = c.id;
+    document.getElementById('clsName').value = c.name;
+    document.getElementById('clsSessions').value = (c.sessions || []).join(', ');
+  } else {
+    document.getElementById('clsId').value = '';
+    document.getElementById('clsName').value = '';
+    document.getElementById('clsSessions').value = 'Morning, Afternoon, Evening';
+  }
+  document.getElementById('classModal').classList.remove('hidden');
+}
+
+function closeClassModal() {
+  document.getElementById('classModal').classList.add('hidden');
+}
+
+function saveClass() {
+  const id = document.getElementById('clsId').value || 'cls_' + Date.now();
+  const name = document.getElementById('clsName').value.trim();
+  if (!name) return alert('Class name is required.');
+  const sessions = document.getElementById('clsSessions').value.split(',').map((s) => s.trim()).filter(Boolean);
+  const obj = { id, name, sessions: sessions.length ? sessions : ['Morning'] };
+  const idx = state.classes.findIndex((c) => c.id === id);
+  if (idx >= 0) state.classes[idx] = obj;
+  else state.classes.push(obj);
+  state.activeClassId = id;
+  saveState();
+  closeClassModal();
+  renderAll();
+}
+
+function deleteClass(id) {
+  if (state.classes.length <= 1) return alert('At least one class is required.');
+  if (!confirm('Delete this class?')) return;
+  state.classes = state.classes.filter((c) => c.id !== id);
+  if (state.activeClassId === id) state.activeClassId = state.classes[0].id;
+  saveState();
+  renderAll();
+}
+
+// --- 8. REPORTS & CSV EXPORT ---
+function computeReportRows() {
+  const monthVal = document.getElementById('reportMonth').value;
+  const scope = document.getElementById('reportScope').value;
+  const prefix = scope === 'year' ? monthVal.slice(0, 4) : monthVal;
+
+  const classStudents = state.students.filter((s) => s.classId === state.activeClassId);
+  const sessionKeys = Object.keys(state.attendance).filter((k) => {
+    const [d, cid] = k.split('|');
+    return cid === state.activeClassId && d.startsWith(prefix) && !state.holidays[k];
+  });
+  const holidayCount = Object.keys(state.holidays).filter((k) => {
+    const [d, cid] = k.split('|');
+    return cid === state.activeClassId && d.startsWith(prefix);
+  }).length;
+
+  return classStudents.map((s) => {
+    let present = 0;
+    sessionKeys.forEach((k) => { if (state.attendance[k]?.[s.id]) present++; });
+    const leaves = Math.max(0, sessionKeys.length - present);
+    const pct = sessionKeys.length ? Math.round((present / sessionKeys.length) * 100) : 0;
+    return { student: s, present, leaves, holidays: holidayCount, pct };
+  });
+}
+
+function renderReports() {
+  const rows = computeReportRows();
+  const tbody = document.getElementById('reportsTableBody');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" class="px-3 py-6 text-center text-slate-400">No students in this class.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map((r) => `
+    <tr onclick="openStudentDetail('${r.student.id}')" class="hover:bg-slate-800/50 cursor-pointer">
+      <td class="px-3 py-2.5 font-bold text-white">${r.student.name} <span class="text-[10px] text-slate-400">(${r.student.roll})</span></td>
+      <td class="px-3 py-2.5 text-center text-emerald-400 font-bold">${r.present}</td>
+      <td class="px-3 py-2.5 text-center text-rose-400 font-bold">${r.leaves}</td>
+      <td class="px-3 py-2.5 text-center text-amber-300 font-bold">${r.holidays}</td>
+      <td class="px-3 py-2.5 text-right font-black ${r.pct >= 75 ? 'text-emerald-400' : 'text-amber-400'}">${r.pct}%</td>
+    </tr>
+  `).join('');
+}
+
+function openStudentDetail(stuId) {
+  const s = state.students.find((x) => x.id === stuId);
+  if (!s) return;
+  const monthVal = document.getElementById('reportMonth').value;
+  document.getElementById('detailStuName').textContent = `${s.name} (${monthVal})`;
+  const [yr, mo] = monthVal.split('-').map(Number);
+  const daysInMonth = new Date(yr, mo, 0).getDate();
+  const grid = document.getElementById('detailCalendarGrid');
+  let html = '';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${monthVal}-${String(d).padStart(2, '0')}`;
+    const keys = Object.keys(state.attendance).filter((k) => k.startsWith(`${ds}|${state.activeClassId}|`));
+    const hol = Object.keys(state.holidays).some((k) => k.startsWith(`${ds}|${state.activeClassId}|`));
+    const pres = keys.some((k) => state.attendance[k]?.[stuId]);
+    const cls = hol ? 'bg-amber-500/20 text-amber-300' : pres ? 'bg-emerald-500/25 text-emerald-300' : keys.length ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800/60 text-slate-500';
+    html += `<div class="p-2 rounded-lg font-bold ${cls}">${d}</div>`;
+  }
+  grid.innerHTML = html;
+  document.getElementById('studentDetailModal').classList.remove('hidden');
+}
+
+function exportCSV() {
+  const rows = computeReportRows();
+  const lines = ['Name,Roll,Present,Leaves,Holidays,Attendance%'];
+  rows.forEach((r) => lines.push(`"${r.student.name}","${r.student.roll}",${r.present},${r.leaves},${r.holidays},${r.pct}%`));
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `attendance-${document.getElementById('reportMonth').value}.csv`;
+  a.click();
+}
+
+// --- BOOT ---
+document.addEventListener('DOMContentLoaded', () => {
+  loadLocalState();
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById('attDate').value = today;
+  document.getElementById('reportMonth').value = today.slice(0, 7);
+
+  document.getElementById('topClassSelect').addEventListener('change', (e) => {
+    state.activeClassId = e.target.value;
+    saveState();
+    renderAll();
+  });
+  document.getElementById('attDate').addEventListener('change', renderAttendanceRoll);
+  document.getElementById('attSession').addEventListener('change', renderAttendanceRoll);
+
+  renderAll();
+  initFirebase();
+});
